@@ -795,12 +795,12 @@ body{zoom:var(--zoom,1)}
           <label>撞柱賠三倍<small>預設為雙倍</small></label>
           <span class="switch"><input type="checkbox" id="opt-triple"><i></i></span>
         </div>
-        <div class="row">
+        <div class="row" style="display:none">
           <label>連號倒扣<small>兩柱相連時，每位閒家罰 1 份底注</small></label>
           <span class="switch"><input type="checkbox" id="opt-consec"><i></i></span>
         </div>
         <div class="row">
-          <label>允許負分<small>關掉＝輸清就係 0，只可以靠借錢翻身</small></label>
+          <label>允許負分<small>開＝撞柱可以輸突少少；下一局即刻歸 0 並當輸清</small></label>
           <span class="switch"><input type="checkbox" id="opt-neg"><i></i></span>
         </div>
         <div class="row">
@@ -866,7 +866,7 @@ body{zoom:var(--zoom,1)}
         <li><b>離線代打</b>：只有真正<b>斷線</b>的玩家（8 秒無反應）才會由電腦代落最低注；仍在線的人有畫面上倒數，一定由自己揀射入／射出。</li>
         <li>遊戲進行中想改設定（倒數秒數、借貸、大字級）→ 撳右上角 <b>⚙️</b>。</li>
         <li>兩柱<b>點數相同</b>→ 改玩猜大／猜小，開出同點即撞柱。</li>
-        <li>兩柱<b>點數相連</b>（如 8 與 9）→ 無門可射，本局作廢。</li>
+        <li>兩柱<b>點數相連</b>（如 8 與 9）→ 會自動重抽門柱，唔會白白作廢一局。</li>
         <li>點數順序 A(1) → K(13)，花色不影響大小。</li>
         <li><b>輪流做莊</b>：每局完結換下一位做莊；<b>指定莊家</b>：全晚由同一人做莊；<b>電腦做莊</b>：虛擬莊家，輸光自動補本。</li>
         <li>莊家本錢賠光即<b>爆莊</b>，自動換下一位有錢的玩家接手。</li>
@@ -958,15 +958,16 @@ body{zoom:var(--zoom,1)}
           <button class="btn btn--gold" id="p-low">⬇️ 猜小</button>
         </div>
         <button class="btn btn--ghost hidden" id="p-pass-hl" style="width:100%;margin-top:8px">🏳️ 放棄本局</button>
-        <div class="loan-bar" id="p-loanbar">
-          <button class="loan-open" id="p-loan">💰 借貸</button>
-          <span class="loan-state" id="p-loanstate"></span>
-        </div>
       </div>
 
       <div class="acts acts--2 hidden" id="p-hostbtns">
         <button class="btn btn--gold" id="p-reveal">🃏 開射門牌</button>
         <button class="btn btn--gold" id="p-next">➡️ 下一局</button>
+      </div>
+
+      <div class="loan-bar hidden" id="p-loanbar">
+        <button class="loan-open" id="p-loan">💰 借貸</button>
+        <span class="loan-state" id="p-loanstate"></span>
       </div>
     </div>
 
@@ -1074,7 +1075,7 @@ body{zoom:var(--zoom,1)}
           <span>放棄罰款</span>
           <span class="switch"><input type="checkbox" id="set-passfee"><i></i></span>
         </div>
-        <div class="set-row">
+        <div class="set-row" style="display:none">
           <span>連號倒扣</span>
           <span class="switch"><input type="checkbox" id="set-consec"><i></i></span>
         </div>
@@ -1217,43 +1218,8 @@ body{zoom:var(--zoom,1)}
 
     <div class="odds hidden" id="odds"></div>
 
-    <div id="stage-bet" class="hidden">
-      <div class="timerbig hidden" id="timer-big">⏱ 落注倒數 <b id="timer-big-num">30</b> 秒 <span style="opacity:.7">（全部落完即自動開牌）</span></div>
-      <div class="turn" id="turn-line">輪到<strong id="turn-name">—</strong><em id="turn-chips"></em>落注</div>
-      <div class="turn__note hidden" id="turn-note"></div>
-      <div class="rescue hidden" id="rescue-bar">
-        <div class="rescue__t">🆘 你已經輸清，仲有一次借錢翻身機會</div>
-        <div class="rescue__s" id="rescue-sub">向其他玩家（或莊家）借錢，下一局即刻再戰；到期還唔到就出局。</div>
-        <button class="btn btn--gold btn--sm" id="btn-rescue">💰 即刻借錢翻身</button>
-      </div>
-      <div class="controls" id="controls">
-        <div class="quick">
-          <button type="button" data-badd="10">+10</button>
-          <button type="button" data-badd="50">+50</button>
-          <button type="button" data-badd="100">+100</button>
-          <button type="button" data-badd="max" class="is-max">全押</button>
-        </div>
-        <div class="bet-bar">
-          <button class="chip-btn" data-bet="min">最低注</button>
-          <button class="chip-btn" data-bet="half">一半</button>
-          <button class="chip-btn" data-bet="max">全押</button>
-        </div>
-        <div class="bet-row">
-          <button class="step" id="bet-minus" aria-label="減少">−</button>
-          <input id="bet-input" type="number" inputmode="numeric" min="1" value="10">
-          <button class="step" id="bet-plus" aria-label="增加">+</button>
-        </div>
-        <div class="cap-note" id="cap-note"></div>
-        <div class="acts acts--3" id="acts-normal">
-          <button class="btn btn--gold" id="btn-in">🎯 射入<small id="odds-in">1 賠 1</small></button>
-          <button class="btn btn--gold" id="btn-out">↔️ 射出<small id="odds-out">1 賠 0.3</small></button>
-          <button class="btn btn--ghost" id="btn-pass" title="放棄（Pass）">🏳️ 放棄</button>
-        </div>
-        <div class="acts acts--pair hidden" id="acts-hl">
-          <button class="btn btn--gold" id="btn-high">⬆️ 猜大</button>
-          <button class="btn btn--gold" id="btn-low">⬇️ 猜小</button>
-        </div>
-        <button class="btn btn--ghost hidden" id="btn-pass-hl" style="width:100%;margin-top:8px" title="放棄（Pass）">🏳️ 放棄本局</button>
+    <button class="btn btn--gold hidden" id="btn-next" style="margin-bottom:12px">➡️ 下一局</button>
+
         <div class="loan-bar hidden" id="loan-bar">
           <button class="loan-open" id="btn-loan">💰 借貸</button>
           <span class="loan-state" id="loan-state"></span>
@@ -1306,6 +1272,44 @@ body{zoom:var(--zoom,1)}
             <button class="btn btn--ghost" id="btn-loan-close" style="width:100%;margin-top:8px">關閉</button>
           </div>
         </div>
+
+    <div id="stage-bet" class="hidden">
+      <div class="timerbig hidden" id="timer-big">⏱ 落注倒數 <b id="timer-big-num">30</b> 秒 <span style="opacity:.7">（全部落完即自動開牌）</span></div>
+      <div class="turn" id="turn-line">輪到<strong id="turn-name">—</strong><em id="turn-chips"></em>落注</div>
+      <div class="turn__note hidden" id="turn-note"></div>
+      <div class="rescue hidden" id="rescue-bar">
+        <div class="rescue__t">🆘 你已經輸清，仲有一次借錢翻身機會</div>
+        <div class="rescue__s" id="rescue-sub">向其他玩家（或莊家）借錢，下一局即刻再戰；到期還唔到就出局。</div>
+        <button class="btn btn--gold btn--sm" id="btn-rescue">💰 即刻借錢翻身</button>
+      </div>
+      <div class="controls" id="controls">
+        <div class="quick">
+          <button type="button" data-badd="10">+10</button>
+          <button type="button" data-badd="50">+50</button>
+          <button type="button" data-badd="100">+100</button>
+          <button type="button" data-badd="max" class="is-max">全押</button>
+        </div>
+        <div class="bet-bar">
+          <button class="chip-btn" data-bet="min">最低注</button>
+          <button class="chip-btn" data-bet="half">一半</button>
+          <button class="chip-btn" data-bet="max">全押</button>
+        </div>
+        <div class="bet-row">
+          <button class="step" id="bet-minus" aria-label="減少">−</button>
+          <input id="bet-input" type="number" inputmode="numeric" min="1" value="10">
+          <button class="step" id="bet-plus" aria-label="增加">+</button>
+        </div>
+        <div class="cap-note" id="cap-note"></div>
+        <div class="acts acts--3" id="acts-normal">
+          <button class="btn btn--gold" id="btn-in">🎯 射入<small id="odds-in">1 賠 1</small></button>
+          <button class="btn btn--gold" id="btn-out">↔️ 射出<small id="odds-out">1 賠 0.3</small></button>
+          <button class="btn btn--ghost" id="btn-pass" title="放棄（Pass）">🏳️ 放棄</button>
+        </div>
+        <div class="acts acts--pair hidden" id="acts-hl">
+          <button class="btn btn--gold" id="btn-high">⬆️ 猜大</button>
+          <button class="btn btn--gold" id="btn-low">⬇️ 猜小</button>
+        </div>
+        <button class="btn btn--ghost hidden" id="btn-pass-hl" style="width:100%;margin-top:8px" title="放棄（Pass）">🏳️ 放棄本局</button>
       </div>
     </div>
 
@@ -1328,7 +1332,6 @@ body{zoom:var(--zoom,1)}
       <div id="settle-rows"></div>
     </div>
 
-    <button class="btn btn--gold hidden" id="btn-next" style="margin-bottom:12px">➡️ 下一局</button>
     </div><!-- /col-a -->
 
     <div class="col-b">
@@ -1749,12 +1752,15 @@ body{zoom:var(--zoom,1)}
     S.results = [];
     S.pos = 0;
     S.mid = null;
+    warnedSide = {};
     clearAuto();
 
     ['result', 'settle-box', 'stage-bet', 'stage-ready', 'btn-next', 'odds', 'btn-undo', 'rescue-bar'].forEach(function (id) {
       show(id, false);
     });
     show('panel-bets', true);
+
+    if (!ensureBanker()) { endGame(); return; }
 
     hardReset($('card-l'));
     hardReset($('card-r'));
@@ -1766,6 +1772,18 @@ body{zoom:var(--zoom,1)}
 
     dealTo($('card-l'), S.left, 40);
     dealTo($('card-r'), S.right, 150);
+
+    /* 連號無門：換一張右門柱再開，唔會白白作廢一局 */
+    var guard = 0;
+    while (S.right.v - S.left.v === 1 && S.deck.length > 2 && guard++ < 30) {
+      var rc = S.deck.pop();
+      pushLog('🔀', '門柱相連（' + rankOf(S.left.v) + '、' + rankOf(S.right.v) + '），重抽 ' + rankOf(rc.v) + ' 做門柱');
+      if (rc.v <= S.left.v) { S.right = S.left; S.left = rc; } else { S.right = rc; }
+      hardReset($('card-l'));
+      hardReset($('card-r'));
+      dealTo($('card-l'), S.left, 40);
+      dealTo($('card-r'), S.right, 150);
+    }
 
     checkBankrupt();
     buildOrder();
@@ -1787,12 +1805,14 @@ body{zoom:var(--zoom,1)}
       show('acts-normal', true);
       show('acts-hl', false);
       show('btn-pass', !S.config.forceBet);
-      /* 賠率按剩餘牌即時計；冇牌可射就封住隻鍵，免得白輸 */
+      /* 賠率按剩餘牌即時計；機會 0 只作提示，兩邊都照樣可以落注 */
       var g = gateInfo();
-      $('odds-out').textContent = g.outC ? ('1 賠 ' + outOdds()) : '冇牌可射';
-      $('btn-out').disabled = !g.outC;
-      $('btn-out').classList.toggle('is-off', !g.outC);
-      $('btn-in').disabled = !(g.inC + g.postC);
+      var outZero = !g.outC, inZero = !(g.inC + g.postC);
+      $('odds-out').textContent = outZero ? '機會 0' : ('1 賠 ' + outOdds());
+      $('btn-out').disabled = false;
+      $('btn-out').classList.toggle('is-off', outZero);
+      $('btn-in').disabled = false;
+      $('btn-in').classList.toggle('is-off', inZero);
     }
     show('stage-bet', true);
     show('betlist', true);
@@ -1806,6 +1826,7 @@ body{zoom:var(--zoom,1)}
   function checkBankrupt() {
     S.players.forEach(function (p) {
       if (p.out) return;
+      if (p.chips < 0) p.chips = 0;          /* 負分即刻歸 0：唔會要輸到 -1000 才「輸清」 */
       if (p.chips > 0) { p.rescue = false; p.rescueRounds = 0; return; }
       if (p.loan) { p.rescue = false; return; }   /* 有未還欠款，交 settleLoans 處理 */
       if (p.bot) {                                /* 電腦玩家冇人情講，輸清即走 */
@@ -1967,10 +1988,8 @@ body{zoom:var(--zoom,1)}
 
   function betBounds(pi) {
     var p = S.players[pi];
-    /* 允許負分＝可以賒帳，賒帳上限為自己的一份初始本金 */
-    var capP = S.config.allowNeg
-      ? Math.max(p.chips, S.config.initial)
-      : Math.max(0, p.chips);
+    /* 唔准賒帳：注碼上限就係自己手上籌碼（輸清就係 0，唔會一路負到 -1000） */
+    var capP = Math.max(0, p.chips);
     /* 同時落注：計上限時要扣返自己已有的注單，否則改注會被自己擠死 */
     var own = exposure(S.bets[pi]);
     var capB = Math.max(0, bankroll() - Math.max(0, committed() - own));
@@ -2141,8 +2160,9 @@ body{zoom:var(--zoom,1)}
 
   function renderLoan(pi) {
     var p = S.players[pi];
-    if (!S.config.loan || !p) { show('loan-bar', false); show('loan-panel', false); return; }
+    if (!S.config || !S.config.loan || !p) { show('loan-bar', false); show('loan-panel', false); return; }
     show('loan-bar', true);
+    show('btn-loan', true);                     /* 借貸入口常設：任何階段都可以發起 */
     if (p.loan) {
       var f = S.players[p.loan.from];
       $('btn-loan').textContent = '💰 還債';
@@ -2150,11 +2170,10 @@ body{zoom:var(--zoom,1)}
         ' 分（第 ' + p.loan.due + ' 局到期）';
     } else {
       var cap = loanCap(pi);
-      show('btn-loan', cap > 0);
       $('btn-loan').textContent = '💰 借貸';
       $('loan-state').textContent = cap > 0
         ? ('可借上限 ' + cap + ' 分' + (p.rescue ? '（翻身用）' : ''))
-        : '暫時冇人借得出';
+        : '暫時冇人借得出（可以照撳入去睇名單）';
     }
   }
 
@@ -2196,12 +2215,18 @@ body{zoom:var(--zoom,1)}
 
     var list = lendersFor(pi);
     if (!list.length) {
-      $('loan-title').textContent = p.rescue ? '🆘 借錢翻身' : '向其他玩家借錢';
-      $('loan-terms').textContent = '暫時冇人可以借出（莊家唔夠未接注本錢／其他人冇錢）。';
+      $('loan-title').textContent = p.rescue ? '🆘 借錢翻身' : '💰 借貸';
+      $('loan-from').innerHTML = '';
+      $('loan-terms').innerHTML = '目前冇人借得出：其他人手上冇分，莊家亦冇未接注嘅本錢。' +
+        '<br>可以等下一局（有人贏錢就有得借），或者叫家人撳「借貸」主動借你。';
       loanStage('borrow');
+      show('loan-from-row', false);
+      show('loan-borrow-row', false);
       show('btn-loan-ok', false);
       return;
     }
+    show('loan-from-row', true);
+    show('loan-borrow-row', true);
 
     $('loan-title').textContent = p.rescue ? '🆘 借錢翻身（最後機會）' : '向其他玩家借錢';
     show('btn-loan-ok', true);
@@ -2466,6 +2491,21 @@ body{zoom:var(--zoom,1)}
     return true;
   }
 
+  /* 兩邊都可以落注；只剩一邊「機會 0」時，第一下先提醒，第二下照落 */
+  var warnedSide = {};
+  function sideWarn(side) {
+    if (side !== 'out' && side !== 'in') return false;
+    var g = gateInfo();
+    var zero = side === 'out' ? !g.outC : !(g.inC + g.postC);
+    if (!zero) return false;
+    if (warnedSide[side]) return false;
+    warnedSide[side] = true;
+    toast(side === 'out'
+      ? '⚠️ 剩餘牌冇一張射得出（機會 0）；真係要落就再撳一次'
+      : '⚠️ 剩餘牌冇一張射得入（機會 0）；真係要落就再撳一次');
+    return true;
+  }
+
   function confirmBet(side) {
     if (S.phase !== 'betting') return;
     var pi = mePi();
@@ -2476,6 +2516,7 @@ body{zoom:var(--zoom,1)}
     if (!isFinite(raw) || raw <= 0) { toast('請輸入下注金額'); return; }
     if (b.max <= 0) { toast('莊家本錢不足，本局落不到注'); return; }
     if (raw < b.min) { toast('最低下注 ' + b.min + ' 分'); return; }
+    if (sideWarn(side)) return;
 
     var amount = Math.min(raw, b.max);
     if (amount !== raw) toast('已自動調整為上限 ' + b.max + ' 分');
@@ -2818,15 +2859,47 @@ body{zoom:var(--zoom,1)}
   }
 
   /* ===================== 推進 ===================== */
+  /* 莊家本錢不足底注：自動跳過，由下家接手做莊 */
+  function ensureBanker() {
+    if (!S.config || S.banker.house) return true;
+    var ante = S.config.ante || 1;
+    var guard = 0;
+    while (bankroll() < ante && guard++ <= S.players.length) {
+      var from = S.banker.idx;
+      if (!rotateBanker('本錢不足')) break;
+      if (S.banker.idx === from) break;
+      if (S.players[from]) pushLog('⏭', S.players[from].name + ' 本錢唔夠 ' + ante + ' 分，跳過唔做莊');
+    }
+    if (bankroll() >= ante) return true;
+    /* 全場都唔夠底注：搵最有錢嗰位頂住，總之唔會卡死 */
+    var best = -1;
+    S.players.forEach(function (p, i) {
+      if (p.out || p.chips <= 0) return;
+      if (best < 0 || p.chips > S.players[best].chips) best = i;
+    });
+    if (best < 0) return false;
+    if (best !== S.banker.idx) {
+      S.banker = { house: false, idx: best };
+      S.players[best].banked++;
+      pushLog('👑', '全場都唔夠底注，' + S.players[best].name + ' 頂住做莊');
+    }
+    return true;
+  }
+
   function rotateBanker(reason) {
     var n = S.players.length;
     var start = S.banker.idx < 0 ? 0 : S.banker.idx;
-    for (var k = 1; k <= n; k++) {
-      var i = (start + k) % n;
-      if (S.players[i].chips > 0 && !S.players[i].out) {
+    var need = (S.config && S.config.ante) || 1;
+    /* 先揀本錢夠底注嘅下家；冇就退而求其次揀仲有錢嘅 */
+    for (var pass = 0; pass < 2; pass++) {
+      for (var k = 1; k <= n; k++) {
+        var i = (start + k) % n;
+        var q = S.players[i];
+        if (q.out || i === start) continue;
+        if (pass === 0 ? q.chips < need : q.chips <= 0) continue;
         S.banker = { house: false, idx: i };
-        S.players[i].banked++;
-        pushLog('👑', S.players[i].name + ' 接手做莊' + (reason ? '（' + reason + '）' : ''));
+        q.banked++;
+        pushLog('👑', q.name + ' 接手做莊' + (reason ? '（' + reason + '）' : ''));
         return true;
       }
     }
@@ -2909,6 +2982,13 @@ body{zoom:var(--zoom,1)}
     }).join('');
 
     if ($('btn-bot')) show('btn-bot', isOnline() && S.phase === 'betting' && pendingList().length > 0 && !!(S.config && S.config.botAssist));
+
+    /* 借貸入口：落注／等開牌／開完牌都可以用（房主自己部機） */
+    if (S.config && S.config.loan && isOnline()) {
+      var lp = mePi();
+      if (lp >= 0 && S.phase !== 'lobby' && S.phase !== 'end') renderLoan(lp);
+      else show('loan-bar', false);
+    }
 
     pump();
     syncBankerLook();
@@ -3588,6 +3668,7 @@ body{zoom:var(--zoom,1)}
     }
 
     $('p-round').textContent = st.round;
+    if (NET.lastRound !== st.round) { NET.lastRound = st.round; phoneWarn = {}; }
     $('p-banker').textContent = st.bankerName;
     $('p-bank').textContent = st.bank < 0 ? '∞' : st.bank;
     phoneCard('p-card-l', st.left);
@@ -3712,28 +3793,9 @@ body{zoom:var(--zoom,1)}
       } else {
         show('p-acts', true); show('p-acts-hl', false);
         show('p-pass-hl', false);
-        /* 冇牌可射就封鍵，免得白輸 */
-        if ($('p-out')) { $('p-out').disabled = !st.outs; $('p-out').classList.toggle('is-off', !st.outs); }
-        if ($('p-in')) { $('p-in').disabled = !st.ins; }
-      }
-      var btnLoan = $('p-loan');
-      if (!st.allowLoan) { show('p-loanbar', false); }
-      else {
-        show('p-loanbar', true);
-        if (me && me.loan) {
-          btnLoan.textContent = '💰 還債';
-          $('p-loanstate').textContent = '欠 ' + me.loan.from + ' ' + me.loan.owe + ' 分';
-        } else {
-          btnLoan.textContent = '💰 借貸';
-          var caps = (me && me.lenders) ? me.lenders.map(function (x) { return x.cap; }) : [0];
-          $('p-loanstate').textContent = Math.max.apply(null, caps) > 0
-            ? '可借上限 ' + Math.max.apply(null, caps) + ' 分' : '暫時冇人借得出';
-        }
-        /* 已提出借款：借貸鍵位置顯示倒數，唔會靜靜等 */
-        if (reqFromMe) {
-          btnLoan.textContent = '⏳ 等 ' + st.loanReq.lName + ' 定息口';
-          $('p-loanstate').textContent = '對方 60 秒內唔回應會自動取消';
-        }
+        /* 兩邊都照樣可以落注；機會 0 只做提示（唔再封鍵） */
+        if ($('p-out')) { $('p-out').disabled = false; $('p-out').classList.toggle('is-off', !st.outs); }
+        if ($('p-in')) { $('p-in').disabled = false; $('p-in').classList.toggle('is-off', !st.ins); }
       }
     } else {
       var msg;
@@ -3755,6 +3817,26 @@ body{zoom:var(--zoom,1)}
         msg = '等房主開始…';
       }
       $('p-wait').innerHTML = msg;
+    }
+
+    /* 借貸入口：落注／等開牌／開完牌都常駐（唔會落完注就消失） */
+    if (!st.allowLoan || st.phase === 'lobby' || st.phase === 'end') show('p-loanbar', false);
+    else {
+      show('p-loanbar', true);
+      var btnLoan = $('p-loan');
+      if (st.loanReq && reqFromMe) {
+        btnLoan.textContent = '⏳ 等 ' + st.loanReq.lName + ' 定息口';
+        $('p-loanstate').textContent = '對方 60 秒內唔回應會自動取消';
+      } else if (me && me.loan) {
+        btnLoan.textContent = '💰 還債';
+        $('p-loanstate').textContent = '欠 ' + me.loan.from + ' ' + me.loan.owe + ' 分';
+      } else {
+        btnLoan.textContent = '💰 借貸';
+        var caps = (me && me.lenders) ? me.lenders.map(function (x) { return x.cap; }) : [0];
+        var bestCap = caps.length ? Math.max.apply(null, caps) : 0;
+        $('p-loanstate').textContent = bestCap > 0
+          ? '可借上限 ' + bestCap + ' 分' : '暫時冇人借得出';
+      }
     }
 
     /* 借貸請求：我是債主 */
@@ -3863,9 +3945,18 @@ body{zoom:var(--zoom,1)}
     return me;
   }
 
+  var phoneWarn = {};
   function phoneBet(side) {
     var st = NET.state, me = phoneMe();
     if (!st || st.phase !== 'betting' || !me || !me.canBet || me.hasBet) return;
+    /* 機會 0 只提醒一次，唔會封住唔俾落 */
+    var zero = (side === 'out') ? !st.outs : !st.ins;
+    if (zero && !phoneWarn[side]) {
+      phoneWarn[side] = true;
+      toast(side === 'out' ? '⚠️ 剩餘牌冇一張射得出；真係要落就再撳一次'
+        : '⚠️ 剩餘牌冇一張射得入；真係要落就再撳一次');
+      return;
+    }
     var amt = parseInt($('p-bet-input').value, 10) || me.min || 1;
     amt = Math.max(1, Math.min(me.max, amt));
     phoneSend({ t: 'bet', amount: amt, side: side });
