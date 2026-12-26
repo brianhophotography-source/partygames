@@ -645,6 +645,23 @@ body{zoom:var(--zoom,1)}
   color:var(--gold);background:rgba(240,207,122,.1);border:1px solid rgba(240,207,122,.3);
 }
 .set-zoom span{min-width:44px;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.set-head{
+  margin:14px 0 2px;padding-top:10px;border-top:1px solid rgba(240,207,122,.18);
+  font-size:11px;letter-spacing:.22em;color:var(--gold);font-weight:800;
+}
+.set-head:first-child{margin-top:2px;padding-top:0;border-top:0}
+.set-room{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.set-room b{color:var(--gold);font-size:17px;letter-spacing:.16em;font-variant-numeric:tabular-nums}
+.set-qr{display:flex;align-items:center;gap:12px;padding:10px 0 4px}
+.set-qr .qr{padding:6px;background:#fff;border-radius:10px;line-height:0;flex:0 0 auto}
+.set-qr .qr canvas,.set-qr .qr img{width:96px;height:96px;display:block}
+.set-qr__hint{flex:1;min-width:0;font-size:11.5px;color:var(--muted);line-height:1.55}
+.set-btns{display:flex;gap:6px}
+.set-btns button{
+  min-width:42px;height:34px;padding:0 10px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:800;
+  color:var(--gold);background:rgba(240,207,122,.1);border:1px solid rgba(240,207,122,.3);
+}
+.set-btns button:active{transform:translateY(1px)}
 
 /* 大屏：兩欄 */@media (min-width:1000px){
   .shell{max-width:1060px}
@@ -702,7 +719,9 @@ body{zoom:var(--zoom,1)}
         </div>
         <div class="pin" id="pin-line">房間密碼 <b id="pin-code">----</b>（QR 已內含）</div>
         <div class="seats" id="net-seats"></div>
-        <button class="btn btn--ghost btn--sm" id="btn-copy">📋 複製加入連結</button>
+        <div class="net__or" style="margin:10px 0 8px">唔夠人？拉部電腦落場陪你試</div>
+        <button class="btn btn--ghost btn--sm" id="btn-add-bot">🤖 加電腦玩家</button>
+        <button class="btn btn--ghost btn--sm" id="btn-copy" style="margin-top:8px">📋 複製加入連結</button>
       </div>
     </div>
 
@@ -785,8 +804,8 @@ body{zoom:var(--zoom,1)}
           <span class="switch"><input type="checkbox" id="opt-neg"><i></i></span>
         </div>
         <div class="row">
-          <label>顯示機率提示<small>即時算出射中／猜中的機會</small></label>
-          <span class="switch"><input type="checkbox" id="opt-odds" checked><i></i></span>
+          <label>顯示機率提示<small>即時算出射中／猜中的機會（預設關）</small></label>
+          <span class="switch"><input type="checkbox" id="opt-odds"><i></i></span>
         </div>
         <div class="row">
           <label>開放借貸<small>閒家可向其他玩家借錢，到期還不到即出局</small></label>
@@ -1031,6 +1050,7 @@ body{zoom:var(--zoom,1)}
       <p class="set-note">遊戲進行中都可以改，即刻生效；改完唔會影響已落嘅注。</p>
 
       <div id="set-host-only">
+        <div class="set-head">落 注</div>
         <div class="set-row">
           <span>落注倒數</span>
           <select id="set-timer">
@@ -1043,6 +1063,32 @@ body{zoom:var(--zoom,1)}
           </select>
         </div>
         <div class="set-row">
+          <span>顯示機率提示</span>
+          <span class="switch"><input type="checkbox" id="set-odds"><i></i></span>
+        </div>
+        <div class="set-row">
+          <span>強制下注</span>
+          <span class="switch"><input type="checkbox" id="set-force"><i></i></span>
+        </div>
+        <div class="set-row">
+          <span>放棄罰款</span>
+          <span class="switch"><input type="checkbox" id="set-passfee"><i></i></span>
+        </div>
+        <div class="set-row">
+          <span>連號倒扣</span>
+          <span class="switch"><input type="checkbox" id="set-consec"><i></i></span>
+        </div>
+        <div class="set-row">
+          <span>撞柱賠三倍</span>
+          <span class="switch"><input type="checkbox" id="set-triple"><i></i></span>
+        </div>
+        <div class="set-row">
+          <span>允許負分</span>
+          <span class="switch"><input type="checkbox" id="set-neg"><i></i></span>
+        </div>
+
+        <div class="set-head">借 貸</div>
+        <div class="set-row">
           <span>開放借貸</span>
           <span class="switch"><input type="checkbox" id="set-loan" checked><i></i></span>
         </div>
@@ -1051,16 +1097,53 @@ body{zoom:var(--zoom,1)}
           <span class="switch"><input type="checkbox" id="set-banker-loan" checked><i></i></span>
         </div>
         <div class="set-row">
+          <span>每筆上限</span>
+          <select id="set-loan-cap">
+            <option value="1">1 份本金</option>
+            <option value="2" selected>2 份本金</option>
+            <option value="3">3 份本金</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <span>息口</span>
+          <select id="set-loan-rate">
+            <option value="10">10%</option>
+            <option value="20" selected>20%</option>
+            <option value="30">30%</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <span>還款期限</span>
+          <select id="set-loan-term">
+            <option value="2">2 局</option>
+            <option value="3" selected>3 局</option>
+            <option value="5">5 局</option>
+          </select>
+        </div>
+        <div class="set-row">
           <span>提早還清減息</span>
           <span class="switch"><input type="checkbox" id="set-early" checked><i></i></span>
         </div>
+
+        <div class="set-head">其 他</div>
         <div class="set-row">
           <span>離線自動代打</span>
           <span class="switch"><input type="checkbox" id="set-bot" checked><i></i></span>
         </div>
-        <div class="set-row">
-          <span>撞柱賠三倍</span>
-          <span class="switch"><input type="checkbox" id="set-triple"><i></i></span>
+        <div class="set-row" id="set-botline">
+          <span>電腦玩家 <small id="set-botcount">0 部</small></span>
+          <span class="set-btns">
+            <button type="button" id="set-bot-add">＋ 加</button>
+            <button type="button" id="set-bot-del">－ 減</button>
+          </span>
+        </div>
+        <div class="set-row" id="set-roomrow">
+          <span>房間</span>
+          <span class="set-room">房號 <b id="set-room-code">----</b>　PIN <b id="set-room-pin">----</b></span>
+        </div>
+        <div class="set-qr hidden" id="set-qrwrap">
+          <div class="qr" id="set-qr"></div>
+          <div class="set-qr__hint">叫親友用手機相機掃這個 QR，就會直接入房（自動帶房號與 PIN）。房號同 PIN 都可以照讀出來。</div>
         </div>
       </div>
       <p class="set-note hidden" id="set-remote-note">遊戲設定由房主控制，你只可以調校自己手機嘅顯示。</p>
@@ -1452,7 +1535,8 @@ body{zoom:var(--zoom,1)}
   /* ===================== 大廳 ===================== */
   function renderLobbyPlayers() {
     $('player-list').innerHTML = S.players.map(function (p, i) {
-      return '<span class="pl">' + esc(p.name) +
+      return '<span class="pl"' + (p.bot ? ' style="border-color:rgba(140,220,160,.55)"' : '') + '>' +
+        (p.bot ? '🤖 ' : '') + esc(p.name) +
         '<button class="pl__x" data-del="' + i + '" type="button" title="移除">✕</button></span>';
     }).join('');
     $('player-count').textContent = S.players.length + ' 人';
@@ -1481,15 +1565,63 @@ body{zoom:var(--zoom,1)}
   }
 
   function removePlayer(i) {
+    var p = S.players[i];
+    if (!p) return;
+    if (p.bot) {                       /* 電腦玩家：直接移除，唔關 Firebase 事 */
+      if (S.players.length <= 2) { toast('至少需要 2 位玩家'); return; }
+      S.players.splice(i, 1);
+      renderLobbyPlayers();
+      renderBotCount();
+      if (S.phase !== 'lobby' && S.phase !== 'end') pump(true);
+      return;
+    }
     if (S.players.length <= 1) { toast('至少需要 1 位玩家'); return; }
-    if (NET.on && NET.role === 'host' && S.players[i].pid && S.players[i].pid !== NET.hostPid) {
-      NET.room.child('seats/' + S.players[i].pid).remove();
-      toast('已請 ' + S.players[i].name + ' 離房');
+    if (NET.on && NET.role === 'host' && p.pid && p.pid !== NET.hostPid) {
+      NET.room.child('seats/' + p.pid).remove();
+      toast('已請 ' + p.name + ' 離房');
       return;
     }
     if (S.players.length <= 2) { toast('至少需要 2 位玩家'); return; }
     S.players.splice(i, 1);
     renderLobbyPlayers();
+  }
+
+  /* ---------- 電腦玩家（線上房主專用，方便唔夠人或自己試玩） ---------- */
+  function botCount() {
+    return S.players.filter(function (p) { return p.bot; }).length;
+  }
+  function renderBotCount() {
+    var el = $('set-botcount');
+    if (el) el.textContent = botCount() + ' 部 / 上限 ' + (8 - (S.players.length - botCount()));
+  }
+  function addBot() {
+    if (S.players.length >= 8) { toast('最多 8 位玩家'); return; }
+    var n = 1;
+    while (S.players.some(function (p) { return p.name === '電腦 ' + n; })) n++;
+    var cfg = S.config || readConfig();
+    S.players.push({
+      name: '電腦 ' + n, pid: 'bot' + Date.now().toString(36) + n, bot: true,
+      chips: +cfg.initial || 1000, shots: 0, hits: 0, banked: 0, loan: null, out: false
+    });
+    renderLobbyPlayers();
+    renderBotCount();
+    toast('已加入電腦 ' + n + '（佢會自己落注）');
+    SFX.play('click');
+    if (S.phase !== 'lobby' && S.phase !== 'end') pump(true);
+  }
+
+  function removeBot() {
+    var last = -1;
+    S.players.forEach(function (p, i) { if (p.bot) last = i; });
+    if (last < 0) { toast('冇電腦玩家'); return; }
+    if (S.players.length <= 2) { toast('至少需要 2 位玩家'); return; }
+    var nm = S.players[last].name;
+    S.players.splice(last, 1);
+    renderLobbyPlayers();
+    renderBotCount();
+    toast('已移除 ' + nm);
+    SFX.play('click');
+    if (S.phase !== 'lobby' && S.phase !== 'end') pump(true);
   }
 
   function syncBankerRows() {
@@ -1676,6 +1808,11 @@ body{zoom:var(--zoom,1)}
       if (p.out) return;
       if (p.chips > 0) { p.rescue = false; p.rescueRounds = 0; return; }
       if (p.loan) { p.rescue = false; return; }   /* 有未還欠款，交 settleLoans 處理 */
+      if (p.bot) {                                /* 電腦玩家冇人情講，輸清即走 */
+        p.out = true; p.rescue = false;
+        pushLog('🤖', p.name + ' 輸清，離場');
+        return;
+      }
       if (isOnline() && S.config.loan) {
         /* 第一次輸清：即刻給救援；如果成局都借唔到，下一局再等一局（合共 2 局）先出局 */
         if (!p.rescueUsed) {
@@ -1969,6 +2106,7 @@ body{zoom:var(--zoom,1)}
     for (var i = 0; i < S.players.length; i++) {
       var q = S.players[i];
       if (i === pi || q.out) continue;
+      if (q.bot) continue;                       /* 電腦唔會借錢，亦唔會做債主 */
       if (isBankerIdx(i)) {
         if (!S.config || !S.config.loanBanker) continue;
         if (bankerLendable() <= 0) continue;
@@ -2899,13 +3037,14 @@ body{zoom:var(--zoom,1)}
 
   function newPin() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
-  function makeQR(url) {
-    var box = $('qr');
+  function makeQR(url, boxId) {
+    var box = $(boxId || 'qr');
+    if (!box) return;
     box.innerHTML = '';
     if (!url) { box.innerHTML = '<span style="font-size:10px;color:#333">QR 需網址</span>'; return; }
     if (typeof qrcode === 'undefined') {
       box.innerHTML = '<span style="font-size:10px;color:#333">…</span>';
-      loadScript(CDN.qr, function () { makeQR(url); });
+      loadScript(CDN.qr, function () { makeQR(url, boxId); });
       return;
     }
     try {
@@ -3000,6 +3139,7 @@ body{zoom:var(--zoom,1)}
       used[n] = 1; x.name = n;
     });
 
+    var bots = S.players.filter(function (p) { return p.bot; });   /* 電腦玩家唔係座位，重建名單時要保住 */
     var old = {};
     S.players.forEach(function (p) { if (p.pid) old[p.pid] = p; });
     S.players = arr.map(function (x) {
@@ -3009,6 +3149,9 @@ body{zoom:var(--zoom,1)}
         chips: p ? p.chips : 0, shots: p ? p.shots : 0, hits: p ? p.hits : 0,
         banked: p ? p.banked : 0, loan: p ? p.loan : null, out: p ? p.out : false
       };
+    });
+    bots.forEach(function (b) {
+      if (!S.players.some(function (p) { return p.pid === b.pid; })) S.players.push(b);
     });
     if (!S.players.length && NET.name) {
       S.players = [{ pid: NET.hostPid, name: NET.name, chips: 0, shots: 0, hits: 0, banked: 0, loan: null, out: false }];
@@ -3049,6 +3192,7 @@ body{zoom:var(--zoom,1)}
       var x = S.bets[i];
       return {
         pid: p.pid || ('i' + i), name: p.name, chips: p.chips, out: !!p.out,
+        bot: !!p.bot,
         rescue: !!p.rescue,
         loan: p.loan ? {
           owe: p.loan.owe, due: p.loan.due,
@@ -3177,6 +3321,9 @@ body{zoom:var(--zoom,1)}
       }
     }
 
+    /* 電腦玩家：唔關 botAssist 事，加入咗就自己落注（開局 1.2 秒後，逐部隔 0.7 秒） */
+    botStep();
+
     /* 只幫「真係離線」嘅人代打：在線玩家有畫面倒數，唔可以偷偷幫佢落注 */
     if (S.phase !== 'betting' || !S.config.botAssist) return;
     var el = Date.now() - (S.betStartTs || Date.now());
@@ -3187,6 +3334,22 @@ body{zoom:var(--zoom,1)}
       if (!isAway) return;          /* 在線：由佢自己揀射入／射出 */
       if (el < 8000) return;        /* 離線 8 秒後才代打，避免一斷線就搶佢注 */
       botBet(pi, '離線');
+    });
+  }
+
+  /* 電腦玩家自己落注：單機／線上房主都用得（每部隔 0.7 秒，睇落似真人慢慢落注） */
+  function botStep() {
+    if (!S.config || S.phase !== 'betting') return;
+    if (NET.on && NET.role !== 'host') return;
+    if (!botCount()) return;
+    var nowEl = Date.now() - (S.betStartTs || Date.now());
+    var bi = 0;
+    pendingList().forEach(function (pi) {
+      var p = S.players[pi];
+      if (!p || !p.bot) return;
+      if (nowEl < 1200 + bi * 700) return;
+      bi++;
+      botBet(pi, '電腦');
     });
   }
 
@@ -3201,7 +3364,7 @@ body{zoom:var(--zoom,1)}
     else side = Math.random() < 0.62 ? 'in' : 'out';
     var amt = Math.max(1, Math.min(b.max, b.min));
     placeBet(pi, amt, side);
-    pushLog('🤖', '電腦代 ' + p.name + ' 落 ' + sideLabel(side) + ' ' + amt + ' 分（' + why + '）');
+    pushLog('🤖', (p.bot ? p.name : '電腦代 ' + p.name) + ' 落 ' + sideLabel(side) + ' ' + amt + ' 分' + (p.bot ? '' : '（' + why + '）'));
     pump(true);
   }
 
@@ -3718,14 +3881,35 @@ body{zoom:var(--zoom,1)}
     show('set-host-only', host);
     show('set-remote-note', !host);
     var c = S.config;
-    if (c && host) {
+    if (c) {
       if ($('set-timer')) $('set-timer').value = String(c.betSeconds || 0);
+      $('set-odds').checked = !!c.showOdds;
+      $('set-force').checked = !!c.forceBet;
+      $('set-passfee').checked = !!c.passFee;
+      $('set-consec').checked = !!c.consecFee;
+      $('set-triple').checked = !!c.triplePost;
+      $('set-neg').checked = !!c.allowNeg;
       $('set-loan').checked = !!c.loan;
       $('set-banker-loan').checked = !!c.loanBanker;
+      $('set-loan-cap').value = String(c.loanCap || 2);
+      $('set-loan-rate').value = String(c.loanRate || 20);
+      $('set-loan-term').value = String(c.loanTerm || 3);
       $('set-early').checked = !!c.earlyDiscount;
       $('set-bot').checked = !!c.botAssist;
-      $('set-triple').checked = !!c.triplePost;
     }
+    renderBotCount();
+
+    /* 房間資訊 + QR：只有房主開咗房才顯示 */
+    var hasRoom = !!(NET.on && NET.role === 'host' && NET.code);
+    show('set-roomrow', hasRoom);
+    show('set-qrwrap', hasRoom);
+    if (hasRoom) {
+      $('set-room-code').textContent = NET.code;
+      $('set-room-pin').textContent = NET.pin || '----';
+      var url = joinURL(NET.code, NET.pin);
+      if (url) makeQR(url, 'set-qr');
+    }
+
     $('set-sound').checked = SFX.on;
     ZOOM.apply(ZOOM.lv, false);
     show('set-layer', true);
@@ -3740,26 +3924,44 @@ body{zoom:var(--zoom,1)}
 
     if (!S.config) {
       $('opt-timer').value = $('set-timer').value;
+      $('opt-odds').checked = $('set-odds').checked;
+      $('opt-force').checked = $('set-force').checked;
+      $('opt-pass-fee').checked = $('set-passfee').checked;
+      $('opt-consec').checked = $('set-consec').checked;
+      $('opt-triple').checked = $('set-triple').checked;
+      $('opt-neg').checked = $('set-neg').checked;
       $('opt-loan').checked = $('set-loan').checked;
       $('opt-banker-loan').checked = $('set-banker-loan').checked;
+      $('opt-loan-cap').value = $('set-loan-cap').value;
+      $('opt-loan-rate').value = $('set-loan-rate').value;
+      $('opt-loan-term').value = $('set-loan-term').value;
       $('opt-early').checked = $('set-early').checked;
       $('opt-bot').checked = $('set-bot').checked;
-      $('opt-triple').checked = $('set-triple').checked;
       syncLoanRows();
       toast('設定會套用到下一局');
       return;
     }
 
     var secChanged = (S.config.betSeconds || 0) !== (+$('set-timer').value || 0);
+    var oddsChanged = !!S.config.showOdds !== $('set-odds').checked;
     S.config.betSeconds = +$('set-timer').value || 0;
+    S.config.showOdds = $('set-odds').checked;
+    S.config.forceBet = $('set-force').checked;
+    S.config.passFee = $('set-passfee').checked;
+    S.config.consecFee = $('set-consec').checked;
+    S.config.triplePost = $('set-triple').checked;
+    S.config.allowNeg = $('set-neg').checked;
     S.config.loan = $('set-loan').checked;
     S.config.loanBanker = $('set-banker-loan').checked;
+    S.config.loanCap = +$('set-loan-cap').value || 2;
+    S.config.loanRate = +$('set-loan-rate').value || 20;
+    S.config.loanTerm = +$('set-loan-term').value || 3;
     S.config.earlyDiscount = $('set-early').checked;
     S.config.botAssist = $('set-bot').checked;
-    S.config.triplePost = $('set-triple').checked;
 
     if (secChanged && (S.phase === 'betting' || S.phase === 'ready')) startClock();
     else if (!S.config.betSeconds) stopClock();
+    if (oddsChanged) renderOdds();
 
     updateUI();
     if (isOnline()) renderHostBet(); else if (S.phase === 'betting') renderLoan(mePi());
@@ -3804,9 +4006,13 @@ body{zoom:var(--zoom,1)}
   $('set-sound').addEventListener('change', function () {
     if (SFX.on !== this.checked) toggleSound();
   });
-  ['set-timer', 'set-loan', 'set-banker-loan', 'set-early', 'set-bot', 'set-triple'].forEach(function (id) {
+  ['set-timer', 'set-odds', 'set-force', 'set-passfee', 'set-consec', 'set-triple', 'set-neg',
+   'set-loan', 'set-banker-loan', 'set-loan-cap', 'set-loan-rate', 'set-loan-term', 'set-early', 'set-bot'].forEach(function (id) {
     $(id).addEventListener('change', applySet);
   });
+  $('set-bot-add').addEventListener('click', addBot);
+  $('set-bot-del').addEventListener('click', removeBot);
+  if ($('btn-add-bot')) $('btn-add-bot').addEventListener('click', addBot);
   $('btn-rescue').addEventListener('click', openLoan);
   $('p-rescue-btn').addEventListener('click', function () { show('p-rescue', false); openPhoneLoan(); });
   document.querySelectorAll('[data-badd]').forEach(function (b) {
@@ -4121,6 +4327,7 @@ body{zoom:var(--zoom,1)}
   }
   syncSoundBtn();
   ZOOM.apply(+localStorage.getItem('slm_zoom') || 0, false);
+  setInterval(botStep, 1000);   /* 電腦玩家心跳：單機／線上房主都靠佢自己落注 */
 
   boot();
 })();
