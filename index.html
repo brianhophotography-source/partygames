@@ -637,6 +637,37 @@ body{zoom:var(--zoom,1)}
 .askbox__s{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:10px}
 .askbox__s b{color:#ffd8b8}
 
+/* ===== 開牌後彈出本局贏輸 ===== */
+.winpop{
+  position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+  background:rgba(18,4,8,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  animation:wpFade .16s ease-out;
+}
+.winpop.hidden{display:none}
+.winpop__box{
+  min-width:240px;max-width:min(88vw,420px);max-height:78vh;overflow:auto;
+  padding:18px 18px 13px;border-radius:18px;text-align:center;
+  background:linear-gradient(180deg,#3d1019,#240810);
+  border:1px solid rgba(240,207,122,.5);
+  box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 30px rgba(240,207,122,.18);
+  animation:wpIn .22s cubic-bezier(.2,1.4,.4,1);
+}
+.winpop__t{font-size:12px;letter-spacing:.14em;color:var(--gold);opacity:.85}
+.winpop__main{font-size:44px;font-weight:900;line-height:1.12;margin:4px 0 2px;color:#fff;font-variant-numeric:tabular-nums}
+.winpop__main.up{color:#ffd76a;text-shadow:0 0 22px rgba(255,200,80,.45)}
+.winpop__main.down{color:#ff9b8a}
+.winpop__main.flat{color:#e6ddd2}
+.winpop__sub{font-size:12.5px;color:var(--muted);margin-bottom:9px}
+.wrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed rgba(240,207,122,.16);font-size:13px}
+.wrow span{flex:1;text-align:left;color:#f3e6d8}
+.wrow em{font-style:normal;font-size:11px;color:var(--muted);width:76px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow b{width:74px;text-align:right;font-variant-numeric:tabular-nums}
+.wrow b.up{color:#8fe0a0}
+.wrow b.down{color:#ff9b8a}
+.winpop__hint{margin-top:9px;font-size:11px;color:var(--muted);opacity:.75}
+@keyframes wpIn{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes wpFade{from{opacity:0}to{opacity:1}}
+
 /* 遊戲中設定 */
 #set-layer .overlay__box{max-height:86vh;overflow:auto;text-align:left}
 #set-layer h3{margin-bottom:2px}
@@ -1010,6 +1041,15 @@ body{zoom:var(--zoom,1)}
     <div class="panel">
       <div class="panel__head">記錄</div>
       <div id="p-log"></div>
+    </div>
+
+    <div class="winpop hidden" id="p-winpop">
+      <div class="winpop__box">
+        <div class="winpop__t" id="p-winpop-t">第 1 局 · 開牌</div>
+        <div class="winpop__main" id="p-winpop-main">+0</div>
+        <div class="winpop__sub" id="p-winpop-sub"></div>
+        <div class="winpop__hint">撳一下即收</div>
+      </div>
     </div>
   </section>
 
@@ -1391,6 +1431,15 @@ body{zoom:var(--zoom,1)}
 
 </main>
 
+<div class="winpop hidden" id="win-pop">
+  <div class="winpop__box">
+    <div class="winpop__t" id="winpop-t">第 1 局 · 開牌</div>
+    <div class="winpop__main" id="winpop-main">+0</div>
+    <div class="winpop__sub" id="winpop-sub"></div>
+    <div id="winpop-rows"></div>
+    <div class="winpop__hint">撳一下即收</div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="stamp" id="round-stamp">第 1 局</div>
 
@@ -1792,6 +1841,7 @@ body{zoom:var(--zoom,1)}
     S.mid = null;
     warnedSide = {};
     clearAuto();
+    hideWinPop();
 
     ['result', 'settle-box', 'stage-bet', 'stage-ready', 'btn-next', 'odds', 'btn-undo', 'rescue-bar', 'banker-ask'].forEach(function (id) {
       show(id, false);
@@ -2741,7 +2791,7 @@ body{zoom:var(--zoom,1)}
           addBank(fee);
           bankerDelta += fee;
         }
-        rows.push({ name: p.name, bet: 0, tag: b.note || '放棄', kind: 'pass', delta: -fee });
+        rows.push({ pi: pi, name: p.name, bet: 0, tag: b.note || '放棄', kind: 'pass', delta: -fee });
         return;
       }
 
@@ -2765,7 +2815,7 @@ body{zoom:var(--zoom,1)}
         bankerDelta -= pay;
         var winTag = isOut ? '射出中' : (b.side === 'in' ? '射入中' : '猜中');
         rows.push({
-          name: p.name, bet: amount, kind: 'win', delta: pay,
+          pi: pi, name: p.name, bet: amount, kind: 'win', delta: pay,
           tag: winTag
         });
         pushLog('🎉', p.name + ' ' + winTag + ' +' + pay);
@@ -2773,14 +2823,14 @@ body{zoom:var(--zoom,1)}
         var paid = take(p, amount * mult);
         addBank(paid);
         bankerDelta += paid;
-        rows.push({ name: p.name, bet: amount, kind: 'post', delta: -paid, tag: '撞柱' });
+        rows.push({ pi: pi, name: p.name, bet: amount, kind: 'post', delta: -paid, tag: '撞柱' });
         pushLog('💥', p.name + ' 撞柱 −' + paid);
       } else {
         var lost = take(p, amount);
         addBank(lost);
         bankerDelta += lost;
         var loseTag = post ? '撞柱' : (isOut ? '射出輸' : (b.side === 'in' ? '射入輸' : '猜錯'));
-        rows.push({ name: p.name, bet: amount, kind: 'lose', delta: -lost, tag: loseTag });
+        rows.push({ pi: pi, name: p.name, bet: amount, kind: 'lose', delta: -lost, tag: loseTag });
         pushLog('😭', p.name + ' ' + loseTag + ' −' + lost);
       }
     });
@@ -2852,6 +2902,52 @@ body{zoom:var(--zoom,1)}
     }
 
     $('settle-note').textContent = rows.length + ' 位閒家';
+
+    showWinPop(rows, bankerDelta);
+  }
+
+  /* ===================== 開牌彈窗：本局贏輸 ===================== */
+  var winPopTimer = null;
+  function hideWinPop() {
+    if (winPopTimer) { clearTimeout(winPopTimer); winPopTimer = null; }
+    show('win-pop', false);
+    show('p-winpop', false);
+  }
+
+  function showWinPop(rows, bankerDelta) {
+    if (!$('win-pop')) return;
+    var d = bankerDelta || 0;
+    var cls = d > 0 ? 'up' : (d < 0 ? 'down' : 'flat');
+    $('winpop-t').textContent = '第 ' + S.round + ' 局 · 開牌';
+    $('winpop-main').className = 'winpop__main ' + cls;
+    $('winpop-main').textContent = (d > 0 ? '+' : '') + d;
+    $('winpop-sub').textContent = '莊家 ' + bankerName() + (d > 0 ? ' 收' : (d < 0 ? ' 賠' : ' 打和')) +
+      '　·　射門牌 ' + (S.mid ? rankOf(S.mid.v) : '?');
+    $('winpop-rows').innerHTML = (rows || []).filter(function (x) { return x.pi !== undefined; })
+      .map(function (x) {
+        var c = x.delta > 0 ? 'up' : (x.delta < 0 ? 'down' : 'flat');
+        return '<div class="wrow"><span>' + esc(x.name) + '</span><em>' + esc(x.tag) + '</em>' +
+          '<b class="' + c + '">' + (x.delta > 0 ? '+' : '') + x.delta + '</b></div>';
+      }).join('');
+    show('win-pop', true);
+    if (winPopTimer) clearTimeout(winPopTimer);
+    winPopTimer = setTimeout(function () { show('win-pop', false); winPopTimer = null; }, 4200);
+  }
+
+  /* 手機：只講「你今局贏輸幾多」 */
+  var PWP = { t: null };
+  function showPhoneWin(st, myDelta, sub) {
+    if (!$('p-winpop')) return;
+    var d = Math.round(myDelta) || 0;
+    var cls = d > 0 ? 'up' : (d < 0 ? 'down' : 'flat');
+    $('p-winpop-t').textContent = '第 ' + (st.round || S.round) + ' 局 · 開牌';
+    $('p-winpop-main').className = 'winpop__main ' + cls;
+    $('p-winpop-main').textContent = (d > 0 ? '+' : '') + d;
+    $('p-winpop-sub').textContent = sub || '';
+    show('p-winpop', true);
+    if (navigator.vibrate) { try { navigator.vibrate(d >= 0 ? [70, 60, 90] : [120]); } catch (e) { } }
+    if (PWP.t) clearTimeout(PWP.t);
+    PWP.t = setTimeout(function () { show('p-winpop', false); PWP.t = null; }, 3600);
   }
 
   /* ===================== 連號無門 ===================== */
@@ -3980,6 +4076,21 @@ body{zoom:var(--zoom,1)}
       show('p-result', false);
     }
 
+    /* 開牌彈窗：一局只彈一次，只講「你贏輸幾多」 */
+    if (st.phase === 'revealed' && NET.winPopRound !== st.round) {
+      NET.winPopRound = st.round;
+      var myIdx0 = -1;
+      (st.players || []).forEach(function (p, i) { if (p.pid === NET.pid) myIdx0 = i; });
+      if (myIdx0 >= 0) {
+        var d0 = 0;
+        (st.results || []).forEach(function (x) { if (x.pi === myIdx0) d0 += (x.delta || 0); });
+        var mB = !!(me && me.isBanker);
+        if (mB) d0 = st.lastDelta || 0;
+        showPhoneWin(st, d0, mB ? ('莊家 ' + st.bankerName + ' 本局') :
+          ('射門牌 ' + (st.mid ? rankOf(st.mid.v) : '?') + ' · 門柱 ' + rankOf(st.left.v) + '–' + rankOf(st.right.v)));
+      }
+    }
+
     /* 最終排名 */
     if (st.phase === 'end') {
       var sorted = st.players.slice().sort(function (a, b) { return b.chips - a.chips; });
@@ -4321,6 +4432,8 @@ body{zoom:var(--zoom,1)}
   $('btn-pass-hl').addEventListener('click', passBet);
   $('btn-reveal').addEventListener('click', reveal);
   $('btn-next').addEventListener('click', nextRound);
+  $('win-pop').addEventListener('click', function () { hideWinPop(); });
+  $('p-winpop').addEventListener('click', function () { hideWinPop(); });
   $('ask-yes').addEventListener('click', function () { askAnswer('yes'); });
   $('ask-no').addEventListener('click', function () { askAnswer('no'); });
   $('p-ask-yes').addEventListener('click', function () { phoneSend({ t: 'bankerOk' }); toast('已接莊，等房主開局'); });
@@ -4669,4 +4782,5 @@ body{zoom:var(--zoom,1)}
 </script>
 </body>
 </html>
+
 
