@@ -626,6 +626,17 @@ body{zoom:var(--zoom,1)}
 .rescue__t{font-size:14px;font-weight:900;color:#ffd8b8;letter-spacing:.04em;margin-bottom:4px}
 .rescue__s{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:9px}
 
+/* 輪莊：問接唔接莊 */
+.askbox{
+  padding:14px 12px;border-radius:14px;margin:0 0 12px;text-align:center;
+  background:linear-gradient(180deg,rgba(240,207,122,.16),rgba(240,207,122,.05));
+  border:1px solid rgba(240,207,122,.5);
+  box-shadow:0 0 22px rgba(240,207,122,.16);
+}
+.askbox__t{font-size:16px;font-weight:900;color:var(--gold);letter-spacing:.04em;margin-bottom:6px}
+.askbox__s{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.askbox__s b{color:#ffd8b8}
+
 /* 遊戲中設定 */
 #set-layer .overlay__box{max-height:86vh;overflow:auto;text-align:left}
 #set-layer h3{margin-bottom:2px}
@@ -749,7 +760,7 @@ body{zoom:var(--zoom,1)}
         <div class="row">
           <label>莊家<small>每局開門柱、接受所有閒家下注</small></label>
           <select id="opt-banker" class="w132">
-            <option value="rotate" selected>輪流做莊</option>
+            <option value="rotate" selected>輪流做莊（可拒絕）</option>
             <option value="fixed">指定莊家</option>
             <option value="house">電腦做莊</option>
           </select>
@@ -868,7 +879,8 @@ body{zoom:var(--zoom,1)}
         <li>兩柱<b>點數相同</b>→ 改玩猜大／猜小，開出同點即撞柱。</li>
         <li>兩柱<b>點數相連</b>（如 8 與 9）→ 會自動重抽門柱，唔會白白作廢一局。</li>
         <li>點數順序 A(1) → K(13)，花色不影響大小。</li>
-        <li><b>輪流做莊</b>：每局完結換下一位做莊；<b>指定莊家</b>：全晚由同一人做莊；<b>電腦做莊</b>：虛擬莊家，輸光自動補本。</li>
+        <li><b>輪流做莊</b>：每局完結會問<b>下家接唔接莊</b>——唔想可以撳「唔做，傳下家」；一直傳落去，<b>繞一圈都冇人接，最後嗰位就要做</b>。<b>指定莊家</b>：全晚由同一人做莊；<b>電腦做莊</b>：虛擬莊家，輸光自動補本。</li>
+        <li><b>注碼上限＝你自己手上嘅本金</b>（唔再受莊家本錢限制），所以夠膽可以一注<b>谷爆莊</b>；莊家有幾多都要照賠，賠突嘅由檯面墊。</li>
         <li>莊家本錢賠光即<b>爆莊</b>，自動換下一位有錢的玩家接手。</li>
         <li>輪到你做莊，<b>你嗰部機成個畫面會轉綠色</b>並彈「你做莊」提示（其他人保持紅色）；大屏就永遠顯示「莊家：邊個」。</li>
       </ul>
@@ -926,6 +938,14 @@ body{zoom:var(--zoom,1)}
         <div class="rescue__t">🆘 你輸清了，仲有一次借錢翻身機會</div>
         <div class="rescue__s">借到錢下一局即刻再戰；到期還唔到就出局。</div>
         <button class="btn btn--gold btn--sm" id="p-rescue-btn">💰 即刻借錢翻身</button>
+      </div>
+      <div class="askbox hidden" id="p-bankerask">
+        <div class="askbox__t" id="p-ask-t">👑 輪到你做莊</div>
+        <div class="askbox__s" id="p-ask-s">接莊要接晒所有閒家注。</div>
+        <div class="acts acts--pair">
+          <button class="btn btn--gold" id="p-ask-yes">👑 我做莊</button>
+          <button class="btn btn--ghost" id="p-ask-no">➡️ 傳下家</button>
+        </div>
       </div>
       <div class="pwait hidden" id="p-wait"></div>
       <button class="btn btn--ghost hidden" id="p-undo" style="width:100%;margin-bottom:10px">↩️ 改注（未開牌可用）</button>
@@ -1191,6 +1211,15 @@ body{zoom:var(--zoom,1)}
     </div>
 
     <div class="ribbon hidden" id="banker-ribbon">👑 莊家 <b id="ribbon-name">—</b><em id="ribbon-note">本局做莊</em></div>
+
+    <div class="askbox hidden" id="banker-ask">
+      <div class="askbox__t" id="ask-t">👑 輪到你做莊</div>
+      <div class="askbox__s" id="ask-s">接莊要接晒所有閒家注。</div>
+      <div class="acts acts--pair" id="ask-acts">
+        <button class="btn btn--gold" id="ask-yes">👑 我做莊</button>
+        <button class="btn btn--ghost" id="ask-no">➡️ 唔做，傳下家</button>
+      </div>
+    </div>
 
     <div class="col-a">
     <div class="bank">
@@ -1504,7 +1533,8 @@ body{zoom:var(--zoom,1)}
     bets: {},         // playerIdx -> {amount, side, passed, note}
     results: [],
     left: null, right: null, mid: null,
-    phase: 'lobby',   // lobby | betting | ready | revealed | end
+    phase: 'lobby',   // lobby | banker | betting | ready | revealed | end
+    ask: null,        // 輪莊詢問：{seq:[玩家的 index], pos, tried}
     round: 1,
     log: [],
     news: { k: 0, text: '' }
@@ -1519,14 +1549,18 @@ body{zoom:var(--zoom,1)}
 
   /* ===================== 莊家金流 ===================== */
   function bankroll() {
-    return S.banker.house ? S.houseBank : S.players[S.banker.idx].chips;
+    if (S.banker.house) return S.houseBank;
+    var b = S.players[S.banker.idx];
+    return b ? b.chips : 0;
   }
   function addBank(v) {
     if (S.banker.house) S.houseBank += v;
-    else S.players[S.banker.idx].chips += v;
+    else if (S.players[S.banker.idx]) S.players[S.banker.idx].chips += v;
   }
   function bankerName() {
-    return S.banker.house ? '電腦莊家' : S.players[S.banker.idx].name;
+    if (S.banker.house) return '電腦莊家';
+    var b = S.players[S.banker.idx];
+    return b ? b.name : '未定';
   }
   /* 付款上限：關掉允許負分時，最多付到 0 */
   function take(p, amount) {
@@ -1722,21 +1756,25 @@ body{zoom:var(--zoom,1)}
     if (S.config.bankerMode === 'house') {
       S.banker = { house: true, idx: -1 };
       S.houseBank = S.config.houseBank;
-    } else {
-      var first = S.config.bankerMode === 'fixed' ? S.config.fixedIdx : 0;
+    } else if (S.config.bankerMode === 'fixed') {
+      var first = S.config.fixedIdx;
       if (!S.players[first]) first = 0;
       S.banker = { house: false, idx: first };
       S.players[first].banked++;
+    } else {
+      /* 輪莊：未定，first round 由第一位開始問 */
+      S.banker = { house: false, idx: -1 };
     }
 
     S.deck = newDeck();
+    S.ask = null;
 
     show('view-lobby', false);
     show('view-end', false);
     show('view-game', true);
 
     renderLog();
-    startRound();
+    beginRound();
   }
 
   /* ===================== 一局 ===================== */
@@ -1755,7 +1793,7 @@ body{zoom:var(--zoom,1)}
     warnedSide = {};
     clearAuto();
 
-    ['result', 'settle-box', 'stage-bet', 'stage-ready', 'btn-next', 'odds', 'btn-undo', 'rescue-bar'].forEach(function (id) {
+    ['result', 'settle-box', 'stage-bet', 'stage-ready', 'btn-next', 'odds', 'btn-undo', 'rescue-bar', 'banker-ask'].forEach(function (id) {
       show(id, false);
     });
     show('panel-bets', true);
@@ -1988,12 +2026,8 @@ body{zoom:var(--zoom,1)}
 
   function betBounds(pi) {
     var p = S.players[pi];
-    /* 唔准賒帳：注碼上限就係自己手上籌碼（輸清就係 0，唔會一路負到 -1000） */
-    var capP = Math.max(0, p.chips);
-    /* 同時落注：計上限時要扣返自己已有的注單，否則改注會被自己擠死 */
-    var own = exposure(S.bets[pi]);
-    var capB = Math.max(0, bankroll() - Math.max(0, committed() - own));
-    var max = Math.max(0, Math.min(capP, capB));
+    /* 注碼上限＝自己手上本金（唔再睇莊家有幾多）：夠膽就可以一注谷爆莊 */
+    var max = Math.max(0, Math.round(p.chips));
     if (!isFinite(max)) max = Math.max(S.config.ante, S.config.initial);
     return { min: Math.min(S.config.ante, max), max: max };
   }
@@ -2018,7 +2052,7 @@ body{zoom:var(--zoom,1)}
     var b = betBounds(pi);
 
     if (b.max <= 0) {
-      var why = (!S.config.allowNeg && p.chips <= 0) ? '籌碼不足' : '莊家本錢不足';
+      var why = '籌碼不足，要先借錢';
       S.bets[pi] = { amount: 0, side: 'normal', passed: true, note: why };
       pushLog('😶', p.name + ' ' + why + '，自動跳過');
       toast(p.name + '：' + why + '，本局自動跳過');
@@ -2035,8 +2069,8 @@ body{zoom:var(--zoom,1)}
     $('bet-input').max = b.max;
 
     var capNote = $('cap-note');
-    if (p.chips > 0 && b.max < p.chips * 0.8) {
-      capNote.textContent = '本注上限 ' + b.max + ' 分（受莊家本錢限制）';
+    if (p.chips > 0) {
+      capNote.textContent = '本注上限 ' + b.max + ' 分＝你手上本金（全押就係一注谷爆莊）';
     } else {
       capNote.textContent = '';
     }
@@ -2080,8 +2114,8 @@ body{zoom:var(--zoom,1)}
       var cur = parseInt($('bet-input').value, 10) || 0;
       if (cur < b.min || cur > b.max) $('bet-input').value = Math.max(1, b.min);
       $('cap-note').textContent = b.max <= 0
-        ? (p.chips <= 0 ? '你冇籌碼：先借錢，或者放棄本局 🏳️' : '莊家本錢不足，本局只可以放棄 🏳️')
-        : ((p.chips > 0 && b.max < p.chips * 0.8) ? '本注上限 ' + b.max + ' 分（受莊家本錢限制）' : '');
+        ? (p.chips <= 0 ? '你冇籌碼：先借錢，或者放棄本局 🏳️' : '你今局冇本錢落注，只可以放棄 🏳️')
+        : ('本注上限 ' + b.max + ' 分＝你手上本金（可以一注谷爆莊）');
       loanPi = pi;
       renderLoan(pi);
     } else {
@@ -2722,7 +2756,8 @@ body{zoom:var(--zoom,1)}
       var want = isOut ? outPayOf(b) : amount;
 
       if (win) {
-        var pay = Math.min(want, Math.max(0, bankroll()));
+        /* 莊家有幾多都要照賠：注碼上限已改為閒家自己本金，所以真係可以谷爆莊 */
+        var pay = want;
         p.chips += pay;
         addBank(-pay);
         p.hits++;
@@ -2730,7 +2765,7 @@ body{zoom:var(--zoom,1)}
         var winTag = isOut ? '射出中' : (b.side === 'in' ? '射入中' : '猜中');
         rows.push({
           name: p.name, bet: amount, kind: 'win', delta: pay,
-          tag: winTag + (pay < want ? '*' : '')
+          tag: winTag
         });
         pushLog('🎉', p.name + ' ' + winTag + ' +' + pay);
       } else if (post && !isOut) {
@@ -2763,7 +2798,13 @@ body{zoom:var(--zoom,1)}
         pushLog('🏦', '電腦莊家補本 ' + fmt(S.config.houseBank));
         toast('電腦莊家輸光，已自動補本');
       }
-    } else if (S.players[S.banker.idx].chips <= 0) {
+    } else if (S.players[S.banker.idx] && S.players[S.banker.idx].chips < 0) {
+      /* 賠突嘅由檯面墊，莊本即時清零（真係被谷爆） */
+      var bl = -S.players[S.banker.idx].chips;
+      S.players[S.banker.idx].chips = 0;
+      pushLog('💥', bankerName() + ' 被谷爆，賠突 ' + bl + ' 分由檯面墊，莊本清零');
+      toast('💥 ' + bankerName() + ' 被谷爆！莊本清零');
+    } else if (S.players[S.banker.idx] && S.players[S.banker.idx].chips <= 0) {
       pushLog('💀', bankerName() + ' 爆莊');
     }
 
@@ -2858,6 +2899,114 @@ body{zoom:var(--zoom,1)}
     show('btn-next', true);
   }
 
+  /* ===================== 輪莊：問下家接唔接莊 ===================== */
+  var askTimer = null;
+  var ASK_SECS = 25;
+
+  function askTargetIdx() {
+    if (!S.ask) return -1;
+    var i = S.ask.seq[S.ask.pos];
+    return (i !== undefined && S.players[i]) ? i : -1;
+  }
+
+  function askEligible(i) {
+    var p = S.players[i];
+    if (!p || p.out) return false;
+    if (p.chips < ((S.config && S.config.ante) || 1)) return false;   /* 本錢唔夠底注唔問 */
+    if (isOnline() && p.pid && NET.away && NET.away[p.pid]) return false;  /* 離線唔問 */
+    return true;
+  }
+
+  function clearAsk() {
+    if (askTimer) { clearTimeout(askTimer); askTimer = null; }
+    S.ask = null;
+    show('banker-ask', false);
+  }
+
+  /* 每局開始：輪莊先問接唔接莊；指定莊家／電腦莊家照舊直接開局 */
+  function beginRound() {
+    if (!S.config) return;
+    if (S.banker.house || S.config.bankerMode !== 'rotate') { startRound(); return; }
+    var from = (S.banker && S.banker.idx >= 0) ? S.banker.idx : -1;
+    var n = S.players.length, seq = [];
+    for (var k = 1; k <= n; k++) {
+      var i = ((from + k) % n + n) % n;
+      if (askEligible(i)) seq.push(i);
+    }
+    if (!seq.length) { startRound(); return; }   /* 冇人問得起：交 ensureBanker 頂住 */
+    S.ask = { seq: seq, pos: 0, tried: [] };
+    S.phase = 'banker';
+    stopClock(); clearAuto();
+    S.left = null; S.right = null; S.mid = null;
+    ['card-l', 'card-r', 'card-m'].forEach(function (id) { if ($(id)) hardReset($(id)); });
+    paintAsk();
+    updateUI();
+    pump(true);
+  }
+
+  function paintAsk() {
+    if (!S.ask) return;
+    var ti = askTargetIdx(), p = S.players[ti];
+    if (!p) return;
+    var last = (S.ask.pos >= S.ask.seq.length - 1);
+    var mine = true;
+    if (NET.on) mine = (NET.role === 'host') ? (p.pid === NET.hostPid) : (p.pid === NET.pid);
+    $('ask-t').innerHTML = mine ? '👑 輪到你做莊' : ('👑 輪到 <b>' + esc(p.name) + '</b> 做莊');
+    $('ask-s').innerHTML = mine
+      ? ('接莊要接晒所有閒家注，贏輸都算你；唔想可以傳下家。' +
+        (last ? '<br><b>一圈都冇人接，你係最後一位，焗住做。</b>' : '') +
+        '<br><small>' + ASK_SECS + ' 秒內唔答就當接莊</small>')
+      : ('等佢決定接唔接莊…' + (last ? '<br><b>一圈都冇人接，就會由佢做。</b>' : '') +
+        '<br><small>' + ASK_SECS + ' 秒內唔答就當接莊</small>');
+    show('banker-ask', true);
+    show('ask-yes', mine);
+    show('ask-no', mine && !last);
+    if (askTimer) clearTimeout(askTimer);
+    askTimer = setTimeout(function () {
+      askTimer = null;
+      if (!S.ask || S.phase !== 'banker') return;
+      var t2 = askTargetIdx();
+      if (t2 < 0) return;
+      pushLog('⏱', S.players[t2].name + ' 冇回應，自動接莊');
+      acceptBankerBy(t2);
+    }, ASK_SECS * 1000);
+  }
+
+  function acceptBankerBy(pi) {
+    if (!S.ask || pi !== askTargetIdx()) return;
+    var p = S.players[pi];
+    S.banker = { house: false, idx: pi };
+    p.banked++;
+    clearAsk();
+    pushLog('👑', p.name + ' 接莊');
+    toast('👑 ' + p.name + ' 做莊');
+    startRound();
+  }
+
+  function declineBankerBy(pi) {
+    if (!S.ask || pi !== askTargetIdx()) return;
+    if (S.ask.pos >= S.ask.seq.length - 1) { acceptBankerBy(pi); return; }  /* 冇人接：焗做 */
+    var p = S.players[pi];
+    S.ask.pos++;
+    pushLog('🙅', p.name + ' 唔做莊，傳畀 ' + S.players[askTargetIdx()].name);
+    paintAsk();
+    updateUI();
+    pump(true);
+  }
+
+  /* 大屏／單機按鈕；網上只可以答自己嗰個莊位 */
+  function askAnswer(act) {
+    if (!S.ask || S.phase !== 'banker') return;
+    var ti = askTargetIdx();
+    if (ti < 0) return;
+    if (NET.on && NET.role === 'host' && S.players[ti].pid !== NET.hostPid) {
+      toast('等 ' + S.players[ti].name + ' 喺自己手機撳');
+      return;
+    }
+    if (act === 'yes') acceptBankerBy(ti); else declineBankerBy(ti);
+    pump(true);
+  }
+
   /* ===================== 推進 ===================== */
   /* 莊家本錢不足底注：自動跳過，由下家接手做莊 */
   function ensureBanker() {
@@ -2913,17 +3062,16 @@ body{zoom:var(--zoom,1)}
     if (!S.banker.house) {
       var b = S.players[S.banker.idx];
       var mode = S.config.bankerMode;
-      if (b.chips <= 0) {
+      if (mode !== 'rotate' && (!b || b.chips <= 0)) {
         if (!rotateBanker('爆莊')) { endGame(); return; }
-      } else if (mode === 'rotate') {
-        if (!rotateBanker('')) { endGame(); return; }
       }
+      /* 輪莊：由下一家開始問接唔接莊（beginRound 負責） */
     } else if (isFinite(S.houseBank) && S.houseBank < S.config.ante * 2) {
       S.houseBank = S.config.houseBank;
       pushLog('🏦', '電腦莊家補本 ' + fmt(S.config.houseBank));
     }
 
-    startRound();
+    beginRound();
   }
 
   /* ===================== 介面更新 ===================== */
@@ -2937,6 +3085,13 @@ body{zoom:var(--zoom,1)}
   function updateUI() {
     $('round-label').textContent = '第 ' + S.round + ' 局';
     $('deck-count').textContent = S.deck.length;
+
+    /* 等緊接莊：收起落注區，只show「接唔接莊」 */
+    if (S.phase === 'banker') {
+      ['result', 'settle-box', 'stage-bet', 'stage-ready', 'btn-next', 'odds', 'btn-undo',
+        'rescue-bar', 'loan-bar', 'loan-panel', 'panel-bets'].forEach(function (id) { show(id, false); });
+      show('banker-ask', true);
+    }
 
     var val = bankroll();
     $('banker-name').textContent = bankerName();
@@ -2986,7 +3141,7 @@ body{zoom:var(--zoom,1)}
     /* 借貸入口：落注／等開牌／開完牌都可以用（房主自己部機） */
     if (S.config && S.config.loan && isOnline()) {
       var lp = mePi();
-      if (lp >= 0 && S.phase !== 'lobby' && S.phase !== 'end') renderLoan(lp);
+      if (lp >= 0 && ['betting', 'ready', 'revealed'].indexOf(S.phase) >= 0) renderLoan(lp);
       else show('loan-bar', false);
     }
 
@@ -3015,6 +3170,7 @@ body{zoom:var(--zoom,1)}
     S.phase = 'end';
     stopClock();
     clearAuto();
+    clearAsk();
     show('rescue-bar', false);
     document.body.classList.remove('is-banker');
     show('view-game', false);
@@ -3258,7 +3414,7 @@ body{zoom:var(--zoom,1)}
     var players = S.players.map(function (p, i) {
       var lend = [];
       /* 借貸不只在落注階段：等開牌、開完牌都照樣可以借（破產翻身唔會斷路） */
-      if (S.config && S.config.loan && !p.loan && S.phase !== 'lobby' && S.phase !== 'end') {
+      if (S.config && S.config.loan && !p.loan && ['betting', 'ready', 'revealed'].indexOf(S.phase) >= 0) {
         lendersFor(i).forEach(function (li) {
           lend.push({
             pid: S.players[li].pid || ('i' + li),
@@ -3300,6 +3456,12 @@ body{zoom:var(--zoom,1)}
       bankerName: bankerName(),
       bankerPid: S.banker.house ? '' : ((S.players[S.banker.idx] || {}).pid || ''),
       bank: isFinite(bankroll()) ? bankroll() : -1,
+      ask: (S.phase === 'banker' && S.ask) ? {
+        pid: (S.players[askTargetIdx()] || {}).pid || '',
+        name: (S.players[askTargetIdx()] || {}).name || '',
+        last: (S.ask.pos >= S.ask.seq.length - 1),
+        secs: ASK_SECS
+      } : null,
       left: S.left, right: S.right, mid: S.mid,
       gap: S.left ? (S.right.v - S.left.v) : 0,
       odds: (S.config && S.config.showOdds && S.left) ? ($('odds').textContent || '') : '',
@@ -3387,6 +3549,15 @@ body{zoom:var(--zoom,1)}
   function hostTick() {
     if (!NET.on || NET.role !== 'host' || !S.config) return;
 
+    /* 輪莊詢問：被問嗰位離線就跳過莊位，唔會卡住成局 */
+    if (S.phase === 'banker' && S.ask) {
+      var ti0 = askTargetIdx(), tp0 = S.players[ti0];
+      if (tp0 && tp0.pid && NET.away && NET.away[tp0.pid] && S.ask.pos < S.ask.seq.length - 1) {
+        pushLog('📴', tp0.name + ' 離線，跳過莊位');
+        declineBankerBy(ti0);
+      }
+    }
+
     /* 借貸申請：債主離線 8 秒，或整體 60 秒無人覆 → 自動拒絕 */
     if (loanReq) {
       var lenderPid = (S.players[loanReq.from] || {}).pid;
@@ -3467,10 +3638,17 @@ body{zoom:var(--zoom,1)}
     var pi = piByPid(a.pid);
     if (pi < 0) return;
 
+    if (a.t === 'bankerOk' || a.t === 'bankerNo') {
+      if (S.phase !== 'banker' || !S.ask || askTargetIdx() !== pi) return;
+      if (a.t === 'bankerOk') acceptBankerBy(pi); else declineBankerBy(pi);
+      pump(true);
+      return;
+    }
+
     if (a.t === 'bet') {
       if (S.phase !== 'betting' || S.order.indexOf(pi) < 0) return;
       var bd = betBounds(pi);
-      if (bd.max <= 0) { toast(S.players[pi].name + '：莊家本錢不足'); return; }
+      if (bd.max <= 0) { toast(S.players[pi].name + '：未有本錢落注，先借錢'); return; }
       var amt = parseInt(a.amount, 10);
       if (!isFinite(amt) || amt <= 0) amt = bd.min;
       amt = Math.max(bd.min, Math.min(bd.max, amt));
@@ -3697,6 +3875,21 @@ body{zoom:var(--zoom,1)}
     NET.wasBanker = iBank;
     if ($('p-banker')) $('p-banker').textContent = st.bankerName + (iBank ? '（你）' : '');
 
+    /* 輪莊詢問：只有被問嗰位有兩粒掣 */
+    var ask = st.ask;
+    var askMine = !!(ask && ask.pid === NET.pid);
+    show('p-bankerask', !!(ask && st.phase === 'banker'));
+    if (ask && st.phase === 'banker') {
+      $('p-ask-t').innerHTML = askMine ? '👑 輪到你做莊' : ('👑 輪到 <b>' + esc(ask.name) + '</b> 做莊');
+      $('p-ask-s').innerHTML = askMine
+        ? ('接莊要接晒所有閒家注，贏輸都算你；唔想可以傳下家。' +
+          (ask.last ? '<br><b>一圈都冇人接，你係最後一位，焗住做。</b>' : '') +
+          '<br><small>' + (ask.secs || 25) + ' 秒內唔答就當接莊</small>')
+        : ('等佢決定接唔接莊…' + (ask.last ? '<br><b>一圈都冇人接，就會由佢做。</b>' : ''));
+      show('p-ask-yes', askMine);
+      show('p-ask-no', askMine && !ask.last);
+    }
+
     /* 借貸結果通知（債主／借款人即時收到） */
     if (st.loanResult && st.loanResult.k !== NET.lastLoanK) {
       NET.lastLoanK = st.loanResult.k;
@@ -3777,7 +3970,7 @@ body{zoom:var(--zoom,1)}
 
     show('p-arena', true);
     show('p-mine', canBet);
-    show('p-wait', !canBet);
+    show('p-wait', !canBet && !(ask && st.phase === 'banker' && askMine));
     show('p-undo', hasBet);
 
     if (canBet) {
@@ -3785,8 +3978,8 @@ body{zoom:var(--zoom,1)}
       inp.max = me.max;
       if (+inp.value > me.max || +inp.value < me.min) inp.value = Math.max(1, me.min);
       $('p-cap-note').textContent = me.max <= 0
-        ? (me.chips <= 0 ? '你冇籌碼：先借錢，或者放棄本局 🏳️' : '莊家本錢不足，本局只可以放棄 🏳️')
-        : ((me.max < me.chips * 0.8) ? '本注上限 ' + me.max + ' 分（受莊家本錢限制）' : '');
+        ? (me.chips <= 0 ? '你冇籌碼：先借錢，或者放棄本局 🏳️' : '你今局冇本錢落注，只可以放棄 🏳️')
+        : ('本注上限 ' + me.max + ' 分＝你手上本金（可以一注谷爆莊）');
       if (st.gap === 0) {
         show('p-acts', false); show('p-acts-hl', true);
         show('p-pass-hl', !st.forceBet);
@@ -3813,6 +4006,8 @@ body{zoom:var(--zoom,1)}
       } else if (st.phase === 'revealed') {
         msg = '本局完結，等房主開下一局<br><span class="pwait__dots">● ● ●</span>' +
           (rescueP ? '<br>🆘 你仲可以按上面「借錢翻身」，下一局即刻再戰' : '');
+      } else if (st.phase === 'banker') {
+        msg = ask ? ('等緊 <b>' + esc(ask.name) + '</b> 決定做唔做莊…') : '準備下一局…';
       } else {
         msg = '等房主開始…';
       }
@@ -3820,7 +4015,7 @@ body{zoom:var(--zoom,1)}
     }
 
     /* 借貸入口：落注／等開牌／開完牌都常駐（唔會落完注就消失） */
-    if (!st.allowLoan || st.phase === 'lobby' || st.phase === 'end') show('p-loanbar', false);
+    if (!st.allowLoan || st.phase === 'lobby' || st.phase === 'end' || st.phase === 'banker') show('p-loanbar', false);
     else {
       show('p-loanbar', true);
       var btnLoan = $('p-loan');
@@ -4081,6 +4276,10 @@ body{zoom:var(--zoom,1)}
   $('btn-pass-hl').addEventListener('click', passBet);
   $('btn-reveal').addEventListener('click', reveal);
   $('btn-next').addEventListener('click', nextRound);
+  $('ask-yes').addEventListener('click', function () { askAnswer('yes'); });
+  $('ask-no').addEventListener('click', function () { askAnswer('no'); });
+  $('p-ask-yes').addEventListener('click', function () { phoneSend({ t: 'bankerOk' }); toast('已接莊，等房主開局'); });
+  $('p-ask-no').addEventListener('click', function () { phoneSend({ t: 'bankerNo' }); toast('已傳畀下家'); });
   $('btn-undo').addEventListener('click', undoBet);
   $('btn-bot').addEventListener('click', botAll);
   $('btn-sound').addEventListener('click', function () { toggleSound(); });
