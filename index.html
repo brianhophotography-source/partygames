@@ -405,15 +405,17 @@ select:focus,.num:focus{border-color:var(--gold)}
 
 /* ===== 網上同玩 ===== */
 .net__or{text-align:center;font-size:11px;color:var(--muted);letter-spacing:.2em;margin:10px 0 8px}
-.net__idle input[type=text]{
+.net__idle input[type=text],.net__idle input[type=tel]{
   background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);border-radius:9px;
   padding:9px 10px;font-size:14px;width:100%;outline:none;text-align:center;letter-spacing:.1em;
 }
-.net__idle input[type=text]:focus{border-color:var(--gold)}
+.net__idle input[type=text]:focus,.net__idle input[type=tel]:focus{border-color:var(--gold)}
 .net__idle .btn{width:100%;margin-top:10px}
 .net__row{display:flex;gap:8px;align-items:center;margin-top:4px}
-.net__row input{flex:1;text-transform:uppercase}
-.net__row .btn{width:auto;margin-top:0;flex:0 0 auto;padding:10px 18px}
+.net__row input{flex:1 1 0;min-width:0;text-transform:uppercase}
+.net__row .btn{width:auto;margin-top:0;flex:0 0 auto;padding:10px 16px;white-space:nowrap}
+#net-pin{letter-spacing:.2em}
+#join-pin{letter-spacing:.3em;text-align:center}
 .qrwrap{display:flex;gap:14px;align-items:center;padding:4px 0 12px}
 .qr{padding:8px;background:#fff;border-radius:12px;line-height:0;flex:0 0 auto}
 .qr canvas,.qr img{display:block;width:112px;height:112px}
@@ -475,6 +477,120 @@ select:focus,.num:focus{border-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ===================== 2026 新春加強：莊家狀態 / 大字 / 剪紙質感 ===================== */
+:root{--felt:#2a0607;--felt-2:#4a0a0c}
+body{transition:background .45s ease}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 40% at 12% 6%,rgba(240,207,122,.06),transparent 70%),
+    radial-gradient(50% 32% at 88% 92%,rgba(240,207,122,.05),transparent 70%);
+  mix-blend-mode:screen;
+}
+.shell{position:relative;z-index:1}
+
+/* 做莊：全屏轉金紅 + 金線框 */
+body.is-banker{
+  background:
+    radial-gradient(88% 52% at 50% -6%,#d4a02a 0%,rgba(212,160,42,0) 58%),
+    radial-gradient(90% 60% at 50% 108%,#6a0d0f 0%,rgba(106,13,15,0) 60%),
+    linear-gradient(180deg,#7d1418 0%,#4c0a0c 55%,#26030a 100%);
+}
+body.is-banker::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 3px rgba(240,207,122,.5),inset 0 0 70px rgba(240,207,122,.16);
+  transition:opacity .4s;
+}
+/* 撞柱閃紅 */
+body.flash-post::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
+  background:rgba(255,60,60,.16);animation:flashPost .5s ease-out;
+}
+@keyframes flashPost{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
+/* 莊家緞帶 */
+.ribbon{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:0 0 12px;padding:8px 14px;border-radius:99px;
+  font-size:13px;letter-spacing:.14em;color:#2a0607;
+  background:linear-gradient(180deg,#ffe9a8,#e6b84f 60%,#c79a33);
+  box-shadow:0 8px 22px rgba(240,207,122,.28);
+}
+.ribbon b{font-size:14px;letter-spacing:.1em}
+.ribbon em{font-style:normal;opacity:.72;font-size:11px;letter-spacing:.06em}
+
+/* 第 N 局蓋章 */
+.stamp{
+  position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) rotate(-8deg) scale(.7);
+  z-index:30;pointer-events:none;padding:10px 22px;border-radius:12px;
+  border:3px solid rgba(255,238,222,.9);color:#ffeede;
+  font-size:26px;letter-spacing:.16em;font-weight:900;
+  background:rgba(120,10,14,.35);opacity:0;
+  text-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+.stamp.on{animation:stampIn 1s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes stampIn{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(1.5)}
+  25%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+  70%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(1.04)}
+}
+
+/* 猜大／猜細：兩鍵等寬 */
+.acts--pair{grid-template-columns:1fr 1fr}
+
+/* 快速加注 */
+.quick{display:flex;gap:6px;margin-bottom:8px}
+.quick button{
+  flex:1;padding:9px 0;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;
+  color:var(--gold);background:rgba(240,207,122,.08);
+  border:1px solid rgba(240,207,122,.28);
+}
+.quick button:active{transform:translateY(1px)}
+.quick button.is-max{color:#2a0607;background:linear-gradient(180deg,#ffe9a8,#d8ab4a);border-color:#f6e3b0}
+
+/* 離線 / 代打 */
+.brow.is-away{opacity:.62}
+.brow.is-away .brow__name::after{content:" 離線";margin-left:6px;font-size:10px;color:#ffb3a7;letter-spacing:.04em}
+.tag-bot{color:#9fd8ff;font-size:10px;letter-spacing:.04em;margin-left:6px}
+
+/* 結算逐行進場 */
+.srow2{opacity:0;transform:translateY(6px)}
+.srow2.in{animation:rowIn .26s ease-out forwards}
+@keyframes rowIn{to{opacity:1;transform:none}}
+
+/* 大字模式 */
+body.big{font-size:118%}
+body.big .row{font-size:15.5px}
+body.big .btn{font-size:17px}
+body.big .acts .btn{font-size:17px;padding:15px 8px}
+body.big .brow{font-size:15px}
+body.big .srow{font-size:14px}
+body.big .turn{font-size:15px}
+
+/* 結算頁：紅包感 */
+#view-end .rrow:first-child{
+  background:linear-gradient(180deg,rgba(240,207,122,.22),rgba(240,207,122,.06));
+  border-radius:12px;margin:-4px -6px 8px;padding:10px 6px;
+}
+#view-end .rrow:first-child .rrow__val{color:#ffe9a8;text-shadow:0 0 14px rgba(240,207,122,.5)}
+
+/* 加密碼 / 提示 */
+.pin{font-size:12px;color:var(--muted);letter-spacing:.08em;margin-top:6px;text-align:center}
+.pin b{color:#ffe9a8;letter-spacing:.24em;font-size:15px}
+
+/* 大屏：兩欄 */
+@media (min-width:1000px){
+  .shell{max-width:1060px}
+  #view-game{display:grid;grid-template-columns:minmax(0,1fr) 336px;column-gap:18px;align-items:start}
+  #view-game > .topbar,#view-game > .ribbon{grid-column:1/-1}
+  .col-a{grid-column:1;min-width:0}
+  .col-b{grid-column:2;position:sticky;top:14px}
+  .col-a .table .card{--cw:104px}
+  #view-end .panel{max-width:720px;margin:0 auto 12px}
+}
+
 </style>
 </head>
 <body>
@@ -485,7 +601,7 @@ select:focus,.num:focus{border-color:var(--gold)}
     <div class="brand">
       <div class="seal">🧧</div>
       <h1>新春射龍門</h1>
-      <p>派對牌局 · 同屏版</p>
+      <p>一家人 · 網上同玩</p>
     </div>
 
     <div class="panel">
@@ -507,6 +623,7 @@ select:focus,.num:focus{border-color:var(--gold)}
         <div class="net__or">或加入朋友開的房</div>
         <div class="net__row">
           <input id="net-code" type="text" maxlength="4" placeholder="房號" autocomplete="off">
+          <input id="net-pin" type="tel" inputmode="numeric" maxlength="4" placeholder="密碼" autocomplete="off">
           <button class="btn btn--ghost" id="btn-join">加入</button>
         </div>
       </div>
@@ -518,6 +635,7 @@ select:focus,.num:focus{border-color:var(--gold)}
             <div class="qr__hint">手機相機掃碼即入房，或在同一網址輸入房號</div>
           </div>
         </div>
+        <div class="pin" id="pin-line">房間密碼 <b id="pin-code">----</b>（QR 已內含）</div>
         <div class="seats" id="net-seats"></div>
         <button class="btn btn--ghost btn--sm" id="btn-copy">📋 複製加入連結</button>
       </div>
@@ -568,7 +686,7 @@ select:focus,.num:focus{border-color:var(--gold)}
     </div>
 
     <details class="adv">
-      <summary>進階設定（借貸、罰則、機率提示）</summary>
+      <summary>進階設定（借貸、提早還款、離線代打、罰則）</summary>
       <div class="rows">
         <div class="row">
           <label>強制下注<small>不准 Pass，每位閒家都要落注</small></label>
@@ -622,6 +740,14 @@ select:focus,.num:focus{border-color:var(--gold)}
             <option value="5">5 局</option>
           </select>
         </div>
+        <div class="row" id="row-loan-early">
+          <label>提早還清減息<small>按剩餘期數折減息口 = 有賺</small></label>
+          <span class="switch"><input type="checkbox" id="opt-early" checked><i></i></span>
+        </div>
+        <div class="row">
+          <label>離線自動代打<small>玩家斷線或未落注，電腦代落最低注</small></label>
+          <span class="switch"><input type="checkbox" id="opt-bot" checked><i></i></span>
+        </div>
       </div>
     </details>
 
@@ -630,13 +756,15 @@ select:focus,.num:focus{border-color:var(--gold)}
     <details class="rules">
       <summary>玩法與規則</summary>
       <ul>
-        <li>每局莊家翻開<b>左、右兩張門柱</b>，所有閒家依次落注（手機傳住落），全部落完再<b>開一張射門牌</b>，一齊結算。</li>
+        <li>每局莊家翻開<b>左、右兩張門柱</b>，<b>所有閒家同時落注</b>（唔使等前一位），全部落完（或莊家提早開牌）再<b>開一張射門牌</b>，一齊結算。</li>
         <li>落注時可㨂<b>射入</b>或<b>射出</b>：射入＝射門牌<b>介於兩柱之間</b>；射出＝射門牌<b>落在兩柱之外</b>。貼中就由莊家賠錢。</li>
         <li><b>射入</b>：1 賠 1；射門牌<b>等於任一柱</b>即撞柱，閒家賠注碼 2 倍（可設 3 倍）。</li>
         <li><b>射出</b>：外邊易中，所以賠率較低（闊門 1 賠 0.3、中門 0.2、窄門 0.1，按鈕上會顯示）。射出遇柱只輸注碼，不加倍罰。</li>
         <li>射門牌落喺<b>另一邊</b>（例如射入卻射咗出去）→ 注碼歸莊家。</li>
         <li>撳錯唔緊要：未開牌之前可以撳<b>「返回改注」</b>，退返上一位重新落注。</li>
-        <li><b>借貸</b>：落注時可向<b>其他玩家</b>借錢（莊家唔借，要留本錢接注）。借款人提出金額，<b>由債主決定息口</b>，一撳同意即時過數；到期自動扣還款額給債主，<b>不夠還就即時出局</b>，剩餘籌碼歸債主。</li>
+        <li><b>借貸</b>：落注時可向<b>其他玩家</b>借錢（莊家唔借，要留本錢接注）。借款人提出金額，<b>由債主決定息口</b>，債主手機會即時彈出通知，一撳同意即時過數；到期自動扣還款額給債主，<b>不夠還就即時出局</b>，剩餘籌碼歸債主。</li>
+        <li><b>提早還款</b>：任何時候（未到期前）都可以還，可以<b>還一部分</b>或<b>一筆還清</b>；開咗「提早還清減息」的話，愈早還清、息口愈便宜，債主亦會即時收到通知。</li>
+        <li><b>離線代打</b>：玩家斷線或唔記得落注，電腦會代佢落最低注，唔會卡住成局。</li>
         <li>兩柱<b>點數相同</b>→ 改玩猜大／猜小，開出同點即撞柱。</li>
         <li>兩柱<b>點數相連</b>（如 8 與 9）→ 無門可射，本局作廢。</li>
         <li>點數順序 A(1) → K(13)，花色不影響大小。</li>
@@ -651,8 +779,12 @@ select:focus,.num:focus{border-color:var(--gold)}
     <div class="topbar">
       <div class="pill">房 <b id="p-code">----</b></div>
       <div class="pill">第 <b id="p-round">1</b> 局</div>
+      <button class="pill pill--btn" id="p-sound" title="開關音效">🔊</button>
+      <button class="pill pill--btn" id="p-big" title="大字模式">A+</button>
       <button class="pill pill--btn" id="p-leave">離開</button>
     </div>
+
+    <div class="ribbon hidden" id="p-ribbon">👑 你做莊<em id="p-ribbon-note">本局接所有閒家</em></div>
 
     <div class="bank">
       <div class="bank__top">
@@ -686,8 +818,15 @@ select:focus,.num:focus{border-color:var(--gold)}
 
     <div id="p-arena">
       <div class="pwait hidden" id="p-wait"></div>
+      <button class="btn btn--ghost hidden" id="p-undo" style="width:100%;margin-bottom:10px">↩️ 改注（未開牌可用）</button>
 
       <div id="p-mine" class="hidden">
+        <div class="quick">
+          <button type="button" data-phadd="10">+10</button>
+          <button type="button" data-phadd="50">+50</button>
+          <button type="button" data-phadd="100">+100</button>
+          <button type="button" data-phadd="max" class="is-max">全押</button>
+        </div>
         <div class="bet-bar">
           <button class="chip-btn" data-pbet="min">最低注</button>
           <button class="chip-btn" data-pbet="half">一半</button>
@@ -702,12 +841,13 @@ select:focus,.num:focus{border-color:var(--gold)}
         <div class="acts acts--3" id="p-acts">
           <button class="btn btn--gold" id="p-in">🎯 射入</button>
           <button class="btn btn--gold" id="p-out">↔️ 射出</button>
-          <button class="btn btn--ghost" id="p-pass">🏳️</button>
+          <button class="btn btn--ghost" id="p-pass">🏳️ 放棄</button>
         </div>
-        <div class="acts acts--2 hidden" id="p-acts-hl">
+        <div class="acts acts--pair hidden" id="p-acts-hl">
           <button class="btn btn--gold" id="p-high">⬆️ 猜大</button>
           <button class="btn btn--gold" id="p-low">⬇️ 猜小</button>
         </div>
+        <button class="btn btn--ghost hidden" id="p-pass-hl" style="width:100%;margin-top:8px">🏳️ 放棄本局</button>
         <div class="loan-bar" id="p-loanbar">
           <button class="loan-open" id="p-loan">💰 借貸</button>
           <span class="loan-state" id="p-loanstate"></span>
@@ -778,7 +918,15 @@ select:focus,.num:focus{border-color:var(--gold)}
 
       <div id="p-loan-repay" class="hidden">
         <p id="p-loan-repayterms"></p>
-        <button class="btn btn--gold" id="p-loan-paid">提早還清</button>
+        <div class="bet-row">
+          <button class="step" id="p-repay-minus">−</button>
+          <input id="p-repay-amt" type="number" inputmode="numeric" value="0">
+          <button class="step" id="p-repay-plus">+</button>
+        </div>
+        <div class="acts acts--pair" style="margin-top:8px">
+          <button class="btn btn--gold" id="p-repay-go">還錢</button>
+          <button class="btn btn--ghost" id="p-repay-all">提早還清</button>
+        </div>
       </div>
 
       <button class="btn btn--ghost" id="p-loan-x" style="margin-top:8px">關閉</button>
@@ -791,6 +939,7 @@ select:focus,.num:focus{border-color:var(--gold)}
       <h3>加入牌局</h3>
       <p id="join-sub">輸入你的名字，即入房</p>
       <input id="join-name" type="text" maxlength="8" placeholder="你的名字" autocomplete="off">
+      <input id="join-pin" class="hidden" type="tel" inputmode="numeric" maxlength="4" placeholder="房間 4 位密碼" autocomplete="off">
       <button class="btn btn--gold" id="join-go">🏮 入房</button>
     </div>
   </div>
@@ -800,9 +949,14 @@ select:focus,.num:focus{border-color:var(--gold)}
     <div class="topbar">
       <div class="pill" id="round-label">第 1 局</div>
       <div class="pill">剩餘 <b id="deck-count">52</b> 張</div>
+      <button class="pill pill--btn" id="btn-sound" title="開關音效">🔊</button>
+      <button class="pill pill--btn" id="btn-big" title="大字模式">A+</button>
       <button class="pill pill--btn" id="btn-quit">結束</button>
     </div>
 
+    <div class="ribbon hidden" id="banker-ribbon">👑 莊家 <b id="ribbon-name">—</b><em id="ribbon-note">本局做莊</em></div>
+
+    <div class="col-a">
     <div class="bank">
       <div class="bank__top">
         <span class="bank__tag">莊家</span>
@@ -829,9 +983,15 @@ select:focus,.num:focus{border-color:var(--gold)}
     <div class="odds hidden" id="odds"></div>
 
     <div id="stage-bet" class="hidden">
-      <div class="turn">輪到<strong id="turn-name">—</strong><em id="turn-chips"></em>落注</div>
+      <div class="turn" id="turn-line">輪到<strong id="turn-name">—</strong><em id="turn-chips"></em>落注</div>
       <div class="turn__note hidden" id="turn-note"></div>
       <div class="controls" id="controls">
+        <div class="quick">
+          <button type="button" data-badd="10">+10</button>
+          <button type="button" data-badd="50">+50</button>
+          <button type="button" data-badd="100">+100</button>
+          <button type="button" data-badd="max" class="is-max">全押</button>
+        </div>
         <div class="bet-bar">
           <button class="chip-btn" data-bet="min">最低注</button>
           <button class="chip-btn" data-bet="half">一半</button>
@@ -846,13 +1006,13 @@ select:focus,.num:focus{border-color:var(--gold)}
         <div class="acts acts--3" id="acts-normal">
           <button class="btn btn--gold" id="btn-in">🎯 射入<small id="odds-in">1 賠 1</small></button>
           <button class="btn btn--gold" id="btn-out">↔️ 射出<small id="odds-out">1 賠 0.3</small></button>
-          <button class="btn btn--ghost" id="btn-pass" title="放棄（Pass）">🏳️</button>
+          <button class="btn btn--ghost" id="btn-pass" title="放棄（Pass）">🏳️ 放棄</button>
         </div>
-        <div class="acts acts--3 hidden" id="acts-hl">
+        <div class="acts acts--pair hidden" id="acts-hl">
           <button class="btn btn--gold" id="btn-high">⬆️ 猜大</button>
           <button class="btn btn--gold" id="btn-low">⬇️ 猜小</button>
-          <button class="btn btn--ghost" id="btn-pass-hl" title="放棄（Pass）">🏳️</button>
         </div>
+        <button class="btn btn--ghost hidden" id="btn-pass-hl" style="width:100%;margin-top:8px" title="放棄（Pass）">🏳️ 放棄本局</button>
         <div class="loan-bar hidden" id="loan-bar">
           <button class="loan-open" id="btn-loan">💰 借貸</button>
           <span class="loan-state" id="loan-state"></span>
@@ -893,10 +1053,16 @@ select:focus,.num:focus{border-color:var(--gold)}
 
           <div class="hidden" id="loan-repay-box">
             <div class="loan-terms" id="loan-repay-terms"></div>
-            <div class="acts acts--2">
-              <button class="btn btn--gold" id="btn-loan-repay">提早還清</button>
-              <button class="btn btn--ghost" id="btn-loan-close">關閉</button>
+            <div class="bet-row" style="margin:10px 0 0">
+              <button class="step" id="loan-repay-minus" aria-label="減少">−</button>
+              <input id="loan-repay-amt" type="number" inputmode="numeric" min="1" value="0">
+              <button class="step" id="loan-repay-plus" aria-label="增加">+</button>
             </div>
+            <div class="acts acts--pair" style="margin-top:8px">
+              <button class="btn btn--gold" id="btn-loan-repay">還錢</button>
+              <button class="btn btn--ghost" id="btn-loan-repay-all">提早還清</button>
+            </div>
+            <button class="btn btn--ghost" id="btn-loan-close" style="width:100%;margin-top:8px">關閉</button>
           </div>
         </div>
       </div>
@@ -911,6 +1077,7 @@ select:focus,.num:focus{border-color:var(--gold)}
       <div class="panel__head">下注進度 <span id="bet-progress">0 / 0</span></div>
       <div id="betlist"></div>
       <button class="undo hidden" id="btn-undo">↩️ 返回：改上一位的注</button>
+      <button class="btn btn--ghost btn--sm hidden" id="btn-bot" style="width:100%;margin-top:8px">🤖 代未落注者落最低注</button>
     </div>
 
     <div class="result hidden" id="result"></div>
@@ -921,7 +1088,9 @@ select:focus,.num:focus{border-color:var(--gold)}
     </div>
 
     <button class="btn btn--gold hidden" id="btn-next" style="margin-bottom:12px">➡️ 下一局</button>
+    </div><!-- /col-a -->
 
+    <div class="col-b">
     <div class="panel">
       <div class="panel__head">籌碼榜</div>
       <div id="scoreboard"></div>
@@ -931,6 +1100,7 @@ select:focus,.num:focus{border-color:var(--gold)}
       <div class="panel__head">牌局記錄</div>
       <div class="log" id="log"></div>
     </div>
+    </div><!-- /col-b -->
   </section>
 
   <!-- ===================== 畫面三：結算 ===================== -->
@@ -949,6 +1119,7 @@ select:focus,.num:focus{border-color:var(--gold)}
 </main>
 
 <div class="toast" id="toast"></div>
+<div class="stamp" id="round-stamp">第 1 局</div>
 
 <script>
 (function () {
@@ -975,6 +1146,77 @@ select:focus,.num:focus{border-color:var(--gold)}
     toastTimer = setTimeout(function () { t.classList.remove('on'); }, 1900);
   }
 
+  /* ===================== 音效 / 大字 / 蓋章 ===================== */
+  var SFX = {
+    on: localStorage.getItem('slm_sound') !== '0',
+    ctx: null,
+    ctxGet: function () {
+      if (!this.ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { this.ctx = new AC(); } catch (e) { return null; }
+      }
+      if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) { } }
+      return this.ctx;
+    },
+    /* 用簡單合成音，唔靠外部檔案，離線都用得 */
+    tone: function (freq, dur, type, gain, delay) {
+      var c = this.ctxGet();
+      if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain || 0.12, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    },
+    play: function (name) {
+      if (!this.on) return;
+      if (name === 'deal') this.tone(660, 0.09, 'triangle', 0.1);
+      else if (name === 'win') { this.tone(523, 0.1, 'triangle', 0.14); this.tone(659, 0.1, 'triangle', 0.14, 0.1); this.tone(784, 0.18, 'triangle', 0.14, 0.2); }
+      else if (name === 'lose') { this.tone(300, 0.14, 'sawtooth', 0.08); this.tone(200, 0.2, 'sawtooth', 0.07, 0.13); }
+      else if (name === 'post') { this.tone(120, 0.28, 'square', 0.1); this.tone(90, 0.32, 'square', 0.08, 0.06); }
+      else if (name === 'click') this.tone(880, 0.05, 'sine', 0.06);
+      else if (name === 'loan') { this.tone(700, 0.08, 'sine', 0.1); this.tone(1040, 0.12, 'sine', 0.08, 0.08); }
+      else if (name === 'round') { this.tone(392, 0.1, 'triangle', 0.1); this.tone(523, 0.16, 'triangle', 0.1, 0.1); }
+    }
+  };
+
+  var BIG = { apply: function (on) {
+    document.body.classList.toggle('big', !!on);
+    localStorage.setItem('slm_big', on ? '1' : '0');
+    ['btn-big', 'p-big'].forEach(function (id) { if ($(id)) $(id).textContent = on ? 'A−' : 'A+'; });
+  } };
+
+  function stampRound() {
+    var el = $('round-stamp');
+    if (!el) return;
+    el.textContent = '第 ' + S.round + ' 局';
+    el.classList.remove('on');
+    void el.offsetWidth;
+    el.classList.add('on');
+    SFX.play('round');
+  }
+
+  /* 做莊那局：全屏轉金紅 + 緞帶（手機版在 renderPhone 用 me.isBanker 判斷） */
+  function syncBankerLook() {
+    if (S.phase === 'lobby' || NET.role === 'player') {
+      if (S.phase === 'lobby') document.body.classList.remove('is-banker');
+      return;
+    }
+    var mine = false, name = bankerName();
+    if (isOnline()) mine = !S.banker.house && S.banker.idx === mePi();
+    document.body.classList.toggle('is-banker', mine);
+    if ($('banker-ribbon')) {
+      show('banker-ribbon', true);
+      $('ribbon-name').textContent = name;
+      $('ribbon-note').textContent = S.banker.house ? '自動補本' : '本局接所有閒家注';
+    }
+  }
+
   /* ===================== 狀態 ===================== */
   var S = {
     players: [],
@@ -989,7 +1231,8 @@ select:focus,.num:focus{border-color:var(--gold)}
     left: null, right: null, mid: null,
     phase: 'lobby',   // lobby | betting | ready | revealed | end
     round: 1,
-    log: []
+    log: [],
+    news: { k: 0, text: '' }
   };
 
   var DEFAULT_NAMES = ['大伯', '表妹', '我（房主）'];
@@ -1133,7 +1376,9 @@ select:focus,.num:focus{border-color:var(--gold)}
       loan: $('opt-loan').checked,
       loanCap: +$('opt-loan-cap').value || 1,
       loanRate: +$('opt-loan-rate').value || 0,
-      loanTerm: +$('opt-loan-term').value || 3
+      loanTerm: +$('opt-loan-term').value || 3,
+      earlyDiscount: $('opt-early').checked,
+      botAssist: $('opt-bot').checked
     };
   }
 
@@ -1175,6 +1420,7 @@ select:focus,.num:focus{border-color:var(--gold)}
     }
 
     S.phase = 'betting';
+    S.betStartTs = Date.now();
     S.bets = {};
     S.results = [];
     S.pos = 0;
@@ -1198,6 +1444,7 @@ select:focus,.num:focus{border-color:var(--gold)}
 
     buildOrder();
     updateUI();
+    stampRound();
 
     var gap = S.right.v - S.left.v;
 
@@ -1265,13 +1512,28 @@ select:focus,.num:focus{border-color:var(--gold)}
     var capP = S.config.allowNeg
       ? Math.max(p.chips, S.config.initial)
       : Math.max(0, p.chips);
-    var capB = Math.max(0, bankroll() - committed());
+    /* 同時落注：計上限時要扣返自己已有的注單，否則改注會被自己擠死 */
+    var own = exposure(S.bets[pi]);
+    var capB = Math.max(0, bankroll() - Math.max(0, committed() - own));
     var max = Math.max(0, Math.min(capP, capB));
     if (!isFinite(max)) max = Math.max(S.config.ante, S.config.initial);
     return { min: Math.min(S.config.ante, max), max: max };
   }
 
+  /* 網上模式：房主即玩家之一；單機模式：輪到邊個就邊個 */
+  function isOnline() { return !!(NET.on && NET.role === 'host'); }
+  function mePi() {
+    if (isOnline()) return piByPid(NET.hostPid);
+    return S.order[S.pos];
+  }
+  function pendingList() {
+    return S.order.filter(function (i) { return !S.bets[i]; });
+  }
+  function setTurnLine(html) { $('turn-line').innerHTML = html; }
+
+  /* ---------- 單機（同屏輪流）---------- */
   function focusBet() {
+    if (isOnline()) { renderHostBet(); return; }
     if (S.pos >= S.order.length) { allBetsDone(); return; }
     var pi = S.order[S.pos];
     var p = S.players[pi];
@@ -1288,13 +1550,9 @@ select:focus,.num:focus{border-color:var(--gold)}
     }
 
     show('stage-bet', true);
-    $('turn-name').textContent = p.name;
-    $('turn-chips').textContent = '（' + p.chips + ' 分）';
-
-    var hostSeat = (!NET.on || NET.role !== 'host' || p.pid === NET.hostPid);
-    show('controls', hostSeat);
-    show('turn-note', !hostSeat);
-    if (!hostSeat) $('turn-note').textContent = '📱 請 ' + p.name + ' 在自己的手機落注';
+    setTurnLine('輪到 <strong>' + esc(p.name) + '</strong><em>（' + p.chips + ' 分）</em> 落注');
+    show('controls', true);
+    show('turn-note', false);
     $('bet-input').value = Math.max(1, b.min);
     $('bet-input').max = b.max;
 
@@ -1307,7 +1565,56 @@ select:focus,.num:focus{border-color:var(--gold)}
 
     show('loan-panel', false);
     loanReq = null;
+    loanPi = pi;
     renderLoan(pi);
+    renderBetList();
+  }
+
+  /* ---------- 網上（全員同時落注）---------- */
+  function renderHostBet() {
+    var pi = mePi();
+    var inOrder = (pi >= 0 && S.order.indexOf(pi) >= 0);
+    var myBet = inOrder ? S.bets[pi] : null;
+    var pend = pendingList();
+
+    show('stage-bet', true);
+    show('stage-ready', (S.phase === 'ready') || (S.phase === 'betting' && pend.length > 0));
+    show('btn-bot', S.phase === 'betting' && pend.length > 0 && !!(S.config && S.config.botAssist));
+
+    if (inOrder && !myBet) {
+      var p = S.players[pi], b = betBounds(pi);
+      setTurnLine('輪到你落注（<strong>' + esc(p.name) + '</strong>，' + p.chips + ' 分）');
+      show('controls', true);
+      show('turn-note', false);
+      $('bet-input').max = b.max;
+      var cur = parseInt($('bet-input').value, 10) || 0;
+      if (cur < b.min || cur > b.max) $('bet-input').value = Math.max(1, b.min);
+      $('cap-note').textContent = b.max <= 0
+        ? '莊家本錢不足，本局只可以放棄 🏳️'
+        : ((p.chips > 0 && b.max < p.chips * 0.8) ? '本注上限 ' + b.max + ' 分（受莊家本錢限制）' : '');
+      loanPi = pi;
+      renderLoan(pi);
+    } else {
+      show('controls', false);
+      show('loan-panel', false);
+      if (S.phase === 'ready') {
+        setTurnLine('<strong>全部落完</strong>，可以開牌');
+      } else if (pend.length) {
+        setTurnLine('⌛ 等緊 <strong>' + pend.map(function (i) { return esc(S.players[i].name); }).join('、') + '</strong> 落注');
+      } else {
+        setTurnLine('⌛ 等落注…');
+      }
+      show('turn-note', true);
+      if (inOrder && myBet) {
+        $('turn-note').textContent = '你已落 ' + sideLabel(myBet.side) + ' ' + myBet.amount +
+          ' 分｜可按下面「返回改注」修改';
+        $('turn-note').classList.remove('hidden');
+      } else {
+        $('turn-note').textContent = '各人在自己手機落注；全部落完即可以開牌，亦可隨時提早開牌';
+      }
+    }
+
+    show('btn-back', !!(inOrder && myBet) && (S.phase === 'betting' || S.phase === 'ready'));
     renderBetList();
   }
 
@@ -1335,6 +1642,7 @@ select:focus,.num:focus{border-color:var(--gold)}
   }
 
   var loanReq = null;
+  var loanPi = null;
 
   function renderLoan(pi) {
     var p = S.players[pi];
@@ -1361,18 +1669,31 @@ select:focus,.num:focus{border-color:var(--gold)}
   }
 
   function openLoan() {
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    var pi = mePi();
+    if (pi === undefined || pi < 0) return;
+    loanPi = pi;
     var p = S.players[pi];
     loanReq = null;
     show('loan-panel', true);
+    show('loan-bar', true);
 
     if (p.loan) {
       var f = S.players[p.loan.from];
+      var left = Math.max(0, p.loan.due - S.round);
+      var owe = p.loan.owe;
       $('loan-title').textContent = '未還清，可以先還債';
-      $('loan-repay-terms').textContent = '欠 ' + (f ? f.name : '？') + ' ' + p.loan.owe +
-        ' 分（本金 ' + p.loan.principal + '）｜第 ' + p.loan.due + ' 局到期，還不到即出局';
-      $('btn-loan-repay').textContent = '提早還清 ' + p.loan.owe + ' 分';
+      $('loan-repay-terms').innerHTML = '欠 ' + (f ? esc(f.name) : '？') + ' <b>' + owe +
+        '</b> 分（本金 ' + (p.loan.principal || owe) + '）｜第 ' + p.loan.due + ' 局到期，還不到即出局' +
+        (S.config.earlyDiscount && left > 0
+          ? '<br>提早一筆還清可減息約 <b>' +
+            Math.round(((owe - (p.loan.principal || owe)) * left) / Math.max(1, S.config.loanTerm)) +
+            '</b> 分（仲有 ' + left + ' 期）'
+          : '');
+      $('btn-loan-repay').textContent = '還錢';
+      $('btn-loan-repay-all').textContent = '提早還清 ' + owe;
+      var amtEl = $('loan-repay-amt');
+      amtEl.max = Math.min(owe, Math.max(0, p.chips));
+      amtEl.value = Math.min(owe, Math.max(1, p.chips));
       loanStage('repay');
       return;
     }
@@ -1399,8 +1720,8 @@ select:focus,.num:focus{border-color:var(--gold)}
   }
 
   function updateLoanTerms() {
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    var pi = loanPi;
+    if (pi === undefined || pi === null) return;
     var li = parseInt($('loan-from').value, 10);
     if (!isFinite(li)) li = -1;
     var cap = loanCap(pi, li);
@@ -1414,8 +1735,8 @@ select:focus,.num:focus{border-color:var(--gold)}
   /* 借款人提出 → 交手機俾債主決定息口 */
   function askLoan() {
     if (S.phase !== 'betting') return;
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    var pi = (loanPi === null || loanPi === undefined) ? mePi() : loanPi;
+    if (pi === undefined || pi < 0) return;
     var p = S.players[pi];
     if (p.loan) { toast('你已有一筆未還的借貸'); return; }
 
@@ -1428,7 +1749,7 @@ select:focus,.num:focus{border-color:var(--gold)}
     if (!isFinite(amt) || amt <= 0) { toast('請輸入借款金額'); return; }
     if (amt > cap) { amt = cap; toast('已調整為上限 ' + cap + ' 分'); }
 
-    loanReq = { to: pi, from: li, amt: amt };
+    loanReq = { to: pi, from: li, amt: amt, ts: Date.now() };
     showLoanAsk(pi, li, amt);
   }
 
@@ -1482,6 +1803,11 @@ select:focus,.num:focus{border-color:var(--gold)}
 
     pushLog('🤝', p.name + ' 向 ' + f.name + ' 借 ' + amt + '（息 ' + rate + '%）→ 第 ' + due + ' 局還 ' + owe);
     toast(f.name + ' 借出 ' + amt + ' 分，第 ' + due + ' 局收回 ' + owe + ' 分');
+    S.loanNews = {
+      k: 'L' + Date.now(),
+      bPid: p.pid, lPid: f.pid,
+      text: f.name + ' 借出 ' + amt + ' 分，息 ' + rate + '% → ' + p.name + ' 第 ' + due + ' 局還 ' + owe
+    };
     loanReq = null;
     show('loan-panel', false);
     updateUI();
@@ -1492,29 +1818,80 @@ select:focus,.num:focus{border-color:var(--gold)}
     if (loanReq) {
       pushLog('🚫', S.players[loanReq.from].name + ' 拒絕借 ' + loanReq.amt + ' 分給 ' + S.players[loanReq.to].name);
       toast('對方拒絕借款');
+      S.loanNews = {
+        k: 'L' + Date.now(),
+        bPid: S.players[loanReq.to].pid, lPid: S.players[loanReq.from].pid,
+        text: S.players[loanReq.from].name + ' 拒絕借 ' + loanReq.amt + ' 分'
+      };
     }
     loanReq = null;
     show('loan-panel', false);
+    updateUI();
     focusBet();
   }
 
   function repayLoan() {
-    if (S.phase !== 'betting') return;
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    var pi = loanPi !== null && loanPi !== undefined ? loanPi : mePi();
+    repayLoanOf(pi, oweOf(pi), true);
+  }
+
+  /* 提早還款：可以還一部分，或者一筆還清（開咗減息就按剩餘期數折息） */
+  function repayLoanOf(pi, amount, full) {
+    if (S.phase === 'lobby' || S.phase === 'end') return false;
+    if (pi === undefined || pi === null || pi < 0) return false;
     var p = S.players[pi];
-    if (!p.loan) return;
-    if (p.chips < p.loan.owe) { toast('籌碼不足，還不到 ' + p.loan.owe + ' 分'); return; }
+    if (!p || !p.loan) { toast('冇欠款需要還'); return false; }
+
+    var owe = p.loan.owe, amt = p.loan.principal || p.loan.owe, rate = p.loan.rate || 0;
+    rate = p.loan.rate || Math.max(0, Math.round((owe / Math.max(1, amt) - 1) * 100));
+    var left = Math.max(0, (p.loan.due || 0) - S.round);
+    var pay, isFull = !!full, disc = 0, note = '';
+
+    if (isFull) {
+      if (S.config.earlyDiscount && left > 0 && rate > 0) {
+        disc = Math.round((owe - amt) * left / Math.max(1, S.config.loanTerm));
+        if (disc > 0) note = '（提早還清，減息 ' + disc + ' 分）';
+      }
+      pay = Math.max(1, owe - disc);
+    } else {
+      pay = Math.round(amount || 0);
+      if (pay <= 0) { toast('請輸入還款金額'); return false; }
+      if (pay >= owe) { pay = owe; isFull = true; }
+      if (p.chips < pay) pay = Math.max(0, p.chips);
+      if (pay <= 0) { toast('你冇籌碼可以還，等結算啦'); return false; }
+    }
+    if (disc === 0 && p.chips < pay) { toast('籌碼不足，還不到 ' + pay + ' 分'); return false; }
 
     var f = S.players[p.loan.from];
-    p.chips -= p.loan.owe;
-    if (f) f.chips += p.loan.owe;
-    pushLog('🏦', p.name + ' 還清 ' + (f ? f.name : '') + ' ' + p.loan.owe + ' 分');
-    toast('已還清 ' + p.loan.owe + ' 分');
-    p.loan = null;
+    p.chips -= pay;
+    if (f) f.chips += pay;
+
+    if (isFull) {
+      pushLog('🏦', p.name + ' 還清 ' + (f ? f.name : '債主') + ' ' + pay + ' 分' + note);
+      notify(p.name + ' 已還清 ' + pay + ' 分俾 ' + (f ? f.name : '債主') + ' 💰' + note);
+      p.loan = null;
+    } else {
+      p.loan.owe = owe - pay;
+      p.loan.principal = Math.max(1, amt - Math.round(amt * pay / owe));
+      pushLog('🏦', p.name + ' 還 ' + (f ? f.name : '債主') + ' ' + pay + ' 分，仲欠 ' + p.loan.owe);
+      notify(p.name + ' 還咗 ' + pay + ' 分俾 ' + (f ? f.name : '債主') + '，仲欠 ' + p.loan.owe);
+    }
+    toast(isFull ? '已還清 ' + pay + ' 分' : '已還 ' + pay + ' 分');
     show('loan-panel', false);
+    if ($('p-loanlayer')) show('p-loanlayer', false);
     updateUI();
-    focusBet();
+    if (S.phase === 'betting') focusBet();
+    return true;
+  }
+
+  function oweOf(pi) {
+    var p = S.players[pi];
+    return p && p.loan ? p.loan.owe : 0;
+  }
+
+  function notify(text) {
+    S.news = { k: (S.news ? S.news.k : 0) + 1, text: text };
+    pump(true);
   }
 
   /* 借貸到期：夠錢自動還，不夠即出局，剩餘籌碼歸債主（回傳結算行） */
@@ -1547,8 +1924,8 @@ select:focus,.num:focus{border-color:var(--gold)}
   }
 
   function setBet(kind) {
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    var pi = mePi();
+    if (pi === undefined || pi < 0) return;
     var b = betBounds(pi);
     if (b.max <= 0) return;
     var v = kind === 'half' ? Math.floor(b.max / 2) : (kind === 'max' ? b.max : b.min);
@@ -1557,52 +1934,93 @@ select:focus,.num:focus{border-color:var(--gold)}
   }
 
   function stepBet(dir) {
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    var pi = mePi();
+    if (pi === undefined || pi < 0) return;
     var b = betBounds(pi);
     var v = (parseInt($('bet-input').value, 10) || 0) + dir * S.config.ante;
     v = Math.max(Math.max(1, b.min), Math.min(b.max, v));
     $('bet-input').value = v;
   }
 
+  /* 落注的唯一入口：本機、手機、改注都走這裡 */
+  function placeBet(pi, amount, side) {
+    if (S.phase !== 'betting') return false;
+    if (pi === undefined || pi < 0) return false;
+    if (S.order.indexOf(pi) < 0) return false;
+    var p = S.players[pi];
+    var b = betBounds(pi);
+    if (b.max <= 0) {
+      toast((p ? p.name : '') + '：莊家本錢不足，本局落不到注');
+      return false;
+    }
+    var amt = Math.max(b.min, Math.min(b.max, Math.round(amount)));
+    S.bets[pi] = { amount: amt, side: side || 'in', passed: false, note: '' };
+    afterBet(pi);
+    return true;
+  }
+
   function confirmBet(side) {
     if (S.phase !== 'betting') return;
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
-    var p = S.players[pi];
+    var pi = mePi();
+    if (pi === undefined || pi < 0) return;
     var b = betBounds(pi);
     var raw = parseInt($('bet-input').value, 10);
 
     if (!isFinite(raw) || raw <= 0) { toast('請輸入下注金額'); return; }
-    if (b.max <= 0) { toast('籌碼不足'); return; }
+    if (b.max <= 0) { toast('莊家本錢不足，本局落不到注'); return; }
     if (raw < b.min) { toast('最低下注 ' + b.min + ' 分'); return; }
 
     var amount = Math.min(raw, b.max);
     if (amount !== raw) toast('已自動調整為上限 ' + b.max + ' 分');
-
-    S.bets[pi] = { amount: amount, side: side || 'in', passed: false, note: '' };
-    S.pos++;
-    renderBetList();
-    focusBet();
+    placeBet(pi, amount, side);
   }
 
-  function passBet() {
+  function passBet(pi) {
+    if (typeof pi !== 'number') pi = undefined;
     if (S.phase !== 'betting') return;
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    if (pi === undefined) pi = mePi();
+    if (pi === undefined || pi < 0) return;
+    if (S.order.indexOf(pi) < 0) return;
     S.bets[pi] = { amount: 0, side: 'normal', passed: true, note: '' };
-    S.pos++;
-    renderBetList();
-    focusBet();
+    afterBet(pi);
+  }
+
+  function afterBet(pi) {
+    if (isOnline()) {
+      renderBetList();
+      if (!pendingList().length) { allBetsDone(); return; }
+      renderHostBet();
+      updateUI();
+      pump(true);
+    } else {
+      S.pos++;
+      renderBetList();
+      focusBet();
+    }
   }
 
   function undoBet() {
-    if (S.pos <= 0) return;
     if (S.phase !== 'betting' && S.phase !== 'ready') return;
+
+    if (isOnline()) {
+      var pi = mePi();
+      if (pi === undefined || pi < 0 || !S.bets[pi]) { toast('你今局未落注'); return; }
+      delete S.bets[pi];
+      S.phase = 'betting';
+      show('stage-ready', false);
+      renderBetList();
+      renderHostBet();
+      updateUI();
+      pump(true);
+      toast('已取消你的注，可以重新落注');
+      return;
+    }
+
+    if (S.pos <= 0) return;
     S.phase = 'betting';
     S.pos--;
-    var pi = S.order[S.pos];
-    delete S.bets[pi];
+    var pj = S.order[S.pos];
+    delete S.bets[pj];
     show('stage-ready', false);
     show('stage-bet', true);
     renderBetList();
@@ -1611,10 +2029,16 @@ select:focus,.num:focus{border-color:var(--gold)}
 
   function allBetsDone() {
     S.phase = 'ready';
-    show('stage-bet', false);
-    show('stage-ready', true);
     renderBetList();
+    if (isOnline()) {
+      show('stage-bet', true);
+      renderHostBet();
+    } else {
+      show('stage-bet', false);
+      show('stage-ready', true);
+    }
     updateUI();
+    pump(true);
   }
 
   function renderBetList() {
@@ -1633,15 +2057,17 @@ select:focus,.num:focus{border-color:var(--gold)}
         right = mark + b.amount + ' 分';
       }
 
-      var active = (S.phase === 'betting' && S.pos === S.order.indexOf(pi));
-      return '<div class="brow' + (active ? ' is-active' : '') + '">' +
-        '<span class="brow__name">' + esc(p.name) + '</span>' +
+      var active = (!isOnline() && S.phase === 'betting' && S.pos === S.order.indexOf(pi));
+      var away = !!(isOnline() && p.pid && NET.away && NET.away[p.pid]);
+      return '<div class="brow' + (active ? ' is-active' : '') + (away ? ' is-away' : '') + '">' +
+        '<span class="brow__name">' + esc(p.name) +
+        (away ? '<span class="tag-bot">離線</span>' : '') + '</span>' +
         '<span class="brow__bet">' + right + '</span></div>';
     }).join('');
 
     var done = S.order.filter(function (pi) { return !!S.bets[pi]; }).length;
     $('bet-progress').textContent = done + ' / ' + S.order.length;
-    show('btn-undo', S.pos > 0 && (S.phase === 'betting' || S.phase === 'ready'));
+    show('btn-undo', !isOnline() && S.pos > 0 && (S.phase === 'betting' || S.phase === 'ready'));
   }
 
   /* ===================== 機率提示 ===================== */
@@ -1678,14 +2104,30 @@ select:focus,.num:focus{border-color:var(--gold)}
 
   /* ===================== 開牌結算 ===================== */
   function reveal() {
-    if (S.phase !== 'ready') return;
+    if (S.phase !== 'ready' && S.phase !== 'betting') return;
+
+    if (S.phase === 'betting') {
+      var pend = pendingList();
+      if (pend.length) {
+        var names = pend.map(function (i) { return S.players[i].name; }).join('、');
+        if (!confirm('仲有 ' + pend.length + ' 人未落注：' + names + '\n照樣開牌？（未落注＝本局放棄）')) return;
+        pend.forEach(function (i) {
+          S.bets[i] = { amount: 0, side: 'normal', passed: true, note: '未落注' };
+        });
+        pushLog('⏩', '房主提早開牌，' + names + ' 未落注');
+      }
+    }
+
     S.phase = 'revealing';
     show('stage-ready', false);
+    show('stage-bet', false);
+    show('loan-panel', false);
     show('odds', false);
 
     S.mid = S.deck.pop();
     dealTo($('card-m'), S.mid, 0);
-    setTimeout(settle, 640);
+    SFX.play('deal');
+    setTimeout(settle, 700);
   }
 
   function settle() {
@@ -1791,6 +2233,22 @@ select:focus,.num:focus{border-color:var(--gold)}
         '</div>';
     }).join('');
 
+    /* 逐行彈出 + 逐行音效，令一家人有「開獎」節奏 */
+    var nodes = $('settle-rows').querySelectorAll('.srow2');
+    Array.prototype.forEach.call(nodes, function (n, i) {
+      setTimeout(function () {
+        n.classList.add('in');
+        if (i < 6) {
+          var row = rows[i];
+          SFX.play(row.kind === 'win' ? 'win' : (row.kind === 'post' ? 'post' : 'lose'));
+        }
+      }, 40 + i * 105);
+    });
+    if (rows.some(function (x) { return x.kind === 'post'; })) {
+      document.body.classList.add('flash-post');
+      setTimeout(function () { document.body.classList.remove('flash-post'); }, 620);
+    }
+
     $('settle-note').textContent = rows.length + ' 位閒家';
   }
 
@@ -1825,7 +2283,7 @@ select:focus,.num:focus{border-color:var(--gold)}
 
     if (rows.length) {
       $('settle-rows').innerHTML = rows.map(function (x) {
-        return '<div class="srow2">' +
+        return '<div class="srow2 in">' +
           '<span class="srow2__name">' + esc(x.name) + '</span>' +
           '<span class="tag tag--pass">' + x.tag + '</span>' +
           '<span class="srow2__delta down">' + x.delta + '</span></div>';
@@ -1915,12 +2373,14 @@ select:focus,.num:focus{border-color:var(--gold)}
       var delta = pl.chips - S.config.initial;
       var cls = delta > 0 ? 'up' : (delta < 0 ? 'down' : 'flat');
       var isBanker = !S.banker.house && i === S.banker.idx;
+      var away = !!(isOnline() && pl.pid && NET.away && NET.away[pl.pid]);
       var sub = '';
       if (pl.out) sub = '<small>出局</small>';
       else if (pl.loan) {
         var lf = S.players[pl.loan.from];
         sub = '<small>欠 ' + (lf ? esc(lf.name) : '') + ' ' + pl.loan.owe + '・第 ' + pl.loan.due + ' 局</small>';
       }
+      if (away) sub += '<small style="color:#ffb3a7">離線</small>';
       return '<div class="srow' + (isBanker ? ' is-banker' : '') + (pl.out ? ' is-out' : '') + '">' +
         '<span class="srow__rank">' + (pl.out ? '—' : rankMap[i]) + '</span>' +
         '<span class="srow__name">' + esc(pl.name) + (isBanker ? '<em>莊</em>' : '') + sub + '</span>' +
@@ -1929,7 +2389,10 @@ select:focus,.num:focus{border-color:var(--gold)}
         '</div>';
     }).join('');
 
+    if ($('btn-bot')) show('btn-bot', isOnline() && S.phase === 'betting' && pendingList().length > 0 && !!(S.config && S.config.botAssist));
+
     pump();
+    syncBankerLook();
   }
 
   /* ===================== 記錄 ===================== */
@@ -1951,6 +2414,7 @@ select:focus,.num:focus{border-color:var(--gold)}
   function endGame() {
     if (!S.config) return;
     S.phase = 'end';
+    document.body.classList.remove('is-banker');
     show('view-game', false);
     show('view-lobby', false);
     show('view-end', true);
@@ -1989,9 +2453,10 @@ select:focus,.num:focus{border-color:var(--gold)}
   };
 
   var NET = {
-    on: false, role: '', code: '', pid: '', name: '',
+    on: false, role: '', code: '', pid: '', name: '', pin: '',
     hostPid: 'host', app: null, db: null, room: null,
-    last: '', bound: false, pendingCode: '', lastReq: ''
+    last: '', bound: false, pendingCode: '', pendingPin: '', lastReq: '', lastLoanK: '', lastNews: 0,
+    away: {}, timer: null, tick: null, state: null
   };
 
   var CDN = {
@@ -2043,10 +2508,12 @@ select:focus,.num:focus{border-color:var(--gold)}
     return s;
   }
 
-  function joinURL(code) {
+  function joinURL(code, pin) {
     if (location.protocol === 'file:') return '';
-    return location.origin + location.pathname + '?r=' + code;
+    return location.origin + location.pathname + '?r=' + code + (pin ? '&k=' + pin : '');
   }
+
+  function newPin() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
   function makeQR(url) {
     var box = $('qr');
@@ -2077,16 +2544,18 @@ select:focus,.num:focus{border-color:var(--gold)}
     NET.name = name;
     localStorage.setItem('slm_name', name);
     var code = newCode();
+    var pin = newPin();
+    NET.pin = pin;
     var room = NET.db.ref('rooms/' + code);
     room.once('value').then(function (snap) {
       if (snap.exists()) { createRoom(); return null; }
       NET.room = room;
       return room.set({
-        meta: { ts: Date.now(), host: NET.hostPid, hostName: name },
+        meta: { ts: Date.now(), host: NET.hostPid, hostName: name, pin: pin },
         seats: {},
         state: { phase: 'lobby' }
       }).then(function () {
-        return room.child('seats/' + NET.hostPid).set({ name: name, ts: Date.now() });
+        return room.child('seats/' + NET.hostPid).set({ name: name, ts: Date.now(), on: true });
       }).then(function () {
         NET.on = true; NET.role = 'host'; NET.code = code; NET.pid = NET.hostPid; NET.bound = false;
         $('net-badge').textContent = '房主 · 已開房';
@@ -2095,7 +2564,8 @@ select:focus,.num:focus{border-color:var(--gold)}
         var addRow = document.querySelector('#view-lobby .add-row');
         if (addRow) addRow.style.display = 'none';
         $('room-code').textContent = code;
-        makeQR(joinURL(code));
+        if ($('pin-code')) $('pin-code').textContent = pin;
+        makeQR(joinURL(code, pin));
         if (!joinURL(code)) $('btn-copy').style.display = 'none';
         S.players = [{ pid: NET.hostPid, name: name, chips: 0, shots: 0, hits: 0, banked: 0, loan: null, out: false }];
         renderLobbyPlayers();
@@ -2120,7 +2590,16 @@ select:focus,.num:focus{border-color:var(--gold)}
   }
 
   function onSeats(map) {
-    if (S.phase !== 'lobby') return;
+    /* 離線標記：不在 lobby 也要更新，因為代打同名單顯示都要用 */
+    NET.away = NET.away || {};
+    NET.away = {};
+    Object.keys(map).forEach(function (k) {
+      var v = map[k] || {};
+      if (v.on === false || v.on === undefined) NET.away[k] = true;
+      else delete NET.away[k];
+    });
+
+    if (S.phase !== 'lobby') { if (S.phase !== 'end') pump(true); return; }
     var arr = [];
     Object.keys(map).forEach(function (k) {
       var v = map[k] || {};
@@ -2164,24 +2643,36 @@ select:focus,.num:focus{border-color:var(--gold)}
   }
 
   function snapshot() {
-    var turnPi = S.order[S.pos];
-    var hasTurn = (turnPi !== undefined && S.phase === 'betting');
-    var b = hasTurn ? betBounds(turnPi) : null;
+    var betting = (S.phase === 'betting');
+    var mySeat = mePi();
+    var myB = (betting && mySeat !== undefined && mySeat >= 0) ? betBounds(mySeat) : null;
 
     var players = S.players.map(function (p, i) {
       var lend = [];
-      if (S.config && S.config.loan && !p.loan && S.phase === 'betting') {
+      if (S.config && S.config.loan && !p.loan && betting) {
         lendersFor(i).forEach(function (li) {
           lend.push({ pid: S.players[li].pid || ('i' + li), name: S.players[li].name, cap: loanCap(i, li) });
         });
       }
+      var inOrder = S.order.indexOf(i) >= 0;
+      var bb = (inOrder && betting) ? betBounds(i) : null;
+      var x = S.bets[i];
       return {
         pid: p.pid || ('i' + i), name: p.name, chips: p.chips, out: !!p.out,
         loan: p.loan ? {
           owe: p.loan.owe, due: p.loan.due,
           from: S.players[p.loan.from] ? S.players[p.loan.from].name : ''
         } : null,
-        lenders: lend
+        lenders: lend,
+        away: !!(NET.away && NET.away[p.pid || ('i' + i)]),
+        isBanker: (!S.banker.house && S.banker.idx === i),
+        inOrder: inOrder,
+        canBet: inOrder && betting,
+        hasBet: !!x,
+        label: !x ? '等落注'
+          : (x.passed ? (x.note || '放棄') : (sideLabel(x.side) + ' ' + x.amount + ' 分')),
+        min: bb ? bb.min : 0,
+        max: bb ? Math.max(0, bb.max) : 0
       };
     });
 
@@ -2204,21 +2695,31 @@ select:focus,.num:focus{border-color:var(--gold)}
         return {
           pid: p.pid || ('i' + i), name: p.name,
           label: !x ? '等落注' : (x.passed ? (x.note || '放棄') : (sideLabel(x.side) + ' ' + x.amount + ' 分')),
-          done: !!x
+          done: !!x,
+          pending: !x,
+          away: !!(NET.away && NET.away[p.pid || ('i' + i)])
         };
       }),
-      turnPid: hasTurn ? (S.players[turnPi].pid || ('i' + turnPi)) : '',
-      turnName: hasTurn ? S.players[turnPi].name : '',
-      turnChips: hasTurn ? S.players[turnPi].chips : 0,
-      min: b ? b.min : 0,
-      max: b ? Math.max(0, b.max) : 0,
+      turnPid: '',
+      turnName: '',
+      turnChips: 0,
+      min: myB ? myB.min : 0,
+      max: myB ? Math.max(0, myB.max) : 0,
+      pendingCount: pendingList().length,
       results: S.results || [],
       lastDelta: S.lastDelta || 0,
       loanReq: loanReq ? {
         bPid: S.players[loanReq.to].pid, bName: S.players[loanReq.to].name,
         lPid: S.players[loanReq.from].pid, lName: S.players[loanReq.from].name,
-        amt: loanReq.amt
+        amt: loanReq.amt,
+        left: Math.max(0, Math.ceil((60000 - (Date.now() - (loanReq.ts || Date.now()))) / 1000))
       } : null,
+      loanResult: S.loanNews || null,
+      news: S.news || null,
+      early: !!(S.config && S.config.earlyDiscount),
+      botOn: !!(S.config && S.config.botAssist),
+      forceBet: !!(S.config && S.config.forceBet),
+      loanTerm: S.config ? S.config.loanTerm : 3,
       seatCount: S.players.length,
       log: S.log.slice(0, 3)
     };
@@ -2238,6 +2739,65 @@ select:focus,.num:focus{border-color:var(--gold)}
   function startPump() {
     if (NET.timer) return;
     NET.timer = setInterval(function () { pump(); }, 600);
+    startHostTick();
+  }
+
+  /* ---------- 離線代打 / 借貸倒數 · 房主每秒檢查 ---------- */
+  function startHostTick() {
+    if (NET.tick) return;
+    NET.tick = setInterval(hostTick, 1000);
+  }
+
+  function hostTick() {
+    if (!NET.on || NET.role !== 'host' || !S.config) return;
+
+    /* 借貸申請：債主離線 8 秒，或整體 60 秒無人覆 → 自動拒絕 */
+    if (loanReq) {
+      var lenderPid = (S.players[loanReq.from] || {}).pid;
+      var away = lenderPid && NET.away && NET.away[lenderPid];
+      var wait = Date.now() - (loanReq.ts || Date.now());
+      if ((away && wait > 8000) || wait > 60000) {
+        var ln = (S.players[loanReq.to] || {}).name;
+        declineLoan();
+        pushLog('⌛', (away ? '債主離線，' : '債主冇回應，') + '借款自動取消');
+        if (ln) toast(ln + ' 的借款申請已自動取消');
+        pump(true);
+      }
+    }
+
+    /* 離線 / 久等代打：幫未落注的人落最低注，唔會卡住成局 */
+    if (S.phase !== 'betting' || !S.config.botAssist) return;
+    var el = Date.now() - (S.betStartTs || Date.now());
+    pendingList().forEach(function (pi) {
+      var p = S.players[pi];
+      if (!p) return;
+      var isAway = p.pid && NET.away && NET.away[p.pid];
+      if (!isAway && el < 25000) return;
+      botBet(pi, isAway ? '離線' : '等太久');
+    });
+  }
+
+  function botBet(pi, why) {
+    var p = S.players[pi];
+    if (!p || S.bets[pi]) return;
+    var b = betBounds(pi);
+    if (b.max <= 0) { passBet(pi); return; }
+    var gap = S.left && S.right ? (S.right.v - S.left.v) : 1;
+    var side;
+    if (gap === 0) side = Math.random() < 0.5 ? 'high' : 'low';
+    else side = Math.random() < 0.62 ? 'in' : 'out';
+    var amt = Math.max(1, Math.min(b.max, b.min));
+    placeBet(pi, amt, side);
+    pushLog('🤖', '電腦代 ' + p.name + ' 落 ' + sideLabel(side) + ' ' + amt + ' 分（' + why + '）');
+    pump(true);
+  }
+
+  function botAll() {
+    if (S.phase !== 'betting') { toast('現時唔係落注階段'); return; }
+    var list = pendingList();
+    if (!list.length) { toast('全部人都落咗注'); return; }
+    list.forEach(function (pi) { botBet(pi, '房主代打'); });
+    toast('已代 ' + list.length + ' 人落最低注');
   }
 
   /* ---------- 房主處理手機動作 ---------- */
@@ -2251,22 +2811,41 @@ select:focus,.num:focus{border-color:var(--gold)}
     var pi = piByPid(a.pid);
     if (pi < 0) return;
 
-    if (a.t === 'bet' || a.t === 'pass') {
-      if (S.phase !== 'betting' || S.order[S.pos] !== pi) return;
-      if (a.t === 'pass') { passBet(); return; }
+    if (a.t === 'bet') {
+      if (S.phase !== 'betting' || S.order.indexOf(pi) < 0) return;
       var bd = betBounds(pi);
-      if (bd.max <= 0) return;
+      if (bd.max <= 0) { toast(S.players[pi].name + '：莊家本錢不足'); return; }
       var amt = parseInt(a.amount, 10);
       if (!isFinite(amt) || amt <= 0) amt = bd.min;
       amt = Math.max(bd.min, Math.min(bd.max, amt));
-      $('bet-input').value = amt;
       var side = ['in', 'out', 'high', 'low'].indexOf(a.side) >= 0 ? a.side : 'in';
-      confirmBet(side);
+      placeBet(pi, amt, side);
+      pump(true);
+      return;
+    }
+
+    if (a.t === 'pass') {
+      if (S.phase !== 'betting') return;
+      passBet(pi);
+      pump(true);
+      return;
+    }
+
+    if (a.t === 'unbet') {
+      if (S.phase !== 'betting' && S.phase !== 'ready') return;
+      if (!S.bets[pi]) return;
+      delete S.bets[pi];
+      S.phase = 'betting';
+      show('stage-ready', false);
+      renderBetList();
+      renderHostBet();
+      updateUI();
+      pump(true);
       return;
     }
 
     if (a.t === 'loan') {
-      if (S.phase !== 'betting' || S.order[S.pos] !== pi) return;
+      if (S.phase !== 'betting') return;
       var li = piByPid(a.to);
       if (li < 0 || li === pi) return;
       var cap = loanCap(pi, li);
@@ -2274,7 +2853,7 @@ select:focus,.num:focus{border-color:var(--gold)}
       var amt2 = parseInt(a.amt, 10);
       if (!isFinite(amt2) || amt2 <= 0) amt2 = Math.min(cap, S.config.ante * 10);
       amt2 = Math.max(1, Math.min(cap, amt2));
-      loanReq = { to: pi, from: li, amt: amt2 };
+      loanReq = { to: pi, from: li, amt: amt2, ts: Date.now() };
       pushLog('🤝', S.players[pi].name + ' 向 ' + S.players[li].name + ' 申請借 ' + amt2 + ' 分');
       showLoanAsk(pi, li, amt2);
       pump(true);
@@ -2284,39 +2863,54 @@ select:focus,.num:focus{border-color:var(--gold)}
     if (a.t === 'loanOk') {
       if (!loanReq || S.players[loanReq.from].pid !== a.pid) return;
       acceptLoan(parseInt(a.rate, 10) || 0);
+      pump(true);
       return;
     }
 
     if (a.t === 'loanNo') {
       if (!loanReq || S.players[loanReq.from].pid !== a.pid) return;
       declineLoan();
+      pump(true);
       return;
     }
 
     if (a.t === 'repay') {
-      if (S.phase !== 'betting' || S.order[S.pos] !== pi) return;
-      repayLoan();
+      if (!S.players[pi] || !S.players[pi].loan) return;
+      repayLoanOf(pi, parseInt(a.amt, 10) || 0, !!a.full);
+      pump(true);
     }
   }
 
   /* ---------- 手機加入 ---------- */
-  function joinRoom(code, name) {
+  function joinRoom(code, name, pin) {
     code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     if (code.length !== 4) { toast('請輸入 4 位房號'); return; }
-    withSDK(function () { joinRoomGo(code, name); });
+    withSDK(function () { joinRoomGo(code, name, pin); });
   }
 
-  function joinRoomGo(code, name) {
+  function joinRoomGo(code, name, pin) {
     if (!initNet()) return;
     var room = NET.db.ref('rooms/' + code);
     room.once('value').then(function (snap) {
       if (!snap.exists()) { toast('搵唔到呢間房（' + code + '）'); return; }
+      var need = String(snap.child('meta/pin').val() || '');
+      if (need && String(pin || '') !== need) {
+        toast('房間密碼不正確');
+        show('join-gate', true);
+        show('join-pin', true);
+        if ($('join-pin')) $('join-pin').focus();
+        return;
+      }
       var pid = localStorage.getItem('slm_pid_' + code);
       if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 9); localStorage.setItem('slm_pid_' + code, pid); }
       NET.on = true; NET.role = 'player'; NET.code = code; NET.pid = pid; NET.name = name;
       NET.room = room;
       localStorage.setItem('slm_name', name);
-      room.child('seats/' + pid).set({ name: name, ts: Date.now() });
+      room.child('seats/' + pid).set({ name: name, ts: Date.now(), on: true });
+      /* 離線偵測：斷網／關頁面即標記離線，房主可代打 */
+      try {
+        room.child('seats/' + pid + '/on').onDisconnect().set(false);
+      } catch (e) {} 
       show('join-gate', false);
       show('view-lobby', false);
       show('view-phone', true);
@@ -2364,7 +2958,7 @@ select:focus,.num:focus{border-color:var(--gold)}
   function settleRowsHTML(rows) {
     return rows.map(function (x) {
       var cls = x.delta > 0 ? 'up' : (x.delta < 0 ? 'down' : 'flat');
-      return '<div class="srow2">' +
+      return '<div class="srow2 in">' +
         '<span class="srow2__name">' + esc(x.name) +
         (x.bet ? '<small>' + x.bet + ' 分</small>' : '') + '</span>' +
         '<span class="tag tag--' + x.kind + '">' + x.tag + '</span>' +
@@ -2380,6 +2974,7 @@ select:focus,.num:focus{border-color:var(--gold)}
       show('p-panel-bets', true);
       show('p-arena', true);
       show('p-mine', false);
+      show('p-undo', false);
       show('p-settle-box', false);
       show('p-result', false);
       show('p-endbox', false);
@@ -2403,14 +2998,35 @@ select:focus,.num:focus{border-color:var(--gold)}
     $('p-myname').textContent = me ? me.name : '旁觀';
     $('p-mychips').textContent = me ? me.chips : 0;
 
+    /* 做莊那局：手機全屏轉金紅 + 「你做莊」緞帶 */
+    var iBank = !!(me && me.isBanker && st.phase !== 'end');
+    document.body.classList.toggle('is-banker', iBank);
+    if ($('p-ribbon')) show('p-ribbon', iBank && st.phase !== 'end');
+
+    /* 借貸結果通知（債主／借款人即時收到） */
+    if (st.loanResult && st.loanResult.k !== NET.lastLoanK) {
+      NET.lastLoanK = st.loanResult.k;
+      if (st.loanResult.bPid === NET.pid || st.loanResult.lPid === NET.pid) {
+        toast(st.loanResult.text);
+        if (navigator.vibrate) { try { navigator.vibrate([80, 50, 120]); } catch (e) {} }
+      }
+    }
+
+    /* 即時通知（還錢／代打／自動取消） */
+    if (st.news && st.news.k && st.news.k !== NET.lastNews) {
+      NET.lastNews = st.news.k;
+      if (st.news.text) toast(st.news.text);
+    }
+
     /* 下注進度 */
     $('p-betlist').innerHTML = (st.bets || []).map(function (b) {
       var mine = b.pid === NET.pid;
       var right = b.done && b.label.indexOf('等落注') < 0
-        ? '<span class="' + (b.label === '放棄' ? 'pass' : '') + '">' + esc(b.label) + '</span>'
+        ? '<span class="' + (b.label === '放棄' || b.label === '未落注' ? 'pass' : '') + '">' + esc(b.label) + '</span>'
         : '<span class="waiting">等落注</span>';
-      return '<div class="brow' + (st.turnPid === b.pid ? ' is-active' : '') + '">' +
-        '<span class="brow__name">' + esc(b.name) + (mine ? '<em class="me-tag">我</em>' : '') + '</span>' +
+      return '<div class="brow' + (mine && !b.done ? ' is-active' : '') + (b.away ? ' is-away' : '') + '">' +
+        '<span class="brow__name">' + esc(b.name) + (mine ? '<em class="me-tag">我</em>' : '') +
+        (b.away && !mine ? '<span class="tag-bot">離線</span>' : '') + '</span>' +
         '<span class="brow__bet">' + right + '</span></div>';
     }).join('');
     var doneN = (st.bets || []).filter(function (b) { return b.done; }).length;
@@ -2450,25 +3066,30 @@ select:focus,.num:focus{border-color:var(--gold)}
       show('p-panel-bets', true);
     }
 
-    /* 我是否可以行動 */
-    var mineTurn = (st.phase === 'betting' && st.turnPid === NET.pid);
+    /* 我是否可以行動：同時落注，未落注就隨時可以落 */
+    var canBet = !!(st.phase === 'betting' && me && me.canBet && !me.hasBet);
+    var hasBet = !!((st.phase === 'betting' || st.phase === 'ready') && me && me.hasBet);
     var reqForMe = st.loanReq && st.loanReq.lPid === NET.pid;
     var reqFromMe = st.loanReq && st.loanReq.bPid === NET.pid;
 
     show('p-arena', true);
-    show('p-mine', mineTurn);
-    show('p-wait', !mineTurn);
+    show('p-mine', canBet);
+    show('p-wait', !canBet);
+    show('p-undo', hasBet);
 
-    if (mineTurn) {
+    if (canBet) {
       var inp = $('p-bet-input');
-      inp.max = st.max;
-      if (+inp.value > st.max || +inp.value < st.min) inp.value = Math.max(1, st.min);
-      $('p-cap-note').textContent = st.max < (me ? me.chips : 0) * 0.8 && st.max > 0
-        ? '本注上限 ' + st.max + ' 分（受莊家本錢限制）' : '';
+      inp.max = me.max;
+      if (+inp.value > me.max || +inp.value < me.min) inp.value = Math.max(1, me.min);
+      $('p-cap-note').textContent = me.max <= 0
+        ? '莊家本錢不足，本局只可以放棄 🏳️'
+        : ((me.max < me.chips * 0.8) ? '本注上限 ' + me.max + ' 分（受莊家本錢限制）' : '');
       if (st.gap === 0) {
         show('p-acts', false); show('p-acts-hl', true);
+        show('p-pass-hl', !st.forceBet);
       } else {
         show('p-acts', true); show('p-acts-hl', false);
+        show('p-pass-hl', false);
       }
       var btnLoan = $('p-loan');
       if (!st.allowLoan) { show('p-loanbar', false); }
@@ -2483,14 +3104,24 @@ select:focus,.num:focus{border-color:var(--gold)}
           $('p-loanstate').textContent = Math.max.apply(null, caps) > 0
             ? '可借上限 ' + Math.max.apply(null, caps) + ' 分' : '暫時冇人借得出';
         }
+        /* 已提出借款：借貸鍵位置顯示倒數，唔會靜靜等 */
+        if (reqFromMe) {
+          btnLoan.textContent = '⏳ 等 ' + st.loanReq.lName + ' 定息口';
+          if (typeof st.loanReq.left === 'number') $('p-loanstate').textContent = '仲有 ' + st.loanReq.left + ' 秒自動取消';
+        }
       }
     } else {
       var msg;
       if (st.phase === 'betting') {
-        msg = '等 <b>' + esc(st.turnName) + '</b> 落注…';
-        if (reqFromMe) msg = '已向 <b>' + esc(st.loanReq.lName) + '</b> 申請借 ' + st.loanReq.amt + ' 分，等佢定息口…';
+        if (me && me.isBanker) msg = '你係今局<b>莊家</b>，等閒家落注…';
+        else if (hasBet) msg = '✅ 你已落 <b>' + esc(me.label) + '</b>，等其他人；<br>落錯可以按上面「改注」';
+        else if (me && !me.canBet) msg = '你今局唔使落注（出局／無門）。';
+        else msg = '等緊其他人落注…';
+        if (reqFromMe) msg += '<br>🤝 已向 <b>' + esc(st.loanReq.lName) + '</b> 申請借 ' + st.loanReq.amt + ' 分，等佢定息口…' +
+          (typeof st.loanReq.left === 'number' ? '<br><small>仲有 ' + st.loanReq.left + ' 秒無人覆就自動取消</small>' : '');
       } else if (st.phase === 'ready') {
-        msg = '全部落完，等房主開牌<br><span class="pwait__dots">● ● ●</span>';
+        msg = '全部落完，等房主開牌<br><span class="pwait__dots">● ● ●</span>' +
+          (hasBet ? '<br>落錯仲可以按上面「改注」' : '');
       } else if (st.phase === 'revealed') {
         msg = '本局完結，等房主開下一局<br><span class="pwait__dots">● ● ●</span>';
       } else {
@@ -2523,12 +3154,21 @@ select:focus,.num:focus{border-color:var(--gold)}
     if (st) st.players.forEach(function (p) { if (p.pid === NET.pid) me = p; });
     show('p-loanlayer', true);
     if (me && me.loan) {
+      var left = Math.max(0, (me.loan.due || 0) - (NET.state ? NET.state.round : 0));
+      var owe = me.loan.owe;
+      var myChips = me.chips;
       $('p-loan-title').textContent = '還債';
-      $('p-loan-sub').textContent = '';
-      $('p-loan-repayterms').textContent = '欠 ' + me.loan.from + ' ' + me.loan.owe +
-        ' 分｜第 ' + me.loan.due + ' 局到期，還不到即出局';
-      $('p-loan-paid').textContent = '提早還清 ' + me.loan.owe + ' 分';
-      $('p-loan-paid').disabled = me.chips < me.loan.owe;
+      $('p-loan-sub').textContent = '可以還一部分，或者一筆還清';
+      $('p-loan-repayterms').innerHTML = '欠 ' + esc(me.loan.from) + ' <b>' + owe +
+        '</b> 分｜第 ' + me.loan.due + ' 局到期，還不到即出局' +
+        (NET.state && NET.state.early && left > 0
+          ? '<br>提早還清可減息（仲有 ' + left + ' 期）' : '') +
+        '<br>你手上有 <b>' + myChips + '</b> 分';
+      var rp = $('p-repay-amt');
+      rp.max = Math.max(1, Math.min(owe, myChips));
+      rp.value = Math.max(1, Math.min(owe, myChips));
+      $('p-repay-go').textContent = '還錢';
+      $('p-repay-all').textContent = '提早還清 ' + owe;
       phoneLoanStage('repay');
       return;
     }
@@ -2569,12 +3209,18 @@ select:focus,.num:focus{border-color:var(--gold)}
     phoneAskTerms(req.amt);
     show('p-loanlayer', true);
     phoneLoanStage('ask');
+    toast('🤝 ' + req.bName + ' 想向你借 ' + req.amt + ' 分，等你定息口');
+    if (navigator.vibrate) { try { navigator.vibrate([100, 60, 100, 60, 160]); } catch (e) {} }
   }
 
   function phoneAskTerms(amt) {
     var rate = Math.max(0, Math.min(100, parseInt($('p-loan-rate').value, 10) || 0));
     var owe = Math.round(amt * (1 + rate / 100));
-    $('p-loan-askterms').textContent = '佢要還 ' + owe + ' 分（你賺 ' + (owe - amt) + ' 分）｜期限 3 局';
+    var st = NET.state || {};
+    $('p-loan-askterms').textContent = '佢要還 ' + owe + ' 分（你賺 ' + (owe - amt) + ' 分）｜' +
+      (st.loanTerm ? '期限 ' + st.loanTerm + ' 局' : '到期自動結算') +
+      (typeof st.loanReq === 'object' && st.loanReq && typeof st.loanReq.left === 'number'
+        ? '｜' + st.loanReq.left + ' 秒內要答' : '');
   }
 
   function phoneSend(obj) {
@@ -2584,15 +3230,22 @@ select:focus,.num:focus{border-color:var(--gold)}
     NET.room.child('act').push(obj);
   }
 
+  function phoneMe() {
+    var st = NET.state, me = null;
+    if (st && st.players) st.players.forEach(function (p) { if (p.pid === NET.pid) me = p; });
+    return me;
+  }
+
   function phoneBet(side) {
-    var st = NET.state;
-    if (!st || st.phase !== 'betting' || st.turnPid !== NET.pid) return;
-    var amt = parseInt($('p-bet-input').value, 10) || st.min || 1;
-    amt = Math.max(1, Math.min(st.max, amt));
+    var st = NET.state, me = phoneMe();
+    if (!st || st.phase !== 'betting' || !me || !me.canBet || me.hasBet) return;
+    var amt = parseInt($('p-bet-input').value, 10) || me.min || 1;
+    amt = Math.max(1, Math.min(me.max, amt));
     phoneSend({ t: 'bet', amount: amt, side: side });
     show('p-mine', false);
     $('p-wait').innerHTML = '已落注 <b>' + sideLabel(side) + ' ' + amt + ' 分</b>，等其他人…';
     show('p-wait', true);
+    show('p-undo', true);
   }
 
   /* ===================== 事件 ===================== */
@@ -2617,6 +3270,22 @@ select:focus,.num:focus{border-color:var(--gold)}
   $('btn-reveal').addEventListener('click', reveal);
   $('btn-next').addEventListener('click', nextRound);
   $('btn-undo').addEventListener('click', undoBet);
+  $('btn-bot').addEventListener('click', botAll);
+  $('btn-sound').addEventListener('click', function () { toggleSound(); });
+  $('p-sound').addEventListener('click', function () { toggleSound(); });
+  $('btn-big').addEventListener('click', function () { BIG.apply(!document.body.classList.contains('big')); });
+  $('p-big').addEventListener('click', function () { BIG.apply(!document.body.classList.contains('big')); });
+  document.querySelectorAll('[data-badd]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var pi = mePi();
+      if (pi === undefined || pi < 0) return;
+      var bd = betBounds(pi);
+      var cur = parseInt($('bet-input').value, 10) || bd.min;
+      var v = b.dataset.badd === 'max' ? bd.max : cur + (+b.dataset.badd);
+      $('bet-input').value = Math.max(Math.max(1, bd.min), Math.min(bd.max, v));
+      SFX.play('click');
+    });
+  });
 
   $('opt-loan').addEventListener('change', syncLoanRows);
   $('btn-loan').addEventListener('click', openLoan);
@@ -2625,13 +3294,30 @@ select:focus,.num:focus{border-color:var(--gold)}
   $('btn-loan-accept').addEventListener('click', acceptLoan);
   $('btn-loan-decline').addEventListener('click', declineLoan);
   $('btn-loan-close').addEventListener('click', function () { show('loan-panel', false); });
-  $('btn-loan-repay').addEventListener('click', repayLoan);
+  $('btn-loan-repay').addEventListener('click', function () {
+    var pi = (loanPi === null || loanPi === undefined) ? mePi() : loanPi;
+    var amt = parseInt($('loan-repay-amt').value, 10) || 0;
+    if (repayLoanOf(pi, amt, false)) loanPi = null;
+  });
+  $('btn-loan-repay-all').addEventListener('click', function () {
+    var pi = (loanPi === null || loanPi === undefined) ? mePi() : loanPi;
+    if (repayLoanOf(pi, 0, true)) loanPi = null;
+  });
+  $('loan-repay-minus').addEventListener('click', function () {
+    var el = $('loan-repay-amt');
+    el.value = Math.max(1, (parseInt(el.value, 10) || 0) - S.config.ante);
+  });
+  $('loan-repay-plus').addEventListener('click', function () {
+    var el = $('loan-repay-amt');
+    var max = parseInt(el.max, 10) || 99999;
+    el.value = Math.min(max, (parseInt(el.value, 10) || 0) + S.config.ante);
+  });
   $('loan-rate').addEventListener('input', renderAskTerms);
   $('btn-back').addEventListener('click', undoBet);
   $('loan-amount').addEventListener('input', updateLoanTerms);
   $('loan-from').addEventListener('change', function () {
-    var pi = S.order[S.pos];
-    if (pi === undefined) return;
+    var pi = (loanPi === null || loanPi === undefined) ? mePi() : loanPi;
+    if (pi === undefined || pi < 0) return;
     var cap = loanCap(pi, parseInt(this.value, 10));
     $('loan-amount').max = cap;
     if ((parseInt($('loan-amount').value, 10) || 0) > cap) $('loan-amount').value = cap;
@@ -2639,13 +3325,15 @@ select:focus,.num:focus{border-color:var(--gold)}
   });
   $('loan-amount').addEventListener('focus', function () { this.select(); });
   $('loan-minus').addEventListener('click', function () {
-    var cap = loanCap(S.order[S.pos]);
+    var pi = (loanPi === null || loanPi === undefined) ? mePi() : loanPi;
+    var cap = loanCap(pi, parseInt($('loan-from').value, 10));
     var v = (parseInt($('loan-amount').value, 10) || 0) - S.config.ante * 10;
     $('loan-amount').value = Math.max(S.config.ante, Math.min(cap, v));
     updateLoanTerms();
   });
   $('loan-plus').addEventListener('click', function () {
-    var cap = loanCap(S.order[S.pos]);
+    var pi = (loanPi === null || loanPi === undefined) ? mePi() : loanPi;
+    var cap = loanCap(pi, parseInt($('loan-from').value, 10));
     var v = (parseInt($('loan-amount').value, 10) || 0) + S.config.ante * 10;
     $('loan-amount').value = Math.max(S.config.ante, Math.min(cap, v));
     updateLoanTerms();
@@ -2665,6 +3353,7 @@ select:focus,.num:focus{border-color:var(--gold)}
     show('view-end', false);
     show('view-lobby', true);
     S.phase = 'lobby';
+    document.body.classList.remove('is-banker');
     renderLobbyPlayers();
     pump(true);
   });
@@ -2674,7 +3363,7 @@ select:focus,.num:focus{border-color:var(--gold)}
   $('btn-join').addEventListener('click', function () {
     var n = ($('net-name').value || '').trim().slice(0, 8);
     if (!n) { toast('請先輸入你的名字'); $('net-name').focus(); return; }
-    joinRoom($('net-code').value, n);
+    joinRoom($('net-code').value, n, ($('net-pin').value || '').trim());
   });
   $('net-code').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); $('btn-join').click(); }
@@ -2683,11 +3372,12 @@ select:focus,.num:focus{border-color:var(--gold)}
     if (e.key === 'Enter') { e.preventDefault(); $('btn-room').click(); }
   });
   $('btn-copy').addEventListener('click', function () {
-    var url = joinURL(NET.code);
+    var url = joinURL(NET.code, NET.pin);
     if (!url) { toast('請在已發布的網址開啟才可複製連結'); return; }
+    var txt = '新春射龍門｜房號 ' + NET.code + (NET.pin ? '（密碼 ' + NET.pin + '）' : '') + '\n' + url;
     var done = function () { toast('已複製加入連結'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done, function () { toast(url); });
+      navigator.clipboard.writeText(txt).then(done, function () { toast(url); });
     } else { toast(url); }
   });
 
@@ -2695,7 +3385,7 @@ select:focus,.num:focus{border-color:var(--gold)}
   $('join-go').addEventListener('click', function () {
     var n = ($('join-name').value || '').trim().slice(0, 8);
     if (!n) { toast('請輸入你的名字'); $('join-name').focus(); return; }
-    joinRoom(NET.pendingCode, n);
+    joinRoom(NET.pendingCode, n, ($('join-pin').value || '').trim() || NET.pendingPin);
   });
   $('join-name').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); $('join-go').click(); }
@@ -2707,27 +3397,56 @@ select:focus,.num:focus{border-color:var(--gold)}
   $('p-high').addEventListener('click', function () { phoneBet('high'); });
   $('p-low').addEventListener('click', function () { phoneBet('low'); });
   $('p-pass').addEventListener('click', function () {
-    var st = NET.state;
-    if (!st || st.phase !== 'betting' || st.turnPid !== NET.pid) return;
+    var st = NET.state, me = phoneMe();
+    if (!st || st.phase !== 'betting' || !me || !me.canBet || me.hasBet) return;
     phoneSend({ t: 'pass' });
     show('p-mine', false);
+    $('p-wait').innerHTML = '已放棄本局 🏳️';
+    show('p-wait', true);
+  });
+  $('p-pass-hl').addEventListener('click', function () {
+    var st = NET.state, me = phoneMe();
+    if (!st || st.phase !== 'betting' || !me || !me.canBet || me.hasBet) return;
+    phoneSend({ t: 'pass' });
+    show('p-mine', false);
+    $('p-wait').innerHTML = '已放棄本局 🏳️';
+    show('p-wait', true);
+  });
+  $('p-undo').addEventListener('click', function () {
+    var st = NET.state, me = phoneMe();
+    if (!st || (st.phase !== 'betting' && st.phase !== 'ready') || !me || !me.hasBet) return;
+    phoneSend({ t: 'unbet' });
+    show('p-undo', false);
+    toast('已取消，可以重新落注');
   });
   $('p-bet-minus').addEventListener('click', function () {
-    var st = NET.state || { ante: 10, min: 1, max: 9999 };
-    var v = (parseInt($('p-bet-input').value, 10) || 0) - st.ante;
-    $('p-bet-input').value = Math.max(Math.max(1, st.min), Math.min(st.max, v));
+    var me = phoneMe() || { ante: 10, min: 1, max: 9999 };
+    var st = NET.state || { ante: 10 };
+    var v = (parseInt($('p-bet-input').value, 10) || 0) - (st.ante || 10);
+    $('p-bet-input').value = Math.max(Math.max(1, me.min), Math.min(me.max, v));
   });
   $('p-bet-plus').addEventListener('click', function () {
-    var st = NET.state || { ante: 10, min: 1, max: 9999 };
-    var v = (parseInt($('p-bet-input').value, 10) || 0) + st.ante;
-    $('p-bet-input').value = Math.max(Math.max(1, st.min), Math.min(st.max, v));
+    var me = phoneMe() || { min: 1, max: 9999 };
+    var st = NET.state || { ante: 10 };
+    var v = (parseInt($('p-bet-input').value, 10) || 0) + (st.ante || 10);
+    $('p-bet-input').value = Math.max(Math.max(1, me.min), Math.min(me.max, v));
   });
   document.querySelectorAll('[data-pbet]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var st = NET.state || { min: 1, max: 9999 };
+      var me = phoneMe() || { min: 1, max: 9999 };
       var k = b.dataset.pbet;
-      var v = k === 'half' ? Math.floor(st.max / 2) : (k === 'max' ? st.max : st.min);
-      $('p-bet-input').value = Math.max(Math.max(1, st.min), Math.min(st.max, v));
+      var v = k === 'half' ? Math.floor(me.max / 2) : (k === 'max' ? me.max : me.min);
+      $('p-bet-input').value = Math.max(Math.max(1, me.min), Math.min(me.max, v));
+      SFX.play('click');
+    });
+  });
+  document.querySelectorAll('[data-phadd]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var me = phoneMe() || { min: 1, max: 9999 };
+      var cur = parseInt($('p-bet-input').value, 10) || me.min;
+      var v = b.dataset.phadd === 'max' ? me.max : cur + (+b.dataset.phadd);
+      $('p-bet-input').value = Math.max(Math.max(1, me.min), Math.min(me.max, v));
+      SFX.play('click');
     });
   });
 
@@ -2766,9 +3485,32 @@ select:focus,.num:focus{border-color:var(--gold)}
     phoneSend({ t: 'loanNo' });
     show('p-loanlayer', false);
   });
-  $('p-loan-paid').addEventListener('click', function () {
+  $('p-loan-paid') && $('p-loan-paid').addEventListener('click', function () {
     phoneSend({ t: 'repay' });
     show('p-loanlayer', false);
+  });
+  $('p-repay-go').addEventListener('click', function () {
+    var amt = parseInt($('p-repay-amt').value, 10) || 0;
+    if (amt <= 0) { toast('請輸入還款金額'); return; }
+    phoneSend({ t: 'repay', amt: amt });
+    show('p-loanlayer', false);
+    toast('已提出還款 ' + amt + ' 分，等房主過數');
+  });
+  $('p-repay-all').addEventListener('click', function () {
+    phoneSend({ t: 'repay', full: true });
+    show('p-loanlayer', false);
+    toast('已提出一筆還清');
+  });
+  $('p-repay-minus').addEventListener('click', function () {
+    var el = $('p-repay-amt');
+    var st = NET.state || { ante: 10 };
+    el.value = Math.max(1, (parseInt(el.value, 10) || 0) - (st.ante || 10));
+  });
+  $('p-repay-plus').addEventListener('click', function () {
+    var el = $('p-repay-amt');
+    var st = NET.state || { ante: 10 };
+    var max = parseInt(el.max, 10) || 99999;
+    el.value = Math.min(max, (parseInt(el.value, 10) || 0) + (st.ante || 10));
   });
   $('p-leave').addEventListener('click', function () {
     if (NET.room && NET.pid && NET.pid !== NET.hostPid) NET.room.child('seats/' + NET.pid).remove();
@@ -2803,14 +3545,16 @@ select:focus,.num:focus{border-color:var(--gold)}
 
   /* ===================== 啟動 ===================== */
   function boot() {
-    var q = '', n = '';
+    var q = '', n = '', k = '';
     try {
       var sp = new URLSearchParams(location.search);
       q = sp.get('r') || '';
       n = sp.get('n') || '';
+      k = sp.get('k') || '';
     } catch (e) { q = ''; }
     q = q.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     n = String(n).trim().slice(0, 8);
+    NET.pendingPin = String(k).replace(/\D/g, '').slice(0, 4);
 
     var savedName = localStorage.getItem('slm_name') || '';
     if (savedName) { $('net-name').value = savedName; $('join-name').value = savedName; }
@@ -2819,15 +3563,30 @@ select:focus,.num:focus{border-color:var(--gold)}
     if (q) {
       NET.pendingCode = q;
       $('join-sub').textContent = '房號 ' + q + '｜輸入名字即入房';
-      if (n) { joinRoom(q, n); return; }
+      show('join-pin', !NET.pendingPin);
+      if (n) { joinRoom(q, n, NET.pendingPin); return; }
       if (savedName && localStorage.getItem('slm_pid_' + q)) {
-        joinRoom(q, savedName);
+        joinRoom(q, savedName, NET.pendingPin);
       } else {
         show('join-gate', true);
         setTimeout(function () { $('join-name').focus(); }, 300);
       }
     }
   }
+
+  /* 音效開關 */
+  function syncSoundBtn() {
+    ['btn-sound', 'p-sound'].forEach(function (id) { if ($(id)) $(id).textContent = SFX.on ? '🔊' : '🔇'; });
+  }
+  function toggleSound() {
+    SFX.on = !SFX.on;
+    localStorage.setItem('slm_sound', SFX.on ? '1' : '0');
+    syncSoundBtn();
+    if (SFX.on) SFX.play('click');
+    toast(SFX.on ? '音效已開 🔊' : '音效已關 🔇');
+  }
+  syncSoundBtn();
+  BIG.apply(localStorage.getItem('slm_big') === '1');
 
   boot();
 })();
