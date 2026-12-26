@@ -842,9 +842,9 @@ body{zoom:var(--zoom,1)}
         <li>射門牌落喺<b>另一邊</b>（例如射入卻射咗出去）→ 注碼歸莊家。</li>
         <li>撳錯唔緊要：未開牌之前可以撳<b>「返回改注」</b>，退返上一位重新落注。</li>
         <li><b>借貸</b>：落注時可向<b>其他玩家</b>或<b>莊家</b>借錢（莊家只借未接注的本錢）。借款人提出金額，<b>由債主決定息口</b>，債主手機會即時彈出通知，一撳同意即時過數；到期自動扣還款額給債主，<b>不夠還就即時出局</b>，剩餘籌碼歸債主。</li>
-        <li><b>破產救援</b>：輸到 0 分時仲有<b>一次</b>借錢翻身機會（借到錢下一局即刻再戰）；再輸清就正式出局。</li>
+        <li><b>破產救援</b>：輸到 0 分時會有<b>借錢翻身</b>機會——落注、等開牌、開完牌都按得到，借到錢下一局即刻再戰；成局都借唔到，下一局再等一局，兩局都借唔到才正式出局。</li>
         <li><b>提早還款</b>：任何時候（未到期前）都可以還，可以<b>還一部分</b>或<b>一筆還清</b>；開咗「提早還清減息」的話，愈早還清、息口愈便宜，債主亦會即時收到通知。</li>
-        <li><b>離線代打</b>：玩家斷線或唔記得落注，電腦會代佢落最低注，唔會卡住成局。</li>
+        <li><b>離線代打</b>：只有真正<b>斷線</b>的玩家（8 秒無反應）才會由電腦代落最低注；仍在線的人有畫面上倒數，一定由自己揀射入／射出。</li>
         <li>遊戲進行中想改設定（倒數秒數、借貸、大字級）→ 撳右上角 <b>⚙️</b>。</li>
         <li>兩柱<b>點數相同</b>→ 改玩猜大／猜小，開出同點即撞柱。</li>
         <li>兩柱<b>點數相連</b>（如 8 與 9）→ 無門可射，本局作廢。</li>
@@ -1293,7 +1293,12 @@ body{zoom:var(--zoom,1)}
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
   };
-  var show = function (id, on) { $(id).classList.toggle('hidden', !on); };
+  var OVERLAY_IDS = { 'p-loanlayer': 1, 'set-layer': 1, 'join-gate': 1 };
+  /* 彈出對話框時收起「第 N 局」蓋章，免得壓住按鈕 */
+  var show = function (id, on) {
+    $(id).classList.toggle('hidden', !on);
+    if (on && OVERLAY_IDS[id] && $('round-stamp')) $('round-stamp').classList.remove('on');
+  };
 
   var toastTimer = null;
   function toast(msg) {
@@ -1669,13 +1674,23 @@ body{zoom:var(--zoom,1)}
   function checkBankrupt() {
     S.players.forEach(function (p) {
       if (p.out) return;
-      if (p.chips > 0) { p.rescue = false; return; }
+      if (p.chips > 0) { p.rescue = false; p.rescueRounds = 0; return; }
       if (p.loan) { p.rescue = false; return; }   /* 有未還欠款，交 settleLoans 處理 */
-      if (!p.rescueUsed && isOnline() && S.config.loan) {
-        p.rescue = true; p.rescueUsed = true;
-        pushLog('🆘', p.name + ' 輸清，可用最後一次機會借錢翻身');
-        notify(p.name + ' 輸清，仲有一次借錢翻身機會');
-        return;
+      if (isOnline() && S.config.loan) {
+        /* 第一次輸清：即刻給救援；如果成局都借唔到，下一局再等一局（合共 2 局）先出局 */
+        if (!p.rescueUsed) {
+          p.rescue = true; p.rescueUsed = true; p.rescueRounds = 1;
+          pushLog('🆘', p.name + ' 輸清，可以用最後一次機會借錢翻身');
+          notify(p.name + ' 輸清，即刻按「借錢翻身」借錢，下一局可以再戰');
+          return;
+        }
+        if ((p.rescueRounds || 0) < 2) {
+          p.rescueRounds = (p.rescueRounds || 0) + 1;
+          p.rescue = true;
+          pushLog('🆘', p.name + ' 仲未借到錢，再等一局（最後一次機會）');
+          notify(p.name + ' 仲未借到錢，今局係最後機會，借唔到就出局');
+          return;
+        }
       }
       p.out = true; p.rescue = false;
       pushLog('🚪', p.name + (p.rescueUsed ? ' 再次輸清，破產出局' : ' 輸清籌碼，出局'));
@@ -1888,9 +1903,9 @@ body{zoom:var(--zoom,1)}
     show('stage-ready', (S.phase === 'ready') || (S.phase === 'betting' && pend.length > 0));
     show('btn-bot', S.phase === 'betting' && pend.length > 0 && !!(S.config && S.config.botAssist));
 
-    /* 破產救援（房主自己輸清時） */
+    /* 破產救援（房主自己輸清時）：由落注到開完牌都擺住，等佢隨時借到錢 */
     var myP = S.players[pi];
-    var rescueOn = !!(myP && myP.rescue && (S.phase === 'betting' || S.phase === 'ready'));
+    var rescueOn = !!(myP && myP.rescue && S.phase !== 'end' && S.phase !== 'lobby');
     show('rescue-bar', rescueOn);
     if (rescueOn) {
       var cap0 = loanCap(pi);
@@ -2078,7 +2093,7 @@ body{zoom:var(--zoom,1)}
 
   /* 借款人提出 → 交手機俾債主決定息口 */
   function askLoan() {
-    if (S.phase !== 'betting' && S.phase !== 'ready') return;
+    if (['betting', 'ready', 'revealed'].indexOf(S.phase) < 0) return;
     var pi = (loanPi === null || loanPi === undefined) ? mePi() : loanPi;
     if (pi === undefined || pi < 0) return;
     var p = S.players[pi];
@@ -3019,7 +3034,8 @@ body{zoom:var(--zoom,1)}
 
     var players = S.players.map(function (p, i) {
       var lend = [];
-      if (S.config && S.config.loan && !p.loan && betting) {
+      /* 借貸不只在落注階段：等開牌、開完牌都照樣可以借（破產翻身唔會斷路） */
+      if (S.config && S.config.loan && !p.loan && S.phase !== 'lobby' && S.phase !== 'end') {
         lendersFor(i).forEach(function (li) {
           lend.push({
             pid: S.players[li].pid || ('i' + li),
@@ -3083,6 +3099,7 @@ body{zoom:var(--zoom,1)}
       pendingCount: pendingList().length,
       betLeft: (S.config && S.config.betSeconds && S.betDeadline &&
         (S.phase === 'betting' || S.phase === 'ready')) ? betLeft() : -1,
+      betDeadline: (S.phase === 'betting' || S.phase === 'ready') ? (S.betDeadline || 0) : 0,
       betSeconds: S.config ? (S.config.betSeconds || 0) : 0,
       canLoan: !!(S.config && S.config.loan),
       bankerLend: !!(S.config && S.config.loanBanker),
@@ -3106,11 +3123,25 @@ body{zoom:var(--zoom,1)}
     };
   }
 
+  /* 指紋：唔計「每秒都會變」嘅欄位（betLeft / 借貸倒數），否則每 600ms 都寫一次 Firebase */
+  function snapKey(st) {
+    var c = {};
+    for (var k in st) { if (Object.prototype.hasOwnProperty.call(st, k)) c[k] = st[k]; }
+    delete c.betLeft;
+    if (c.loanReq) {
+      var lr = {};
+      for (var k2 in c.loanReq) { if (Object.prototype.hasOwnProperty.call(c.loanReq, k2)) lr[k2] = c.loanReq[k2]; }
+      delete lr.left;
+      c.loanReq = lr;
+    }
+    return JSON.stringify(c);
+  }
+
   function pump(force) {
     if (!NET.on || NET.role !== 'host' || !NET.room || !S.config) return;
     var st;
     try { st = snapshot(); } catch (e) { return; }
-    var js = JSON.stringify(st);
+    var js = snapKey(st);
     if (!force && js === NET.last) return;
     NET.last = js;
     NET.room.child('state').set(st);
@@ -3146,16 +3177,16 @@ body{zoom:var(--zoom,1)}
       }
     }
 
-    /* 離線 / 久等代打：幫未落注的人落最低注，唔會卡住成局 */
+    /* 只幫「真係離線」嘅人代打：在線玩家有畫面倒數，唔可以偷偷幫佢落注 */
     if (S.phase !== 'betting' || !S.config.botAssist) return;
     var el = Date.now() - (S.betStartTs || Date.now());
-    var idleLimit = S.config.betSeconds ? Math.max(6000, S.config.betSeconds * 1000 - 6000) : 25000;
     pendingList().forEach(function (pi) {
       var p = S.players[pi];
       if (!p) return;
-      var isAway = p.pid && NET.away && NET.away[p.pid];
-      if (!isAway && el < idleLimit) return;
-      botBet(pi, isAway ? '離線' : '等太久');
+      var isAway = !!(p.pid && NET.away && NET.away[p.pid]);
+      if (!isAway) return;          /* 在線：由佢自己揀射入／射出 */
+      if (el < 8000) return;        /* 離線 8 秒後才代打，避免一斷線就搶佢注 */
+      botBet(pi, '離線');
     });
   }
 
@@ -3228,7 +3259,8 @@ body{zoom:var(--zoom,1)}
     }
 
     if (a.t === 'loan') {
-      if (S.phase !== 'betting' && S.phase !== 'ready') return;
+      /* 開牌之後都收：破產嗰位照樣可以即刻借錢，唔會等到下一局 */
+      if (['betting', 'ready', 'revealed'].indexOf(S.phase) < 0) return;
       var li = piByPid(a.to);
       if (li < 0 || li === pi) return;
       var cap = loanCap(pi, li);
@@ -3490,8 +3522,8 @@ body{zoom:var(--zoom,1)}
     var reqForMe = st.loanReq && st.loanReq.lPid === NET.pid;
     var reqFromMe = st.loanReq && st.loanReq.bPid === NET.pid;
 
-    /* 破產救援 */
-    var rescueP = !!(me && me.rescue && (st.phase === 'betting' || st.phase === 'ready'));
+    /* 破產救援：由落注到開完牌都擺住，等佢隨時借到錢翻身 */
+    var rescueP = !!(me && me.rescue && st.phase !== 'end' && st.phase !== 'lobby');
     show('p-rescue', rescueP);
     if (rescueP) {
       var caps0 = (me.lenders || []).map(function (x) { return x.cap; });
@@ -3537,7 +3569,7 @@ body{zoom:var(--zoom,1)}
         /* 已提出借款：借貸鍵位置顯示倒數，唔會靜靜等 */
         if (reqFromMe) {
           btnLoan.textContent = '⏳ 等 ' + st.loanReq.lName + ' 定息口';
-          if (typeof st.loanReq.left === 'number') $('p-loanstate').textContent = '仲有 ' + st.loanReq.left + ' 秒自動取消';
+          $('p-loanstate').textContent = '對方 60 秒內唔回應會自動取消';
         }
       }
     } else {
@@ -3549,12 +3581,13 @@ body{zoom:var(--zoom,1)}
         else if (me && !me.canBet) msg = '你今局唔使落注（出局／無門）。';
         else msg = '等緊其他人落注…';
         if (reqFromMe) msg += '<br>🤝 已向 <b>' + esc(st.loanReq.lName) + '</b> 申請借 ' + st.loanReq.amt + ' 分，等佢定息口…' +
-          (typeof st.loanReq.left === 'number' ? '<br><small>仲有 ' + st.loanReq.left + ' 秒無人覆就自動取消</small>' : '');
+          '<br><small>對方 60 秒內唔回應會自動取消</small>';
       } else if (st.phase === 'ready') {
         msg = '全部落完，等房主開牌<br><span class="pwait__dots">● ● ●</span>' +
           (hasBet ? '<br>落錯仲可以按上面「改注」' : '');
       } else if (st.phase === 'revealed') {
-        msg = '本局完結，等房主開下一局<br><span class="pwait__dots">● ● ●</span>';
+        msg = '本局完結，等房主開下一局<br><span class="pwait__dots">● ● ●</span>' +
+          (rescueP ? '<br>🆘 你仲可以按上面「借錢翻身」，下一局即刻再戰' : '');
       } else {
         msg = '等房主開始…';
       }
@@ -3967,7 +4000,7 @@ body{zoom:var(--zoom,1)}
   });
   $('p-loan-send').addEventListener('click', function () {
     var sel = $('p-loan-from');
-    if (!sel.value) return;
+    if (!sel.value) { toast('暫時冇人可以借出，等下局或者問莊家'); return; }
     var amt = parseInt($('p-loan-amt').value, 10) || 0;
     if (amt <= 0) { toast('請輸入借款金額'); return; }
     phoneSend({ t: 'loan', to: sel.value, amt: amt });
