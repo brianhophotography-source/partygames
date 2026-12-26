@@ -2159,7 +2159,6 @@ body{zoom:var(--zoom,1)}
     for (var i = 0; i < S.players.length; i++) {
       var q = S.players[i];
       if (i === pi || q.out) continue;
-      if (q.bot) continue;                       /* 電腦唔會借錢，亦唔會做債主 */
       if (isBankerIdx(i)) {
         if (!S.config || !S.config.loanBanker) continue;
         if (bankerLendable() <= 0) continue;
@@ -2313,7 +2312,7 @@ body{zoom:var(--zoom,1)}
   function showLoanAsk(pi, li, amt) {
     var borrower = S.players[pi], lender = S.players[li];
     var online = NET.on && NET.role === 'host';
-    var iAmLender = !online || lender.pid === NET.hostPid;
+    var iAmLender = lender.bot ? false : (!online || lender.pid === NET.hostPid);   /* 電腦債主自己答，唔使撳 */
 
     show('loan-panel', true);
     loanStage('ask');
@@ -2327,6 +2326,8 @@ body{zoom:var(--zoom,1)}
     if (iAmLender) {
       $('loan-rate').value = S.config.loanRate;
       renderAskTerms();
+    } else if (lender.bot) {
+      $('loan-ask-terms').textContent = '🤖 電腦即刻答你…';
     } else {
       $('loan-ask-terms').textContent = '等 ' + lender.name + ' 在自己手機定息口…';
     }
@@ -2961,7 +2962,13 @@ body{zoom:var(--zoom,1)}
     show('banker-ask', true);
     show('ask-yes', mine);
     show('ask-no', mine && !last);
-    if (askTimer) clearTimeout(askTimer);
+    if (askTimer) { clearTimeout(askTimer); askTimer = null; }
+    if (p.bot) {
+      /* 電腦做莊：即刻抽，唔使成家人等 */
+      $('ask-s').innerHTML = '🤖 電腦即刻抽，唔使等。';
+      askTimer = setTimeout(botAskDecide, 650);
+      return;
+    }
     askTimer = setTimeout(function () {
       askTimer = null;
       if (!S.ask || S.phase !== 'banker') return;
@@ -2970,6 +2977,20 @@ body{zoom:var(--zoom,1)}
       pushLog('⏱', S.players[t2].name + ' 冇回應，自動接莊');
       acceptBankerBy(t2);
     }, ASK_SECS * 1000);
+  }
+
+  /* 電腦莊位：一半機會接、一半機會傳，抽完即刻開局 */
+  function botAskDecide() {
+    if (!S.ask || S.phase !== 'banker') return;
+    var ti = askTargetIdx();
+    if (ti < 0 || !S.players[ti] || !S.players[ti].bot) return;
+    if (Math.random() < 0.5) {
+      pushLog('🤖', S.players[ti].name + ' 抽到做莊');
+      acceptBankerBy(ti);
+    } else {
+      pushLog('🤖', S.players[ti].name + ' 唔做莊，傳下家');
+      declineBankerBy(ti);
+    }
   }
 
   function acceptBankerBy(pi) {
@@ -3563,7 +3584,10 @@ body{zoom:var(--zoom,1)}
       var lenderPid = (S.players[loanReq.from] || {}).pid;
       var away = lenderPid && NET.away && NET.away[lenderPid];
       var wait = Date.now() - (loanReq.ts || Date.now());
-      if ((away && wait > 8000) || wait > 60000) {
+      var isBotLender = !!(S.players[loanReq.from] && S.players[loanReq.from].bot);
+      if (isBotLender) {
+        botLoanTick();
+      } else if ((away && wait > 8000) || wait > 60000) {
         var ln = (S.players[loanReq.to] || {}).name;
         declineLoan();
         pushLog('⌛', (away ? '債主離線，' : '債主冇回應，') + '借款自動取消');
@@ -3586,6 +3610,27 @@ body{zoom:var(--zoom,1)}
       if (el < 8000) return;        /* 離線 8 秒後才代打，避免一斷線就搶佢注 */
       botBet(pi, '離線');
     });
+  }
+
+  /* 向電腦借錢：0.9 秒後自動同意（照預設息口），單機／線上房主都行 */
+  function botLoanTick() {
+    if (!loanReq || !S.config) return;
+    if (NET.on && NET.role !== 'host') return;
+    var f = S.players[loanReq.from];
+    if (!f || !f.bot) return;
+    if (Date.now() - (loanReq.ts || Date.now()) < 900) return;
+    var nm = f.name;
+    var avail = isBankerIdx(loanReq.from) ? bankerLendable() : f.chips;
+    if (avail < loanReq.amt) {
+      declineLoan();
+      pushLog('🤖', nm + ' 手頭唔夠，借唔到');
+      pump(true);
+      return;
+    }
+    var rt = (typeof S.config.loanRate === 'number') ? S.config.loanRate : 20;
+    acceptLoan(rt);
+    pushLog('🤖', nm + ' 同意借出 ' + '，息 ' + rt + '%');
+    pump(true);
   }
 
   /* 電腦玩家自己落注：單機／線上房主都用得（每部隔 0.7 秒，睇落似真人慢慢落注） */
@@ -4617,7 +4662,7 @@ body{zoom:var(--zoom,1)}
   }
   syncSoundBtn();
   ZOOM.apply(+localStorage.getItem('slm_zoom') || 0, false);
-  setInterval(botStep, 1000);   /* 電腦玩家心跳：單機／線上房主都靠佢自己落注 */
+  setInterval(function () { botStep(); botLoanTick(); }, 700);   /* 電腦玩家心跳：單機／線上房主都靠佢自己落注、自己應借貸 */
 
   boot();
 })();
