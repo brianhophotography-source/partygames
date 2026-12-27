@@ -1,0 +1,3405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#241610">
+<title>印加寶藏 · 神殿探險</title>
+<link rel="preload" as="image" href="assets/board-temple.webp">
+<link rel="preload" as="image" href="assets/card-back.webp">
+<link rel="preload" as="image" href="assets/card-gem-s.webp">
+<link rel="preload" as="image" href="assets/card-gem-m.webp">
+<link rel="preload" as="image" href="assets/card-gem-l.webp">
+<style>
+:root{
+  --wood1:#3b2418; --wood2:#1b1009; --wood3:#54331f;
+  --parch:#f1e3c2; --parch2:#dcc79c; --ink:#2b1c11;
+  --gold:#d2a03c; --gold2:#f2d385;
+  --teal:#1c5a6b; --teal2:#2f93ab; --mint:#9fe3cd;
+  --crim:#8f2c26; --crim2:#c8433a; --ember:#ff7a4d;
+  --jungle:#22562f; --jungle2:#143820;
+  --txt:#f4e6c8; --dim:#b9a684;
+  --cardH:calc(var(--cardW) * 1.4); --cardW:clamp(88px,24vw,118px); --lastMul:1.4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC","Helvetica Neue",Arial,sans-serif;
+  font-size:16px; overflow:hidden;
+  background:
+    radial-gradient(120% 70% at 50% -8%, #4a2d1c 0%, var(--wood1) 45%, var(--wood2) 100%);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+  background-image:repeating-linear-gradient(96deg, rgba(255,255,255,.05) 0 2px, transparent 2px 9px),
+                   repeating-linear-gradient(6deg, rgba(0,0,0,.12) 0 3px, transparent 3px 14px);
+}
+#app{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+.hide{display:none!important}
+
+/* ============ 首頁 ============ */
+/* 首頁同大廳都用同一張封面圖（assets/lobby-bg.webp），其餘全部 CSS */
+#v-home,#v-lobby{
+  background-image:
+    radial-gradient(112% 66% at 50% 26%, rgba(0,0,0,.06) 0%, rgba(4,3,2,.60) 58%, rgba(3,2,1,.88) 100%),
+    url("assets/lobby-bg.webp");
+  background-size:cover, cover;
+  background-position:center center, center top;
+  background-repeat:no-repeat, no-repeat;
+}
+#v-home{padding:24px 20px 18px;overflow-y:auto;gap:12px}
+.brand{text-align:center;margin:2px 0 6px}
+/* 標題牌匾＝assets/lobby-plate.webp（白底已轉透明），字由 CSS 打，唔會燒死喺圖 */
+.plate{
+  width:min(360px,88vw); margin:0 auto; aspect-ratio:1200/432;
+  background:url("assets/lobby-plate.webp") center/100% 100% no-repeat;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));
+}
+.plate h1{margin:0;font-size:clamp(24px,7vw,30px);letter-spacing:5px;font-weight:800;line-height:1.1;
+  background:linear-gradient(180deg,#fdf0c8,#e8c46a 55%,#b07d20);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.plate p{margin:5px 0 0;color:#e6d3a8;font-size:12px;letter-spacing:1.6px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+html[lang="en"] .plate h1{font-size:clamp(17px,4.6vw,22px);letter-spacing:2px}
+html[lang="en"] .plate p{font-size:11px;letter-spacing:1px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld span{font-size:12.5px;color:var(--dim);letter-spacing:1px}
+input{background:rgba(0,0,0,.4);border:1px solid #6b4a2c;color:var(--parch);border-radius:12px;
+  padding:14px;font-size:18px;width:100%;outline:none;font-family:inherit}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(210,160,60,.18)}
+.big{border:none;border-radius:14px;padding:16px 12px;font-size:18px;font-weight:800;letter-spacing:1px;
+  color:#2b1c0d;background:linear-gradient(180deg,var(--gold2),var(--gold));cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 0 #8a6015, 0 8px 18px rgba(0,0,0,.4)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6015}
+.big.ghost{background:linear-gradient(180deg,#4a3020,#33200f);color:var(--gold2);
+  box-shadow:inset 0 0 0 1px #6b4a2c, 0 4px 0 rgba(0,0,0,.35)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2.one{grid-template-columns:1fr}
+.langbar{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.langbar b{padding:5px 11px;border-radius:9px;border:1px solid #6b4a2c;color:#c9b48b;font-size:12.5px;
+  cursor:pointer;background:rgba(0,0,0,.28);font-weight:600}
+.langbar b.sel{background:#3f2a18;color:#ffe6a8;border-color:var(--gold)}
+.link.tiny{font-size:11.5px;color:#8a7358}
+.joinbox{background:rgba(0,0,0,.32);border:1px solid #5c3d25;border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px}
+.joinbox .lbl{font-size:12.5px;color:var(--dim);letter-spacing:1px}
+.joinbox .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.link{background:none;border:none;color:var(--gold2);font-size:13.5px;text-decoration:underline;
+  cursor:pointer;font-family:inherit;padding:8px}
+.foot{text-align:center;color:#8a7358;font-size:11.5px;margin-top:auto;padding-top:6px}
+
+/* ============ 大廳 ============ */
+#v-lobby{padding:16px;gap:11px;overflow-y:auto}
+.lh{display:flex;align-items:center;justify-content:space-between}
+.lh h2{margin:0;font-size:18px;letter-spacing:2px;color:var(--parch)}
+.codebox{padding:4px 0 2px;text-align:center}
+.codebox .plate{width:min(340px,90vw)}
+.codebox .room{margin:0;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:10px;padding-left:10px;color:#ffe6a6;
+  text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(210,160,60,.30)}
+.codebox .pin{font-size:12px;color:#e6d3a8;letter-spacing:1.4px;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.codebox .pin b{color:#fff3d0;letter-spacing:4px}
+/* 開房後嘅 QR：一掃即入房 */
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
+.qrbox.hide{display:none}
+.qrbox img{width:104px;height:104px;border-radius:10px;background:#fff;padding:5px;
+  image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.qrbox small{font-size:11.5px;color:#f0e2c0;letter-spacing:.6px;
+  text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.85)}
+.seats{display:flex;flex-wrap:wrap;gap:7px}
+.seat{background:rgba(0,0,0,.42);border:1px solid #5c3d25;border-radius:11px;padding:7px 11px;font-size:14px;
+  display:flex;align-items:center;gap:6px;color:var(--parch)}
+.seat i{font-style:normal;font-size:10px;background:#4a3020;color:#e2cfa6;border-radius:6px;padding:2px 6px}
+.seat.off{opacity:.45}
+.seat.bot{border-color:#6f5a24}
+.seat .dot{width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.45), inset 0 -2px 3px rgba(0,0,0,.35);flex:0 0 auto}
+/* 我嘅顏色 */
+.colrow{display:flex;align-items:center;gap:9px;background:rgba(0,0,0,.34);border:1px solid #5c3d25;
+  border-radius:12px;padding:9px 11px}
+.colrow .lbl{font-size:12.5px;color:var(--dim);letter-spacing:1px;flex:0 0 auto}
+.cols{display:flex;gap:7px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.cols b{width:26px;height:26px;border-radius:50%;cursor:pointer;position:relative;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), inset 0 -3px 5px rgba(0,0,0,.32)}
+.cols b.taken{opacity:.22;cursor:not-allowed}
+.cols b.sel{box-shadow:0 0 0 2px #fff3d0, 0 0 10px rgba(255,240,200,.6), inset 0 -3px 5px rgba(0,0,0,.32)}
+.cfg{background:rgba(0,0,0,.3);border:1px solid #5c3d25;border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:9px}
+.cfg .r{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--parch)}
+.cfg select{background:rgba(0,0,0,.45);border:1px solid #6b4a2c;color:var(--parch);border-radius:9px;
+  padding:8px 9px;font-size:14.5px;font-family:inherit}
+.sw{width:50px;height:29px;border-radius:15px;background:#3a2717;border:1px solid #6b4a2c;position:relative;cursor:pointer;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#8a7358;transition:.18s}
+.sw.on{background:#3f6b4a}
+.sw.on::after{left:24px;background:var(--gold2)}
+.note{font-size:11.5px;color:#94805f;line-height:1.55}
+
+/* ============ 遊戲 ============ */
+#v-game{overflow:hidden}
+#g-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px 5px;gap:10px}
+.hh{display:flex;flex-direction:column;gap:2px}
+.tno{font-size:17px;font-weight:800;letter-spacing:1.5px;color:var(--parch)}
+.tno b{color:var(--gold2);font-size:21px}
+.tno span{color:#94805f;font-size:12px}
+.dots{display:flex;gap:4px}
+.dots i{width:14px;height:4px;border-radius:2px;background:#4a3020}
+.dots i.done{background:#8a6015}
+.dots i.now{background:var(--gold2);box-shadow:0 0 8px rgba(242,211,133,.8)}
+.ht{display:flex;align-items:center;gap:8px}
+.timer{min-width:54px;text-align:center;font-size:23px;font-weight:800;color:var(--gold2);
+  background:rgba(0,0,0,.34);border:1px solid #7c5527;border-radius:11px;padding:3px 9px}
+.timer.warn{color:#ffc0a8;border-color:#8f2c26;background:rgba(143,44,38,.4);animation:pulse .7s infinite}
+@keyframes pulse{50%{opacity:.5;transform:scale(.97)}}
+.vbtn{background:rgba(0,0,0,.34);border:1px solid #6b4a2c;color:var(--gold2);border-radius:10px;
+  width:42px;height:38px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer}
+
+/* 危險帶 */
+.danger{display:flex;gap:5px;padding:3px 14px 6px;justify-content:space-between}
+.hchip{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;
+  border:1px solid #4a3020;border-radius:9px;padding:3px 0 2px;background:rgba(0,0,0,.22);transition:.25s}
+.hchip .e{font-size:15px;line-height:1.1;filter:grayscale(1) opacity(.45)}
+.hchip .c{font-size:9px;color:#8a7358;letter-spacing:.5px}
+.hchip.on{border-color:var(--crim);background:rgba(143,44,38,.28);box-shadow:0 0 10px rgba(200,67,58,.35) inset}
+.hchip.on .e{filter:none}
+.hchip.on .c{color:#ffb3a3;font-weight:700}
+
+/* 神殿 */
+#g-board{flex:1 1 auto;min-height:120px;position:relative;display:flex;flex-direction:column;overflow:hidden;
+  margin:0 10px;border-radius:14px;border:1px solid #2b4a2c;
+  background:
+    linear-gradient(180deg, rgba(8,6,3,.34), rgba(8,6,3,.62)),
+    url(assets/board-temple.webp) center/cover no-repeat,
+    linear-gradient(180deg,#2a5c37,#173a22);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.65), 0 6px 18px rgba(0,0,0,.4)}
+.path{flex:1;display:flex;gap:8px;align-items:center;overflow-x:auto;overflow-y:hidden;
+  padding:10px calc(var(--cardW) * 0.72 + 20px) 10px 12px;scrollbar-width:none}
+.path::-webkit-scrollbar{display:none}
+.path::before,.path::after{content:"";flex:0 0 auto;margin:auto}
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 10px 7px;border-top:1px solid rgba(0,0,0,.35);background:rgba(0,0,0,.28)}
+.tfoot .inside{display:flex;gap:5px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;max-width:62%}
+.tfoot .inside::-webkit-scrollbar{display:none}
+.inside-box{display:flex;align-items:flex-end;gap:1px}
+.tfoot .lbl{font-size:10px;color:#9fbfa4;letter-spacing:1px;margin-right:2px;white-space:nowrap;padding-bottom:6px}
+.pool{display:flex;align-items:center;gap:5px;font-size:13px;color:#bfe6c8}
+.pool b{font-size:17px;color:#9fe3cd}
+.pool.big b{color:#ffe08a;text-shadow:0 0 12px rgba(255,224,138,.7)}
+
+/* 卡牌 */
+/* 卡牌（3D 翻牌） */
+.cd{position:relative;flex:0 0 auto;width:var(--cardW);height:var(--cardH);font-size:calc(var(--cardW) * 0.1);
+  perspective:900px;border-radius:9px;
+  transition:width .22s ease,height .22s ease,font-size .22s ease}
+.cdf{position:absolute;inset:0;transform-style:preserve-3d}
+.cd.open .cdf{animation:flipIn .68s cubic-bezier(.3,.86,.3,1) both}
+@keyframes flipIn{
+  0%{transform:rotateY(176deg) scale(.9) translateY(12px)}
+  46%{transform:rotateY(86deg) scale(1.03) translateY(-7px)}
+  78%{transform:rotateY(8deg) scale(1.005) translateY(1px)}
+  100%{transform:rotateY(0deg) scale(1) translateY(0)}
+}
+/* 唔靠 backface-visibility（部分環境唔生效）：牌背／牌面按翻牌進度交換 */
+.cf.front{opacity:1}
+.cf.back{opacity:0;visibility:hidden}
+.cd.open .cf.front{animation:faceIn .62s linear both}
+.cd.open .cf.back{animation:faceOut .62s linear both}
+@keyframes faceIn{0%,46%{opacity:0;visibility:hidden}54%,100%{opacity:1;visibility:visible}}
+@keyframes faceOut{0%,46%{opacity:1;visibility:visible}54%,100%{opacity:0;visibility:hidden}}
+.cf{position:absolute;inset:0;border-radius:9px;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;
+  box-shadow:0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18);
+  border:3px solid #1c5a6b;background:linear-gradient(180deg,#f6ecd4,#e4d3ab)}
+.cf::after{content:"";position:absolute;inset:3px;border:1px solid rgba(28,90,107,.4);border-radius:5px;pointer-events:none}
+.cf.back{border-color:#8a6a2e;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(242,211,133,.3) 0 13%, transparent 14%),
+    repeating-conic-gradient(from 0deg at 50% 40%, rgba(242,211,133,.15) 0 8deg, transparent 8deg 18deg),
+    linear-gradient(158deg,#43301b,#1b1009 70%)}
+.cf.back::after{border-color:rgba(242,211,133,.4)}
+.cf.back .bmark{font-size:2.9em;color:#f2d385;opacity:.9;filter:drop-shadow(0 0 10px rgba(242,211,133,.55))}
+.cd .cn{position:absolute;width:2.2em;height:2.2em;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1em;font-weight:800;background:#1c5a6b;color:#f6ecd4;box-shadow:0 1px 3px rgba(0,0,0,.45);z-index:2}
+.cd .cn.tl{top:-.4em;left:-.4em}
+.cd .cn.br{bottom:-.4em;right:-.4em}
+.cd .cart{width:58%;height:40%;display:flex;align-items:center;justify-content:center;line-height:1}
+.cd .cart svg{width:100%;height:100%;display:block}
+.cd .cart.emo{font-size:4.2em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.cd .ctot{font-size:2.1em;font-weight:800;line-height:1;letter-spacing:-.02em;color:#14495a;
+  text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.cd .ccap{font-size:.8em;color:#6a5638;letter-spacing:.02em;text-align:center;line-height:1.2;padding:0 .2em}
+.cd .ccap strong{display:block;font-size:1.25em;letter-spacing:.06em;margin-bottom:.1em}
+.cf.haz{border-color:#8f2c26;background:linear-gradient(180deg,#241312,#150a09)}
+.cf.haz::after{border-color:rgba(200,67,58,.45)}
+.cf.haz .cart.emo{font-size:4.6em}
+.cf.haz .ccap{color:#c9a08f}
+.cf.haz .ccap strong{color:#ffb3a3}
+.cf.haz .cn{display:none}
+.cd.hazfirst .cf.haz{box-shadow:0 0 0 2px rgba(200,67,58,.6), 0 6px 14px rgba(0,0,0,.55)}
+.cf.art{border-color:#a97a24;background:linear-gradient(180deg,#fbeecd,#e6cf9a)}
+.cf.art .cn{background:#a97a24}
+.cf.art::after{border-color:rgba(169,122,36,.45)}
+.cf.art .ctot{color:#7a5510}
+
+/* ---------- 插畫層（AI 圖）：圖只做「畫」，框／字／數字仍然由 CSS 疊 ---------- */
+.cf.has-art{background:#0c0906}
+.cf .cdart{position:absolute;inset:0;background-size:cover;background-position:50% 46%;z-index:0}
+.cf .cdart::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50%;
+  background:linear-gradient(transparent,rgba(6,4,2,.5) 45%,rgba(6,4,2,.92))}
+.cf.has-art{justify-content:flex-end;padding-bottom:.5em}
+.cf.has-art > .ctot,.cf.has-art > .ccap,.cf.has-art > .cart{position:relative;z-index:2}
+.cf.has-art > .cn{z-index:3}
+.cf.has-art::after{border-color:rgba(255,255,255,.14)}
+.cf.has-art .cart{display:none}
+.cf.has-art .ctot{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px #000,0 1px 4px #000}
+.cf.has-art .ccap{color:#ffe9b8;text-shadow:0 1px 3px #000,0 0 10px #000}
+.cf.has-art .ccap strong{color:#ffd980;text-shadow:0 1px 3px #000,0 0 10px #000}
+.cf.has-art .cn{background:radial-gradient(circle at 35% 30%,#fff6d6,#e8c46a);color:#0c2230;font-weight:900;
+  box-shadow:0 1px 3px rgba(0,0,0,.55),inset 0 0 0 1.5px #8a6413}
+.cf.has-art .cn.tl{top:.3em;left:.3em}
+.cf.has-art .cn.br{bottom:.3em;right:.3em}
+/* 卡背：整張用出圖 */
+.cf.back.use-art{background:url(assets/card-back.webp) center/cover no-repeat;border-color:#5a4210}
+.cf.back.use-art .bmark{display:none}
+.cf.back.use-art::after{border-color:rgba(242,211,133,.28)}
+.cd.last{width:calc(var(--cardW) * var(--lastMul));height:calc(var(--cardH) * var(--lastMul));
+  font-size:calc(var(--cardW) * 0.1 * var(--lastMul));z-index:3}
+.cd.last .cdf{box-shadow:0 0 0 2px var(--gold2), 0 10px 26px rgba(0,0,0,.6);border-radius:11px}
+.cd.empty{width:auto;height:auto;padding:14px 18px;margin:auto;font-size:13px;perspective:none;
+  background:rgba(0,0,0,.25);border:1px dashed #4f7a58;color:#9fbfa4;box-shadow:none}
+
+/* 牌堆（撳一下翻牌）：釘在神殿右側，牌列留位所以唔會蓋住已開嘅牌 */
+#g-deck{position:absolute;top:0;bottom:0;right:6px;z-index:20;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;cursor:pointer}
+#g-deck.hide{display:none}
+.deckstack{position:relative;width:calc(var(--cardW) * 0.72);height:calc(var(--cardH) * 0.72);
+  cursor:pointer;animation:breathe 2.1s ease-in-out infinite}
+.deckstack .dc{position:absolute;inset:0;border-radius:10px;border:2px solid #8a6a2e;
+  box-shadow:0 8px 18px rgba(0,0,0,.65), inset 0 0 26px rgba(0,0,0,.5);
+  background:url(assets/card-back.webp) center/cover no-repeat,
+    linear-gradient(158deg,#43301b,#1b1009 70%)}
+.deckstack .dc:nth-child(1){transform:translate(5px,5px) rotate(4deg);opacity:.45}
+.deckstack .dc:nth-child(2){transform:translate(2px,2px) rotate(2deg);opacity:.72}
+.deckstack .dc:nth-child(3){display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#f2d385}
+.deckstack:active{transform:scale(.95)}
+@keyframes breathe{50%{transform:translateY(-4px)}}
+#g-deck .dtip{font-size:11px;letter-spacing:1px;color:#f2d385;font-weight:700;white-space:nowrap;
+  background:rgba(0,0,0,.45);border:1px solid #7c5527;border-radius:20px;padding:3px 9px}
+
+/* 牌桌細提示條（唔會擋住操作） */
+#g-note{position:fixed;left:50%;top:10px;z-index:70;pointer-events:none;
+  transform:translate(-50%,-160%);transition:transform .28s cubic-bezier(.3,.9,.3,1),opacity .3s;
+  opacity:0;max-width:88vw;text-align:center;
+  background:linear-gradient(180deg,#3a2512,#211408);border:1px solid #7c5527;border-radius:999px;
+  padding:6px 16px;font-size:13px;color:#f2d385;box-shadow:0 8px 22px rgba(0,0,0,.6);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+#g-note.on{transform:translate(-50%,0);opacity:1}
+
+/* 翻牌後：每類牌唔同反應 */
+/* 注意：效果要落喺 .cd（外層），唔可以落喺 .cf.front —— 否則會覆蓋 faceIn，
+   牌面會喺轉牌一刻突然貼住出現再消失，就係「翻完閃一下」嘅成因 */
+.cd.fx-gem{animation:gemGlow .85s ease-out both}
+@keyframes gemGlow{
+  0%{box-shadow:0 0 0 0 rgba(242,211,133,.95),0 6px 14px rgba(0,0,0,.55)}
+  100%{box-shadow:0 0 0 18px rgba(242,211,133,0),0 6px 14px rgba(0,0,0,.55)}}
+.cd.fx-art{animation:artGlow .9s ease-out both}
+@keyframes artGlow{0%{filter:brightness(1.5) saturate(1.2)}100%{filter:none}}
+.cd.fx-haz1{animation:hazFlash .55s ease-out both}
+@keyframes hazFlash{0%,100%{filter:none}35%{filter:brightness(1.3) sepia(.3)}}
+.cd.fx-haz2{animation:hazShake .5s ease-in-out both}
+@keyframes hazShake{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-1.2deg)}
+  60%{transform:translateX(6px) rotate(1.2deg)}}
+
+/* 牌堆提示 */
+#deck-tip.mine{background:rgba(242,211,133,.22);border-color:#f2d385;color:#fff6da}
+
+/* 決定倒數：問「你會繼續冒險嗎？」→ 3·2·1 → 鎖定公布 */
+#bigcount{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;padding:11vh 14px 0;gap:6px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(72,10,3,.93) 0%,rgba(44,8,2,.88) 26%,
+    rgba(12,5,2,.55) 54%,rgba(8,4,1,.2) 100%);
+  opacity:1;transition:opacity .28s ease}
+#bigcount.hide{display:flex;opacity:0}
+#bigcount span,#bigcount b,#bigcount em{transition:opacity .22s ease}
+/* 鎖定／公布期間：留住同一層漸變，文字淡出，唔閃唔跳 */
+#bigcount.plain span,#bigcount.plain b,#bigcount.plain em{opacity:0}
+#bigcount span{font-size:16px;letter-spacing:3px;color:#ffdca8;text-align:center;line-height:1.35;
+  background:rgba(18,7,2,.6);border:1px solid rgba(255,190,120,.28);border-radius:999px;padding:5px 15px}
+#bigcount b{font-size:min(30vh,168px);line-height:.9;font-weight:900;color:#ffe6a8;
+  text-shadow:0 0 46px rgba(255,170,60,.9),0 7px 0 rgba(0,0,0,.45)}
+#bigcount em{font-size:12.5px;letter-spacing:1px;color:#f0d9ae;font-style:normal;text-align:center;
+  background:rgba(18,7,2,.62);border-radius:999px;padding:4px 13px;max-width:78vw}
+#bigcount.tick b{animation:bcPop .8s ease-out}
+@keyframes bcPop{0%{transform:scale(.5);opacity:.15}36%{transform:scale(1.14);opacity:1}100%{transform:scale(1)}}
+
+#ann-ov{position:fixed;inset:0;z-index:74;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(6,3,1,.7);pointer-events:auto;cursor:pointer}
+#ann-ov.hide{display:none}
+/* 「撳一下繼續」：細字，置中，低調但睇得出可以撳 */
+.tapmore{text-align:center;font-size:12.5px;letter-spacing:1.5px;color:#ffdca8;margin-top:9px;
+  padding:7px 4px;opacity:.92;animation:tapPulse 1.8s ease-in-out infinite}
+.tapmore b{color:#ffe8ba;font-weight:700}
+@keyframes tapPulse{0%,100%{opacity:.62}50%{opacity:1}}
+#ann-card{width:min(94vw,460px);background:linear-gradient(180deg,#2e1c11,#1b1009);
+  border:2px solid #7c5527;border-radius:18px;padding:15px 16px 13px;
+  box-shadow:0 24px 60px rgba(0,0,0,.8);animation:annIn .34s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes annIn{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}
+#ann-card h3{margin:0 0 10px;font-size:17px;letter-spacing:3px;color:#f2d385;text-align:center}
+#ann-card .grp{margin-bottom:9px}
+#ann-card .grp .t{font-size:12px;letter-spacing:2px;color:#a08b68;margin-bottom:3px}
+#ann-card .grp .w{font-size:17px;line-height:1.55;color:#fff0c8}
+#ann-card .grp.go .w{color:#9fe3cd}
+#ann-card .grp.stay .w{color:#ffd6a8}
+#ann-card .grp .w .pt{font-size:13px;color:#c9b48b}
+#ann-card .ft{border-top:1px solid #4a3020;padding-top:8px;font-size:12.5px;color:#c9b48b;text-align:center}
+
+/* 最終成績：古跡美術，前三名優先，其餘灰階 */
+.endwrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid #6b4a2c;
+  background:linear-gradient(180deg,rgba(8,6,3,.55),rgba(8,6,3,.82)),url(assets/board-temple.webp) center/cover no-repeat}
+.endwrap .in{padding:14px 13px 12px}
+.rk .r.g1{border-color:#f2d385;background:linear-gradient(90deg,rgba(242,211,133,.28),rgba(120,80,20,.18));
+  box-shadow:0 0 0 1px rgba(242,211,133,.5),0 8px 22px rgba(0,0,0,.5)}
+.rk .r.g2{border-color:#cfd6dd;background:linear-gradient(90deg,rgba(207,214,221,.22),rgba(60,60,60,.16))}
+.rk .r.g3{border-color:#c98a52;background:linear-gradient(90deg,rgba(201,138,82,.22),rgba(70,45,25,.16))}
+.rk .r.g1 .nm{font-size:17px;font-weight:800;color:#fff6da}
+.rk .r.g1 .pt{color:#ffe08a;font-size:21px}
+.rk .r.g2 .nm,.rk .r.g3 .nm{font-weight:700}
+.rk .r.out{filter:grayscale(1);opacity:.5;border-color:#4a3a2c}
+.rk .r.out .nm,.rk .r.out .pt{color:#b9b0a2}
+.rk .r .medal{width:26px;text-align:center;font-size:16px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+
+#spot{position:fixed;inset:0;z-index:75;pointer-events:none;display:none}
+#spot.on{display:block}
+#spot .hole{position:absolute;border:3px solid var(--gold2);border-radius:16px;
+  box-shadow:0 0 0 9999px rgba(6,3,1,.82), 0 0 28px rgba(242,211,133,.6);
+  transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease}
+#spot .tip{position:absolute;left:14px;right:14px;pointer-events:auto;
+  background:linear-gradient(180deg,#33200f,#1b1009);border:1px solid #7c5527;border-radius:16px;
+  padding:13px 15px 12px;box-shadow:0 16px 36px rgba(0,0,0,.72);transition:top .25s ease,bottom .25s ease}
+#spot .tip h4{margin:0 0 5px;font-size:16px;color:var(--gold2);letter-spacing:1px}
+#spot .tip p{margin:0;font-size:14.5px;line-height:1.7;color:#e7d9bb}
+#spot .tip p b{color:#fff0c8}
+#spot .row{display:flex;gap:8px;margin-top:10px;align-items:center}
+#spot .row .big{flex:1;font-size:15px;padding:11px}
+#spot .row .skip{background:none;border:none;color:#a08b68;font-size:12.5px;text-decoration:underline;
+  font-family:inherit;padding:6px 2px;cursor:pointer}
+/* 置中提示（教學對象暫時唔喺畫面時用，唔會卡死） */
+#spot .tip.center{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);
+  width:min(92vw,440px);text-align:left}
+#spot .next2{background:none;border:1px solid #7c5527;color:#f2d385;border-radius:999px;
+  font-family:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
+
+/* 營地 */
+#g-camp{margin:7px 10px 0;border-radius:12px;border:1px solid #6b4a2c;
+  background:linear-gradient(180deg, rgba(90,58,30,.55), rgba(40,24,12,.7));
+  padding:5px 10px 6px;display:flex;align-items:center;gap:8px;min-height:46px}
+#g-camp .lbl{font-size:10px;color:#d0b98c;letter-spacing:1.5px;flex:0 0 auto}
+#g-camp .row{display:flex;gap:3px;align-items:flex-end;flex-wrap:wrap;flex:1}
+#g-camp .row .none{font-size:11px;color:#8a7358}
+
+/* 我的數字 */
+.me{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:7px 10px 0}
+.mstat{background:rgba(0,0,0,.3);border:1px solid #5c3d25;border-radius:11px;padding:5px 4px;text-align:center}
+.mstat i{display:block;font-style:normal;font-size:9.5px;color:var(--dim);letter-spacing:.5px}
+.mstat b{font-size:19px;color:var(--gold2)}
+.mstat.hot b{color:#9fe3cd}
+
+.status{padding:5px 14px 2px;text-align:center;font-size:12.5px;color:#c0ab88;min-height:22px;line-height:1.4}
+.status b{color:var(--parch)}
+
+/* 決策區 */
+#g-decide{position:relative;padding:4px 10px 6px;min-height:138px;flex:0 0 auto}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:40px}
+.zone{border-radius:14px;padding:9px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;
+  cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.zone i{font-style:normal;font-size:22px;line-height:1.1}
+.zone b{font-size:15px;font-weight:800;letter-spacing:.5px}
+.zone small{font-size:10px;opacity:.8}
+.zone.stay{background:linear-gradient(180deg,#3ea568,#1f5c37);border:2px solid #57c184;color:#eaffef;
+  box-shadow:0 5px 0 #143f26}
+.zone.leave{background:linear-gradient(180deg,#d9634f,#8f2c26);border:2px solid #f08b78;color:#fff0ec;
+  box-shadow:0 5px 0 #5d1712}
+.zone.over{transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 3px var(--gold2),0 8px 18px rgba(0,0,0,.5)}
+.zone.off{filter:grayscale(.75) brightness(.62);box-shadow:none}
+.zone .mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.25}
+.hand{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:66px;height:58px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  cursor:grab;touch-action:none;z-index:5;transition:transform .12s}
+.hand svg{width:40px;height:48px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.6))}
+.hand small{font-size:9px;color:#c0ab88;letter-spacing:1px}
+.hand.drag{cursor:grabbing;transition:none;z-index:30}
+.hand.drag svg{filter:drop-shadow(0 12px 16px rgba(0,0,0,.7)) brightness(1.15)}
+/* 換衫人仔：底圖 + 衣服遮罩，只換衣褲顏色，臉／帽／火把／背包不變 */
+.ex{position:relative;display:block;width:52px;height:50px;pointer-events:none}
+.ex img{width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 4px 7px rgba(0,0,0,.55))}
+.ex i{position:absolute;inset:0;background:var(--c,#c0392b);mix-blend-mode:multiply;
+  -webkit-mask-image:url("data:image/webp;base64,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");
+  -webkit-mask-size:contain;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;
+  mask-image:url("data:image/webp;base64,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");
+  mask-size:contain;mask-position:center;mask-repeat:no-repeat}
+.ex.lg{width:64px;height:62px}
+.hand .ex{width:54px;height:52px}
+.hand.drag .ex img{filter:drop-shadow(0 12px 16px rgba(0,0,0,.7)) brightness(1.08)}
+.waitbox{height:100px;border-radius:14px;border:1px dashed #6b4a2c;background:rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gold2);font-size:15px;font-weight:700}
+.waitbox small{color:var(--dim);font-weight:400;font-size:11.5px}
+.gbar{display:flex;justify-content:space-between;padding:0 12px 4px;margin-top:auto}
+
+/* 探險家 */
+.mp{display:block}
+.mpw{display:flex;flex-direction:column;align-items:center;gap:0;min-width:26px;padding:0 2px}
+.mpw svg{width:23px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.mpw span{font-size:8px;color:#cbb894;max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1}
+.mpw.out svg{opacity:.9}
+.mpw.buried svg{filter:grayscale(1) opacity(.4)}
+.mpw.me span{color:var(--gold2);font-weight:700}
+
+/* 覆蓋層 */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(10,5,2,.93);display:flex;align-items:center;justify-content:center;padding:22px;cursor:pointer}
+.ovcard{width:100%;max-width:460px;background:linear-gradient(180deg,#2e1c11,#1b1009);border:1px solid #6b4a2c;
+  border-radius:20px;padding:20px 18px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.ovcard h3{margin:0 0 12px;font-size:21px;letter-spacing:2px;color:var(--gold2);text-align:center}
+.ovcard .body{font-size:15px;line-height:1.8;color:#e6d7b8}
+.ovcard .body b{color:var(--gold2)}
+.ovcard .row{margin:14px 0 0;display:flex;gap:9px}
+.ovcard .row .big{flex:1;font-size:16px;padding:13px}
+/* 回報問題 */
+.fbc{padding:20px 16px 16px;cursor:default}
+.fbc h2{margin:0 0 8px;font-size:20px;letter-spacing:2px;color:var(--gold2);text-align:center}
+.fbc p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#cbb894;text-align:center}
+.fbc textarea{width:100%;box-sizing:border-box;min-height:104px;resize:vertical;background:rgba(0,0,0,.42);
+  border:1px solid #6b4a2c;border-radius:12px;color:var(--parch);font-family:inherit;font-size:15px;
+  line-height:1.6;padding:11px 12px}
+.fbc .fbrow{display:flex;align-items:center;gap:10px;margin-top:12px}
+.fbc .fbrow .big{flex:1;font-size:16px;padding:12px}
+.fbc .fbnote{margin:10px 0 0;font-size:12px;color:#9c8464;text-align:center;min-height:16px}
+.bustbig{text-align:center}
+.bustbig .em{font-size:70px;line-height:1;animation:shake .55s}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-9px) rotate(-3deg)}70%{transform:translateX(9px) rotate(3deg)}}
+.bustbig h3{font-size:29px;color:var(--ember);letter-spacing:5px;margin-top:6px}
+.rk{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.rk .r{display:flex;align-items:center;gap:9px;background:rgba(0,0,0,.3);border:1px solid #5c3d25;border-radius:11px;padding:9px 11px}
+.rk .r .n{width:24px;text-align:center;font-weight:800;color:var(--gold2)}
+.rk .r .nm{flex:1;font-size:15px;color:var(--parch)}
+.rk .r .pt{font-size:18px;font-weight:800;color:#9fe3cd}
+.rk .r.win{border-color:var(--gold);background:rgba(210,160,60,.16)}
+.tutpage{display:none}
+.tutdots{display:flex;justify-content:center;gap:6px;margin:13px 0 0}
+.tutdots i{width:7px;height:7px;border-radius:50%;background:#4a3020}
+.tutdots i.on{background:var(--gold)}
+#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%) translateY(20px);z-index:90;
+  background:rgba(20,11,6,.97);border:1px solid #6b4a2c;color:var(--parch);padding:10px 17px;border-radius:12px;
+  font-size:14px;opacity:0;transition:.22s;pointer-events:none;max-width:86%;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 我 / 桌 兩種版面 */
+body[data-mode="me"] #g-camp{display:none}
+body[data-mode="me"] .path .cd:not(.last){display:none}
+body[data-mode="me"] .path{justify-content:center}
+body[data-mode="me"]{--lastMul:1.5}
+
+@media (max-height:660px){
+  :root{--cardH:112px;--cardW:82px}
+  #g-decide{min-height:120px}
+  .zone{padding:6px 4px 5px}
+  .zone i{font-size:18px}
+  .zone b{font-size:13.5px}
+}
+</style>
+<!-- QR 產生器：qrcode-generator 1.4.4（MIT），內嵌為咗離線都用得 -->
+<script>
+/**
+ * QR Code Generator for JavaScript (minified)
+ * Copyright (c) 2009 Kazuhiko Arase / MIT License
+ * qrcode-generator@1.4.4 — jsDelivr terser minified build
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default;var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)};
+</script>
+</head>
+<body data-mode="board">
+<div id="app">
+
+  <!-- ========== 首頁 ========== -->
+  <section id="v-home" class="view">
+    <div class="brand">
+      <div class="plate">
+        <h1>印加寶藏</h1>
+        <p>神殿探險</p>
+      </div>
+    </div>
+
+    <label class="fld"><span>你的名字</span>
+      <input id="in-name" maxlength="8" placeholder="例：阿明" autocomplete="off">
+    </label>
+
+    <div class="row2 one">
+      <button id="btn-create" class="big">開新房間</button>
+    </div>
+
+    <div class="joinbox">
+      <div class="lbl">加入房間</div>
+      <div class="grid">
+        <input id="in-code" maxlength="4" placeholder="房號" autocapitalize="characters" autocomplete="off">
+        <input id="in-pin" maxlength="4" placeholder="PIN" inputmode="numeric" autocomplete="off">
+      </div>
+      <button id="btn-join" class="big">加入房間</button>
+    </div>
+
+    <button id="btn-tut-home" class="link">📖 玩法教學</button>
+    <button id="btn-solo" class="link tiny">離線單機（冇網絡時用）</button>
+    <div class="langbar" data-langbar></div>
+    <div class="foot">單機試玩＝你同電腦玩，唔需要網絡</div>
+  </section>
+
+  <!-- ========== 大廳 ========== -->
+  <section id="v-lobby" class="view hide">
+    <div class="lh">
+      <h2 id="lb-title">大廳</h2>
+      <button id="btn-exit" class="link">離開</button>
+    </div>
+
+    <div class="codebox">
+      <div class="plate">
+        <div class="room" id="lb-code">----</div>
+        <div class="pin">PIN <b id="lb-pin">0000</b></div>
+      </div>
+      <div class="qrbox hide" id="lb-qr">
+        <img id="lb-qr-img" alt="">
+        <small id="lb-qr-cap">📷 掃一掃即入房</small>
+      </div>
+    </div>
+
+    <div class="seats" id="lb-seats"></div>
+
+    <div class="colrow">
+      <span class="lbl">我嘅顏色</span>
+      <div class="cols" id="lb-cols"></div>
+    </div>
+
+    <div class="colrow">
+      <span class="lbl">語言</span>
+      <div class="langbar" data-langbar style="justify-content:flex-end;flex:1"></div>
+    </div>
+
+    <div class="cfg" id="lb-cfg">
+      <div class="r"><span>每張牌嘅決定時間</span>
+        <select id="cfg-secs">
+          <option value="10">10 秒</option>
+          <option value="20">20 秒</option>
+          <option value="30" selected>30 秒</option>
+          <option value="45">45 秒</option>
+          <option value="0">不限時</option>
+        </select>
+      </div>
+      <div class="r"><span>人多模式<br><span class="note">開咗可以 15 人，寶藏數值 ×2</span></span>
+        <div class="sw" id="cfg-crowd"></div>
+      </div>
+      <div class="r"><span>開局前先玩教學局<br><span class="note">另開練習局，唔會影響正式第一局嘅牌</span></span>
+        <div class="sw" id="cfg-tut"></div>
+      </div>
+      <div class="r" id="row-bots"><span>電腦玩家</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btn-bot-minus" class="big ghost" style="padding:6px 14px;font-size:17px;box-shadow:none">−</button>
+          <b id="lb-botn" style="min-width:20px;text-align:center;color:var(--gold2)">0</b>
+          <button id="btn-bot-plus" class="big ghost" style="padding:6px 14px;font-size:17px;box-shadow:none">＋</button>
+        </div>
+      </div>
+      <details id="adv-box" style="border-top:1px solid #4a3020;padding-top:8px">
+        <summary style="font-size:13px;color:#a08b68;cursor:pointer;letter-spacing:1px">進階選項</summary>
+        <div class="r" style="margin-top:9px"><span>牌面顯示「地上零頭」提示</span>
+          <div class="sw" id="cfg-rem"></div>
+        </div>
+      </details>
+    </div>
+
+    <button id="btn-start" class="big">開始遊戲</button>
+    <div class="note" id="lb-hint"></div>
+  </section>
+
+  <!-- ========== 遊戲 ========== -->
+  <section id="v-game" class="view hide">
+    <div id="g-note" class="note"></div>
+    <div id="g-head">
+      <div class="hh">
+        <div class="tno">神廟 <b id="g-temple">1</b><span>/5</span></div>
+        <div class="dots" id="g-dots"></div>
+      </div>
+      <div class="ht">
+        <div id="g-timer" class="timer hide">20</div>
+        <button id="btn-view" class="vbtn">我</button>
+      </div>
+    </div>
+
+    <div class="danger" id="g-danger"></div>
+
+    <div id="g-board">
+      <div class="path" id="g-path"></div>
+      <div id="g-deck" class="hide">
+        <div class="deckstack" id="deck-stack">
+          <div class="dc"></div><div class="dc"></div><div class="dc">☀</div>
+        </div>
+        <div class="dtip" id="deck-tip">撳一下翻牌</div>
+      </div>
+      <div class="tfoot">
+        <div class="inside">
+          <span class="lbl">神殿內</span>
+          <div class="inside-box" id="g-inside"></div>
+        </div>
+        <div class="pool" id="g-pool">地上 <b>0</b> 💎</div>
+      </div>
+    </div>
+
+    <div id="g-camp">
+      <div class="lbl">營地</div>
+      <div class="row" id="g-camp-row"><span class="none">暫時冇人</span></div>
+    </div>
+
+    <div class="me">
+      <div class="mstat hot"><i>我隨身袋</i><b id="s-hold">0</b></div>
+      <div class="mstat"><i>我帳篷</i><b id="s-tent">0</b></div>
+      <div class="mstat"><i>路上神器</i><b id="s-art">—</b></div>
+    </div>
+
+    <div id="g-status" class="status"></div>
+    <div id="g-decide"></div>
+
+    <div class="gbar">
+      <button id="btn-tut-game" class="link">📖 教學</button>
+      <button id="btn-snd" class="link">🔊</button>
+      <button id="btn-report" class="link tiny">回報問題</button>
+      <button id="btn-exit2" class="link">離開房間</button>
+    </div>
+  </section>
+</div>
+
+<div id="ov" class="overlay hide"><div class="ovcard" id="ov-card"></div></div>
+<div id="fb" class="overlay hide"><div class="ovcard fbc">
+  <h2>回報問題</h2>
+  <p>遇到問題或者有意見，寫低就得，我哋會跟進。<br>唔需要填名同聯絡方法。</p>
+  <textarea id="fb-text" maxlength="1200" rows="4" placeholder="例如：翻到第三張牌之後，撳「撤退」冇反應"></textarea>
+  <div class="fbrow">
+    <button id="fb-send" class="big">送出</button>
+    <button id="fb-cancel" class="link">取消</button>
+  </div>
+  <p class="fbnote" id="fb-note"></p>
+</div></div>
+<div id="spot"><div class="hole" id="spot-hole"></div><div class="tip" id="spot-tip"></div></div>
+<div id="tut" class="overlay hide"><div class="ovcard" id="tut-card"></div></div>
+<div id="tutdone" class="overlay hide" style="z-index:80"><div class="ovcard" id="tutdone-card"></div></div>
+<div id="toast"></div>
+<div id="bigcount" class="hide"><span>⚡ 你會繼續冒險嗎？</span><b>3</b><em id="bc-sub">撳「繼續探險」定「撤退回營地」</em></div>
+<div id="ann-ov" class="hide"><div id="ann-card"></div></div>
+
+<script>
+/* =========================================================================
+   印加寶藏 — 單檔 HTML / Firebase RTDB / 房主權威
+   規則：災難卡不永久移除（每座神廟都用完整 15 張）
+   ========================================================================= */
+function $(id){ return document.getElementById(id); }
+/* 截圖／排版檢查用：網址加 ?still 就停用所有動畫與過渡 */
+if (location.search.indexOf('still') >= 0){
+  var _st = document.createElement('style');
+  _st.textContent = '*{animation:none!important;transition:none!important}';
+  document.head.appendChild(_st);
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+var _tt = null;
+function toast(msg){
+  var t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  if (LANG !== 'hant'){ try{ localize(t); }catch(e){} }
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.classList.remove('on'); }, 1800);
+}
+
+/* 牌桌頂細提示條：唔會擋住撳掣 */
+function note(msg){
+  var el = $('g-note');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(note._t);
+  note._t = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+}
+
+/* 翻牌反應：寶石＝金光、神器＝閃亮、第一次災難＝紅閃、第二次＝震動 */
+function cardFx(){
+  var p = $('g-path');
+  if (!p || !V || !V.path || !V.path.length) return;
+  var last = p.querySelector('.cd.last');
+  var c = V.path[V.path.length - 1];
+  if (!last || !c) return;
+  var cls = c.t === 'g' ? 'fx-gem' : (c.t === 'a' ? 'fx-art' : (c.first ? 'fx-haz1' : 'fx-haz2'));
+  last.classList.remove('fx-gem', 'fx-art', 'fx-haz1', 'fx-haz2');
+  void last.offsetWidth;
+  last.classList.add(cls);
+  setTimeout(function(){ last.classList.remove(cls); }, 1100);
+}
+
+/* ---------- 常數 ---------- */
+var HAZ = [
+  {k:'snake',  n:'毒蛇',    e:'🐍'},
+  {k:'spider', n:'巨型蜘蛛', e:'🕷️'},
+  {k:'rock',   n:'落石',    e:'🪨'},
+  {k:'fire',   n:'火海',    e:'🔥'},
+  {k:'mummy',  n:'木乃伊',  e:'🧟'}
+];
+var HAZK = {};
+HAZ.forEach(function(h){ HAZK[h.k] = h; });
+
+var GEMS = [1,2,3,4,5,5,7,7,9,11,11,13,14,15,17];
+var PER_HAZ = 3;
+var TEMPLES = 5;
+var MAX_HUMAN = 10;
+var MAX_CROWD = 15;
+
+var MCOL = ['#d94b3d','#69b6d1','#e0b03a','#5aa86b','#9a76c4','#e08b3d','#d97fa8','#8fa39c',
+            '#c96f5a','#7fa9d8','#b9a34a','#6fa88c','#b07fa8','#e0a86a','#9fb0b8'];
+
+/* ============ 語言：繁體中文 / 简体中文 / English ============
+   做法：程式內部一律用繁體字串，只喺「顯示最後一步」轉換，
+   所以唔會影響 Firebase 上嘅房號、勝負、存檔。 */
+var HANS_MAP = {"並":"并","乾":"干","係":"系","個":"个","側":"侧","備":"备","傷":"伤","優":"优","內":"内","兩":"两","別":"别","則":"则","動":"动","區":"区","員":"员","問":"问","單":"单","嗎":"吗","嗰":"𠮶","圖":"图","執":"执","場":"场","學":"学","實":"实","寫":"写","寶":"宝","對":"对","層":"层","帳":"帐","帶":"带","幫":"帮","幾":"几","庫":"库","廟":"庙","廣":"广","廳":"厅","張":"张","強":"强","彈":"弹","後":"后","徑":"径","悶":"闷","態":"态","應":"应","戲":"戏","揀":"拣","換":"换","損":"损","搵":"揾","撳":"揿","擇":"择","擋":"挡","擠":"挤","擺":"摆","敗":"败","數":"数","斷":"断","時":"时","暫":"暂","曉":"晓","會":"会","條":"条","標":"标","樣":"样","機":"机","檔":"档","檢":"检","權":"权","歸":"归","殼":"壳","氣":"气","決":"决","減":"减","準":"准","滾":"滚","漸":"渐","災":"灾","為":"为","燈":"灯","燒":"烧","營":"营","狀":"状","獨":"独","現":"现","環":"环","畫":"画","異":"异","當":"当","疊":"叠","發":"发","確":"确","種":"种","積":"积","節":"节","範":"范","紀":"纪","紅":"红","純":"纯","細":"细","終":"终","組":"组","結":"结","絡":"络","經":"经","網":"网","緊":"紧","線":"线","緩":"缓","練":"练","總":"总","績":"绩","繼":"继","續":"续","習":"习","聯":"联","聲":"声","腦":"脑","腳":"脚","與":"与","舊":"旧","蓋":"盖","虛":"虚","號":"号","術":"术","衝":"冲","裡":"里","見":"见","規":"规","親":"亲","觸":"触","計":"计","討":"讨","記":"记","設":"设","試":"试","話":"话","誤":"误","調":"调","請":"请","論":"论","證":"证","變":"变","貼":"贴","資":"资","賬":"账","賽":"赛","贏":"赢","跡":"迹","軍":"军","載":"载","輪":"轮","輸":"输","轉":"转","迴":"回","連":"连","進":"进","遊":"游","過":"过","遲":"迟","選":"选","邊":"边","釘":"钉","錄":"录","鎖":"锁","鐘":"钟","長":"长","門":"门","閃":"闪","開":"开","間":"间","關":"关","陰":"阴","陽":"阳","階":"阶","隨":"随","險":"险","離":"离","難":"难","電":"电","響":"响","頁":"页","頂":"顶","項":"项","順":"顺","預":"预","頭":"头","頻":"频","顆":"颗","題":"题","額":"额","顏":"颜","類":"类","顯":"显","餘":"余","驚":"惊","驟":"骤","點":"点","齊":"齐", "傾":"倾", "務":"务", "勝":"胜", "報":"报", "於":"于", "淨":"净", "簡":"简", "粵":"粤", "臉":"脸", "補":"补", "褲":"裤", "詞":"词", "該":"该", "語":"语", "諗":"谂", "講":"讲", "謝":"谢", "譯":"译", "負":"负", "貪":"贪", "郵":"邮", "隻":"只", "靚":"靓", "靜":"静", "頓":"顿", "體":"体" };
+var LANG = 'hant';
+try{ LANG = localStorage.getItem('incan_lang') || 'hant'; }catch(e){}
+if (LANG !== 'hans' && LANG !== 'en') LANG = 'hant';
+
+/* 粵語口語 → 內地普通話（直接輸出簡體詞，唔會再有「系」呢類港式寫法） */
+var HANS_PHRASE = [
+  ['撳一下','点一下'],['個掣','个按钮'],['掣','按钮'],['撳','按'],
+  ['嘅','的'],['係','是'],['咗','了'],
+  ['唔使','不用'],['唔好','不要'],['唔該','谢谢'],['唔','不'],
+  ['冇','没'],['睇','看'],['喺','在'],['嗰','那'],['呢','这'],
+  ['哋','们'],['佢','他'],['乜','什么'],
+  ['咁樣','这样'],['咁','这么'],['啱','对'],['啲','些'],['嘢','东西'],
+  ['揀','选'],['諗','想'],['攞','拿'],['俾','给'],['嗌','叫'],['傾','聊'],
+  ['瞓','睡'],['攰','累'],['靚','漂亮'],['樽','瓶'],
+  ['點解','为什么'],['點樣','怎么'],['幾多','多少'],['邊個','谁'],['邊度','哪里'],['幾時','什么时候'],
+  ['一齊','一起'],['頭先','刚才'],['而家','现在'],['依家','现在'],
+  ['仲有','还有'],['仲要','还要'],['仲會','还会'],['仲','还'],
+  ['得返','只剩'],['淨返','只剩'],['剩返','剩下'],
+  ['有啲','有些'],['一啲','一些'],['好似','好像'],['定係','还是'],
+  ['即開波','就开始'],['即刻','立刻']
+];
+/* 幾句一定要用內地講法嘅介面字（優先於上面嘅逐詞替換） */
+var HANS_FIX = {
+  '單機試玩＝你同電腦玩，唔需要網絡': '单机试玩＝你和电脑玩，不需要网络',
+  '離線單機（冇網絡時用）': '离线单机（没网时用）',
+  '撳一下牌堆翻牌': '点击牌堆翻牌',
+  '撳一下翻牌': '点击翻牌',
+  '撳「繼續探險」定「撤退回營地」': '点击「继续探险」或「撤退回营地」',
+  '⚡ 你會繼續冒險嗎？撳掣或拖探險家': '⚡ 你要继续冒险吗？点击按钮或拖动探险家',
+  '⚡ 你會繼續冒險嗎？': '⚡ 你要继续冒险吗？',
+  '⏩ 立即 3 秒倒數': '⏩ 立即开始 3 秒倒数',
+  '準備中… 撳「開始探險」就入神殿': '准备中… 点击「开始探险」进入神殿',
+  '準備好就撳「開始探險」（全部人撳完即開波）': '准备好就点「开始探险」（所有人都点了就开始）',
+  '單機試玩：用「電腦玩家」加減對手，撳「開始遊戲」即開波。': '单机试玩：用「电脑玩家」加减电脑对手，点「开始游戏」就开始。',
+  '冇人走，全部繼續探險！': '没人走，全部继续探险！',
+  '暫時冇人': '暂时没人',
+  '冇其他人加入，幫你加咗 2 個電腦': '没有其他人加入，帮你加了 2 个电脑',
+  '冇人': '没人'
+};
+function hansStr(s){
+  if (HANS_FIX[s] != null) return HANS_FIX[s];
+  for (var i = 0; i < HANS_PHRASE.length; i++){
+    if (s.indexOf(HANS_PHRASE[i][0]) >= 0) s = s.split(HANS_PHRASE[i][0]).join(HANS_PHRASE[i][1]);
+  }
+  return s.replace(/[\u4e00-\u9fff]/g, function(c){ return HANS_MAP[c] || c; });
+}
+
+/* 主要介面英譯（以繁體原文做 key；長句／教學文案會保留中文） */
+var EN = {
+  '印加寶藏': 'INCA TREASURE',
+  '神殿探險': 'Temple Quest',
+  '你的名字': 'Your name',
+  '開新房間': 'Create room',
+  '加入房間': 'Join room',
+  '房號': 'Room code',
+  '離線單機（冇網絡時用）': 'Offline solo (no internet)',
+  '單機試玩＝你同電腦玩，唔需要網絡': 'Offline solo: you vs 2 computer rivals',
+  '📖 玩法教學': '📖 How to play',
+  '例：阿明': 'e.g. Ming',
+  '例如：翻到第三張牌之後，撳「撤退」冇反應': 'e.g. I tapped Retreat on the third card and nothing happened',
+  '大廳 · 你係房主': 'Lobby · You are host',
+  '大廳 · 等房主開始': 'Lobby · Waiting for host',
+  '單機試玩': 'Solo game',
+  '離開': 'Leave',
+  '房主': 'HOST',
+  '電腦': 'CPU',
+  '我嘅顏色': 'My colour',
+  '語言': 'Language',
+  '每張牌嘅決定時間': 'Decision time per card',
+  '人多模式': 'Crowd mode',
+  '開咗可以 15 人，寶藏數值 ×2': 'Up to 15 players, treasure value ×2',
+  '開局前先玩教學局': 'Practice round first',
+  '另開練習局，唔會影響正式第一局嘅牌': 'A separate practice round, real deck untouched',
+  '電腦玩家': 'Computer players',
+  '進階選項': 'Advanced',
+  '牌面顯示「地上零頭」提示': 'Show leftover-gems hint on cards',
+  '開始遊戲': 'Start game',
+  '等緊人加入…': 'Waiting for players…',
+  '等房主撳「開始遊戲」。': 'Waiting for the host to start.',
+  '神廟': 'Temple',
+  '神殿內': 'Inside',
+  '營地': 'Camp',
+  '暫時冇人': 'Nobody yet',
+  '地上': 'On floor',
+  '我隨身袋': 'My pouch',
+  '我帳篷': 'My tent',
+  '路上神器': 'Artifact',
+  '安全': 'Safe',
+  '已出': 'Out',
+  '虛驚一場': 'False alarm',
+  '毒蛇': 'Snake', '蜘蛛': 'Spider', '落石': 'Falling rocks', '火海': 'Fire', '木乃伊': 'Mummy',
+  '神器': 'Artifact', '寶藏': 'Treasure',
+  '準備入神殿': 'Ready to enter',
+  '開始探險': 'Start exploring',
+  '下一步': 'Next',
+  '準備好就撳「開始探險」（全部人撳完即開波）': 'Tap Start exploring when ready (starts once everyone taps)',
+  '撳一下牌堆翻牌': 'Tap the deck to draw',
+  '繼續探險': 'Keep going',
+  '撤退回營地': 'Retreat to camp',
+  '再翻一張': 'Draw another',
+  '即刻入袋': 'Bank it now',
+  '拖我': 'Drag me',
+  '立即 3 秒倒數': '⏩ Start 3-second countdown',
+  '你會繼續冒險嗎？': 'Do you go on?',
+  '公布結果': 'Results',
+  '繼續': 'Continue',
+  '撳一下': 'Tap',
+  '崩塌': 'Collapse',
+  '結算': 'Score',
+  '桌': 'Table',
+  '我': 'Me',
+  '教學': 'Guide',
+  '本座神廟結束': 'Temple cleared',
+  '冇人走，全部繼續探險！': 'Nobody left — everyone goes on!',
+  '你已經離開神殿': 'You are back at camp',
+  '準備中… 撳「開始探險」就入神殿': 'Getting ready… tap Start exploring',
+  '大廳': 'Lobby',
+  '單機': 'SOLO',
+  '撳一下翻牌': 'Tap the deck to draw',
+  '📖 教學': '📖 Guide',
+  '回報問題': 'Report a problem',
+  '離開房間': 'Leave room',
+  '👉 你翻牌': '👉 Your turn to draw',
+  '⚡ 你會繼續冒險嗎？撳掣或拖探險家': '⚡ Go deeper or bank it? Tap, or drag your explorer',
+  '⚡ 你會繼續冒險嗎？': '⚡ Go deeper or bank it?',
+  '⏩ 立即 3 秒倒數': '⏩ Start the 3-second countdown',
+  '撳「繼續探險」定「撤退回營地」': 'Tap "Keep going" or "Retreat to camp"',
+  '🔔 公布結果': '🔔 Results',
+  '返營地 · 即刻入袋': 'Back to camp · banked',
+  '繼續探險 · 神殿越深越危': 'Going deeper · the temple gets deadlier',
+  '開下一座 ›': 'next temple ›',
+  '本座入袋分數 · 帳篷總分保密，最後才揭曉': 'Banked this temple · tent totals stay secret to the end',
+  '10 秒': '10s', '20 秒': '20s', '30 秒': '30s', '45 秒': '45s', '不限時': 'No limit',
+  '遇到問題或者有意見，寫低就得，我哋會跟進。': 'Something broken or missing? Tell us — we read every note.',
+  '唔需要填名同聯絡方法。': 'No name or contact details needed.',
+  '送出': 'Send',
+  '取消': 'Cancel',
+  '寫幾隻字先送得。': 'Write a few words first.',
+  '送出中…': 'Sending…',
+  '而家送唔到，請遲啲再試。': 'Could not send just now — please try later.',
+  '多謝，你嘅意見已送出': 'Thanks — your note has been sent',
+  '幫我翻呢張牌': 'Draw it for me',
+  '幫我揀撤退': 'Retreat for me',
+  '幫我揀繼續探險': 'Keep going for me',
+  '跳過教學': 'Skip guide',
+  '✖ 結束教學': '✖ End guide',
+  '做咗就會自動跳下一步 →': 'Do it and we move on →',
+  '單機試玩：用「電腦玩家」加減對手，撳「開始遊戲」即開波。': 'Solo: set the CPU count, then tap Start game.',
+  '單機試玩：2 個電腦陪你玩': 'Solo: you vs 2 CPU rivals',
+  '電腦': 'CPU',
+  '開始正式遊戲': 'Start the real game',
+  '留在大廳': 'Stay in lobby',
+  '第 1 座神廟 · 結算': 'Temple 1 · results',
+  '本座神廟結束': 'Temple cleared'
+};
+function enStr(s){
+  /* 混住中文名嘅句子：先換電腦名、頓號成分隔 */
+  s = s.replace(/電腦\s*(\d+)/g, 'CPU $1').replace(/、/g, ', ');
+  var k = s.trim();
+  if (EN[k] != null) return s.replace(k, EN[k]);
+  /* 幾句動態文案 */
+  var m = k.match(/^仲有 (\d+) 人未撳 · 未撳當繼續探險$/);
+  if (m) return s.replace(k, m[1] + ' still deciding · no tap = keep going');
+  if (k === '✔ 全部已揀 · 依家撳仍然可以改') return s.replace(k, 'All decided · you can still change');
+  if (k === '⏳ 最後 3 秒 · 撳另一個掣可以改，未撳當繼續探險') return s.replace(k, 'Last 3 seconds · tap another button to change');
+  if (k === '✔ 已揀 · 可改') return s.replace(k, '✔ Picked · changeable');
+  if (k === '✔ 已揀 · 仲可以改') return s.replace(k, '✔ Picked · changeable');
+  /* 公布卡、卡面、狀態列常見動態句 */
+  m = k.match(/^地上零頭仲有 (\d+) 粒$/);
+  if (m) return s.replace(k, m[1] + ' gems left on the floor');
+  m = k.match(/^每人 (\d+) 粒$/);
+  if (m) return s.replace(k, m[1] + ' each');
+  m = k.match(/^含神器 (\d+)$/);
+  if (m) return s.replace(k, '+artifact ' + m[1]);
+  m = k.match(/^神器（(.+) 分）留在地上 · 單獨撤退先拎得$/);
+  if (m) return s.replace(k, 'Artifact (' + m[1] + ') stays on the floor · only a lone retreat takes it');
+  m = k.match(/^地上零頭仲有 (\d+) 粒$/);
+  if (m) return s.replace(k, m[1] + ' gems on the floor');
+  if (k === '撳一下繼續 ›') return s.replace(k, 'Tap to continue ›');
+  m = k.match(/^第 (\d+) 座神廟 · 結算$/);
+  if (m) return s.replace(k, 'Temple ' + m[1] + ' · results');
+  m = k.match(/^(.*) 獨自撤退$/);
+  if (m) return s.replace(k, m[1] + ' retreats alone');
+  m = k.match(/^(.*) 一齊撤退$/);
+  if (m) return s.replace(k, m[1] + ' retreat together');
+  m = k.match(/^(.*) 獨自撤退，獨吞神器 \+(\d+)$/);
+  if (m) return s.replace(k, m[1] + ' retreats alone and takes the artifact +' + m[2]);
+  return s;
+}
+
+/* 三語：同一個位置三份文案，直接揀，唔靠字面轉換 */
+function tr(hantText, hansText, enText){
+  if (LANG === 'en') return (enText == null ? hantText : enText);
+  if (LANG === 'hans') return (hansText == null ? hantText : hansText);
+  return hantText;
+}
+
+/* 記住每個文字節點最初嘅繁體原文：之後轉簡體／英文／返繁體，
+   都係由原文重新轉換，唔會出現「簡體轉英文唔到」「英文轉唔返繁體」 */
+var ORIG_T = new WeakMap(), LAST_T = new WeakMap(), ORIG_A = new WeakMap();
+function convText(n){
+  if (!ORIG_T.has(n)) ORIG_T.set(n, n.nodeValue);
+  /* 程式自己改過字（例如神殿 1/5 → 2/5）就當新原文，唔會被舊快取蓋返 */
+  if (LAST_T.has(n) && n.nodeValue !== LAST_T.get(n)) ORIG_T.set(n, n.nodeValue);
+  var s0 = ORIG_T.get(n);
+  return s0;
+}
+function localize(root){
+  try{ document.documentElement.setAttribute('lang', LANG === 'en' ? 'en' : (LANG === 'hans' ? 'zh-CN' : 'zh-Hant')); }catch(e){}
+  if (!root) return;
+  var conv = (LANG === 'hans') ? hansStr : (LANG === 'en' ? enStr : function(x){ return x; });
+  if (root.nodeType === 3){
+    var s1 = convText(root);
+    if (s1 && /[\u4e00-\u9fff]/.test(s1)){ var o1 = conv(s1); root.nodeValue = o1; LAST_T.set(root, o1); }
+    return;
+  }
+  try{
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())){
+      var pn = n.parentNode;
+      if (pn && (pn.nodeName === 'SCRIPT' || pn.nodeName === 'STYLE')) continue;
+      var s0 = convText(n);
+      if (!s0 || !/[\u4e00-\u9fff]/.test(s0)) continue;
+      var out = conv(s0);
+      if (n.nodeValue !== out) n.nodeValue = out;
+      LAST_T.set(n, out);
+    }
+    var els = root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [];
+    for (var i = 0; i < els.length; i++){
+      var el = els[i], rec = ORIG_A.get(el);
+      if (!rec){ rec = { ph: el.getAttribute('placeholder') }; ORIG_A.set(el, rec); }
+      var ph = rec.ph;
+      if (!ph) continue;
+      var np = /[\u4e00-\u9fff]/.test(ph) ? conv(ph) : ph;
+      if (el.getAttribute('placeholder') !== np) el.setAttribute('placeholder', np);
+    }
+  }catch(e){}
+}
+
+function renderLangBar(){
+  var bars = document.querySelectorAll('[data-langbar]');
+  var opts = [['hant', '繁體'], ['hans', '简体'], ['en', 'English']];
+  for (var i = 0; i < bars.length; i++){
+    bars[i].innerHTML = opts.map(function(o){
+      return '<b data-l="' + o[0] + '" class="' + (LANG === o[0] ? 'sel' : '') + '">' + o[1] + '</b>';
+    }).join('');
+    Array.prototype.forEach.call(bars[i].querySelectorAll('b'), function(el){
+      el.onclick = function(){ setLang(el.getAttribute('data-l')); };
+    });
+  }
+}
+function setLang(l){
+  if (l !== 'hans' && l !== 'en') l = 'hant';
+  if (LANG === l){ renderLangBar(); return; }
+  LANG = l;
+  try{ localStorage.setItem('incan_lang', l); }catch(e){}
+  document.documentElement.setAttribute('lang', l === 'en' ? 'en' : (l === 'hans' ? 'zh-CN' : 'zh-Hant'));
+  /* 由繁體重新畫一次，再整體轉換 */
+  if (V && V.phase === 'lobby') renderLobby();
+  else if (V) render(V);
+  localize(document.body);
+  renderLangBar();
+}
+
+var FIREBASE_CFG = {
+  apiKey: "AIzaSyDGOfw7L1hi1VkzphU5GVF6aTp4vbc4sz4",
+  authDomain: "partygames-54d1e.firebaseapp.com",
+  databaseURL: "https://partygames-54d1e-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "partygames-54d1e",
+  storageBucket: "partygames-54d1e.firebasestorage.app",
+  messagingSenderId: "832782957250",
+  appId: "1:832782957250:web:791e69fb2b8605c8b5d95b"
+};
+var CDN = {
+  fbApp: 'https://fastly.jsdelivr.net/npm/firebase@10.12.5/firebase-app-compat.js',
+  fbDb:  'https://fastly.jsdelivr.net/npm/firebase@10.12.5/firebase-database-compat.js'
+};
+
+/* ---------- 網絡 ---------- */
+var NET = {
+  role: '', on: false, code: '', pin: '', pid: '', name: '',
+  app: null, db: null, root: null, room: null,
+  seats: {}, meta: {}, last: '', bound: false,
+  hostOffSince: 0
+};
+
+var G = null;
+var V = null;
+var MY = { choice: '', shownAt: 0 };
+
+function uid(){ return 'p' + Math.random().toString(36).slice(2, 8); }
+function newCode(){
+  var C = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+  for (var i = 0; i < 4; i++) s += C[Math.floor(Math.random() * C.length)];
+  return s;
+}
+function newPin(){ return String(Math.floor(1000 + Math.random() * 9000)); }
+
+function loadScript(src, ok, fail){
+  var s = document.createElement('script');
+  s.src = src; s.async = true;
+  s.onload = ok; s.onerror = function(){ if (fail) fail(); };
+  document.head.appendChild(s);
+}
+function netReady(){
+  return typeof firebase !== 'undefined' && firebase && typeof firebase.database === 'function';
+}
+function initNet(){
+  if (NET.db) return true;
+  if (!netReady()) return false;
+  try{
+    NET.app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(FIREBASE_CFG);
+    NET.db = firebase.database();
+    return true;
+  }catch(e){ toast('連線失敗：' + (e.message || e)); return false; }
+}
+function withSDK(fn){
+  if (netReady()){ fn(); return; }
+  toast('連線模組載入中…');
+  loadScript(CDN.fbApp, function(){
+    loadScript(CDN.fbDb, function(){
+      if (netReady()) fn(); else toast('連線模組載入失敗');
+    }, function(){ toast('連線模組載入失敗，請檢查網絡'); });
+  }, function(){ toast('連線模組載入失敗，請檢查網絡'); });
+}
+
+/* =========================================================================
+   引擎
+   ========================================================================= */
+function newEngine(cfg, people){
+  var g = {
+    v: 1, phase: 'lobby', temple: 0, temples: TEMPLES,
+    deck: [], path: [], pool: 0, arts: [], hazardSeen: {},
+    hazBase: {}, players: [], log: [],
+    lastBust: null, results: [], winner: [],
+    cfg: { decideSeconds: cfg.decideSeconds, crowdMode: !!cfg.crowdMode, tutorial: !!cfg.tutorial,
+           showRem: !!cfg.showRem },
+    until: 0, drawPending: false, eventTs: 0, cardSeq: 0,
+    waitReady: false, readySince: 0, tutPause: false, deckTaps: 0,
+    artLeft: [], flipTurn: 0, flipPid: ''
+  };
+  HAZ.forEach(function(h){ g.hazBase[h.k] = PER_HAZ; });
+  g.players = people.map(function(x){
+    return {
+      pid: x.pid, name: x.name, bot: !!x.bot, away: false, proxy: false,
+      /* 電腦性格：每局隨機抽，0.55＝進取（敢搏）、1.45＝保守（一早收手）。只存在引擎內部，唔對外顯示 */
+      temper: x.bot ? (0.55 + Math.random() * 0.9) : 1,
+      color: x.color || '',
+      tent: 0, hold: 0, templeGain: 0, st: 'in',
+      choice: '', decided: false, timeoutN: 0, botAt: 0, ready: false
+    };
+  });
+  return g;
+}
+function byPid(pid){
+  if (!G) return null;
+  for (var i = 0; i < G.players.length; i++) if (G.players[i].pid === pid) return G.players[i];
+  return null;
+}
+function insideList(){ return G.players.filter(function(p){ return p.st === 'in'; }); }
+function pushLog(e, s){
+  if (!G) return;
+  G.log.unshift({ e: e, s: s, ts: Date.now() });
+  if (G.log.length > 14) G.log.length = 14;
+}
+
+function buildDeck(){
+  var d = [], mult = G.cfg.crowdMode ? 2 : 1;
+  GEMS.forEach(function(v){ d.push({ t:'g', v: v * mult }); });
+  HAZ.forEach(function(h){
+    var n = G.hazBase[h.k] || 0;
+    for (var i = 0; i < n; i++) d.push({ t:'h', k: h.k });
+  });
+  /* 神器：每座神廟加入 1 張；上一座冇抽到嘅會累積落今座 */
+  (G.artLeft || []).forEach(function(v){ d.push({ t:'a', v: v }); });
+  for (var i = d.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), tmp = d[i]; d[i] = d[j]; d[j] = tmp;
+  }
+  return d;
+}
+
+function startTemple(){
+  G.temple++;
+  G.path = []; G.pool = 0; G.arts = []; G.hazardSeen = {};
+  G.lastBust = null; G.results = []; G.cardSeq = 0;
+  G.players.forEach(function(p){
+    p.hold = 0; p.st = 'in'; p.choice = ''; p.decided = false; p.timeoutN = 0; p.templeGain = 0;
+  });
+  /* 今座新加入嘅神器：第 1–5 座分別 5／7／8／10／12 分；未抽到嘅會帶落下一座 */
+  if (!G.artLeft) G.artLeft = [];
+  var ART_VAL = [5, 7, 8, 10, 12];
+  G.artLeft.push(ART_VAL[Math.max(0, Math.min(4, G.temple - 1))]);
+  G.deck = buildDeck();
+  G.phase = 'templeStart'; G.until = Date.now() + 900; G.drawPending = false; G.eventTs = Date.now();
+  G.announce = null; G.countFrom = 0;
+  MY.choice = '';
+  pushLog('🏛', '第 ' + G.temple + ' 座神廟' + (G.artLeft.length > 1 ? '（牌庫有 ' + G.artLeft.length + ' 張神器）' : ''));
+  pump(true);
+}
+
+function drawCard(){
+  /* 教學用固定牌序：先寶藏、後危險，全部玩家都睇得明 */
+  var forced = (G.tutForce && G.tutForce.length) ? G.tutForce.shift() : null;
+  if (!forced && !G.deck.length){ deckOut(); return; }
+  var c = forced || G.deck.pop();
+  G.eventTs = Date.now(); G.cardSeq++;
+  c.id = G.cardSeq;
+
+  if (c.t === 'g'){
+    var ins = insideList(), n = Math.max(1, ins.length);
+    var each = Math.floor(c.v / n), rem = c.v - each * n;
+    ins.forEach(function(p){ p.hold += each; });
+    G.pool += rem;
+    G.path.push({ t:'g', v: c.v, each: each, rem: rem, n: n, id: c.id });
+  }else if (c.t === 'a'){
+    G.arts.push(c.v);
+    var aix = (G.artLeft || []).indexOf(c.v);
+    if (aix >= 0) G.artLeft.splice(aix, 1);
+    G.path.push({ t:'a', v: c.v, id: c.id });
+  }else{
+    var seen = G.hazardSeen[c.k] || 0;
+    G.hazardSeen[c.k] = seen + 1;
+    G.path.push({ t:'h', k: c.k, first: seen === 0, id: c.id });
+    if (seen >= 1){ doBust(c.k); return; }
+  }
+  G.phase = 'reveal';
+  G.until = Date.now() + (insideList().length === 1 ? 450 : 800);
+}
+
+function doBust(k){
+  var victims = [], lost = 0;
+  G.players.forEach(function(p){
+    if (p.st === 'in'){ victims.push(p.pid); lost += p.hold; p.hold = 0; p.st = 'buried'; }
+  });
+  G.lastBust = { hazard: k, victims: victims, lost: lost, pool: G.pool, arts: G.arts.slice() };
+  G.pool = 0; G.arts = [];
+  /* 災難卡不永久移除：下次洗牌照樣 3 張 */
+  G.phase = 'bust'; G.until = Date.now() + 15000; G.eventTs = Date.now();
+  pushLog('💥', (HAZK[k] ? HAZK[k].n : '危險') + ' 第二次出現，神殿崩塌！');
+}
+
+function openDecide(){
+  var ins = insideList();
+  if (!ins.length){ endTemple('allout'); return; }
+  ins.forEach(function(p){ p.choice = ''; p.decided = false; });
+  var secs = G.cfg.decideSeconds || 0;
+  G.phase = 'decide';
+  G.eventTs = Date.now();
+  G.until = secs > 0 ? Date.now() + secs * 1000 : 0;
+  G.players.forEach(function(p){
+    if (p.st === 'in' && (p.bot || p.proxy)) p.botAt = Date.now() + 900 + Math.random() * 1900;
+  });
+  /* 教學局：第二張牌之後，兩個電腦自動撤退，好示範「得你一個就獨吞神器」 */
+  if (G.tutBotsLeave && (G.path || []).length >= 2){
+    G.players.forEach(function(p){
+      if (p.bot && p.st === 'in' && !p.decided){ p.choice = 'leave'; p.decided = true; }
+    });
+  }
+  if (ins.length === 1) pushLog('👤', '只剩 ' + ins[0].name + ' 一個人在神殿裡');
+}
+
+function decide(pid, go){
+  if (!G || (G.phase !== 'decide' && G.phase !== 'countdown' && G.phase !== 'countLock')) return;
+  var p = byPid(pid);
+  if (!p || p.st !== 'in') return;
+  p.choice = (go === 'leave' ? 'leave' : 'stay');
+  p.decided = true;
+  p.timeoutN = 0;
+  var waiting = G.players.some(function(x){ return x.st === 'in' && !x.decided; });
+  /* 討論期全部人揀完 → 即刻入 3 秒倒數（最後反悔機會，氣氛最緊） */
+  if (!waiting && G.phase === 'decide'){ startCountdown(); return; }
+  pump(true);
+}
+
+/* 3 秒決定倒數：問「你會繼續冒險嗎？」，最後 3 秒仲可以改，數到 1 就鎖死 */
+function startCountdown(){
+  if (!G || (G.phase !== 'decide' && G.phase !== 'countdown')) return;
+  if (G.phase === 'countdown' && G.countFrom) return;
+  G.phase = 'countdown';
+  G.countFrom = Date.now() + 3120;   /* 3·2·1 各一秒，另加少少緩衝 */
+  G.until = G.countFrom;
+  G.eventTs = Date.now();
+  vibrate(20);
+  pump(true);
+}
+
+function resolveDecide(){
+  var leavers = G.players.filter(function(p){ return p.st === 'in' && p.choice === 'leave'; });
+  var n = leavers.length;
+  var stayNames = [], leaveInfo = [];
+
+  if (n > 0){
+    leavers.forEach(function(p){
+      leaveInfo.push({ name: p.name, gain: p.hold, art: 0 });
+      p.tent += p.hold; p.templeGain += p.hold;
+      p.st = 'out'; p.hold = 0;
+    });
+    if (G.pool > 0){
+      var each = Math.floor(G.pool / n), rem = G.pool - each * n;
+      leavers.forEach(function(p, i){
+        p.tent += each; p.templeGain += each;
+        if (leaveInfo[i]) leaveInfo[i].gain += each;
+      });
+      G.pool = rem;
+    }
+    if (n === 1){
+      if (G.arts.length){
+        var sum = G.arts.reduce(function(a, b){ return a + b; }, 0);
+        leavers[0].tent += sum; leavers[0].templeGain += sum;
+        leavers[0].gotArt = sum;
+        if (leaveInfo[0]) leaveInfo[0].art = sum;
+        G.arts = [];
+        pushLog('🏺', leavers[0].name + ' 獨自撤退，獨吞神器 +' + sum);
+      }else{
+        pushLog('⛺', leavers[0].name + ' 獨自撤退');
+      }
+    }else{
+      var names = leavers.map(function(p){ return p.name; }).join('、');
+      pushLog('⛺', names + ' 一齊撤退' + (G.arts.length ? '（神器互相推擠，留在地上）' : ''));
+    }
+  }
+
+  G.players.forEach(function(p){ if (p.st === 'in'){ p.choice = ''; p.decided = false; stayNames.push(p.name); } });
+
+  if (!insideList().length){ G.announce = null; endTemple('allout'); return; }
+  G.announce = { leavers: leaveInfo, stayers: stayNames, pool: G.pool, arts: G.arts.slice() };
+  G.phase = 'announce'; G.until = Date.now() + 7000; G.countFrom = 0; G.eventTs = Date.now();
+  pump(true);
+}
+
+/* 進入「等玩家撳牌堆翻牌」狀態 */
+function openDrawReady(){
+  G.phase = 'drawReady';
+  G.until = Date.now() + 26000;   /* 冇人撳就自動翻，避免卡死 */
+  G.eventTs = Date.now(); G.drawPending = false;
+  G.flipAt = Date.now();
+  G.flipPid = nextFlipper();
+}
+
+/* 輪流翻牌：按座位次序，跳過已離場／電腦／離線者，全部冇人就由房主代翻 */
+function nextFlipper(){
+  var arr = G.players || [];
+  var n = arr.length;
+  if (!n) return '';
+  for (var k = 0; k < n; k++){
+    var p = arr[(G.flipTurn || 0) % n];
+    G.flipTurn = ((G.flipTurn || 0) + 1) % n;
+    if (p && p.st === 'in' && !p.bot && !p.proxy && !p.away) return p.pid;
+  }
+  return '';
+}
+
+/* 任何玩家撳牌堆 */
+function tapDraw(pid){
+  if (!G || G.phase !== 'drawReady') return;
+  if (G.flipPid && pid !== G.flipPid) return;
+  G.deckTaps = (G.deckTaps || 0) + 1;
+  drawCard();
+  pump(true);
+}
+
+function deckOut(){
+  G.players.forEach(function(p){
+    if (p.st === 'in'){ p.tent += p.hold; p.templeGain += p.hold; p.hold = 0; p.st = 'out'; }
+  });
+  pushLog('🚪', '牌堆翻完，仍在探險的人份額照樣入袋');
+  endTemple('deckout');
+}
+
+function endTemple(reason){
+  G.pool = 0; G.arts = [];
+  G.results = G.players.map(function(p){
+    return { pid: p.pid, name: p.name, gain: p.templeGain, tent: p.tent, st: p.st };
+  });
+  G.phase = 'templeEnd'; G.until = Date.now() + 15000; G.eventTs = Date.now();
+  G.players.forEach(function(p){ p.choice = ''; p.decided = false; });
+  MY.choice = '';
+  pump(true);
+}
+
+function endGame(){
+  var max = Math.max.apply(null, G.players.map(function(p){ return p.tent; }));
+  G.winner = G.players.filter(function(p){ return p.tent === max; }).map(function(p){ return p.pid; });
+  G.phase = 'gameEnd'; G.until = 0; G.eventTs = Date.now();
+  pump(true);
+}
+
+/* 撳一下即跳過：公布結果／崩塌／神廟結算都可以按，唔需要乾等 */
+function skipNow(){
+  if (!G) return;
+  /* 教學局：崩塌／結算畫面由教學步驟自己推進，避免跳得太快睇唔切 */
+  if (G.tutPause && (G.phase === 'bust' || G.phase === 'templeEnd')) return;
+  /* 崩塌啱啱彈出嘅 450ms 內唔收撳，免得翻牌連撳一下誤跳（公布／結算即撳即走） */
+  if (G.phase === 'bust' && G.eventTs && Date.now() - G.eventTs < 450) return;
+  if (G.phase === 'announce'){
+    G.announce = null;
+    if (!insideList().length){ endTemple('allout'); return; }
+    G.phase = 'settle'; G.until = Date.now() + 250; G.eventTs = Date.now();
+    pump(true);
+    return;
+  }
+  if (G.phase === 'bust'){ endTemple('bust'); return; }
+  if (G.phase === 'templeEnd'){
+    if (G.temple >= G.temples) endGame(); else startTemple();
+    return;
+  }
+}
+function askSkip(){
+  /* 手機端冇引擎（G 係 null），所以用畫面狀態 V 判斷 */
+  var ph = (NET.role === 'client') ? (V && V.phase) : (G && G.phase);
+  if (['announce', 'bust', 'templeEnd'].indexOf(ph) < 0) return;
+  if (NET.role === 'client'){
+    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'skip', t: Date.now() });
+    return;
+  }
+  skipNow();
+}
+
+function botChoice(p){
+  var n = G.deck.length || 1;
+  var risky = 0;
+  G.deck.forEach(function(c){
+    if (c.t === 'h' && (G.hazardSeen[c.k] || 0) > 0) risky++;
+  });
+  var pBoom = risky / n;
+  var inside = insideList().length;
+  var others = Math.max(0, inside - 1);
+  var artSum = G.arts.reduce(function(a, b){ return a + b; }, 0);
+  var est = p.hold + G.pool / (1 + others * 0.45) + artSum / (1 + others * 1.6);
+  var target = (3.2 + G.temple * 2.2) * (p.temper || 1);
+  if (inside <= 2) target *= 0.8;
+  /* 每張牌都有一點隨機（有時貪心、有時怕死），令同一局都估唔到佢下一步 */
+  var urge = est / target - 1.0 + pBoom * 2.2 + (Math.random() - 0.5) * 0.8;
+  return urge > 0 ? 'leave' : 'stay';
+}
+
+/* =========================================================================
+   快照 / 廣播
+   ========================================================================= */
+function snapshot(){
+  if (!G) return { v: 1, phase: 'lobby', cfg: { decideSeconds: 20 } };
+  var now = Date.now();
+  var ins = insideList();
+  return {
+    v: G.v,
+    phase: G.phase,
+    temple: G.temple,
+    temples: G.temples,
+    waitReady: !!G.waitReady,
+    tutPause: !!G.tutPause,
+    deckLeft: G.deck.length,
+    path: G.path,
+    pool: G.pool,
+    arts: G.arts,
+    hazardSeen: G.hazardSeen,
+    inside: ins.map(function(p){ return p.pid; }),
+    players: G.players.map(function(p){
+      return {
+        pid: p.pid, name: p.name, tent: p.tent, hold: p.hold,
+        st: p.st, bot: p.bot, away: p.away, proxy: p.proxy,
+        color: p.color || '',
+        choice: p.choice || '',
+        decided: p.decided, timeoutN: p.timeoutN, ready: !!p.ready
+      };
+    }),
+    decidedCount: ins.filter(function(p){ return p.decided; }).length,
+    inCount: ins.length,
+    lastBust: G.lastBust,
+    results: G.results,
+    winner: G.winner,
+    log: G.log.slice(0, 6),
+    cfg: G.cfg,
+    eventTs: G.eventTs,
+    cardSeq: G.cardSeq,
+    flipPid: G.flipPid || '',
+    flipName: (function(){
+      if (!G.flipPid) return '';
+      for (var i = 0; i < G.players.length; i++) if (G.players[i].pid === G.flipPid) return G.players[i].name;
+      return '';
+    })(),
+    decideEnds: (G.phase === 'decide' && G.cfg.decideSeconds > 0) ? G.until : 0,
+    decideLeft: (G.phase === 'decide' && G.cfg.decideSeconds > 0) ? Math.max(0, Math.ceil((G.until - now) / 1000)) : -1,
+    countFrom: (G.phase === 'countdown' && G.countFrom) ? G.countFrom : 0,
+    announce: (G.phase === 'announce' ? G.announce : null)
+  };
+}
+function snapKey(st){
+  var c = {};
+  for (var k in st) if (Object.prototype.hasOwnProperty.call(st, k)) c[k] = st[k];
+  delete c.decideLeft;
+  delete c.decideEnds;
+  return JSON.stringify(c);
+}
+function encEngine(){
+  try{ return btoa(unescape(encodeURIComponent(JSON.stringify(G)))); }catch(e){ return ''; }
+}
+function decEngine(s){
+  try{ return JSON.parse(decodeURIComponent(escape(atob(s)))); }catch(e){ return null; }
+}
+
+function pump(force){
+  if (NET.role === 'client') return;
+  if (!G) return;
+  var st;
+  try{ st = snapshot(); }catch(e){ return; }
+  var k = snapKey(st);
+  if (!force && k === NET.last) return;
+  NET.last = k;
+  if (NET.role === 'host' && NET.on && NET.room){
+    NET.room.child('state').set(st);
+    NET.room.child('engine').set({ s: encEngine(), ts: Date.now() });
+  }
+  render(st);
+}
+
+function startPump(){
+  if (NET.timer) clearInterval(NET.timer);
+  NET.timer = setInterval(function(){ pump(); }, 600);
+  if (NET.tickT) clearInterval(NET.tickT);
+  NET.tickT = setInterval(hostTick, 1000);
+}
+
+/* =========================================================================
+   房主心跳
+   ========================================================================= */
+function hostTick(){
+  if (NET.role !== 'host' && NET.role !== 'local') return;
+  if (!G || G.phase === 'lobby' || G.phase === 'gameEnd') return;
+  var now = Date.now();
+
+  G.players.forEach(function(p){
+    if (p.bot) return;
+    var seat = NET.seats[p.pid];
+    var off = !seat || seat.on === false;
+    if (NET.role === 'local') off = false;
+    p.away = off;
+    if (off && !p.proxy){
+      p.proxy = true;
+      pushLog('📴', p.name + ' 離線，暫時由電腦代打');
+      if (G.phase === 'decide' && p.st === 'in' && !p.decided){
+        p.choice = 'leave'; p.decided = true;
+        pushLog('🚪', p.name + ' 離線，本輪自動撤退');
+        if (!G.players.some(function(x){ return x.st === 'in' && !x.decided; })){ startCountdown(); return; }
+      }
+    }
+    if (!off && p.proxy){
+      p.proxy = false;
+      pushLog('🔌', p.name + ' 返咗嚟');
+    }
+  });
+
+  if (G.phase === 'decide'){
+    G.players.forEach(function(p){
+      if (p.st !== 'in' || p.decided) return;
+      if (!(p.bot || p.proxy)) return;
+      if (now >= (p.botAt || 0)) decide(p.pid, botChoice(p));
+    });
+    if (G.phase !== 'decide') return;
+
+    if (G.cfg.decideSeconds > 0 && now >= G.until && !G.tutPause){
+      /* 討論時間到 → 唔即刻結算，入 3 秒倒數，未撳嘅人有最後機會 */
+      startCountdown();
+      return;
+    }
+    return;
+  }
+
+  if (G.phase === 'countdown'){
+    if (now >= G.countFrom){
+      /* 數完唔即刻結算：留 520ms 鎖定期，接住最後一刻先撳嘅動作（網絡延遲都追得上） */
+      G.phase = 'countLock';
+      G.until = now + 520;
+      G.eventTs = now;
+      pump(true);
+    }
+    return;
+  }
+
+  if (G.phase === 'countLock'){
+    if (now >= G.until){
+      G.players.forEach(function(p){
+        if (p.st !== 'in' || p.decided) return;
+        p.timeoutN = (p.timeoutN || 0) + 1;
+        p.choice = p.timeoutN >= 2 ? 'leave' : 'stay';
+        p.decided = true;
+        pushLog('⏰', p.name + ' 冇撳，自動' + (p.timeoutN >= 2 ? '撤退' : '繼續探險'));
+      });
+      resolveDecide();
+    }
+    return;
+  }
+  if (G.phase === 'announce'){
+    if (now >= G.until){
+      G.announce = null;
+      if (!insideList().length){ endTemple('allout'); return; }
+      G.phase = 'settle'; G.until = Date.now() + 380; G.eventTs = Date.now();
+      pump(true);
+    }
+    return;
+  }
+
+  if (G.phase === 'templeStart'){
+    if (G.waitReady){
+      if (readyAll() || now - (G.readySince || now) > 120000){
+        G.waitReady = false;
+        startTemple();
+      }
+      return;
+    }
+    if (now >= G.until){ openDrawReady(); pump(true); }
+    return;
+  }
+  if (G.phase === 'drawReady'){
+    if (G.tutPause) return;
+    var fp = G.flipPid ? byPid(G.flipPid) : null;
+    var autoBy = !fp || fp.bot || fp.proxy || fp.away || fp.st !== 'in';
+    if (autoBy && now >= (G.flipAt || now) + 1600){ drawCard(); pump(true); return; }
+    if (now >= G.until){ drawCard(); pump(true); }
+    return;
+  }
+  if (G.phase === 'settle'){
+    if (now >= G.until){ openDrawReady(); pump(true); }
+    return;
+  }
+  if (G.phase === 'reveal'){
+    if (now >= G.until){ openDecide(); pump(true); }
+    return;
+  }
+  if (G.phase === 'bust'){
+    /* 崩塌要睇得清：等玩家撳「繼續」，唔撳 15 秒先自動走 */
+    if (now >= G.until){ endTemple('bust'); }
+    return;
+  }
+  if (G.phase === 'templeEnd'){
+    if (G.tutPause) return;      /* 教學局：留住結算畫面，等玩家睇完 */
+    if (now < G.until) return;   /* 等玩家撳「繼續」，唔撳 15 秒先自動走 */
+    if (G.temple >= G.temples) endGame(); else startTemple();
+    return;
+  }
+}
+
+/* =========================================================================
+   開房 / 入房
+   ========================================================================= */
+function myName(){
+  var n = ($('in-name').value || '').trim().slice(0, 8);
+  if (!n) n = localStorage.getItem('incan_name') || '';
+  return n;
+}
+
+function createRoom(){
+  var name = myName();
+  if (!name){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
+  localStorage.setItem('incan_name', name);
+  withSDK(function(){ createRoomGo(name); });
+}
+
+function createRoomGo(name){
+  if (!initNet()) return;
+  var code = newCode(), pin = newPin();
+  var room = NET.db.ref('rooms/' + code);
+  room.once('value').then(function(snap){
+    if (snap.exists()){ createRoom(); return null; }
+    NET.room = room; NET.root = room;
+    NET.code = code; NET.pin = pin; NET.pid = 'host'; NET.name = name;
+    NET.role = 'host'; NET.on = true; NET.bound = false; NET.last = '';
+    return room.set({
+      meta: { ts: Date.now(), host: 'host', hostName: name, pin: pin, ver: 2 },
+      seats: {},
+      state: { v: 1, phase: 'lobby' },
+      cfg: { decideSeconds: 30, crowdMode: false, tutorial: false, bots: 0, showRem: false }
+    }).then(function(){
+      return writeSeat(name, false);
+    }).then(function(){
+      bindHost();
+      startPump();
+      enterLobbyUI();
+      toast('房間已開：' + code);
+    });
+  }).catch(function(e){
+    toast('開房失敗：' + (e && e.message ? e.message : '請檢查資料庫規則'));
+  });
+}
+
+function freeColor(){
+  /* 揀一個未有人用嘅預設色（8 色用齊就輪迴） */
+  var taken = {};
+  Object.keys(NET.seats || {}).forEach(function(k){
+    var c = (NET.seats[k] || {}).color;
+    if (c) taken[c] = 1;
+  });
+  for (var i = 0; i < MCOL.length; i++) if (!taken[MCOL[i]]) return MCOL[i];
+  return MCOL[Object.keys(NET.seats || {}).length % MCOL.length];
+}
+
+function writeSeat(name, isBot){
+  var ref = NET.room.child('seats/' + NET.pid);
+  var col = '';
+  if (!isBot){
+    var pref = '';
+    try{ pref = localStorage.getItem('incan_color') || ''; }catch(e){}
+    var taken = {};
+    Object.keys(NET.seats || {}).forEach(function(k){
+      var c = (NET.seats[k] || {}).color;
+      if (c) taken[c] = 1;
+    });
+    col = (pref && !taken[pref]) ? pref : freeColor();
+  }
+  var p = ref.set({ name: name, ts: Date.now(), on: true, bot: !!isBot, color: col });
+  if (!isBot) ref.onDisconnect().update({ on: false, ts: Date.now() });
+  return p;
+}
+
+function bindHost(){
+  if (NET.bound || !NET.room) return;
+  NET.bound = true;
+  NET.room.child('seats').on('value', function(s){ onSeats(s.val() || {}); });
+  NET.room.child('cfg').on('value', function(s){ applyCfg(s.val() || {}); });
+  NET.room.child('act').on('child_added', function(s){
+    var a = s.val(); s.ref.remove();
+    try{ onAction(a); }catch(e){ if (window.console) console.error(e); }
+  });
+}
+
+function onAction(a){
+  if (!a || !G) return;
+  if (a.type === 'decide'){ decide(a.pid, a.go); return; }
+  if (a.type === 'skip'){ skipNow(); return; }
+  if (a.type === 'draw'){ tapDraw(a.pid); return; }
+  if (a.type === 'ready'){
+    var p = byPid(a.pid);
+    if (p && !p.ready){ p.ready = true; checkReady(); pump(true); }
+    return;
+  }
+}
+
+function readyAll(){
+  if (!G) return true;
+  var humans = G.players.filter(function(p){ return !p.bot && !p.proxy; });
+  if (!humans.length) return true;
+  return humans.every(function(p){ return p.ready; });
+}
+function checkReady(){
+  if (G && G.waitReady && readyAll()){
+    G.waitReady = false;
+    startTemple();
+  }
+}
+
+function onSeats(map){
+  NET.seats = map;
+  var arr = Object.keys(map).map(function(k){
+    var v = map[k] || {};
+    return { pid: k, name: (v.name || '玩家').slice(0, 8), ts: v.ts || 0, on: v.on !== false, bot: !!v.bot,
+             color: v.color || '' };
+  });
+  var used = {};
+  arr.sort(function(a, b){
+    if ((a.pid === 'host') !== (b.pid === 'host')) return a.pid === 'host' ? -1 : 1;
+    return a.ts - b.ts;
+  });
+  arr.forEach(function(x){
+    var n = x.name, k = 2;
+    while (used[n]){ n = x.name + ' (' + k + ')'; k++; }
+    used[n] = 1; x.name = n;
+  });
+  /* 有人新加入 → 彈一下提示（聯機時全房都見到） */
+  var before = {};
+  (NET.seatArr || []).forEach(function(x){ before[x.pid] = 1; });
+  var hadSeats = !!(NET.seatArr && NET.seatArr.length);
+  if (hadSeats && V && V.phase === 'lobby'){
+    arr.forEach(function(x){
+      if (!x.bot && !before[x.pid] && x.on) toast('👋 ' + x.name + ' 加入咗');
+    });
+  }
+  NET.seatArr = arr;
+  if (V && V.phase === 'lobby') renderLobby();
+}
+
+/* 我嘅顏色（8 色，被人揀咗就灰；全部用齊就任揀） */
+function mySeatColor(){
+  var me = (NET.seats || {})[NET.pid] || {};
+  return me.color || '';
+}
+/* 開房後 QR：一掃即入房（連結帶 r=房號、k=PIN，開啟時自動入房） */
+var QR_CACHE = '';
+function joinLink(){
+  if (!NET.code) return '';
+  /* 用現有網址做底（file:// 同 http(s) 都啱），清走舊 query 再掛房號同 PIN */
+  var base = (location.href || '').split('#')[0].split('?')[0];
+  return base + '?r=' + encodeURIComponent(NET.code) + '&k=' + encodeURIComponent(NET.pin || '');
+}
+function renderQR(){
+  var box = $('lb-qr'), img = $('lb-qr-img'), cap = $('lb-qr-cap');
+  if (!box || !img) return;
+  if (NET.role !== 'host' && NET.role !== 'client'){ box.classList.add('hide'); return; }
+  var link = joinLink();
+  if (!link || typeof qrcode !== 'function'){ box.classList.add('hide'); return; }
+  var isFile = location.protocol === 'file:';
+  if (cap){
+    cap.textContent = tr(
+      isFile ? '📷 掃一掃即入房（要放上網先用得）' : '📷 掃一掃即入房',
+      isFile ? '📷 扫一扫即入房（要放到网上才能用）' : '📷 扫一扫即入房',
+      isFile ? '📷 Scan to join (needs a web address)' : '📷 Scan to join'
+    );
+  }
+  if (QR_CACHE !== link){
+    try{
+      var q = qrcode(0, 'M');
+      q.addData(link); q.make();
+      img.src = q.createDataURL(6, 12);
+      img.style.display = '';
+      QR_CACHE = link;
+    }catch(e){ img.style.display = 'none'; }
+  }
+  box.classList.remove('hide');
+}
+function renderCols(){
+  var box = $('lb-cols');
+  if (!box) return;
+  var mine = mySeatColor();
+  var taken = {};
+  Object.keys(NET.seats || {}).forEach(function(k){
+    if (k !== NET.pid){
+      var c = NET.seats[k] || {};
+      if (c.color && !c.bot) taken[c.color] = 1;
+    }
+  });
+  var free = MCOL.filter(function(c){ return !taken[c]; }).length;
+  box.innerHTML = MCOL.slice(0, 8).map(function(c){
+    var isTaken = !!taken[c] && free > 0;
+    return '<b data-c="' + c + '" class="' + (c === mine ? 'sel ' : '') + (isTaken ? 'taken' : '') +
+      '" style="background:' + c + '"></b>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('b'), function(el){
+    el.onclick = function(){ pickColor(el.getAttribute('data-c')); };
+  });
+}
+function pickColor(hex){
+  if (!hex) return;
+  var taken = {};
+  Object.keys(NET.seats || {}).forEach(function(k){
+    if (k !== NET.pid){
+      var c = NET.seats[k] || {};
+      if (c.color && !c.bot) taken[c.color] = 1;
+    }
+  });
+  if (taken[hex]){
+    var freeCnt = MCOL.slice(0, 8).filter(function(c){ return !taken[c]; }).length;
+    if (freeCnt > 0){ toast('呢個色有人用咗，揀第二個'); return; }
+  }
+  if (NET.seats && NET.seats[NET.pid]) NET.seats[NET.pid].color = hex;
+  try{ localStorage.setItem('incan_color', hex); }catch(e){}
+  if (NET.room && NET.on) NET.room.child('seats/' + NET.pid + '/color').set(hex);
+  onSeats(NET.seats || {});
+  renderCols();
+  beep(560, .06, 'sine', .05);
+}
+
+function applyCfg(cfg){
+  NET.cfg = cfg;
+  if (NET.role === 'host'){
+    if (cfg.decideSeconds != null) $('cfg-secs').value = String(cfg.decideSeconds);
+    $('cfg-crowd').classList.toggle('on', !!cfg.crowdMode);
+    $('cfg-tut').classList.toggle('on', cfg.tutorial === true);
+    if ($('cfg-rem')) $('cfg-rem').classList.toggle('on', !!cfg.showRem);
+    if ($('lb-botn')) $('lb-botn').textContent = cfg.bots || 0;
+    renderLobby();
+  }else if (NET.role === 'client'){
+    renderLobby();
+  }
+}
+
+function joinRoom(){
+  var name = myName();
+  if (!name){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
+  localStorage.setItem('incan_name', name);
+  var code = ($('in-code').value || '').trim().toUpperCase();
+  var pin = ($('in-pin').value || '').trim();
+  if (code.length !== 4){ toast('房號係 4 位'); return; }
+  if (pin.length !== 4){ toast('PIN 係 4 位數字'); return; }
+  withSDK(function(){ joinRoomGo(name, code, pin); });
+}
+
+function joinRoomGo(name, code, pin){
+  if (!initNet()) return;
+  var room = NET.db.ref('rooms/' + code);
+  room.once('value').then(function(snap){
+    if (!snap.exists()){ toast('搵唔到房間 ' + code); return; }
+    var d = snap.val() || {};
+    if ((d.meta || {}).pin !== pin){ toast('PIN 唔啱'); return; }
+    NET.room = room; NET.root = room;
+    NET.code = code; NET.pin = pin; NET.pid = uid(); NET.name = name;
+    NET.role = 'client'; NET.on = true; NET.last = '';
+    return writeSeat(name, false).then(function(){
+      room.child('state').on('value', function(s){
+        V = s.val();
+        if (!V) return;
+        render(V);
+      });
+      room.child('seats').on('value', function(s){ onSeats(s.val() || {}); });
+      room.child('meta').on('value', function(s){ NET.meta = s.val() || {}; if (V && V.phase === 'lobby') renderLobby(); });
+      enterLobbyUI();
+      setInterval(hostWatch, 2000);
+    });
+  }).catch(function(e){
+    toast('入房失敗：' + (e && e.message ? e.message : '請檢查網絡'));
+  });
+}
+
+function hostWatch(){
+  if (NET.role !== 'client' || !NET.root) return;
+  var host = (NET.meta || {}).host || '';
+  if (host === NET.pid) return;
+  var s = (NET.seats || {})[host];
+  var off = !s || s.on === false;
+  if (!off){ NET.hostOffSince = 0; return; }
+  if (!NET.hostOffSince) NET.hostOffSince = Date.now();
+  if (Date.now() - NET.hostOffSince < 6000) return;
+  var humans = Object.keys(NET.seats || {}).filter(function(k){ return !NET.seats[k].bot; })
+    .map(function(k){ return { pid: k, ts: NET.seats[k].ts || 0 }; })
+    .sort(function(a, b){ return a.ts - b.ts; });
+  if (!humans.length || humans[0].pid !== NET.pid) return;
+  NET.hostOffSince = 0;
+  NET.root.child('meta/host').transaction(function(cur){
+    if (cur === host) return NET.pid;
+    return cur;
+  }).then(function(res){
+    if (res && res.committed) becomeHost();
+  }).catch(function(){});
+}
+
+function becomeHost(){
+  if (NET.role === 'host') return;
+  NET.role = 'host'; NET.bound = false;
+  toast('房主離線，你接手主持');
+  NET.root.child('engine').once('value').then(function(s){
+    var v = s.val();
+    if (!v || !v.s){ toast('遊戲進度已失，需要重開'); return; }
+    G = decEngine(v.s);
+    if (!G){ toast('遊戲進度已失，需要重開'); return; }
+    bindHost();
+    NET.room.child('state').off();
+    startPump();
+    pump(true);
+  });
+}
+
+/* =========================================================================
+   開始遊戲
+   ========================================================================= */
+function soloGame(){
+  var name = myName();
+  if (!name){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
+  NET.role = 'local'; NET.on = false; NET.pid = 'host'; NET.name = name;
+  NET.code = '單機'; NET.pin = '0000';
+  NET.seats = { host: { name: name, ts: Date.now(), on: true, bot: false, color: (function(){
+    try{ return localStorage.getItem('incan_color') || MCOL[0]; }catch(e){ return MCOL[0]; } })() } };
+  for (var i = 1; i <= 2; i++){
+    NET.seats['b' + i] = { name: '電腦' + i, ts: Date.now() + i, on: true, bot: true };
+  }
+  NET.cfg = { decideSeconds: 30, crowdMode: false, tutorial: false, bots: 2, showRem: false };
+  onSeats(NET.seats);
+  enterLobbyUI();
+  if ($('lb-botn')) $('lb-botn').textContent = '2';
+  toast('單機試玩：2 個電腦陪你玩');
+}
+
+function startGame(){
+  if (NET.role !== 'host' && NET.role !== 'local'){ toast('只有房主可以開始'); return; }
+  /* 房主開房但冇人加入：自動補 2 個電腦，唔會開唔到局 */
+  (function(){
+    var seat = NET.seats || {};
+    var humans = Object.keys(seat).filter(function(k){ return !seat[k].bot && seat[k].on !== false; }).length;
+    var bots = Object.keys(seat).filter(function(k){ return seat[k].bot; }).length;
+    if (humans <= 1 && bots === 0){
+      for (var i = 1; i <= 2; i++){
+        var pid = 'b' + i;
+        seat[pid] = { name: '電腦' + i, ts: Date.now() + i, on: true, bot: true, color: '' };
+        if (NET.room && NET.on) NET.room.child('seats/' + pid).set(seat[pid]);
+      }
+      NET.seats = seat;
+      NET.seatArr = null;
+      onSeats(seat);
+      toast('冇其他人加入，幫你加咗 2 個電腦');
+    }
+  })();
+  if (!NET.seatArr){
+    NET.seatArr = Object.keys(NET.seats || {}).map(function(k){
+      var v = NET.seats[k] || {};
+      return { pid: k, name: v.name || '玩家', ts: v.ts || 0, on: v.on !== false, bot: !!v.bot, color: v.color || '' };
+    }).sort(function(a, b){ return a.ts - b.ts; });
+  }
+  var arr = (NET.seatArr || []).filter(function(x){ return x.on || x.bot; });
+  if (arr.length < 2){ toast('最少要 2 個人（或加電腦）'); return; }
+  var cfg = {
+    decideSeconds: parseInt($('cfg-secs').value, 10) || 0,
+    crowdMode: $('cfg-crowd').classList.contains('on'),
+    tutorial: $('cfg-tut').classList.contains('on'),
+    showRem: $('cfg-rem').classList.contains('on')
+  };
+  if (NET.on && NET.room) NET.room.child('cfg').update(cfg);
+  var limit = cfg.crowdMode ? MAX_CROWD : MAX_HUMAN;
+  var humans = arr.filter(function(x){ return !x.bot; }).length;
+  if (humans > limit){ toast('人數超過上限 ' + limit); return; }
+
+  G = newEngine(cfg, arr.map(function(x){ return { pid: x.pid, name: x.name, bot: !!x.bot, color: x.color || '' }; }));
+  G.phase = 'templeStart'; G.temple = 0;
+  G.waitReady = true; G.readySince = Date.now(); G.until = 0;
+  G.players.forEach(function(p){ p.ready = !!p.bot; });
+
+  MY.choice = '';
+  warmArt();
+  showView('game');
+  _lastFit = '';
+  pump(true);
+  if (NET.role === 'local') startPump();
+}
+
+function markReady(){
+  if (NET.role === 'local' || NET.role === 'host'){
+    if (!G || !G.waitReady) return;
+    var p = byPid(NET.pid);
+    if (p && !p.ready){ p.ready = true; checkReady(); pump(true); }
+  }else if (NET.role === 'client'){
+    if (!V || !V.waitReady) return;
+    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'ready', t: Date.now() });
+  }
+}
+
+/* =========================================================================
+   互動：探險家決定
+   ========================================================================= */
+function myPlayer(){
+  if (!V || !V.players) return null;
+  for (var i = 0; i < V.players.length; i++) if (V.players[i].pid === NET.pid) return V.players[i];
+  return null;
+}
+function myIndex(){
+  if (!V || !V.players) return 0;
+  for (var i = 0; i < V.players.length; i++) if (V.players[i].pid === NET.pid) return i;
+  return 0;
+}
+function canDecideNow(){
+  var me = myPlayer();
+  if (!V || !me || me.st !== 'in') return false;
+  /* 討論期、倒數、鎖定期都可以改，數到 1 之後嘅 520ms 鎖定期都仲收 */
+  return V.phase === 'decide' || V.phase === 'countdown' || V.phase === 'countLock';
+}
+
+function meDecision(go){
+  if (!canDecideNow()) return;
+  /* 教學第 ⑪ 步：強制試一次撤退（睇完神器分數先計分） */
+  if (go === 'stay' && typeof tutForceLeave === 'function' && tutForceLeave()){
+    toast('教學：呢一步撳「撤退回營地」，睇下神器會點計');
+    return;
+  }
+  var me = myPlayer();
+  me.decided = true;
+  MY.choice = go;
+  MY.sentAt = Date.now();
+  TUT.didDecide = true;
+  vibrate(go === 'leave' ? [20, 40, 30] : 25);
+  beep(go === 'leave' ? 300 : 620, 0.1, 'sine', 0.06);
+  if (NET.role === 'client'){
+    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'decide', go: go, t: Date.now() });
+    render(V);
+  }else{
+    decide(NET.pid, go);
+    pump(true);
+  }
+}
+
+var DRAG = { on: false, sx: 0, sy: 0, moved: false, id: null };
+var CD = { ref: '', t0: 0 };   /* 倒數：以本機時間計，避免手機時鐘差異令 3 唔見 */
+var BLOCK_TAP = 0;
+
+/* 撳牌堆翻牌（輪流：今次指定邊個撳） */
+function tapDeck(){
+  if (!V || V.phase !== 'drawReady') return;
+  if (V.flipPid && V.flipPid !== NET.pid){
+    toast('今次由 ' + (V.flipName || '下一位') + ' 翻牌');
+    return;
+  }
+  vibrate(14); beep(300, 0.05, 'square', 0.04);
+  if (NET.role === 'client'){
+    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'draw', t: Date.now() });
+  }else{
+    tapDraw(NET.pid);
+  }
+}
+
+function bindHand(el){
+  if (!el) return;
+  el.addEventListener('pointerdown', function(e){
+    if (!canDecideNow()) return;
+    DRAG.on = true; DRAG.sx = e.clientX; DRAG.sy = e.clientY; DRAG.moved = false;
+    el.classList.add('drag');
+    el.style.transform = 'translateX(-50%)';
+    try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  el.addEventListener('pointermove', function(e){
+    if (!DRAG.on) return;
+    var dx = e.clientX - DRAG.sx, dy = e.clientY - DRAG.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 5) DRAG.moved = true;
+    el.style.transform = 'translateX(calc(-50% + ' + dx + 'px)) translateY(' + dy + 'px)';
+    var z = zoneAt(e.clientX, e.clientY);
+    hiZone(z);
+  });
+  function finish(e){
+    if (!DRAG.on) return;
+    DRAG.on = false;
+    el.classList.remove('drag');
+    el.style.transform = '';
+    hiZone(null);
+    var wasDrag = DRAG.moved;
+    DRAG.moved = false;
+    if (wasDrag) BLOCK_TAP = Date.now() + 350;
+    var z = zoneAt(e.clientX, e.clientY);
+    if (z) meDecision(z.getAttribute('data-go'));
+    else if (!wasDrag && canDecideNow()) toast('拖我去「神殿」或「營地」，或者撳一下個區');
+  }
+  el.addEventListener('pointerup', finish);
+  el.addEventListener('pointercancel', function(){
+    DRAG.on = false; DRAG.moved = false;
+    el.classList.remove('drag'); el.style.transform = ''; hiZone(null);
+  });
+}
+
+function zoneAt(x, y){
+  var zs = document.querySelectorAll('#g-decide .zone');
+  for (var i = 0; i < zs.length; i++){
+    var r = zs[i].getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return zs[i];
+  }
+  return null;
+}
+function hiZone(z){
+  var zs = document.querySelectorAll('#g-decide .zone');
+  for (var i = 0; i < zs.length; i++) zs[i].classList.toggle('over', zs[i] === z);
+}
+
+function vibrate(ms){
+  try{ if (navigator.vibrate) navigator.vibrate(ms); }catch(e){}
+}
+var _ac = null;
+var SND = { on: true };
+try{ SND.on = localStorage.getItem('incan_snd') !== '0'; }catch(e){}
+
+function audioCtx(){
+  try{
+    if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (_ac.state === 'suspended'){ try{ _ac.resume(); }catch(e){} }
+    return _ac;
+  }catch(e){ return null; }
+}
+/* 一個音：at＝幾多秒後响（全部用同一個時鐘，排程唔會走音） */
+function tone(freq, at, dur, type, vol){
+  var c = audioCtx(); if (!c) return;
+  try{
+    var t0 = c.currentTime + (at || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol == null ? 0.06 : vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+function beep(freq, dur, type, vol){
+  if (!SND.on) return;
+  tone(freq, 0, dur, type, vol);
+}
+/* 頻率由 a 滑到 b：用嚟做落石滾落／木乃伊低吟 */
+function toneGlide(f1, f2, at, dur, type, vol){
+  var c = audioCtx(); if (!c) return;
+  try{
+    var t0 = c.currentTime + (at || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f1, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol == null ? 0.06 : vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+/* 噪音層：用嚟做落石、火、蛇嘅嘶聲（即時生成，唔需要音檔） */
+var _nzBuf = null;
+function noiseBuf(c){
+  if (_nzBuf) return _nzBuf;
+  var len = Math.floor(c.sampleRate * 1.2);
+  var b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  _nzBuf = b;
+  return b;
+}
+function nz(at, dur, type, freq, q, vol, sweepTo){
+  var c = audioCtx(); if (!c) return;
+  try{
+    var t0 = c.currentTime + (at || 0);
+    var s = c.createBufferSource(); s.buffer = noiseBuf(c); s.loop = true;
+    var f = c.createBiquadFilter(); f.type = type || 'lowpass';
+    f.frequency.setValueAtTime(freq, t0);
+    if (sweepTo){ f.frequency.exponentialRampToValueAtTime(Math.max(40, sweepTo), t0 + dur); }
+    f.Q.value = q == null ? 1 : q;
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol == null ? 0.07 : vol, t0 + Math.min(0.05, dur * .3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(f); f.connect(g); g.connect(c.destination);
+    s.start(t0); s.stop(t0 + dur + 0.05);
+  }catch(e){}
+}
+/* 唔同牌唔同聲（全部即時合成，冇音檔，唔吃資源） */
+function sfx(kind){
+  if (!SND.on) return;
+  if (kind === 'gem'){
+    tone(659, 0, .10, 'triangle', .07); tone(880, .06, .12, 'triangle', .06);
+  }else if (kind === 'gemBig'){
+    tone(659, 0, .10, 'triangle', .07); tone(880, .07, .11, 'triangle', .06);
+    tone(1109, .14, .17, 'triangle', .055);
+  }else if (kind === 'art'){
+    tone(784, 0, .12, 'sine', .07); tone(1047, .08, .12, 'sine', .06);
+    tone(1319, .16, .18, 'sine', .055); tone(1568, .24, .24, 'sine', .045);
+  }else if (kind === 'haz1'){
+    tone(392, 0, .10, 'sawtooth', .06); tone(311, .09, .17, 'sawtooth', .05);
+  }else if (kind === 'haz2'){
+    tone(110, 0, .5, 'sawtooth', .08); tone(82, .07, .62, 'square', .05);
+  /* ---- 每種災難自己一把聲 ---- */
+  }else if (kind === 'rock'){
+    /* 落石：低頻滾動＋石頭落地悶響 */
+    nz(0, .60, 'lowpass', 300, 1, .105, 55);
+    toneGlide(92, 42, 0, .52, 'sine', .10);
+    tone(58, .17, .40, 'sine', .075);
+    nz(.28, .22, 'lowpass', 180, 1, .07);
+  }else if (kind === 'fire'){
+    /* 火海：氣流呼一聲＋幾下爆裂 */
+    nz(0, .85, 'bandpass', 900, .7, .085, 420);
+    for (var fk = 0; fk < 7; fk++) nz(.04 + fk * .10, .055, 'highpass', 2400 + (fk % 3) * 700, 1, .05);
+  }else if (kind === 'snake'){
+    /* 毒蛇：高頻嘶聲，左右擺 */
+    nz(0, .52, 'highpass', 3600, 1, .075);
+    nz(.07, .42, 'highpass', 2600, 1, .05);
+    toneGlide(1300, 720, .10, .34, 'sine', .028);
+  }else if (kind === 'spider'){
+    /* 巨型蜘蛛：一輪碎步急爬 */
+    for (var sk = 0; sk < 7; sk++) tone(1450 + (sk % 3) * 280, sk * .048, .028, 'square', .045);
+    nz(0, .34, 'highpass', 2200, 1, .035);
+  }else if (kind === 'mummy'){
+    /* 木乃伊：低吟拖長，陰森 */
+    toneGlide(230, 118, 0, .72, 'sine', .085);
+    nz(0, .70, 'lowpass', 520, 1, .045);
+    toneGlide(168, 92, .26, .58, 'triangle', .05);
+  }else if (kind === 'bust'){
+    /* 神殿崩塌：整座落，低頻長響 */
+    nz(0, 1.05, 'lowpass', 430, 1, .145, 65);
+    toneGlide(82, 34, 0, .95, 'sine', .13);
+    tone(48, .20, .90, 'sine', .10);
+    nz(.34, .55, 'bandpass', 620, 1, .055);
+  }else if (kind === 'count'){
+    tone(880, 0, .07, 'square', .05);
+  }else if (kind === 'count3'){
+    tone(392, 0, .13, 'triangle', .085); tone(196, 0, .2, 'sine', .06);
+  }else if (kind === 'count2'){
+    tone(523, 0, .13, 'triangle', .09); tone(262, 0, .2, 'sine', .06);
+  }else if (kind === 'count1'){
+    tone(698, 0, .16, 'triangle', .095); tone(349, 0, .24, 'sine', .07);
+  }else if (kind === 'lock'){
+    tone(1047, 0, .1, 'square', .07); tone(1568, .07, .26, 'triangle', .06);
+  }else if (kind === 'go'){
+    tone(523, 0, .08, 'square', .06); tone(784, .08, .15, 'square', .05);
+  }else if (kind === 'win'){
+    [523, 659, 784, 1047].forEach(function(f, i){ tone(f, i * 0.11, .24, 'triangle', .07); });
+  }
+}
+
+/* =========================================================================
+   畫面
+   ========================================================================= */
+function showView(id){
+  ['v-home', 'v-lobby', 'v-game'].forEach(function(v){
+    $(v).classList.toggle('hide', v !== id);
+  });
+}
+function enterLobbyUI(){
+  $('lb-code').textContent = NET.code || '----';
+  $('lb-pin').textContent = NET.pin || '0000';
+  try{ renderQR(); }catch(e){}
+  showView('v-lobby');
+  V = V || { phase: 'lobby' };
+  renderLobby();
+}
+
+function renderLobby(){
+  var arr = NET.seatArr || [];
+  $('lb-title').textContent = NET.role === 'host' ? '大廳 · 你係房主' :
+    (NET.role === 'local' ? '單機試玩' : '大廳 · 等房主開始');
+  $('lb-seats').innerHTML = arr.map(function(x, i){
+    var col = x.color || MCOL[i % MCOL.length];
+    return '<span class="seat' + (x.on ? '' : ' off') + (x.bot ? ' bot' : '') + '">' +
+      '<b class="dot" style="background:' + col + '"></b>' +
+      esc(x.name) + (x.pid === 'host' ? '<i>房主</i>' : '') + (x.bot ? '<i>電腦</i>' : '') + '</span>';
+  }).join('') || '<span class="seat">等緊人加入…</span>';
+  renderCols();
+  try{ renderQR(); }catch(e){}
+
+  var isHost = (NET.role === 'host' || NET.role === 'local');
+  $('lb-cfg').style.display = isHost ? 'flex' : 'none';
+  $('btn-start').style.display = isHost ? 'block' : 'none';
+  $('lb-hint').textContent = isHost ?
+    tr('家人掃上面 QR 即入房；或者喺首頁「加入房間」輸入房號同 PIN。',
+       '家人扫上面 QR 即入房；或者在首页「加入房间」输入房号和 PIN。',
+       'Family scans the QR above to join, or enters the room code and PIN on the home screen.') :
+    tr('等房主撳「開始遊戲」。', '等房主按「开始游戏」。', 'Waiting for the host to start.');
+  if (NET.role === 'local') $('lb-hint').textContent = tr('單機試玩：用「電腦玩家」加減對手，撳「開始遊戲」即開波。',
+    '单机试玩：用「电脑玩家」加减对手，按「开始游戏」就开始。',
+    'Solo play: add or remove computer players, then press Start.');
+  if (NET.role === 'client' && NET.meta && NET.meta.practice){
+    $('lb-hint').textContent = tr('房主而家喺度練教學局，練完就會開正式第一局。',
+      '房主现在在练教学局，练完就会开正式第一局。',
+      'The host is running the practice round; the real game starts right after.');
+  }
+  renderLangBar();
+  localize(document.getElementById('v-lobby'));
+}
+
+/* ---- 卡牌 / 探險家 SVG ---- */
+function gemSVG(v){
+  var c = v >= 11 ? ['#ffe9a6','#e2b342','#8d6315']
+        : v >= 7  ? ['#a8f0d8','#38b992','#156a52']
+        :           ['#b3e6f5','#4b9fc6','#1d5f80'];
+  return '<svg viewBox="0 0 60 54">' +
+    '<path d="M30 3 L52 21 L30 34 L8 21 Z" fill="' + c[0] + '"/>' +
+    '<path d="M8 21 L30 34 L30 51 Z" fill="' + c[1] + '"/>' +
+    '<path d="M52 21 L30 34 L30 51 Z" fill="' + c[2] + '"/>' +
+    '<path d="M30 3 L40 12 L30 21 L20 12 Z" fill="#ffffff" opacity=".55"/>' +
+    '<path d="M8 21 L52 21" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/>' +
+  '</svg>';
+}
+function meepleSVG(c){
+  return '<svg class="mp" viewBox="0 0 44 56">' +
+    '<g fill="' + c + '">' +
+    '<circle cx="22" cy="11" r="8"/>' +
+    '<path d="M22 18.5c-8.8 0-13.5 4.9-13.5 10.2 0 2 1.5 3.1 3.5 3.1h2.9v6.6c0 2 1.3 3.1 3.1 3.1h8c1.8 0 3.1-1.1 3.1-3.1v-6.6h2.9c2 0 3.5-1.1 3.5-3.1 0-5.3-4.7-10.2-13.5-10.2z"/>' +
+    '<path d="M18 37.9h3v12.4c0 1.5-.9 2.4-2.2 2.4s-2.2-.9-2.2-2.4v-10c0-1.5.4-2.4 1.4-2.4z"/>' +
+    '<path d="M26 37.9h-3v12.4c0 1.5.9 2.4 2.2 2.4s2.2-.9 2.2-2.4v-10c0-1.5-.4-2.4-1.4-2.4z"/>' +
+    '</g></svg>';
+}
+function explorerHTML(c, cls){
+  return '<span class="ex' + (cls ? ' ' + cls : '') + '" style="--c:' + c + '">' +
+    '<img src="assets/explorer-base.webp" alt="" draggable="false">' +
+    '<i></i></span>';
+}
+function mpHTML(p, i, cls, tag){
+  return '<div class="mpw ' + (cls || '') + (p.pid === NET.pid ? ' me' : '') + '" data-pid="' + esc(p.pid) + '">' +
+    meepleSVG(p.color || MCOL[i % MCOL.length]) +
+    '<span>' + esc(tag || p.name) + '</span></div>';
+}
+/* 我嘅顏色：引擎／畫面狀態有就用，冇就用座位揀嘅，最後才用座位次序色 */
+function myColor(){
+  var mp = myPlayer();
+  var c = (mp && mp.color) || mySeatColor();
+  return c || MCOL[myIndex() % MCOL.length];
+}
+
+var SHOW_REM = false;
+var USE_ART = true;                 /* 有出圖就用 AI 插畫；改 false 就回退純 CSS 卡面 */
+var GEM_ART = ['assets/card-gem-s.webp', 'assets/card-gem-m.webp', 'assets/card-gem-l.webp'];
+
+function gemArt(v){
+  var i = v <= 5 ? 0 : (v <= 11 ? 1 : 2);
+  return GEM_ART[i];
+}
+function hazArt(k){ return 'assets/card-haz-' + k + '.webp'; }
+function artLayer(url){
+  if (!USE_ART || !url) return '';
+  return '<div class="cdart" style="background-image:url(' + url + ')"></div>';
+}
+
+function cardHTML(c, last, instant){
+  var cls = 'cd', front = 'cf front', inner = '', art = '';
+  if (c.t === 'g'){
+    front += ' gem';
+    inner = '<span class="cn tl">' + c.v + '</span><span class="cn br">' + c.v + '</span>' +
+      '<div class="cart">' + gemSVG(c.v) + '</div>' +
+      '<div class="ctot">' + c.v + '</div>' +
+      '<div class="ccap">每人 ' + c.each + ' 粒' + (SHOW_REM && c.rem ? ' · 地上+' + c.rem : '') + '</div>';
+    art = artLayer(gemArt(c.v));
+  }else if (c.t === 'a'){
+    front += ' art';
+    inner = '<span class="cn tl">' + c.v + '</span><span class="cn br">' + c.v + '</span>' +
+      '<div class="cart emo">🏺</div>' +
+      '<div class="ctot">' + c.v + '</div>' +
+      '<div class="ccap"><strong>神器</strong>單獨走先拎得</div>';
+    art = artLayer('assets/card-art.webp');
+  }else{
+    var h = HAZK[c.k] || { e:'❓', n:'' };
+    front += ' haz';
+    if (c.first) cls += ' hazfirst';
+    inner = '<div class="cart emo">' + h.e + '</div>' +
+      '<div class="ccap"><strong>' + h.n + '</strong>' + (c.first ? '虛驚一場' : '神殿崩塌') + '</div>';
+    art = artLayer(hazArt(c.k));
+  }
+  if (art) front += ' has-art';
+  return '<div class="' + cls + (last ? ' last' : '') + '" data-id="' + c.id + '">' +
+    '<div class="cdf">' +
+      '<div class="' + front + '">' + art + inner + '</div>' +
+      '<div class="cf back' + (USE_ART ? ' use-art' : '') + '"><span class="bmark">☀</span></div>' +
+    '</div></div>';
+}
+
+/* 路徑：只 append 新牌，舊牌留在原位；新牌 3D 翻面 */
+function renderPath(st){
+  var pEl = $('g-path'), list = st.path || [];
+  var ids = list.map(function(c){ return c.id; }).join(',');
+  var old = pEl._ids || '';
+  if (ids === old) return;
+
+  if (!list.length){
+    pEl.innerHTML = '<div class="cd empty">神殿入口…</div>';
+    pEl._ids = '';
+    return;
+  }
+  var oldIds = old ? old.split(',') : [];
+  var newIds = ids.split(',');
+  var firstCard = (oldIds.length === 0 && newIds.length === 1);
+  var appendOnly = firstCard ||
+                   (oldIds.length > 0 && newIds.length === oldIds.length + 1 &&
+                    newIds.slice(0, oldIds.length).join(',') === old);
+
+  if (appendOnly){
+    if (firstCard) pEl.innerHTML = '';
+    var prev = pEl.querySelector('.cd.last');
+    if (prev) prev.classList.remove('last');
+    var holder = document.createElement('div');
+    holder.innerHTML = cardHTML(list[list.length - 1], true, false);
+    var node = holder.firstElementChild;
+    pEl.appendChild(node);
+    /* 先等一格樣式落地，再開牌，令 3D 翻面一定觸發（背景分頁 rAF 會被節流，故用 reflow 強制） */
+    void node.offsetWidth;
+    node.classList.add('open');
+    pEl.scrollLeft = pEl.scrollWidth;
+    requestAnimationFrame(function(){ pEl.scrollLeft = pEl.scrollWidth; });
+  }else{
+    pEl.innerHTML = list.map(function(c, i){
+      return cardHTML(c, i === list.length - 1, true);
+    }).join('');
+    var all = pEl.querySelectorAll('.cd');
+    for (var i = 0; i < all.length; i++) all[i].classList.add('open');
+    requestAnimationFrame(function(){ pEl.scrollLeft = pEl.scrollWidth; });
+  }
+  pEl._ids = ids;
+}
+
+/* 牌堆泊入牌列最右 */
+function parkDeck(){
+  var dk = $('g-deck'), p = $('g-path');
+  if (dk && p && dk.parentNode !== p) p.appendChild(dk);
+}
+
+function render(st){
+  V = st;
+  if (DRAG.on) return;
+  if (!st || st.phase === 'lobby'){ showView('v-lobby'); renderLobby(); return; }
+  showView('v-game');
+  renderGame(st);
+  localize(document.body);
+}
+
+var _lastFit = '';
+function fitCards(n){
+  var p = $('g-path');
+  if (!p) return;
+  var cs = (typeof getComputedStyle === 'function') ? getComputedStyle(p) : { paddingLeft: '0px', paddingRight: '0px' };
+  var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+  var h = p.clientHeight, w = p.clientWidth - padL - padR;
+  if (!h || h < 70 || w < 60) return;
+  var mode = document.body.getAttribute('data-mode') || 'board';
+  var f = (mode === 'me') ? 1.5 : 1.4;
+  if (mode === 'me') n = 1;
+  if (n === undefined || n === null) n = (V && V.path) ? V.path.length : 0;
+  var sig = h + '|' + Math.round(w) + '|' + n + '|' + mode;
+  if (sig === _lastFit) return;
+  _lastFit = sig;
+  var wByH = (h - 22) / f / 1.4;
+  var wByW = 999;
+  if (n > 0){
+    var gap = 7;
+    wByW = (w - 4 - n * gap) / (Math.max(0, n - 1) + f);
+  }
+  var cw = Math.max(78, Math.min(wByH, wByW, 150));
+  document.documentElement.style.setProperty('--cardW', cw.toFixed(1) + 'px');
+}
+
+function renderGame(st){
+  var me = myPlayer();
+  /* 每次入新一輪決策，清走上一輪嘅選擇，免得顯示「已揀」但其實未撳 */
+  if (renderGame._p !== st.phase){
+    if (st.phase === 'decide') MY.choice = '';
+    renderGame._p = st.phase;
+  }
+  SHOW_REM = !!(st.cfg && st.cfg.showRem);
+  fitCards((st.path || []).length);
+
+  /* 神廟進度 */
+  $('g-temple').textContent = st.temple || 1;
+  var dots = '';
+  for (var i = 1; i <= (st.temples || 5); i++){
+    dots += '<i class="' + (i < (st.temple || 1) ? 'done' : (i === (st.temple || 1) ? 'now' : '')) + '"></i>';
+  }
+  $('g-dots').innerHTML = dots;
+
+  /* 危險帶 */
+  var hs = st.hazardSeen || {};
+  $('g-danger').innerHTML = HAZ.map(function(h){
+    var n = hs[h.k] || 0;
+    return '<div class="hchip' + (n > 0 ? ' on' : '') + '">' +
+      '<span class="e">' + h.e + '</span>' +
+      '<span class="c">' + (n > 0 ? '已出' : '安全') + '</span></div>';
+  }).join('');
+
+  /* 路徑（只加新牌，舊牌原位保留） */
+  renderPath(st);
+  var dk = $('g-deck');
+  if (dk) dk.classList.toggle('hide', !(st.phase === 'drawReady' && !st.waitReady));
+  /* 輪流翻牌：標明今次邊個撳 */
+  var dt = $('deck-tip');
+  if (dt){
+    var mine = !!st.flipPid && st.flipPid === NET.pid;
+    dt.textContent = !st.flipPid ? '撳一下翻牌' : (mine ? '👉 你翻牌' : '等 ' + (st.flipName || '下一位') + ' 翻');
+    dt.classList.toggle('mine', mine);
+  }
+
+  /* 神殿內探險家 */
+  var ins = (st.players || []).filter(function(p){ return p.st === 'in'; });
+  var insideH = ins.map(function(p){
+    var i = (st.players || []).indexOf(p);
+    return mpHTML(p, i, p.pid === NET.pid ? 'me' : '', p.name);
+  }).join('') || '<span class="none" style="font-size:11px;color:#9fbfa4">冇人</span>';
+  var ib = $('g-inside');
+  if (ib.innerHTML !== insideH) ib.innerHTML = insideH;
+
+  /* 地上寶石 */
+  var poolEl = $('g-pool');
+  poolEl.innerHTML = '地上 <b>' + (st.pool || 0) + '</b> 💎';
+  poolEl.classList.toggle('big', (st.pool || 0) >= 10);
+
+  /* 營地 */
+  var outs = (st.players || []).filter(function(p){ return p.st === 'out' || p.st === 'buried'; });
+  var campH = outs.map(function(p){
+    var i = (st.players || []).indexOf(p);
+    return mpHTML(p, i, p.st === 'buried' ? 'buried' : 'out', p.name);
+  }).join('') || '<span class="none">暫時冇人</span>';
+  var cr = $('g-camp-row');
+  if (cr.innerHTML !== campH) cr.innerHTML = campH;
+
+  /* 我的數字 */
+  $('s-hold').textContent = me ? me.hold : 0;
+  $('s-tent').textContent = me ? me.tent : 0;
+  $('s-art').textContent = (st.arts && st.arts.length) ? ('🏺 ' + st.arts.join('+')) : '—';
+
+  /* 倒數 */
+  var tm = $('g-timer');
+  if (st.phase === 'decide' && st.decideEnds){ tm.classList.remove('hide'); tickTimer(); }
+  else tm.classList.add('hide');
+
+  /* 狀態 */
+  var sTxt = '';
+  if (st.waitReady) sTxt = '準備中… 撳「開始探險」就入神殿';
+  else if (st.phase === 'templeStart') sTxt = '🏛 洗牌中…';
+  else if (st.phase === 'drawReady') sTxt = '撳一下牌堆翻牌';
+  else if (st.phase === 'reveal') sTxt = '';
+  else if (st.phase === 'settle') sTxt = '';
+  else if (st.phase === 'bust') sTxt = '💥 神殿崩塌！';
+  else if (st.phase === 'templeEnd') sTxt = '本座神廟結束';
+  else if (st.phase === 'decide'){
+    if (!me) sTxt = '你唔喺名單';
+    else if (me.st !== 'in') sTxt = '';
+    else if (me.decided) sTxt = '✅ 已揀定，仲可以改 · 等其他人 <b>' + st.decidedCount + ' / ' + st.inCount + '</b>';
+    else sTxt = '⚡ 你會繼續冒險嗎？撳掣或拖探險家';
+  }
+  else if (st.phase === 'countdown' || st.phase === 'countLock'){
+    if (!me || me.st !== 'in') sTxt = '⏳ 倒數中… 睇住佢哋搏';
+    else if (st.phase === 'countLock') sTxt = '鎖定最後選擇… 依家撳都仲算';
+    else sTxt = '⏳ 最後 3 秒 · 撳另一個掣可以改，未撳當繼續探險';
+  }
+  $('g-status').innerHTML = sTxt;
+
+  /* 手機端對賬：自己撳咗但房主未收到（倒數尾聲／網絡慢）→ 自動重送，確保最後選擇真正執行 */
+  if (NET.role === 'client' && me && MY.choice && me.st === 'in'
+      && (st.phase === 'decide' || st.phase === 'countdown' || st.phase === 'countLock')
+      && me.choice !== MY.choice && Date.now() - (MY.sentAt || 0) > 320){
+    MY.sentAt = Date.now();
+    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'decide', go: MY.choice, t: Date.now() });
+  }
+
+  /* 決策區（有 key，避免拖拽中重畫） */
+  var key = [st.phase, st.waitReady ? 1 : 0, st.decidedCount, st.inCount,
+             st.countFrom ? 1 : 0, me ? me.st : '-', me && me.decided ? 1 : 0, MY.choice].join('|');
+  var box = $('g-decide');
+  if (box.getAttribute('data-k') !== key){
+    box.setAttribute('data-k', key);
+    buildDecide(st, me);
+  }
+
+  /* 覆蓋層 */
+  renderAnnounce(st);
+  if (st.phase === 'bust') showBust(st);
+  else if (st.phase === 'templeEnd') showTempleEnd(st);
+  else if (st.phase === 'gameEnd') showEnd(st);
+  else hideOv();
+}
+
+function buildDecide(st, me){
+  var box = $('g-decide');
+  if (st.waitReady){
+    box.innerHTML = '<div class="waitbox">準備入神殿' +
+      '<small>準備好就撳「開始探險」（全部人撳完即開波）</small>' +
+      '<button class="big" id="btn-go" style="padding:8px 22px;font-size:15px;margin-top:4px">開始探險</button></div>';
+    var g = $('btn-go'); if (g) g.onclick = function(){ markReady(); };
+    return;
+  }
+  if (st.phase !== 'decide' && st.phase !== 'countdown' && st.phase !== 'countLock'){
+    var hint = st.phase === 'reveal' ? '翻牌…' : (st.phase === 'bust' ? '崩塌…' : '');
+    box.innerHTML = hint ? '<div class="waitbox">' + hint + '</div>' : '';
+    return;
+  }
+  var isHost0 = (NET.role === 'host' || NET.role === 'local');
+
+  /* 已經離場 / 唔喺神殿 */
+  if (!me || me.st !== 'in'){
+    box.innerHTML = '<div class="waitbox">' + (st.phase === 'countdown' ? '⏳ 倒數中…' : '你已經離開神殿') +
+      '<small>睇住佢哋搏 · ' + st.decidedCount + ' / ' + st.inCount + ' 已決定</small></div>';
+    return;
+  }
+
+  /* 倒數中／鎖定期：兩個大掣照樣可撳、可改，未撳就當「繼續探險」 */
+  if (st.phase === 'countdown' || st.phase === 'countLock'){
+    var ch = MY.choice;
+    box.innerHTML = '<div class="zones">' +
+        '<div class="zone stay' + (ch === 'stay' ? ' over' : '') + '" data-go="stay">' +
+          '<i>🔦</i><b>繼續探險</b><small>' + (ch === 'stay' ? '✔ 已揀 · 仲可以改' : '再翻一張') + '</small></div>' +
+        '<div class="zone leave' + (ch === 'leave' ? ' over' : '') + '" data-go="leave">' +
+          '<i>⛺</i><b>撤退回營地</b><small>' + (ch === 'leave' ? '✔ 已揀 · 仲可以改' : '即刻入袋') + '</small></div>' +
+      '</div>' +
+      '<div class="hand" style="opacity:.5">' + explorerHTML(myColor()) + '</div>';
+    var zs2 = box.querySelectorAll('.zone');
+    for (var j = 0; j < zs2.length; j++){
+      zs2[j].addEventListener('click', function(){
+        if (Date.now() < BLOCK_TAP) return;
+        if (!canDecideNow()) return;
+        meDecision(this.getAttribute('data-go'));
+      });
+    }
+    return;
+  }
+
+  /* 討論期：已揀都仲可以改（要等 3 秒倒數先鎖死） */
+  var chosen = MY.choice;
+  box.innerHTML = '<div class="zones">' +
+      '<div class="zone stay' + (chosen === 'stay' ? ' over' : '') + (tutForceLeave() ? ' off' : '') + '" data-go="stay"><i>🔦</i><b>繼續探險</b>' +
+        '<small>' + (chosen === 'stay' ? '✔ 已揀 · 可改' : '再翻一張') + '</small></div>' +
+      '<div class="zone leave' + (chosen === 'leave' ? ' over' : '') + '" data-go="leave"><i>⛺</i><b>撤退回營地</b>' +
+        '<small>' + (chosen === 'leave' ? '✔ 已揀 · 可改' : '即刻入袋') + '</small></div>' +
+    '</div>' +
+    '<div class="hand" id="hand">' + explorerHTML(myColor(), 'lg') + '<small>拖我</small></div>' +
+    (isHost0 ? '<div class="row" style="margin-top:6px"><button id="btn-count" style="padding:7px 18px;font-size:13px;' +
+      'border-radius:12px;border:1px solid #7c5527;background:#2a1a10;color:#e8cfa4;font-family:inherit">' +
+      '⏩ 立即 3 秒倒數</button></div>' : '');
+  var zs = box.querySelectorAll('.zone');
+  for (var i = 0; i < zs.length; i++){
+    zs[i].addEventListener('click', function(){
+      if (Date.now() < BLOCK_TAP) return;
+      if (!canDecideNow()) return;
+      meDecision(this.getAttribute('data-go'));
+    });
+  }
+  bindHand($('hand'));
+  var cb = $('btn-count');
+  if (cb) cb.onclick = function(){ hostCountdown(); };
+}
+
+/* 房主提早開倒數（唔想等討論時間完） */
+function hostCountdown(){
+  if (NET.role !== 'host' && NET.role !== 'local') return;
+  if (!G || G.phase !== 'decide') return;
+  startCountdown();
+}
+
+function tickTimer(){
+  var tm = $('g-timer');
+  if (!tm || !V || !V.decideEnds) return;
+  var left = Math.max(0, Math.ceil((V.decideEnds - Date.now()) / 1000));
+  tm.textContent = left;
+  tm.classList.toggle('warn', left <= 5);
+}
+setInterval(function(){
+  if (!V) return;
+  if (V.phase === 'decide' && V.decideEnds){ tickTimer(); }
+  if (V.phase === 'countdown'){ renderAnnounce(V); }   /* 3·2·1 逐秒跳，唔靠 snapshot 變更 */
+}, 120);
+
+/* ---------- 倒數（決定）+ 公布（邊個走／邊個留） ---------- */
+function renderAnnounce(st){
+  var bc = $('bigcount');
+  if (bc){
+    var keepLayer = false, plain = false;
+    if (st.phase === 'countdown' && st.countFrom){
+      keepLayer = true;
+      /* 每部機自己計：第一次見到倒數就記低本機時間，
+         咁就算手機時鐘同房主差幾秒，都一定由 3 開始數 */
+      if (CD.ref !== st.countFrom){ CD.ref = st.countFrom; CD.t0 = Date.now(); }
+      var left = 3 - Math.floor((Date.now() - CD.t0) / 1000);
+      if (left < 1) left = 0;
+      if (left > 0){
+        var b = bc.querySelector('b');
+        if (b && b.textContent !== String(left)){
+          b.textContent = String(left);
+          b.style.color = left >= 3 ? '#ffe6a8' : (left === 2 ? '#ffcf87' : '#ff9a63');
+          bc.classList.remove('tick'); void bc.offsetWidth; bc.classList.add('tick');
+          sfx(left >= 3 ? 'count3' : (left === 2 ? 'count2' : 'count1'));
+          vibrate(left >= 3 ? 12 : (left === 2 ? 18 : [24, 40, 26]));
+        }
+        var sub = $('bc-sub');
+        if (sub){
+          var und = Math.max(0, st.inCount - st.decidedCount);
+          sub.textContent = und ? ('仲有 ' + und + ' 人未撳 · 未撳當繼續探險') : '✔ 全部已揀 · 依家撳仍然可以改';
+        }
+      }else plain = true;                       /* 數完：文字淡出，漸變留住 */
+    }else if (st.phase === 'countLock' || st.phase === 'announce'){
+      /* 鎖定同公布都用同一層漸變，唔閃、唔跳，直落公布 */
+      keepLayer = true; plain = true;
+    }
+    bc.classList.toggle('plain', plain);
+    bc.classList.toggle('hide', !keepLayer);
+  }
+
+  var ov = $('ann-ov'), card = $('ann-card');
+  if (!ov || !card) return;
+  if (st.phase !== 'announce' || !st.announce){ ov.classList.add('hide'); return; }
+  var a = st.announce, html = '<h3>🔔 公布結果</h3>';
+  if (a.leavers && a.leavers.length){
+    html += '<div class="grp go"><div class="t">返營地 · 即刻入袋</div><div class="w">' +
+      a.leavers.map(function(x){
+        return esc(x.name) + ' <span class="pt">+' + (x.gain || 0) +
+          (x.art ? '（含神器 ' + x.art + '）' : '') + '</span>';
+      }).join('<br>') + '</div></div>';
+  }else{
+    html += '<div class="grp"><div class="w" style="color:#c9b48b">冇人走，全部繼續探險！</div></div>';
+  }
+  if (a.stayers && a.stayers.length){
+    html += '<div class="grp stay"><div class="t">繼續探險 · 神殿越深越危</div><div class="w">' +
+      a.stayers.map(esc).join('、') + '</div></div>';
+  }
+  if (a.arts && a.arts.length){
+    html += '<div class="ft">🏺 神器（' + a.arts.join('+') + ' 分）留在地上 · 單獨撤退先拎得</div>';
+  }else if (a.pool){
+    html += '<div class="ft">地上零頭仲有 ' + a.pool + ' 粒</div>';
+  }
+  html += '<div class="tapmore">撳一下繼續 ›</div>';
+  if (card._k !== html){ card._k = html; card.innerHTML = html; if (LANG !== 'hant'){ try{ localize(card); }catch(e){} } }
+  ov.classList.remove('hide');
+  var ag = $('ann-go');
+  if (ag) ag.onclick = function(){ askSkip(); };
+  ov.onclick = function(){ askSkip(); };
+}
+
+/* ---------- 覆蓋層 ---------- */
+function hideOv(){ $('ov').classList.add('hide'); }
+function showOv(html){ $('ov-card').innerHTML = html; $('ov').classList.remove('hide'); }
+
+function showBust(st){
+  var b = st.lastBust || { victims: [], lost: 0 };
+  var names = b.victims.map(function(pid){
+    var p = (st.players || []).filter(function(x){ return x.pid === pid; })[0];
+    return p ? p.name : '?';
+  }).join('、');
+  var h = HAZK[b.hazard] || { e:'💥', n:'' };
+  showOv('<div class="bustbig"><div class="em">' + h.e + '</div>' +
+    '<h3>神殿崩塌</h3>' +
+    '<div class="body" style="text-align:center">' + h.n + ' 第二次出現！<br>' +
+    (names ? ('<b>' + esc(names) + '</b> 被活埋<br>合共損失 <b>' + b.lost + '</b> 顆寶石')
+           : '全員已撤退，冇人傷亡') + '</div></div>' +
+    '<div class="note" style="text-align:center;margin-top:8px">' +
+      (names ? '佢哋今座神廟拎到嘅分全部冇晒（帳篷入面嘅分安全）' : '') + '</div>' +
+    '<div class="tapmore">撳一下<b>繼續</b>睇結算 ›</div>');
+  var bb = $('ov-go');
+  if (bb) bb.onclick = function(){ askSkip(); };
+  $('ov').onclick = function(){ askSkip(); };
+}
+
+function showTempleEnd(st){
+  var rows = (st.results || []).slice().sort(function(a, b){ return (b.gain || 0) - (a.gain || 0); });
+  var isHost = (NET.role === 'host' || NET.role === 'local');
+  showOv('<h3>第 ' + st.temple + ' 座神廟 · 結算</h3>' +
+    '<div class="rk">' + rows.map(function(r, i){
+      return '<div class="r"><div class="n">' + (i + 1) + '</div>' +
+        '<div class="nm">' + esc(r.name) + '</div>' +
+        '<div class="pt">+' + (r.gain || 0) + '</div></div>';
+    }).join('') + '</div>' +
+    '<div class="note" style="text-align:center;margin-top:10px">本座入袋分數 · 帳篷總分保密，最後才揭曉</div>' +
+    '<div class="tapmore">撳一下<b>繼續</b>開下一座 ›</div>');
+  var b = $('ov-go');
+  if (b) b.onclick = function(){ askSkip(); };
+  $('ov').onclick = function(){ askSkip(); };
+}
+
+function showEnd(st){
+  var rows = (st.players || []).slice().sort(function(a, b){ return b.tent - a.tent; });
+  var win = st.winner || [];
+  var winNames = rows.filter(function(r){ return win.indexOf(r.pid) >= 0; })
+    .map(function(r){ return r.name; }).join('、');
+  var isHost = (NET.role === 'host' || NET.role === 'local');
+  var medals = ['🥇', '🥈', '🥉'];
+  var rk = rows.map(function(r, i){
+    var cls = i === 0 ? 'g1' : (i === 1 ? 'g2' : (i === 2 ? 'g3' : 'out'));
+    return '<div class="r ' + cls + '">' +
+      '<div class="medal">' + (i < 3 ? medals[i] : (i + 1)) + '</div>' +
+      '<div class="nm">' + esc(r.name) + (win.indexOf(r.pid) >= 0 ? ' 👑' : '') + '</div>' +
+      '<div class="pt">' + r.tent + '</div></div>';
+  }).join('');
+  showOv('<h3>🏆 探險結束</h3>' +
+    '<div class="endwrap"><div class="in">' +
+      '<div class="note" style="text-align:center;margin-bottom:9px">' +
+        (win.length > 1 ? '並列冠軍' : '冠軍') + '：<b style="color:#ffe08a">' + esc(winNames || '—') + '</b>' +
+      '</div>' +
+      '<div class="rk">' + rk + '</div>' +
+      '<div class="note" style="text-align:center;margin-top:10px">帳篷總分 · 並列同名次</div>' +
+    '</div></div>' +
+    (isHost ? '<div class="row" style="margin-top:12px"><button class="big" id="btn-again">再玩一次</button></div>' : ''));
+  if (isHost){
+    var b = $('btn-again');
+    if (b) b.onclick = function(){ hideOv(); startGame(); };
+  }
+}
+
+/* ---------- 教學：獨立練習局（唔會污染正式第一局）+ 聚光燈邊玩邊教 ---------- */
+var TUT = { on: false, i: 0, markSeq: 0, marked: false, pending: false, didDecide: false, lastSig: '', since: 0, center: false };
+var TUT_STEPS = [
+  { sel: '#g-board', h: '① 呢度就係神殿',
+    h2: '① 这里就是神殿',
+    hen: '① This is the temple',
+    p: '翻開嘅牌會<b>由左至右</b>順住排好，一眼睇到自己行到幾深。<br>腳下嗰排就係你同其他<b>探險家</b>。',
+    p2: '翻开的牌会<b>从左到右</b>依次排好，一眼就能看到自己走了多深。<br>下面那一排就是你和别的<b>探险家</b>。',
+    en: 'Cards flip up and line up <b>left to right</b>, so you can see how deep you are at a glance.<br>The row along the bottom is you and the other <b>explorers</b>.' },
+  { sel: '#btn-go', h: '② 入神殿',
+    h2: '② 进入神殿',
+    hen: '② Enter the temple',
+    p: '撳一下<b>開始探險</b>。全部真人撳完，神殿先會開門。',
+    p2: '点击<b>开始探险</b>。所有真人都点击之后，神殿才会开门。',
+    en: 'Tap <b>Start exploring</b>. The temple opens once every human has tapped.',
+    wait: 'ready' },
+  { sel: '#deck-stack', h: '③ 撳一下牌堆先翻牌', needCards: 1,
+    h2: '③ 点击牌堆才翻牌',
+    hen: '③ Tap the deck to draw',
+    p: '牌堆喺神殿右邊。<b>由你親手撳</b>，牌先會翻。<br>練習局幫你排好：<b>呢張一定係寶藏</b>。',
+    p2: '牌堆在神殿右边。<b>由你亲手点击</b>，牌才会翻开。<br>练习局已经排好：<b>这张一定是宝藏</b>。',
+    en: 'The deck sits at the right edge of the temple. <b>You tap it yourself</b> — that is what flips the card.<br>This practice game is stacked: <b>this one is always treasure</b>.',
+    wait: 'draw' },
+  { sel: '#g-path', h: '④ 寶藏點分？',
+    h2: '④ 宝藏怎么分？',
+    hen: '④ How are gems shared?',
+    p: '卡上<b>大數字＝呢張牌總共幾粒</b>；下面細字＝<b>每人分幾粒</b>。<br>三個人分 11 粒＝每人 3 粒，剩低 <b>2 粒留在地上</b>，越滾越大，最後由撤退嘅人分。',
+    p2: '卡上<b>大数字＝这张牌一共几颗</b>；下面小字＝<b>每人分几颗</b>。<br>三个人分 11 颗＝每人 3 颗，剩下 <b>2 颗留在地上</b>，越滚越多，最后归撤退的人。',
+    en: 'The <b>big number is the card total</b>; the small line is <b>your share each</b>.<br>Three players and 11 gems means 3 each, with <b>2 left on the floor</b>. That floor pot keeps growing and goes to whoever retreats.' },
+  { sel: '#g-decide', h: '⑤ 你嘅決定',
+    h2: '⑤ 你的选择',
+    hen: '⑤ Your call',
+    p: '兩條路：<b>繼續探險</b>（再翻一張，搏多啲）或者<b>撤退回營地</b>（即刻入袋）。<br>揀完會倒數 <b>3·2·1</b>；<b>倒數未完仲可以撳另一個掣改</b>，數到 1 之後仲有半秒緩衝；<b>完全唔撳就當繼續探險</b>。<br>今次試<b>繼續探險</b>。',
+    p2: '两条路：<b>继续探险</b>（再翻一张，博更多）或者<b>撤退回营地</b>（马上入袋）。<br>选完会倒数 <b>3·2·1</b>；<b>倒数没结束前还能改选</b>，数到 1 之后还有半秒缓冲；<b>完全不点就当作继续探险</b>。<br>这次试试<b>继续探险</b>。',
+    en: 'Two ways out: <b>Keep going</b> (draw again, risk more) or <b>Retreat to camp</b> (bank it now).<br>Then a <b>3·2·1</b> countdown runs and <b>you can still switch before it ends</b> — half a second of grace after 1. <b>Do nothing and you keep going.</b><br>This time pick <b>Keep going</b>.',
+    wait: 'decide', auto: 'stay' },
+  { sel: '#deck-stack', h: '⑥ 再翻一張', needCards: 2,
+    h2: '⑥ 再翻一张',
+    hen: '⑥ Draw again',
+    p: '再<b>撳一下牌堆</b>。今次幫你排好：<b>呢張一定係危險牌</b>。',
+    p2: '再<b>点击牌堆</b>。这次也排好了：<b>这张一定是危险牌</b>。',
+    en: 'Tap the deck <b>once more</b>. This draw is stacked too: <b>it is a hazard</b>.',
+    wait: 'draw' },
+  { sel: '#g-path', h: '⑦ 第一次危險＝虛驚一場',
+    h2: '⑦ 第一次危险＝虚惊一场',
+    hen: '⑦ The first hazard is a near miss',
+    p: '每種危險有 <b>3 張</b>，<b>唔會因為爆過而減少</b>。<br><b>第一次</b>出＝乜事都冇；<b>第二次</b>同款出＝<b>神殿崩塌</b>，仍在裡面嘅人身上所得<b>全部歸零</b>。',
+    p2: '每种危险有 <b>3 张</b>，<b>不会因为爆过一次而减少</b>。<br><b>第一次</b>出现＝什么都没发生；<b>第二次</b>同一种再出现＝<b>神殿崩塌</b>，还留在里面的人身上所得<b>全部清零</b>。',
+    en: 'Each hazard has <b>3 copies</b> and <b>never gets thinner</b>.<br>The <b>first</b> is harmless; the <b>second of the same kind</b> means a <b>collapse</b> — everyone still inside <b>loses everything they carry</b>.' },
+  { sel: '#g-decide', h: '⑧ 電腦會撤退，你繼續行',
+    h2: '⑧ 电脑会撤退，你继续走',
+    hen: '⑧ The CPUs head home, you stay in',
+    p: '今次你撳<b>繼續探險</b>；兩個電腦探險家會一齊<b>撤退回營地</b>。<br>之後神殿就得返你一個——試下單獨撤退會點。',
+    p2: '这次你点<b>继续探险</b>；两个电脑探险家会一起<b>撤退回营地</b>。<br>之后神殿只剩你一个人——试试单独撤退会怎样。',
+    en: 'This time tap <b>Keep going</b>; both CPU explorers <b>retreat to camp</b>.<br>You are alone in the temple now — see what a lone retreat does.',
+    wait: 'decide', auto: 'stay' },
+  { sel: '#deck-stack', h: '⑨ 第三張：神器', needCards: 3,
+    h2: '⑨ 第三张：神器',
+    hen: '⑨ Third draw: the artifact',
+    p: '<b>神器</b>唔會平分。撳牌堆，睇下神器係幾多分。',
+    p2: '<b>神器</b>不参与平分。点击牌堆，看看神器值多少分。',
+    en: 'The <b>artifact</b> is never split. Tap the deck and see what it is worth.',
+    wait: 'draw' },
+  { sel: '#g-path .cd.last', h: '⑩ 神器點拎？',
+    h2: '⑩ 神器怎么拿？',
+    hen: '⑩ How do I take the artifact?',
+    p: '呢張就係<b>神器</b>（金太陽神像），牌面角落數字就係佢嘅分。<br>神器會<b>留在地上</b>，唔會即刻入袋。<br>只有<b>單獨一個人撤退</b>，先可以獨吞全部神器分。<br>神器分數愈後愈高：<b>5 → 7 → 8 → 10 → 12</b>，今次呢張係 <b>7 分</b>。<br>如果幾個一齊走，神器會繼續留在地上，留返俾其他人。',
+    p2: '这张就是<b>神器</b>（金太阳神像），牌面角落的数字就是它的分值。<br>神器会<b>留在地上</b>，不会马上入袋。<br>只有<b>单独一个人撤退</b>，才能独吞全部神器分。<br>神器分值越往后越高：<b>5 → 7 → 8 → 10 → 12</b>，这次这张是 <b>7 分</b>。<br>如果几个人一起走，神器会继续留在地上，留给下一个人。',
+    en: 'This card is the <b>artifact</b> (a golden sun idol); the number in its corner is its value.<br>It <b>stays on the floor</b> — it does not go into your pouch.<br>Only a <b>lone retreat</b> takes the whole artifact.<br>Values climb temple by temple: <b>5 → 7 → 8 → 10 → 12</b>, and this one is <b>7</b>.<br>If several players leave together, it stays on the floor for someone else.' },
+  { sel: '#g-decide', h: '⑪ 試下撤退',
+    h2: '⑪ 试试撤退',
+    hen: '⑪ Now try retreating',
+    p: '而家<b>一定撳「撤退回營地」</b>（呢一步唔可以繼續）：袋裡嘅寶石即刻安全，仲會獨吞神器 <b>7 分</b>，之後先睇計分。',
+    p2: '现在<b>一定点「撤退回营地」</b>（这一步不能继续）：袋里的宝石马上安全，还会独吞神器 <b>7 分</b>，然后才看计分。',
+    en: 'Now <b>you must tap "Retreat to camp"</b> (this step will not let you go on): your pouch is safe at once, and you take the artifact worth <b>7</b> on your own — then we look at the scoring.',
+    wait: 'decide', auto: 'leave', force: 'leave' },
+  { sel: null, h: '⑫ 計分同完局',
+    h2: '⑫ 计分和结束',
+    hen: '⑫ Scoring and the end',
+    p: '<b>我帳篷</b>＝已經安全入袋嘅分，崩塌都唔會失。<br>一座神殿完，就會開下一座，<b>總共 5 座</b>。<br>5 座行完，<b>帳篷總分最高</b>就贏，同分就並列。<br>呢局只係練習，<b>唔會計入正式比賽</b>。',
+    p2: '<b>我的帐篷</b>＝已经安全入袋的分，崩塌也不会失。<br>一座神殿结束就开下一座，<b>总共 5 座</b>。<br>5 座走完，<b>帐篷总分最高</b>就赢，同分并列。<br>这一局只是练习，<b>不会计入正式比赛</b>。',
+    en: '<b>My tent</b> holds everything you banked safely — a collapse cannot touch it.<br>Each temple is followed by the next, <b>five in all</b>.<br>After the fifth, <b>the highest tent total wins</b>; ties share the win.<br>This round is practice only — <b>it never counts</b>.' }
+];
+
+/* 練習局：自己＋2 個電腦，牌序寫死，唔寫入 Firebase，唔影響正式局 */
+var PRACTICE = { on: false, role: '' };
+
+function warmArt(){
+  ['assets/board-temple.webp','assets/card-back.webp','assets/card-gem-s.webp','assets/card-gem-m.webp',
+   'assets/card-gem-l.webp','assets/card-art.webp','assets/card-haz-snake.webp','assets/card-haz-spider.webp',
+   'assets/card-haz-rock.webp','assets/card-haz-fire.webp','assets/card-haz-mummy.webp',
+   'assets/me.webp','assets/lobby-plate.webp','assets/lobby-bg.webp'].forEach(function(u){
+    try{ var im = new Image(); im.src = u; }catch(e){}
+  });
+}
+
+function startPractice(){
+  var name = NET.name || myName() || '我';
+  if (!PRACTICE.on){
+    if (NET.role !== 'host' && NET.role !== 'local'){
+      toast('教學局要房主喺大廳開');
+      return;
+    }
+    PRACTICE.on = true;
+    PRACTICE.role = NET.role;
+    NET.role = 'local';          /* 練習期間唔寫 Firebase */
+    if (NET.room && PRACTICE.role === 'host'){
+      try{ NET.room.child('meta/practice').set(true); }catch(e){}
+    }
+  }
+  var myPid = NET.pid || 'host';
+  G = newEngine({ decideSeconds: 0, crowdMode: false, tutorial: false, showRem: false },
+    [ { pid: myPid, name: name, bot: false },
+      { pid: 'pb1', name: '電腦1', bot: true },
+      { pid: 'pb2', name: '電腦2', bot: true } ]);
+  G.phase = 'templeStart'; G.temple = 0;
+  G.waitReady = true; G.readySince = Date.now(); G.until = 0;
+  /* 寫死牌序：11 分寶藏（3 人各 3、地上 2）→ 毒蛇（首次＝虛驚）→ 神器 7 分 */
+  G.tutForce = [{ t: 'g', v: 11 }, { t: 'h', k: 'snake' }, { t: 'a', v: 7 }];
+  G.tutBotsLeave = true;         /* 第二張之後，兩個電腦自動撤退 */
+  G.players.forEach(function(p){ p.ready = !!p.bot; });
+  G.tutPause = true;
+  MY.choice = ''; _lastFit = '';
+  warmArt();
+  var tb = $('btn-tut-game'); if (tb) tb.textContent = '✖ 結束教學';
+  showView('game');
+  startPump();
+  pump(true);
+  tutStart();
+}
+
+function endPractice(toGame){
+  TUT.on = false; TUT.center = false;
+  var sp = $('spot'); if (sp) sp.classList.remove('on');
+  var td = $('tutdone'); if (td) td.classList.add('hide');
+  var tb = $('btn-tut-game'); if (tb) tb.textContent = '📖 教學';
+  if (!PRACTICE.on){ if (toGame) startGame(); return; }
+  PRACTICE.on = false;
+  NET.role = PRACTICE.role || NET.role;
+  if (NET.room && NET.role === 'host'){ try{ NET.room.child('meta/practice').set(false); }catch(e){} }
+  G = null; V = null; NET.last = '';
+  hideOv();
+  if (toGame){
+    var t = $('cfg-tut'); if (t) t.classList.remove('on');
+    if (NET.cfg) NET.cfg.tutorial = false;
+    if (NET.room && NET.role === 'host') NET.room.child('cfg/tutorial').set(false);
+    startGame();
+  }else{
+    enterLobbyUI();
+  }
+}
+
+function tutStart(){
+  TUT.on = true; TUT.i = 0; TUT.lastSig = ''; TUT.pending = false; TUT.marked = false;
+  TUT.didDecide = false; TUT.since = Date.now(); TUT.center = false;
+  tutShow();
+}
+
+/* 教學結束：練習局就出「開始正式遊戲」 */
+function tutEnd(skipped){
+  TUT.on = false; TUT.center = false;
+  $('spot').classList.remove('on');
+  if (!PRACTICE.on){ if (G) G.tutPause = false; return; }
+  if (G) G.tutPause = true;
+  var box = $('tutdone-card');
+  if (box){
+    box.innerHTML = '<h3>' + tr('🎓 教學完咗', '🎓 教学结束', '🎓 Guide finished') + '</h3>' +
+      '<div class="body" style="line-height:1.7">' + tr(
+        '頭先係<b>練習局</b>，牌序係寫死嘅，唔會計入正式比賽。<br>正式第一局會用<b>完整 15 張寶藏 + 15 張危險 + 神器</b>重新洗牌。',
+        '刚才那一局是<b>练习局</b>，牌序是固定的，不会计入正式比赛。<br>正式第一局会用<b>完整的 15 张宝藏 + 15 张危险 + 神器</b>重新洗牌。',
+        'That round was a <b>practice game</b> with a stacked deck — it does not count.<br>The real first round reshuffles the <b>full 15 treasures + 15 hazards + artifact</b>.'
+      ) + '</div>' +
+      '<div class="row" style="margin-top:12px"><button class="big" id="tut-play">' +
+        tr('開始正式遊戲', '开始正式游戏', 'Start the real game') + '</button></div>' +
+      '<div class="row" style="margin-top:8px"><button class="big ghost" id="tut-back">' +
+        tr('留在大廳', '留在大厅', 'Stay in lobby') + '</button></div>';
+    $('tut-play').onclick = function(){ endPractice(true); };
+    $('tut-back').onclick = function(){ endPractice(false); };
+    $('tutdone').classList.remove('hide');
+  }
+}
+
+/* 教學後備掣：唔係跳步，而係「幫你做埋呢一步」，令教學同真實牌局保持同步 */
+function tutForceLeave(){
+  return !!(TUT.on && TUT_STEPS[TUT.i] && TUT_STEPS[TUT.i].force === 'leave');
+}
+
+function tutAuto(){
+  var s = TUT_STEPS[TUT.i];
+  if (!s){ tutNext(); return; }
+  if (s.wait === 'draw'){
+    var vp = V ? V.phase : (G && G.phase);
+    if (vp === 'drawReady'){
+      if (V && V.flipPid && V.flipPid !== NET.pid){ toast('今次由 ' + (V.flipName || '下一位') + ' 翻牌'); }
+      else { tapDeck(); }
+    }else{ tutNext(); }
+    return;
+  }
+  if (s.wait === 'decide'){
+    if (canDecideNow()){ meDecision(s.auto === 'leave' ? 'leave' : 'stay'); }
+    else { tutNext(); }
+    return;
+  }
+  tutNext();
+}
+
+function tutNext(){
+  TUT.i++;
+  TUT.marked = false;
+  TUT.didDecide = false;
+  TUT.since = Date.now();
+  TUT.center = false;
+  if (TUT.i >= TUT_STEPS.length){ tutEnd(false); return; }
+  tutShow();
+}
+
+function tutTargetEl(){
+  var s = TUT_STEPS[TUT.i];
+  if (!s || !s.sel) return null;
+  var el = document.querySelector(s.sel);
+  if (!el) return null;
+  if (el.offsetParent === null && el.getClientRects().length === 0) return null;
+  /* 元素存在但係空殼（例如未到「決定」階段，個格仔 0 高）→ 當冇對象，改置中提示，唔好全屏變暗 */
+  var r = el.getBoundingClientRect();
+  if (r.width < 8 || r.height < 8) return null;
+  return el;
+}
+
+function tutCurSeq(){
+  /* 房主／單機用引擎真實狀態；客人端才退而用 snapshot */
+  if (G && typeof G.cardSeq === 'number') return G.cardSeq;
+  return (V && V.cardSeq) || 0;
+}
+
+function tutShow(){
+  var s = TUT_STEPS[TUT.i];
+  if (!s){ tutEnd(false); return; }
+  var el = tutTargetEl();
+  /* 對象唔喺畫面（例如你已經離場）：改為置中提示，一定有下一步，唔會卡死 */
+  TUT.center = !el;
+  TUT.pending = !el;
+  if (s.wait === 'draw' && !TUT.marked){
+    TUT.markSeq = tutCurSeq();
+    TUT.marked = true;
+  }
+
+  var tip = $('spot-tip');
+  var canSkipStep = !s.wait || (Date.now() - TUT.since > 6000);
+  var key = TUT.i + '|' + (TUT.center ? 1 : 0) + '|' + (canSkipStep ? 1 : 0);
+  if (tip._key !== key){
+    tip._key = key;
+    var act = '';
+    if (!s.wait) act = '<button class="big" id="tut-next">下一步</button>';
+    else if (canSkipStep){
+      /* 後備掣唔係跳步，而係幫你做完呢一步，保證教學同遊戲同步 */
+      var lbl = s.wait === 'draw' ? '幫我翻呢張牌' : (s.wait === 'decide' ? (s.auto === 'leave' ? '幫我揀撤退' : '幫我揀繼續探險') : '做唔到，繼續下一步');
+      act = '<button class="big" id="tut-next">' + lbl + '</button>';
+    }else act = '<span style="flex:1;font-size:12.5px;color:#c9b48b">做咗就會自動跳下一步 →</span>';
+    var TH = s.h, TP = s.p;
+    if (LANG === 'en'){ TH = s.hen || TH; TP = s.en || TP; }
+    else if (LANG === 'hans'){ TH = s.h2 || TH; TP = s.p2 || TP; }
+    tip.innerHTML = '<h4>' + TH + '</h4><p>' + TP + '</p>' +
+      '<div class="row">' + act + '<button class="skip" id="tut-skip">跳過教學</button></div>';
+    var n = $('tut-next');
+    if (n) n.onclick = function(){ if (!s.wait) tutNext(); else tutAuto(); };
+    var k = $('tut-skip');
+    if (k) k.onclick = function(){ tutEnd(true); };
+  }
+
+  $('spot').classList.add('on');
+  tip.classList.toggle('center', !!TUT.center);
+  if (LANG !== 'hant'){ try{ localize(tip); }catch(e){} }
+  tutPlace();
+}
+
+function tutPlace(){
+  if (!TUT.on) return;
+  var el = tutTargetEl();
+  var hole = $('spot-hole'), tip = $('spot-tip');
+  if (TUT.center || !el){
+    /* 置中模式：收細個洞，提示擺中間 */
+    hole.style.top = '50%'; hole.style.left = '50%';
+    hole.style.width = '0px'; hole.style.height = '0px';
+    hole.style.opacity = '0';
+    tip.style.top = ''; tip.style.bottom = '';
+    return;
+  }
+  hole.style.opacity = '1';
+  var ov = $('ov');
+  if (ov && !ov.classList.contains('hide')){ $('spot').classList.remove('on'); return; }
+  $('spot').classList.add('on');
+  var r = el.getBoundingClientRect();
+  var pad = 7, vh = window.innerHeight;
+  hole.style.top = (r.top - pad) + 'px';
+  hole.style.left = (r.left - pad) + 'px';
+  hole.style.width = (r.width + pad * 2) + 'px';
+  hole.style.height = (r.height + pad * 2) + 'px';
+
+  var tipH = tip.offsetHeight || 150;
+  var below = (r.top + r.height / 2) < vh * 0.55;
+  tip.style.top = ''; tip.style.bottom = '';
+  if (below){
+    var top = r.bottom + pad + 14;
+    if (top + tipH > vh - 10) top = Math.max(10, r.top - pad - 14 - tipH);
+    tip.style.top = top + 'px';
+  }else{
+    var bot = vh - (r.top - pad) + 14;
+    if (vh - bot - tipH < 10) bot = Math.max(10, vh - (r.bottom + pad + 14 + tipH));
+    tip.style.bottom = bot + 'px';
+  }
+}
+
+function tutPoll(){
+  if (!TUT.on) return;
+  var s = TUT_STEPS[TUT.i];
+  if (!s || !s.wait) return;
+  var ok = false;
+  var md = G ? G.players.filter(function(x){ return x.pid === NET.pid; })[0] : myPlayer();
+  var mphase = G ? G.phase : (V && V.phase);
+  if (s.wait === 'ready'){
+    ok = G ? !!(!G.waitReady && G.phase && G.phase !== 'lobby')
+           : !!(V && V.phase && V.phase !== 'lobby' && !V.waitReady);
+  }else if (s.wait === 'draw'){
+    /* 用「路徑上已有幾多張牌」判定，唔靠 cardSeq */
+    var cards = G ? (G.path || []).length : ((V && V.path) || []).length;
+    ok = cards >= (s.needCards || 1);
+    /* 自己已經離場就唔好死等 */
+    if (!ok && md && md.st !== 'in' && (mphase === 'drawReady' || mphase === 'decide' || mphase === 'settle')) ok = true;
+  }else if (s.wait === 'decide'){
+    /* 撳咗 → 過關；就算冇撳（倒數／公布已經跑緊），都唔好卡住 */
+    ok = !!(TUT.didDecide || (md && (md.decided || md.st !== 'in')));
+    if (!ok && (mphase === 'countdown' || mphase === 'countLock' || mphase === 'announce')) ok = true;
+  }
+  /* 等得太耐（>6 秒）就更新個掣，出現「做唔到，跳下一步」 */
+  if (!ok && Date.now() - TUT.since > 6000 && !TUT.center) tutShow();
+  if (ok) tutNext();
+}
+
+/* =========================================================================
+   事件
+   ========================================================================= */
+function bindUI(){
+  $('in-name').value = localStorage.getItem('incan_name') || '';
+  $('btn-create').onclick = createRoom;
+  $('btn-solo').onclick = function(){
+    var n = myName();
+    if (!n){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
+    localStorage.setItem('incan_name', n);
+    soloGame();
+  };
+  $('btn-join').onclick = joinRoom;
+  /* 玩法教學＝開一局獨立練習局（自己＋2 電腦），唔會影響正式局 */
+  $('btn-tut-home').onclick = function(){
+    var n = myName();
+    if (!n){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
+    localStorage.setItem('incan_name', n);
+    if (NET.role === 'client'){ toast('入咗房就跟房主安排'); return; }
+    if (PRACTICE.on) return;
+    if (NET.role !== 'host' && NET.role !== 'local') soloGame();
+    startPractice();
+  };
+  $('btn-tut-game').onclick = function(){
+    if (PRACTICE.on){ endPractice(false); return; }
+    toast('教學只可以喺大廳開（會開一局練習局）');
+  };
+  $('btn-start').onclick = function(){
+    if (NET.role !== 'host' && NET.role !== 'local'){ toast('只有房主可以開始'); return; }
+    if ($('cfg-tut') && $('cfg-tut').classList.contains('on')){ startPractice(); return; }
+    startGame();
+  };
+
+  $('btn-view').onclick = function(){
+    var m = document.body.getAttribute('data-mode') === 'me' ? 'board' : 'me';
+    document.body.setAttribute('data-mode', m);
+    this.textContent = m === 'me' ? '桌' : '我';
+    _lastFit = '';
+    setTimeout(function(){ fitCards(); }, 30);
+  };
+
+  $('btn-bot-plus').onclick = function(){
+    var cfg = NET.cfg || {};
+    var n = (cfg.bots || 0) + 1;
+    if (n > 8){ toast('最多 8 個電腦'); return; }
+    cfg.bots = n; NET.cfg = cfg;
+    if (NET.role === 'local'){
+      NET.seats['b' + n] = { name: '電腦' + n, ts: Date.now() + n, on: true, bot: true };
+      onSeats(NET.seats);
+    }else if (NET.room){
+      NET.room.child('cfg/bots').set(n);
+      NET.room.child('seats/b' + n).set({ name: '電腦' + n, ts: Date.now() + n, on: true, bot: true });
+    }
+    $('lb-botn').textContent = n;
+  };
+  $('btn-bot-minus').onclick = function(){
+    var cfg = NET.cfg || {};
+    var n = Math.max(0, (cfg.bots || 0) - 1);
+    cfg.bots = n; NET.cfg = cfg;
+    var k = 'b' + (n + 1);
+    if (NET.role === 'local'){
+      delete NET.seats[k];
+      onSeats(NET.seats);
+    }else if (NET.room){
+      NET.room.child('cfg/bots').set(n);
+      NET.room.child('seats/' + k).remove();
+    }
+    $('lb-botn').textContent = n;
+  };
+  $('cfg-secs').onchange = function(){
+    if (NET.room && NET.role === 'host') NET.room.child('cfg/decideSeconds').set(parseInt(this.value, 10) || 0);
+  };
+  ['cfg-crowd', 'cfg-tut', 'cfg-rem'].forEach(function(id){
+    var el = $(id); if (!el) return;
+    el.onclick = function(){
+      if (NET.role !== 'host' && NET.role !== 'local') return;
+      this.classList.toggle('on');
+      var key = id === 'cfg-crowd' ? 'crowdMode' : (id === 'cfg-tut' ? 'tutorial' : 'showRem');
+      if (NET.room && NET.role === 'host'){
+        NET.room.child('cfg/' + key).set(this.classList.contains('on'));
+        if (NET.role === 'host' && G) G.cfg[key] = this.classList.contains('on');
+        pump(true);
+      }
+      renderLobby();
+    };
+  });
+  $('g-deck').onclick = tapDeck;
+  var sb = $('btn-snd');
+  if (sb){
+    sb.textContent = SND.on ? '🔊' : '🔇';
+    sb.onclick = function(){
+      SND.on = !SND.on;
+      try{ localStorage.setItem('incan_snd', SND.on ? '1' : '0'); }catch(e){}
+      this.textContent = SND.on ? '🔊' : '🔇';
+      if (SND.on) sfx('count');
+    };
+  }
+  $('btn-exit').onclick = leaveRoom;
+  $('btn-exit2').onclick = leaveRoom;
+  $('ov').onclick = function(e){ if (e.target === this && V && V.phase === 'bust') hideOv(); };
+  var br = $('btn-report');
+  if (br) br.onclick = openFeedback;
+  if ($('fb-send')) $('fb-send').onclick = sendFeedback;
+  if ($('fb-cancel')) $('fb-cancel').onclick = closeFeedback;
+  if ($('fb')) $('fb').onclick = function(e){ if (e.target === this) closeFeedback(); };
+
+  /* 每次開局都由「桌」版面開始，避免上次揀咗「我」而只見到最後一張牌 */
+  document.body.setAttribute('data-mode', 'board');
+
+  window.addEventListener('resize', function(){ fitCards(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ fitCards(); }, 120); });
+
+  var lastPhase = '', lastSeq = 0, lastLogTs = 0;
+  setInterval(function(){
+    if (!$('v-game').classList.contains('hide')) fitCards();
+    if (TUT.on){ if (TUT.pending) tutShow(); tutPoll(); tutPlace(); }
+    if (!V || !V.phase) return;
+    if (V.phase === 'decide' && V.decideEnds) tickTimer();
+    /* 新紀錄：撤退／獨吞神器 → 頂部細提示（唔擋操作） */
+    if (V.log && V.log[0] && V.log[0].ts !== lastLogTs){
+      lastLogTs = V.log[0].ts;
+      var le = V.log[0];
+      if (le.e === '⛺' || le.e === '🏺') note(le.e + ' ' + le.s);
+    }
+    if (V.cardSeq !== undefined && V.cardSeq !== lastSeq){
+      lastSeq = V.cardSeq;
+      cardFx();
+      var lc = (V.path || [])[V.path.length - 1];
+      if (lc && lc.t === 'g'){ sfx(lc.v >= 11 ? 'gemBig' : 'gem'); vibrate(10); }
+      else if (lc && lc.t === 'a'){ sfx('art'); vibrate([12, 40, 18]); }
+      else { sfx(lc && lc.k ? lc.k : (lc && lc.first ? 'haz1' : 'haz2')); vibrate(lc && lc.first ? 18 : [50, 40, 90]); }
+    }
+    if (V.phase === lastPhase) return;
+    lastPhase = V.phase;
+    if (V.phase === 'decide'){ vibrate(25); beep(660, 0.08, 'sine', 0.045); }
+    if (V.phase === 'countdown'){ vibrate([14, 30, 14]); }
+    if (V.phase === 'announce'){ sfx('lock'); vibrate([20, 40, 20]); }
+    if (V.phase === 'bust'){ vibrate([60, 50, 140]); sfx('bust'); }
+    if (V.phase === 'templeEnd') beep(880, 0.12, 'sine', 0.045);
+    if (V.phase === 'gameEnd'){ sfx('win'); vibrate([30, 60, 30, 60, 60]); }
+  }, 250);
+}
+
+/* =========================================================================
+   回報問題：靜默送出（介面唔會顯示寄去邊）
+   ========================================================================= */
+var FB_MAIL = 'muse-brain-mail' + '@' + 'muse.ai';
+var FB_OPEN = false;
+
+function openFeedback(){
+  var box = $('fb');
+  if (!box) return;
+  $('fb-text').value = '';
+  $('fb-note').textContent = '';
+  $('fb-send').disabled = false;
+  box.classList.remove('hide');
+  FB_OPEN = true;
+  setTimeout(function(){ try{ $('fb-text').focus(); }catch(e){} }, 120);
+}
+function closeFeedback(){
+  var box = $('fb');
+  if (box) box.classList.add('hide');
+  FB_OPEN = false;
+}
+function sendFeedback(){
+  var el = $('fb-text'), msg = (el && el.value || '').trim();
+  var note = $('fb-note'), btn = $('fb-send');
+  if (!msg){ if (note) note.textContent = '寫幾隻字先送得。'; return; }
+  if (btn) btn.disabled = true;
+  if (note) note.textContent = '送出中…';
+  var info = {
+    msg: msg,
+    room: (NET && NET.code) ? NET.code : '單機',
+    mode: (NET && NET.role) ? NET.role : 'local',
+    temple: (V && V.temple) ? V.temple : 0,
+    phase: (V && V.phase) ? V.phase : '',
+    lang: LANG,
+    at: new Date().toLocaleString('zh-HK'),
+    ua: String(navigator.userAgent || '').slice(0, 160)
+  };
+  var posted = false, saved = false;
+
+  /* ① 靜默寫入 Firebase 做備份（唔靠任何第三方） */
+  try{
+    if (window.firebase && firebase.database){
+      firebase.database().ref('feedback').push(info).then(function(){ saved = true; }, function(){});
+      saved = true;
+    }
+  }catch(e){}
+
+  /* ② 經表單服務寄出電郵（地址唔會出現喺畫面） */
+  var done = function(ok){
+    posted = ok;
+    finish();
+  };
+  var timedOut = false;
+  var to = setTimeout(function(){ timedOut = true; finish(); }, 8000);
+  try{
+    fetch('https://formsubmit.co/ajax/' + FB_MAIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '印加寶藏 · 玩家回報',
+        message: msg,
+        room: info.room + ' / ' + info.mode,
+        progress: '神殿 ' + info.temple + ' · ' + info.phase,
+        lang: info.lang,
+        time: info.at,
+        device: info.ua
+      })
+    }).then(function(r){ clearTimeout(to); done(r && r.ok); })
+      .catch(function(){ clearTimeout(to); done(false); });
+  }catch(e){ clearTimeout(to); done(false); }
+
+  function finish(){
+    if (btn) btn.disabled = false;
+    if (posted || saved){
+      closeFeedback();
+      toast('多謝，你嘅意見已送出');
+    }else{
+      if (note) note.textContent = '而家送唔到，請遲啲再試。';
+    }
+  }
+}
+
+function leaveRoom(){
+  if (!confirm('確定要離開房間？')) return;
+  try{
+    if (NET.room && NET.role === 'host') NET.room.child('seats/host').update({ on: false });
+    else if (NET.room && NET.role === 'client') NET.room.child('seats/' + NET.pid).update({ on: false });
+  }catch(e){}
+  location.reload();
+}
+
+window.addEventListener('DOMContentLoaded', function(){
+  bindUI();
+  var q = new URLSearchParams(location.search);
+  if (q.get('r')){
+    var qc = (q.get('r') || '').toUpperCase().slice(0, 4);
+    var qk = (q.get('k') || '').slice(0, 4);
+    $('in-code').value = qc;
+    if (qk) $('in-pin').value = qk;
+    /* 掃 QR 入嚟：記住過名字就即刻入房，唔使再撳 */
+    var savedName = (localStorage.getItem('incan_name') || '').trim();
+    if (qc.length === 4 && qk.length === 4 && savedName){
+      $('in-name').value = savedName;
+      toast(tr('掃 QR 入房：' + qc, '扫 QR 入房：' + qc, 'Joining room ' + qc));
+      withSDK(function(){ joinRoomGo(savedName, qc, qk); });
+    }
+  }
+  showView('v-home');
+  try{ renderLangBar(); localize(document.body); }catch(e){}
+});
+</script>
+</body>
+</html>
+
+
+
