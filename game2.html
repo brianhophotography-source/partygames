@@ -521,18 +521,18 @@ body[data-mode="me"]{--lastMul:1.5}
   filter:drop-shadow(0 0 8px rgba(229,69,44,.85))}
 .ptr-deck.hide{display:none}
 
-/* ══ v5.12：神殿入口空槽（唔再係一個怪怪的文字框） ══ */
+/* ══ v5.18：神殿入口用圖 ══ */
 .cd.empty{width:min(100%,calc(var(--cardW,110px) * 1.34));height:calc(var(--cardH,154px));padding:0;margin:auto;
   perspective:none;background:none;border:0;box-shadow:none;display:block}
-.cd.empty .gate{width:100%;height:100%;border-radius:12px;
-  border:2px dashed rgba(242,211,133,.45);
-  background:radial-gradient(circle at 50% 42%,rgba(242,211,133,.13),rgba(0,0,0,.45) 72%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  text-align:center;padding:0 6px}
-.cd.empty .gate i{font-style:normal;font-size:calc(var(--cardW,110px)*0.24);line-height:1;
-  color:#f2d385;opacity:.7;text-shadow:0 0 14px rgba(242,211,133,.5)}
-.cd.empty .gate b{font-size:calc(var(--cardW,110px)*0.135);color:#efdcb4;letter-spacing:2px}
-.cd.empty .gate span{font-size:calc(var(--cardW,110px)*0.098);color:#a8c7ac;line-height:1.55}
+.cd.empty .gate{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(242,211,133,.3);background:#120d07;
+  box-shadow:inset 0 0 22px rgba(0,0,0,.55)}
+.cd.empty .gate img{width:100%;height:100%;object-fit:cover;display:block}
+.cd.empty .gate .gate-tip{position:absolute;left:0;right:0;bottom:0;
+  padding:calc(var(--cardW,110px)*.13) 3px calc(var(--cardW,110px)*.05);
+  font-size:calc(var(--cardW,110px)*.094);line-height:1.45;text-align:center;color:#ffe9c4;
+  background:linear-gradient(transparent,rgba(8,5,2,.84));
+  text-shadow:0 1px 3px rgba(0,0,0,.9)}
 
 /* ══ v5.12：客人睇住房主練教學局 ══ */
 #prac-bar{position:fixed;left:50%;top:46px;transform:translateX(-50%);z-index:66;
@@ -550,12 +550,43 @@ body[data-mode="me"]{--lastMul:1.5}
 #nudge-o{position:fixed;left:50%;top:46px;transform:translateX(-50%);z-index:66;
   max-width:92vw;padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:700;
   color:#ffe8d8;background:linear-gradient(180deg,#a32410,#4a1206);border:1px solid #ff6a4a;
-  box-shadow:0 10px 26px rgba(0,0,0,.65);pointer-events:none;white-space:nowrap;
+  box-shadow:0 10px 26px rgba(0,0,0,.65);pointer-events:auto;cursor:pointer;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
+#nudge-o:active{transform:translateX(-50%) scale(.97)}
+#nudge-o b{color:#ffe08a}
+/* 提提人：揀邊個 + 送震動 */
+#nod-ov{position:fixed;inset:0;z-index:135;background:rgba(6,3,1,.74);display:flex;align-items:center;
+  justify-content:center;padding:18px;box-sizing:border-box}
+#nod-ov.hide{display:none}
+#nod-card{width:100%;max-width:330px;background:linear-gradient(180deg,#2b1c10,#170d07);
+  border:1px solid #7a5a2e;border-radius:16px;padding:18px 16px 14px;box-shadow:0 18px 44px rgba(0,0,0,.65);
+  text-align:center;box-sizing:border-box}
+#nod-card h3{margin:0 0 6px;font-size:17px;color:#ffdca4;letter-spacing:1px}
+#nod-card p{margin:0 0 12px;font-size:12.5px;color:#c9b48b;line-height:1.6}
+#nod-card select{width:100%;box-sizing:border-box;font-size:16px;padding:12px 10px;border-radius:10px;
+  border:1px solid #6b4a26;background:#120a05;color:#ffeecd;text-align:center;text-align-last:center;
+  font-family:inherit;appearance:none}
+#nod-card .selwrap{position:relative}
+#nod-card .selwrap i{position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  color:#c9b48b;font-style:normal;font-size:13px;pointer-events:none}
+#nod-card .row{margin-top:12px}
+#nod-card .big{width:100%;padding:14px 10px;font-size:16px}
+#nod-card .skip{margin:10px auto 0;display:block;background:none;border:0;box-shadow:none;color:#c9b48b;
+  font-size:12px;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 收到提示：頂部閃一下 + 手機震 */
+#nod-in{position:fixed;left:0;right:0;top:0;z-index:9999;
+  padding:13px 18px 14px;text-align:center;font-size:16px;font-weight:800;letter-spacing:.5px;
+  color:#fff6e2;background:linear-gradient(180deg,#d8451a,#7d1c07);
+  border-bottom:2px solid #ffc48c;border-radius:0 0 16px 16px;
+  box-shadow:0 12px 28px rgba(0,0,0,.65);white-space:normal;animation:none}
+@keyframes nodIn{from{transform:translateX(-50%) translateY(-12px);opacity:1}to{transform:translateX(-50%) translateY(0);opacity:1}}
 #nudge-me .ovcard{max-width:min(430px,92vw);text-align:center}
 #nudge-me h3{margin:0 0 8px;font-size:19px;color:#ffdca4;letter-spacing:1px}
 #nudge-me p{margin:0 0 10px;font-size:13px;line-height:1.7;color:#e2d3b6}
 #nudge-me .row{gap:8px}
+#nd-nod{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(194,58,18,.28);
+  border:1px solid #ff9a66;color:#ffdec4;font-size:13.5px;font-weight:700;line-height:1.55;
+  box-shadow:0 0 0 3px rgba(255,154,102,.12)}
 #nudge-me .big{flex:1;padding:14px 10px;font-size:15px}
 #nudge-me .skip{margin:11px auto 0;display:block;background:none;border:0;box-shadow:none;
   color:#c9b48b;font-size:12px;font-family:inherit;letter-spacing:.5px;
@@ -655,7 +686,6 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
   <section id="v-lobby" class="view hide">
     <div class="lh">
       <h2 id="lb-title">大廳</h2>
-      <button id="btn-rename" class="link">✏️ 改名</button>
       <button id="btn-exit" class="link">離開</button>
     </div>
 
@@ -671,6 +701,13 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
     </div>
 
     <div class="seats" id="lb-seats"></div>
+
+    <div class="colrow">
+      <span class="lbl">名字</span>
+      <div class="langbar" style="justify-content:flex-end;flex:1">
+        <b id="btn-rename" class="sel" role="button" tabindex="0">✏️ 我</b>
+      </div>
+    </div>
 
     <div class="colrow">
       <span class="lbl">我嘅顏色</span>
@@ -695,7 +732,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
       <div class="r"><span>人多模式<br><span class="note">開咗可以 15 人，寶藏數值 ×2</span></span>
         <div class="sw" id="cfg-crowd"></div>
       </div>
-      <div class="r"><span>開局前提醒未練過嘅人<br><span class="note">每位玩家都可以自己撳「📖 自己練一次」，練完大廳會打勾</span></span>
+      <div class="r"><span>開放試玩局<br><span class="note">開咗，大廳會多一個「📖 按下去了解遊戲玩法」，每位玩家可以自己試玩一局，唔計分</span></span>
         <div class="sw" id="cfg-tut"></div>
       </div>
       <div class="r" id="row-bots"><span>電腦玩家</span>
@@ -777,7 +814,17 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
 
 <div id="prac-bar" class="hide"></div>
 <div id="prac-tip" class="hide"></div>
-<div id="nudge-o" class="hide"></div>
+<div id="nudge-o" class="hide" role="button" tabindex="0"></div>
+<div id="nod-ov" class="hide">
+  <div id="nod-card">
+    <h3>🔔 提提邊個？</h3>
+    <p>揀一位未揀嘅玩家，佢部機會震一下、響一聲。</p>
+    <div class="selwrap"><select id="nod-sel"></select><i>▾</i></div>
+    <div class="row"><button class="big" id="nod-go">🔔 震一震佢</button></div>
+    <button class="skip" id="nod-no">取消</button>
+  </div>
+</div>
+<div id="nod-in" class="hide"></div>
 <div id="nudge-me" class="overlay hide" style="z-index:75"><div class="ovcard" id="nudge-me-card"></div></div>
 <div id="ov" class="overlay hide"><div class="ovcard" id="ov-card"></div></div>
 <div id="fb" class="overlay hide"><div class="ovcard fbc">
@@ -1606,7 +1653,7 @@ function startPump(){
    房主心跳
    ========================================================================= */
 function hostTick(){
-  if (PRACTICE.on) return;
+  /* 練習局都要照跑：呢個 tick 負責開神殿、倒數、電腦行動 */
   if (NET.role !== 'host' && NET.role !== 'local') return;
   if (!G || G.phase === 'lobby' || G.phase === 'gameEnd') return;
   var now = Date.now();
@@ -1835,6 +1882,8 @@ function bindHost(){
   NET.bound = true;
   NET.room.child('seats').on('value', function(s){ onSeats(s.val() || {}); });
   NET.room.child('cfg').on('value', function(s){ applyCfg(s.val() || {}); });
+  NOD.last = Date.now();
+  NET.room.child('nod').on('value', onNod);
   NET.room.child('act').on('child_added', function(s){
     var a = s.val(); s.ref.remove();
     try{ onAction(a); }catch(e){ if (window.console) console.error(e); }
@@ -2033,7 +2082,17 @@ function joinRoomGo(name, code, pin){
         render(V);
       });
       room.child('seats').on('value', function(s){ onSeats(s.val() || {}); });
-      room.child('meta').on('value', function(s){ NET.meta = s.val() || {}; if (V && V.phase === 'lobby') renderLobby(); });
+      room.child('meta').on('value', function(s){
+        NET.meta = s.val() || {};
+        try{ onMetaNod(); }catch(e){}
+        if (V && V.phase === 'lobby') renderLobby();
+      });
+      room.child('cfg').on('value', function(s){
+        NET.cfg = s.val() || NET.cfg;
+        if (V && V.phase === 'lobby') renderLobby();
+      });
+      NOD.last = Date.now();
+      room.child('nod').on('value', onNod);
       enterLobbyUI();
       setInterval(hostWatch, 2000);
       /* 心跳：每 20 秒報一次，房主就知道我仲在線 */
@@ -2455,11 +2514,16 @@ function renderLobby(){
   var isHost = (NET.role === 'host' || NET.role === 'local');
   $('lb-cfg').style.display = isHost ? 'flex' : 'none';
   $('btn-start').style.display = isHost ? 'block' : 'none';
+  if ($('btn-rename')){
+    var meNm = (NET.name || (NET.seats || {})[NET.pid] && (NET.seats || {})[NET.pid].name || myName() || '我');
+    $('btn-rename').textContent = '✏️ ' + meNm;
+  }
+  /* 試玩局由房主開放（cfg-tut），冇開就唔好擺個掣出嚟 */
+  var tutOpen = isHost ? !!($('cfg-tut') && $('cfg-tut').classList.contains('on'))
+                       : !!(NET.cfg && NET.cfg.tutorial);
   if ($('btn-tut-lobby')){
-    $('btn-tut-lobby').style.display = 'block';
-    $('btn-tut-lobby').textContent = (NET.conn && (NET.seats || {})[NET.pid] && (NET.seats || {})[NET.pid].prac)
-      ? tr('📖 再練一次', '📖 再练一次', '📖 Practise again')
-      : tr('📖 自己練一次（唔計分）', '📖 自己练一次（不计分）', '📖 Practise once (no score)');
+    $('btn-tut-lobby').style.display = tutOpen ? 'block' : 'none';
+    $('btn-tut-lobby').textContent = tr('📖 按下去了解遊戲玩法', '📖 按下去了解游戏玩法', '📖 Tap to learn how to play');
   }
   $('lb-hint').textContent = isHost ?
     tr('家人掃上面 QR 即入房；或者喺首頁「加入房間」輸入房號同 PIN。',
@@ -2574,10 +2638,8 @@ function renderPath(st){
   if (ids === old) return;
 
   if (!list.length){
-    pEl.innerHTML = '<div class="cd empty"><div class="gate"><i>☀</i><b>' +
-      tr('神殿入口', '神殿入口', 'Temple gate') + '</b><span>' +
-      tr('撳右邊牌堆', '点右边牌堆', 'Tap the deck →') +
-      '</span></div></div>';
+    pEl.innerHTML = '<div class="cd empty"><div class="gate">' +
+      '<img src="assets/entrance.webp" alt=""></div></div>';
     pEl._ids = '';
     return;
   }
@@ -2788,6 +2850,81 @@ function renderGame(st){
 }
 
 
+/* ══ 提提人：撳催人條 → 下拉揀邊個 → 對方部機震 + 響 ══ */
+var NOD = { last: 0, t: 0 };
+function openNod(){
+  var st = V || (G ? snapshot() : null);
+  if (!st || st.phase !== 'decide') return;
+  var list = (st.players || []).filter(function(p){
+    return p.st === 'in' && !p.decided && p.pid !== NET.pid;
+  });
+  if (!list.length){ toast(tr('個個都揀咗喇', '个个都选了', 'Everyone has picked')); return; }
+  var sel = $('nod-sel');
+  sel.innerHTML = list.map(function(p){
+    return '<option value="' + esc(p.pid) + '">' + esc(p.name) + '</option>';
+  }).join('');
+  $('nod-ov').classList.remove('hide');
+}
+function closeNod(){ if ($('nod-ov')) $('nod-ov').classList.add('hide'); }
+function sendNod(toPid){
+  if (!toPid) return;
+  var nm = NET.name || myName() || '有人';
+  closeNod();
+  if (NET.room && NET.conn){
+    var pay = { from: NET.pid, fromName: nm, ts: Date.now() };
+    NET.room.child('nod/' + toPid).set(pay);
+    /* meta 通道：座位／狀態一定要同步到，用同一條路徑最穩 */
+    NET.room.child('meta/nod').set({ to: toPid, from: pay.from, fromName: nm, ts: pay.ts });
+    toast(tr('🔔 已提提佢', '🔔 已提醒他', '🔔 Nudge sent'));
+    try{ if (navigator.vibrate) navigator.vibrate(60); }catch(e){}
+  }else{
+    toast(tr('單機冇其他人可以提', '单机没有其他人可提醒', 'Nobody else to nudge in solo play'));
+  }
+}
+function paintNodLine(){
+  var el = $('nd-nod'); if (!el) return;
+  if (NOD.msg && (Date.now() - NOD.ts) < 20000){
+    el.textContent = NOD.msg; el.classList.remove('hide');
+  }else{
+    el.classList.add('hide');
+  }
+}
+function onMetaNod(){
+  var m = (NET.meta && NET.meta.nod) || null;
+  if (!m || !m.to) return;
+  var map = {}; map[m.to] = m;
+  onNod(map);
+}
+function onNod(map){
+  if (!map || !NET.pid) return;
+  var v = map[NET.pid];
+  if (!v || !v.ts) return;
+  if (v.ts <= NOD.last) return;
+  NOD.last = v.ts;
+  if (v.from === NET.pid) return;
+  NOD.msg = '🔔 ' + (v.fromName || tr('有人', '有人', 'someone')) +
+    tr(' 提提你：仲未揀呀，撳一個大掣就得', ' 提醒你：还没选呢，按一个大按钮就行',
+       ' is nudging you — still your call, tap one button');
+  NOD.ts = Date.now();
+  paintNodLine();
+  /* 彈窗開住就喺彈窗內顯示（實測最穩），彈窗冇開先出頂部橫幅 */
+  var ov = $('nudge-me');
+  var cardOpen = !!(ov && !ov.classList.contains('hide') && $('nd-nod'));
+  var el = $('nod-in');
+  if (el){
+    if (cardOpen){
+      el.classList.add('hide');
+    }else{
+      el.textContent = NOD.msg;
+      el.classList.remove('hide');
+      clearTimeout(NOD.t);
+      NOD.t = setTimeout(function(){ el.classList.add('hide'); }, 9000);
+    }
+  }
+  try{ if (navigator.vibrate) navigator.vibrate([220, 90, 220]); }catch(e){}
+  try{ sfx('count'); }catch(e){}
+}
+
 /* ══ v5.12：10 秒都未揀 → 已決定的睇名單、未決定的出大掣彈窗 ══ */
 var NUDGE = { sig: '', t0: 0, off: false, k: '' };
 /* 每秒自己撳一次：狀態唔變都要計時，否則 10 秒提示永遠唔會彈 */
@@ -2828,6 +2965,7 @@ function nudgeTick(st, me){
       NUDGE.k = ck;
       var card = $('nudge-me-card');
       card.innerHTML = '<h3>' + tr('⏰ 你的選擇是⋯', '⏰ 你的选择是⋯', '⏰ Your call…') + '</h3>' +
+        '<div id="nd-nod" class="hide"></div>' +
         '<p>' + tr('仲有 <b>' + waiting.length + '</b> 人未揀，你都可以再想。<br>撳一個大掣就得，撳完仲可以改。',
                    '还有 <b>' + waiting.length + '</b> 人没选，你也可以再想。<br>按一个大按钮就行，按完还能改。',
                    '<b>' + waiting.length + '</b> still deciding — take your time.<br>Tap one button; you can still change it.') + '</p>' +
@@ -2839,14 +2977,15 @@ function nudgeTick(st, me){
       $('nd-stay').onclick = function(){ NUDGE.off = true; meOv.classList.add('hide'); meDecision('stay'); };
       $('nd-leave').onclick = function(){ NUDGE.off = true; meOv.classList.add('hide'); meDecision('leave'); };
       $('nd-off').onclick = function(){ NUDGE.off = true; meOv.classList.add('hide'); };
+      paintNodLine();
     }
     meOv.classList.remove('hide');
   }else{
     meOv.classList.add('hide');
     var names = waiting.map(function(p){ return p.name; }).join(tr('、', '、', ', '));
-    var txt = tr('⏰ 仲有 ' + waiting.length + ' 人未揀：' + names + ' · 提提佢',
-                 '⏰ 还有 ' + waiting.length + ' 人没选：' + names + ' · 提醒他',
-                 '⏰ ' + waiting.length + ' still deciding: ' + names);
+    var txt = tr('⏰ 仲有 ' + waiting.length + ' 人未揀：' + names + ' · 🔔 撳一下提提佢',
+                 '⏰ 还有 ' + waiting.length + ' 人没选：' + names + ' · 🔔 按一下提醒他',
+                 '⏰ ' + waiting.length + ' still deciding: ' + names + ' · 🔔 tap to nudge');
     if (oBar.textContent !== txt) oBar.textContent = txt;
     oBar.classList.remove('hide');
   }
@@ -3457,16 +3596,6 @@ function bindUI(){
   };
   $('btn-start').onclick = function(){
     if (NET.role !== 'host' && NET.role !== 'local'){ toast('只有房主可以開始'); return; }
-    if ($('cfg-tut') && $('cfg-tut').classList.contains('on')){
-      var raw = (NET.seatArr || []).filter(function(x){ return !x.bot && x.on !== false && !x.prac; });
-      if (raw.length){
-        var nm = raw.map(function(x){ return x.name; }).join('、');
-        var msg = tr('仲有 ' + raw.length + ' 人未練過：' + nm + '\n\n照開始？',
-          '还有 ' + raw.length + ' 人没练过：' + nm + '\n\n照开始？',
-          raw.length + ' player(s) have not practised: ' + nm + '\n\nStart anyway?');
-        if (!confirm(msg)) return;
-      }
-    }
     startGame();
   };
 
@@ -3535,6 +3664,10 @@ function bindUI(){
     };
   }
   $('btn-tut-lobby').onclick = function(){ startPractice(); };
+  $('nudge-o').onclick = openNod;
+  $('nod-go').onclick = function(){ sendNod($('nod-sel') && $('nod-sel').value); };
+  $('nod-no').onclick = closeNod;
+  $('nod-ov').onclick = function(e){ if (e.target === this) closeNod(); };
   $('btn-rename').onclick = openRename;
   $('rn-ok').onclick = confirmRename;
   $('rn-no').onclick = closeRename;
