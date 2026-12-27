@@ -985,6 +985,24 @@ kbd{
     idxEl.textContent = String(next + 1).padStart(2, '0');
 
     if (changed && opts.sound !== false) sfx.ching();
+
+    /* 手手感：換了遊戲先震一下，並在卡片上打一下光脈衝（iPhone 唔開放震動 API，靠光脈衝補） */
+    if (changed) {
+      haptic(8);
+      var el = items[next];
+      if (!reduceMotion && el && el.animate && opts.flash !== false) {
+        el.animate(
+          [{ filter: 'brightness(1.5)' }, { filter: 'brightness(1)' }],
+          { duration: 260, easing: 'cubic-bezier(.2,.9,.2,1)' }
+        );
+      }
+    }
+  }
+
+  /* 震動：Android / Chrome 支援；iOS Safari 冇 navigator.vibrate，會靜靜跳過 */
+  function haptic(ms) {
+    if (!navigator.vibrate) return;
+    try { navigator.vibrate(ms); } catch (e) {}
   }
 
   function renderArt(game, animate) {
@@ -1025,6 +1043,7 @@ kbd{
     state.booting = true;
 
     sfx.confirm();
+    haptic(14);
     bootCode.textContent = game.code + ' // INITIALIZING';
     bootTitle.textContent = game.title;
     bootMsg.textContent = '';
@@ -1105,7 +1124,6 @@ kbd{
       /* 向左／向上撥 = 下一款；向右／向下撥 = 上一款 */
       var forward = horizontal ? (dx < 0) : (dy < 0);
       select(state.index + (forward ? 1 : -1));
-      if (navigator.vibrate) { try { navigator.vibrate(6); } catch (err) {} }
     }
   }, { passive: true });
 
