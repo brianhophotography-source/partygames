@@ -718,6 +718,26 @@ body{zoom:var(--zoom,1)}
 </style>
 </head>
 <body>
+<style>
+/* 左上角品牌條：固定在頂部 40px，一按回派對遊戲選單 */
+.pgbar{position:fixed;top:0;left:0;right:0;height:40px;z-index:99999;display:flex;align-items:center;
+  padding:0 max(8px,env(safe-area-inset-left));box-sizing:border-box;
+  background:rgba(8,2,4,.8);border-bottom:1px solid rgba(240,207,122,.22);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.pgbar a{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:8px;
+  color:#ffe9c4;text-decoration:none;white-space:nowrap;
+  font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em;
+  border:1px solid rgba(240,207,122,.3);background:rgba(255,255,255,.05);
+  transition:background .16s,border-color .16s,transform .16s;}
+.pgbar a:hover{background:rgba(240,207,122,.18);border-color:rgba(240,207,122,.6);}
+.pgbar a:active{transform:scale(.97);}
+.pgbar i{font-style:normal;font-size:12px;color:#f0cf7a;}
+.pgbar em{font-style:normal;font-weight:600;letter-spacing:.14em;color:rgba(255,233,196,.55);}
+@media (max-width:430px){.pgbar em{display:none;}}
+/* 為條留位：內容由 y=56 開始，捲動時會從條下面穿過 */
+body{padding-top:56px;}
+</style>
+<div class="pgbar"><a href="index.html" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a></div>
 <main class="shell">
 
   <!-- ===================== 畫面一：設定 / 大廳 ===================== -->

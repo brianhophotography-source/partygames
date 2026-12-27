@@ -516,6 +516,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 </head>
 <body data-mode="board">
+<style>
+/* 左上角品牌條：放在內容之上的 40px 專用條，不遮任何遊戲畫面 */
+.pgbar{position:fixed;top:0;left:0;right:0;height:40px;z-index:99999;display:flex;align-items:center;
+  padding:0 max(8px,env(safe-area-inset-left));box-sizing:border-box;
+  background:rgba(3,6,12,.78);border-bottom:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.pgbar a{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:8px;
+  color:#eaf2ff;text-decoration:none;white-space:nowrap;
+  font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);
+  transition:background .16s,border-color .16s,transform .16s;}
+.pgbar a:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42);}
+.pgbar a:active{transform:scale(.97);}
+.pgbar i{font-style:normal;font-size:12px;color:#5ff2ff;}
+.pgbar em{font-style:normal;font-weight:600;letter-spacing:.14em;color:rgba(233,246,255,.5);}
+@media (max-width:430px){.pgbar em{display:none;}}
+/* 為條留位：body 讓出 40px，遊戲主體剛好填滿餘下高度 */
+body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
+#app{height:100%;margin-top:0;}
+/* 每個畫面自己可捲動，矮屏/加條後仍撳得到最底那粒掣 */
+.view{overflow-y:auto;overflow-x:hidden;}
+.view{scrollbar-width:thin;}
+</style>
+<div class="pgbar"><a href="index.html" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a></div>
 <div id="app">
 
   <!-- ========== 首頁 ========== -->
