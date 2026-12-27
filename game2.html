@@ -439,9 +439,15 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(210,160,60,.18)}
 .ex.lg{width:64px;height:62px}
 .hand .ex{width:54px;height:52px}
 .hand.drag .ex img{filter:drop-shadow(0 12px 16px rgba(0,0,0,.7)) brightness(1.08)}
-.waitbox{height:100px;border-radius:14px;border:1px dashed #6b4a2c;background:rgba(0,0,0,.25);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gold2);font-size:15px;font-weight:700}
-.waitbox small{color:var(--dim);font-weight:400;font-size:11.5px}
+.waitbox{min-height:96px;height:auto;padding:10px 8px;border-radius:14px;border:1px dashed #6b4a2c;
+  background:rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;color:var(--gold2);font-size:clamp(14px,4vw,16px);font-weight:700;line-height:1.35;text-align:center}
+.waitbox small{color:var(--dim);font-weight:400;font-size:clamp(11px,3.1vw,12.5px);
+  line-height:1.55;max-width:100%;padding:0 4px}
+.waitbox #btn-go{width:min(100%,280px);margin-top:3px;padding:12px 16px;
+  font-size:clamp(15px,4.6vw,18px);white-space:nowrap;letter-spacing:1px}
+.waitbox.wait-ok{border-style:solid;border-color:#4f7a52;background:rgba(20,46,26,.45);color:#c8f0cc}
+.waitbox.wait-ok b{display:block;font-size:clamp(15px,4.3vw,17px);color:#b6ef9f}
 .gbar{display:flex;justify-content:space-between;padding:0 12px 4px;margin-top:auto}
 
 /* 探險家 */
@@ -521,18 +527,13 @@ body[data-mode="me"]{--lastMul:1.5}
   filter:drop-shadow(0 0 8px rgba(229,69,44,.85))}
 .ptr-deck.hide{display:none}
 
-/* ══ v5.18：神殿入口用圖 ══ */
-.cd.empty{width:min(100%,calc(var(--cardW,110px) * 1.34));height:calc(var(--cardH,154px));padding:0;margin:auto;
-  perspective:none;background:none;border:0;box-shadow:none;display:block}
-.cd.empty .gate{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;
-  border:1px solid rgba(242,211,133,.3);background:#120d07;
-  box-shadow:inset 0 0 22px rgba(0,0,0,.55)}
-.cd.empty .gate img{width:100%;height:100%;object-fit:cover;display:block}
-.cd.empty .gate .gate-tip{position:absolute;left:0;right:0;bottom:0;
-  padding:calc(var(--cardW,110px)*.13) 3px calc(var(--cardW,110px)*.05);
-  font-size:calc(var(--cardW,110px)*.094);line-height:1.45;text-align:center;color:#ffe9c4;
-  background:linear-gradient(transparent,rgba(8,5,2,.84));
-  text-shadow:0 1px 3px rgba(0,0,0,.9)}
+/* ══ v5.19：神殿入口圖覆蓋成個版圖，入場後自動收起 ══ */
+#gate-cover{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:12px;pointer-events:none;
+  display:none;background:url(assets/entrance-wide.webp) center 46%/cover no-repeat}
+#gate-cover.on{display:block}
+#gate-cover::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 50%,transparent 54%,rgba(0,0,0,.5) 100%)}
+#g-board .tfoot{position:relative;z-index:3}
 
 /* ══ v5.12：客人睇住房主練教學局 ══ */
 #prac-bar{position:fixed;left:50%;top:46px;transform:translateX(-50%);z-index:66;
@@ -729,7 +730,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
           <option value="0">不限時</option>
         </select>
       </div>
-      <div class="r"><span>人多模式<br><span class="note">開咗可以 15 人，寶藏數值 ×2</span></span>
+      <div class="r"><span>人多模式<br><span class="note">開咗可以 15 人，寶藏數值 ×2；9 人起自動開</span></span>
         <div class="sw" id="cfg-crowd"></div>
       </div>
       <div class="r"><span>開放試玩局<br><span class="note">開咗，大廳會多一個「📖 按下去了解遊戲玩法」，每位玩家可以自己試玩一局，唔計分</span></span>
@@ -772,6 +773,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
     <div class="danger" id="g-danger"></div>
 
     <div id="g-board">
+      <div id="gate-cover"></div>
       <div class="path" id="g-path"></div>
       <div id="g-deck" class="hide">
         <div id="deck-ptr" class="ptr-deck hide"></div>
@@ -910,8 +912,8 @@ HAZ.forEach(function(h){ HAZK[h.k] = h; });
 var GEMS = [1,2,3,4,5,5,7,7,9,11,11,13,14,15,17];
 var PER_HAZ = 3;
 var TEMPLES = 5;
-var MAX_HUMAN = 10;
-var MAX_CROWD = 15;
+var MAX_HUMAN = 8;        /* 正常模式上限；超過就自動轉人多模式 */
+var MAX_CROWD = 15;       /* 人多模式上限（真人＋電腦合計） */
 
 var MCOL = ['#d94b3d','#69b6d1','#e0b03a','#5aa86b','#9a76c4','#e08b3d','#d97fa8','#8fa39c',
             '#c96f5a','#7fa9d8','#b9a34a','#6fa88c','#b07fa8','#e0a86a','#9fb0b8'];
@@ -943,6 +945,7 @@ var HANS_PHRASE = [
 ];
 /* 幾句一定要用內地講法嘅介面字（優先於上面嘅逐詞替換） */
 var HANS_FIX = {
+  '開咗可以 15 人，寶藏數值 ×2；9 人起自動開': '开了可以 15 人，宝藏数值 ×2；9 人起自动开',
   '單機試玩＝你同電腦玩，唔需要網絡': '单机试玩＝你和电脑玩，不需要网络',
   '離線單機（冇網絡時用）': '离线单机（没网时用）',
   '撳一下牌堆翻牌': '点击牌堆翻牌',
@@ -990,7 +993,7 @@ var EN = {
   '語言': 'Language',
   '每張牌嘅決定時間': 'Decision time per card',
   '人多模式': 'Crowd mode',
-  '開咗可以 15 人，寶藏數值 ×2': 'Up to 15 players, treasure value ×2',
+  '開咗可以 15 人，寶藏數值 ×2；9 人起自動開': 'Up to 15 players, treasure value ×2; turns on automatically from 9 players',
   '開局前先玩教學局': 'Practice round first',
   '另開練習局，唔會影響正式第一局嘅牌': 'A separate practice round, real deck untouched',
   '電腦玩家': 'Computer players',
@@ -1916,6 +1919,27 @@ function checkReady(){
   }
 }
 
+/* 座位統計（真人＋電腦） */
+function seatStats(){
+  var arr = NET.seatArr || [];
+  var humans = 0, bots = 0;
+  arr.forEach(function(x){ if (x.bot) bots++; else humans++; });
+  return { humans: humans, bots: bots, total: arr.length };
+}
+function crowdOn(){
+  var el = $('cfg-crowd');
+  return !!(el && el.classList.contains('on'));
+}
+/* 9 人起（真人＋電腦）自動開人多模式；掉落 8 人或以下唔會自動關，由房主自己決定 */
+function ensureCrowd(){
+  if (NET.role !== 'host' && NET.role !== 'local') return false;
+  if (seatStats().total <= MAX_HUMAN || crowdOn()) return false;
+  var el = $('cfg-crowd'); if (el) el.classList.add('on');
+  if (NET.cfg) NET.cfg.crowdMode = true;
+  if (NET.room && NET.role === 'host') NET.room.child('cfg/crowdMode').set(true);
+  return true;
+}
+
 function onSeats(map){
   NET.seats = map;
   var arr = Object.keys(map).map(function(k){
@@ -1949,7 +1973,10 @@ function onSeats(map){
     });
   }
   NET.seatArr = arr;
-  if (V && V.phase === 'lobby') renderLobby();
+  if (V && V.phase === 'lobby'){
+    try{ ensureCrowd(); }catch(e){}
+    renderLobby();
+  }
 }
 
 /* 我嘅顏色（8 色，被人揀咗就灰；全部用齊就任揀） */
@@ -2064,6 +2091,19 @@ function joinRoomGo(name, code, pin){
     if (!snap.exists()){ toast('搵唔到房間 ' + code); return; }
     var d = snap.val() || {};
     if ((d.meta || {}).pin !== pin){ toast('PIN 唔啱'); return; }
+    /* 位滿就唔好再加入（真人＋電腦合計上限 15；自己重新整理唔計） */
+    var myPid0 = '';
+    try{ myPid0 = sessionStorage.getItem('incan_pid') || ''; }catch(e){}
+    var seatNow = 0, sObj = d.seats || {};
+    Object.keys(sObj).forEach(function(k){
+      if (k === myPid0) return;
+      var v = sObj[k] || {};
+      if (v.bot){ seatNow++; return; }
+      if (v.on === false) return;
+      if (Date.now() - (v.ts || 0) > 180000) return;
+      seatNow++;
+    });
+    if (seatNow >= MAX_CROWD){ toast('房間滿咗（最多 ' + MAX_CROWD + ' 個位）'); return; }
     NET.room = room; NET.root = room;
     NET.code = code; NET.pin = pin; NET.name = name; NET.conn = 'client';
     /* 同一個 tab 重開（掃碼後 reload、重新整理）沿用同一個 pid，
@@ -2194,6 +2234,8 @@ function startGame(){
   }
   var arr = (NET.seatArr || []).filter(function(x){ return x.on || x.bot; });
   if (arr.length < 2){ toast('最少要 2 個人（或加電腦）'); return; }
+  /* 人數（真人＋電腦）超過正常上限 8 就自動開人多模式 */
+  try{ ensureCrowd(); }catch(e){}
   var cfg = {
     decideSeconds: parseInt($('cfg-secs').value, 10) || 0,
     crowdMode: $('cfg-crowd').classList.contains('on'),
@@ -2203,7 +2245,8 @@ function startGame(){
   if (NET.on && NET.room) NET.room.child('cfg').update(cfg);
   var limit = cfg.crowdMode ? MAX_CROWD : MAX_HUMAN;
   var humans = arr.filter(function(x){ return !x.bot; }).length;
-  if (humans > limit){ toast('人數超過上限 ' + limit); return; }
+  if (humans > limit){ toast('真人數超過上限 ' + limit + ' 人'); return; }
+  if (arr.length > limit){ toast('人數超過上限 ' + limit + ' 個位（真人＋電腦；開人多模式可以 15）'); return; }
 
   G = newEngine(cfg, arr.map(function(x){ return { pid: x.pid, name: x.name, bot: !!x.bot, color: x.color || '' }; }));
   G.phase = 'templeStart'; G.temple = 0;
@@ -2638,11 +2681,12 @@ function renderPath(st){
   if (ids === old) return;
 
   if (!list.length){
-    pEl.innerHTML = '<div class="cd empty"><div class="gate">' +
-      '<img src="assets/entrance.webp" alt=""></div></div>';
+    var gc0 = $('gate-cover'); if (gc0) gc0.classList.add('on');
+    pEl.innerHTML = '';
     pEl._ids = '';
     return;
   }
+  var gc1 = $('gate-cover'); if (gc1) gc1.classList.remove('on');
   var oldIds = old ? old.split(',') : [];
   var newIds = ids.split(',');
   var firstCard = (oldIds.length === 0 && newIds.length === 1);
@@ -2829,7 +2873,8 @@ function renderGame(st){
     }
   }else{
     var key = [st.phase, st.waitReady ? 1 : 0, st.decidedCount, st.inCount,
-               st.countFrom ? 1 : 0, me ? me.st : '-', me && me.decided ? 1 : 0, MY.choice].join('|');
+               st.countFrom ? 1 : 0, me ? me.st : '-', me && me.decided ? 1 : 0, me && me.ready ? 1 : 0,
+               MY.choice].join('|');
     if (box.getAttribute('data-k') !== key){
       box.setAttribute('data-k', key);
       buildDecide(st, me);
@@ -2935,6 +2980,12 @@ if (!window._nudgeTimer){
   }, 1000);
 }
 function nudgeTick(st, me){
+  if (TUT.on){
+    var mv0 = $('nudge-me'), ob0 = $('nudge-o');
+    if (mv0) mv0.classList.add('hide');
+    if (ob0) ob0.classList.add('hide');
+    return;
+  }
   var meOv = $('nudge-me'), oBar = $('nudge-o');
   if (!meOv || !oBar) return;
   if (!st || st.phase !== 'decide' || st.prac){
@@ -2994,10 +3045,21 @@ function nudgeTick(st, me){
 function buildDecide(st, me){
   var box = $('g-decide');
   if (st.waitReady){
-    box.innerHTML = '<div class="waitbox">準備入神殿' +
-      '<small>準備好就撳「開始探險」（全部人撳完即開波）</small>' +
+    var iReady = !!(me && me.ready);
+    if (iReady){
+      var allH = (st.players || []).filter(function(p){ return !p.bot; });
+      var okH = allH.filter(function(p){ return p.ready; });
+      box.innerHTML = '<div class="waitbox wait-ok">⏳ ' + tr('正等待其他玩家', '正在等待其他玩家', 'Waiting for the others') +
+        '<small>' + tr(okH.length + ' / ' + allH.length + ' 已準備 · 全部撳完即開波',
+                        okH.length + ' / ' + allH.length + ' 已准备 · 全部点完就开始',
+                        okH.length + ' / ' + allH.length + ' ready · starts when everyone is') + '</small></div>';
+      return;
+    }
+    box.innerHTML = '<div class="waitbox">' + tr('準備入神殿', '准备进神殿', 'Ready for the temple') +
+      '<small>' + tr('準備好就撳「開始探險」（全部人撳完即開波）', '准备好就点「开始探险」（所有人点完就开始）',
+                     'Tap start when ready — begins once everyone does') + '</small>' +
       '<div class="ptr" aria-hidden="true"></div>' +
-      '<button class="big pulse" id="btn-go" style="padding:8px 22px;font-size:15px;margin-top:2px">開始探險</button></div>';
+      '<button class="big pulse" id="btn-go">' + tr('開始探險', '开始探险', 'Start exploring') + '</button></div>';
     var g = $('btn-go'); if (g) g.onclick = function(){ markReady(); };
     return;
   }
@@ -3427,20 +3489,40 @@ function tutAuto(){
     return;
   }
   if (s.wait === 'decide'){
-    if (canDecideNow()){ meDecision(s.auto === 'leave' ? 'leave' : 'stay'); }
-    else { tutNext(); }
+    if (canDecideNow()){ meDecision(s.auto === 'leave' ? 'leave' : 'stay'); return; }
+    /* 仲未入場（跳過咗「開始探險」）→ 先真係開場 */
+    if ((G && G.waitReady) || (V && V.waitReady)){ markReady(); return; }
+    /* 入咗場但仲未翻牌，兩個大掣未出現 → 幫佢翻呢張，等真掣出現 */
+    var ph = G ? G.phase : (V && V.phase);
+    if (ph === 'drawReady' || ph === 'settle'){
+      if (Date.now() - (TUT.lastDeck || 0) > 2600){ TUT.lastDeck = Date.now(); tapDeck(); }
+      return;
+    }
+    if (ph === 'templeStart'){ return; }
+    tutNext();
+    return;
+  }
+  if (s.wait === 'ready'){
+    var gb = $('btn-go');
+    if (gb) gb.click();
+    else if (!(G ? !G.waitReady : (V && !V.waitReady))) markReady();
+    else tutNext();
     return;
   }
   tutNext();
 }
 
 function tutNext(){
+  var pend = !!((G && G.waitReady) || (V && V.waitReady));
   TUT.i++;
   TUT.marked = false;
   TUT.didDecide = false;
   TUT.since = Date.now();
   TUT.center = false;
   if (TUT.i >= TUT_STEPS.length){ tutEnd(false); return; }
+  /* 用「下一步」跳過「開始探險」時，一定要真係開場，
+     否則之後嘅「決定」階段只會見到空白格，兩個大掣唔會出現（第⑤步卡死） */
+  if (pend) markReady();
   tutShow();
 }
 
@@ -3462,6 +3544,15 @@ function tutCurSeq(){
   return (V && V.cardSeq) || 0;
 }
 
+/* 呢一步嘅目標控件係咪真係喺畫面（唔在＝要出後備掣，唔可以死等） */
+function tutNoUI(s){
+  if (!s) return true;
+  if (s.wait === 'decide'){ var dz = $('g-decide'); return !(dz && dz.querySelector('.zone')); }
+  if (s.wait === 'draw'){ var dj = $('g-deck'); return !(dj && !dj.classList.contains('hide')); }
+  if (s.wait === 'ready'){ return !$('btn-go'); }
+  return false;
+}
+
 function tutShow(){
   PRACTICE.i = TUT.i;
   var s = TUT_STEPS[TUT.i];
@@ -3476,7 +3567,14 @@ function tutShow(){
   }
 
   var tip = $('spot-tip');
-  var canSkipStep = !s.wait || (Date.now() - TUT.since > 6000);
+  var noUI = tutNoUI(s);
+  TUT.noUI = noUI;
+  /* 開場動畫（templeStart）期間牌堆／大掣未出，唔好即刻彈後備掣，等 2.6 秒先 */
+  var warming = !!((G && G.phase === 'templeStart') || (V && V.phase === 'templeStart'));
+  var canSkipStep;
+  if (!s.wait) canSkipStep = true;
+  else if (noUI) canSkipStep = !warming || (Date.now() - TUT.since > 2600);
+  else canSkipStep = (Date.now() - TUT.since > 6000);
   var key = TUT.i + '|' + (TUT.center ? 1 : 0) + '|' + (canSkipStep ? 1 : 0);
   if (tip._key !== key){
     tip._key = key;
@@ -3484,7 +3582,10 @@ function tutShow(){
     if (!s.wait) act = '<button class="big" id="tut-next">下一步</button>';
     else if (canSkipStep){
       /* 後備掣唔係跳步，而係幫你做完呢一步，保證教學同遊戲同步 */
-      var lbl = s.wait === 'draw' ? '幫我翻呢張牌' : (s.wait === 'decide' ? (s.auto === 'leave' ? '幫我揀撤退' : '幫我揀繼續探險') : '做唔到，繼續下一步');
+      var lbl = s.wait === 'draw' ? '幫我翻呢張牌'
+        : (s.wait === 'decide'
+            ? (canDecideNow() ? (s.auto === 'leave' ? '幫我揀撤退' : '幫我揀繼續探險') : '幫我翻牌，等大掣出現')
+            : '做唔到，繼續下一步');
       act = '<button class="big" id="tut-next">' + lbl + '</button>';
     }else act = '<span style="flex:1;font-size:12.5px;color:#c9b48b">做咗就會自動跳下一步 →</span>';
     var TH = s.h, TP = s.p;
@@ -3539,12 +3640,19 @@ function tutPlace(){
     if (vh - bot - tipH < 10) bot = Math.max(10, vh - (r.bottom + pad + 14 + tipH));
     tip.style.bottom = bot + 'px';
   }
+  /* 保險：提示盒同目標重疊就搬去畫面頂，目標一定撳得到 */
+  var tr = tip.getBoundingClientRect();
+  if (tr.top < r.bottom + pad && tr.bottom > r.top - pad && tr.left < r.right && tr.right > r.left){
+    tip.style.bottom = ''; tip.style.top = '8px';
+  }
 }
 
 function tutPoll(){
   if (!TUT.on) return;
   var s = TUT_STEPS[TUT.i];
   if (!s || !s.wait) return;
+  /* 大掣／牌堆啱啱出現或消失 → 即刻重畫提示，後備掣唔會殘留 */
+  if (tutNoUI(s) !== TUT.noUI){ tutShow(); if (!TUT.on) return; }
   var ok = false;
   var md = G ? G.players.filter(function(x){ return x.pid === NET.pid; })[0] : myPlayer();
   var mphase = G ? G.phase : (V && V.phase);
@@ -3564,7 +3672,9 @@ function tutPoll(){
   }
   /* 等得太耐（>6 秒）就更新個掣，出現「做唔到，跳下一步」 */
   if (!ok && Date.now() - TUT.since > 6000 && !TUT.center) tutShow();
-  if (ok) tutNext();
+  if (ok){ tutNext(); return; }
+  /* 最後防線：等超過 15 秒一定幫佢做完，教學唔會卡死 */
+  if (!ok && Date.now() - TUT.since > 15000) tutAuto();
 }
 
 /* =========================================================================
@@ -3610,7 +3720,11 @@ function bindUI(){
   $('btn-bot-plus').onclick = function(){
     var cfg = NET.cfg || {};
     var n = (cfg.bots || 0) + 1;
-    if (n > 8){ toast('最多 8 個電腦'); return; }
+    /* 上限跟模式：正常 8 人、人多 15 人（真人＋電腦一齊計）；
+       一超過 8 人就會自動開人多模式，所以唔會再卡死在 8 個電腦 */
+    var st = seatStats();
+    var total = Math.max(st.humans, 1) + n;
+    if (total > MAX_CROWD){ toast('最多 ' + MAX_CROWD + ' 個位（真人＋電腦）'); return; }
     cfg.bots = n; NET.cfg = cfg;
     if (NET.role === 'local'){
       NET.seats['b' + n] = { name: '電腦' + n, ts: Date.now() + n, on: true, bot: true };
@@ -3620,6 +3734,9 @@ function bindUI(){
       NET.room.child('seats/b' + n).set({ name: '電腦' + n, ts: Date.now() + n, on: true, bot: true });
     }
     $('lb-botn').textContent = n;
+    if (total > MAX_HUMAN && ensureCrowd()){
+      toast('👥 ' + total + ' 人 → 已自動開人多模式（上限 ' + MAX_CROWD + ' 人，寶藏 ×2）');
+    }
   };
   $('btn-bot-minus').onclick = function(){
     var cfg = NET.cfg || {};
