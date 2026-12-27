@@ -594,8 +594,29 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
 /* 每個畫面自己可捲動，矮屏/加條後仍撳得到最底那粒掣 */
 .view{overflow-y:auto;overflow-x:hidden;}
 .view{scrollbar-width:thin;}
+/* 改名小卡：唔用 window.prompt（部分 App 內建瀏覽器會封） */
+.seats .seat i.pk{color:#9ee08f;border-color:rgba(158,224,143,.5);background:rgba(70,130,60,.22)}
+#rename-ov{position:fixed;inset:0;z-index:130;background:rgba(6,3,1,.74);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#rename-ov.hide{display:none}
+#rename-ov .rcard{width:100%;max-width:340px;background:linear-gradient(180deg,#2b1c10,#170d07);border:1px solid #7a5a2e;border-radius:16px;padding:18px 16px 16px;box-shadow:0 18px 44px rgba(0,0,0,.65)}
+#rename-ov h3{margin:0 0 12px;font-size:17px;color:#f2d385;text-align:center;letter-spacing:1px}
+#rename-ov input{width:100%;box-sizing:border-box;font-size:19px;padding:12px;border-radius:10px;border:1px solid #6b4a26;background:#120a05;color:#ffeecd;text-align:center}
+#rename-ov .rbtns{display:flex;gap:10px;margin-top:14px}
+#rename-ov .rbtns .big{flex:1}
+#rename-ov .rerr{min-height:16px;margin-top:8px;font-size:12px;color:#ff7f66;text-align:center}
 </style>
 <div class="pgbar"><a href="index.html" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a></div>
+<div id="rename-ov" class="hide">
+  <div class="rcard">
+    <h3>改你嘅名</h3>
+    <input id="rn-in" maxlength="8" placeholder="例：阿明" autocomplete="off" enterkeyhint="done">
+    <div class="rbtns">
+      <button id="rn-ok" class="big">確認</button>
+      <button id="rn-no" class="big ghost">取消</button>
+    </div>
+    <div class="rerr" id="rn-err"></div>
+  </div>
+</div>
 <div id="app">
 
   <!-- ========== 首頁 ========== -->
@@ -634,6 +655,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
   <section id="v-lobby" class="view hide">
     <div class="lh">
       <h2 id="lb-title">大廳</h2>
+      <button id="btn-rename" class="link">✏️ 改名</button>
       <button id="btn-exit" class="link">離開</button>
     </div>
 
@@ -673,7 +695,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
       <div class="r"><span>人多模式<br><span class="note">開咗可以 15 人，寶藏數值 ×2</span></span>
         <div class="sw" id="cfg-crowd"></div>
       </div>
-      <div class="r"><span>開局前先玩教學局<br><span class="note">另開練習局，唔會影響正式第一局嘅牌</span></span>
+      <div class="r"><span>開局前提醒未練過嘅人<br><span class="note">每位玩家都可以自己撳「📖 自己練一次」，練完大廳會打勾</span></span>
         <div class="sw" id="cfg-tut"></div>
       </div>
       <div class="r" id="row-bots"><span>電腦玩家</span>
@@ -691,6 +713,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
       </details>
     </div>
 
+    <button id="btn-tut-lobby" class="big ghost">📖 自己練一次（唔計分）</button>
     <button id="btn-start" class="big">開始遊戲</button>
     <div class="note" id="lb-hint"></div>
   </section>
@@ -1001,6 +1024,11 @@ var EN = {
   '單機試玩：2 個電腦陪你玩': 'Solo: you vs 2 CPU rivals',
   '電腦': 'CPU',
   '開始正式遊戲': 'Start the real game',
+  '✏️ 改名': 'Rename',
+  '改你嘅名': 'Change your name',
+  '確認': 'OK',
+  '唔可以留空': 'Cannot be empty',
+  '改名': 'Rename',
   '留在大廳': 'Stay in lobby',
   '第 1 座神廟 · 結算': 'Temple 1 · results',
   '本座神廟結束': 'Temple cleared'
@@ -1555,15 +1583,14 @@ function pump(force){
   if (!G) return;
   var st;
   try{ st = snapshot(); }catch(e){ return; }
-  /* 練習局：房主照樣把畫面寫出去，其他人才跟得到（engine 唔寫，唔會污染正式局） */
-  var pracHost = !!(PRACTICE.on && PRACTICE.role === 'host');
-  if (pracHost){ st.prac = 1; st.tutI = (TUT.on ? TUT.i : -1); }
+  /* 練習局：每人自己部機玩自己嗰局，唔寫任何嘢上 Firebase */
+  if (PRACTICE.on){ try{ render(st); }catch(e){} return; }
   var k = snapKey(st);
   if (!force && k === NET.last) return;
   NET.last = k;
-  if ((NET.role === 'host' && NET.on && NET.room) || (pracHost && NET.room)){
+  if (NET.role === 'host' && NET.on && NET.room){
     NET.room.child('state').set(st);
-    if (!pracHost) NET.room.child('engine').set({ s: encEngine(), ts: Date.now() });
+    NET.room.child('engine').set({ s: encEngine(), ts: Date.now() });
   }
   render(st);
 }
@@ -1579,6 +1606,7 @@ function startPump(){
    房主心跳
    ========================================================================= */
 function hostTick(){
+  if (PRACTICE.on) return;
   if (NET.role !== 'host' && NET.role !== 'local') return;
   if (!G || G.phase === 'lobby' || G.phase === 'gameEnd') return;
   var now = Date.now();
@@ -1703,6 +1731,39 @@ function myName(){
   return n;
 }
 
+function openRename(){
+  /* 只限開局前：開局後引擎已記住座位名，亂改會前後不一致 */
+  if (NET.room && V && V.phase && V.phase !== 'lobby'){
+    toast(tr('開咗局就唔改得名，等下一局', '开局之后就不能改名，等下一局', 'You can rename again next round')); return;
+  }
+  if (!$('rename-ov')) return;
+  var ov = $('rename-ov');
+  $('rn-in').value = NET.name || myName() || '';
+  $('rn-err').textContent = '';
+  ov.classList.remove('hide');
+  setTimeout(function(){ try{ $('rn-in').focus(); $('rn-in').select(); }catch(e){} }, 60);
+}
+function closeRename(){
+  if ($('rename-ov')) $('rename-ov').classList.add('hide');
+}
+function confirmRename(){
+  var n = ($('rn-in').value || '').replace(/\s+/g, ' ').trim().slice(0, 8);
+  if (!n){ $('rn-err').textContent = tr('唔可以留空', '不能为空', 'Cannot be empty'); return; }
+  closeRename();
+  try{ localStorage.setItem('incan_name', n); }catch(e){}
+  NET.name = n;
+  if ($('in-name')) $('in-name').value = n;
+  if (NET.seats && NET.pid && NET.seats[NET.pid]) NET.seats[NET.pid].name = n;
+  if (NET.room && NET.pid && NET.role !== 'local'){
+    NET.room.child('seats/' + NET.pid).update({ name: n });
+    if (NET.role === 'host') NET.room.child('meta').update({ hostName: n });
+  }
+  NET.seatArr = null;
+  try{ onSeats(NET.seats || {}); }catch(e){}
+  try{ render(); }catch(e){}
+  toast(tr('已改名：' + n, '已改名：' + n, 'Renamed to ' + n));
+}
+
 function createRoom(){
   var name = myName();
   if (!name){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
@@ -1718,7 +1779,7 @@ function createRoomGo(name){
     if (snap.exists()){ createRoom(); return null; }
     NET.room = room; NET.root = room;
     NET.code = code; NET.pin = pin; NET.pid = 'host'; NET.name = name;
-    NET.role = 'host'; NET.on = true; NET.bound = false; NET.last = '';
+    NET.role = 'host'; NET.on = true; NET.bound = false; NET.last = ''; NET.conn = 'host';
     return room.set({
       meta: { ts: Date.now(), host: 'host', hostName: name, pin: pin, ver: 2 },
       seats: {},
@@ -1730,6 +1791,9 @@ function createRoomGo(name){
       bindHost();
       startPump();
       enterLobbyUI();
+      setInterval(function(){
+        try{ if (NET.room && NET.conn === 'host') NET.room.child('seats/host/ts').set(Date.now()); }catch(e){}
+      }, 20000);
       toast('房間已開：' + code);
     });
   }).catch(function(e){
@@ -1808,7 +1872,13 @@ function onSeats(map){
   var arr = Object.keys(map).map(function(k){
     var v = map[k] || {};
     return { pid: k, name: (v.name || '玩家').slice(0, 8), ts: v.ts || 0, on: v.on !== false, bot: !!v.bot,
-             color: v.color || '' };
+             color: v.color || '', prac: v.prac || 0 };
+  }).filter(function(x){
+    /* 電腦永遠保留；真人要有 on，而且心跳唔可以太舊（>180 秒當走咗），
+       免得關咗分頁／重新整理留低一個「鬼影玩家」卡住開局 */
+    if (x.bot) return true;
+    if (!x.on) return false;
+    return (Date.now() - (x.ts || 0)) < 180000;
   });
   var used = {};
   arr.sort(function(a, b){
@@ -1946,10 +2016,18 @@ function joinRoomGo(name, code, pin){
     var d = snap.val() || {};
     if ((d.meta || {}).pin !== pin){ toast('PIN 唔啱'); return; }
     NET.room = room; NET.root = room;
-    NET.code = code; NET.pin = pin; NET.pid = uid(); NET.name = name;
+    NET.code = code; NET.pin = pin; NET.name = name; NET.conn = 'client';
+    /* 同一個 tab 重開（掃碼後 reload、重新整理）沿用同一個 pid，
+       否則 Firebase 會多一個「鬼影玩家」，房主開局時仲要等佢 */
+    try{ NET.pid = sessionStorage.getItem('incan_pid') || ''; }catch(e){ NET.pid = ''; }
+    if (!NET.pid || NET.pid === 'host'){
+      NET.pid = uid();
+      try{ sessionStorage.setItem('incan_pid', NET.pid); }catch(e){}
+    }
     NET.role = 'client'; NET.on = true; NET.last = '';
     return writeSeat(name, false).then(function(){
       room.child('state').on('value', function(s){
+        if (PRACTICE.on) return;      /* 練緊自己嗰局，唔好被房間狀態蓋走 */
         V = s.val();
         if (!V) return;
         render(V);
@@ -1958,6 +2036,13 @@ function joinRoomGo(name, code, pin){
       room.child('meta').on('value', function(s){ NET.meta = s.val() || {}; if (V && V.phase === 'lobby') renderLobby(); });
       enterLobbyUI();
       setInterval(hostWatch, 2000);
+      /* 心跳：每 20 秒報一次，房主就知道我仲在線 */
+      setInterval(function(){
+        try{ if (NET.room && NET.conn === 'client' && NET.pid) NET.room.child('seats/' + NET.pid + '/ts').set(Date.now()); }catch(e){}
+      }, 20000);
+      window.addEventListener('pagehide', function(){
+        try{ if (NET.room && NET.conn === 'client' && NET.pid) NET.room.child('seats/' + NET.pid).update({ on: false }); }catch(e){}
+      });
     });
   }).catch(function(e){
     toast('入房失敗：' + (e && e.message ? e.message : '請檢查網絡'));
@@ -1965,6 +2050,7 @@ function joinRoomGo(name, code, pin){
 }
 
 function hostWatch(){
+  if (PRACTICE.on) return;
   if (NET.role !== 'client' || !NET.root) return;
   var host = (NET.meta || {}).host || '';
   if (host === NET.pid) return;
@@ -2360,7 +2446,8 @@ function renderLobby(){
     var col = x.color || MCOL[i % MCOL.length];
     return '<span class="seat' + (x.on ? '' : ' off') + (x.bot ? ' bot' : '') + '">' +
       '<b class="dot" style="background:' + col + '"></b>' +
-      esc(x.name) + (x.pid === 'host' ? '<i>房主</i>' : '') + (x.bot ? '<i>電腦</i>' : '') + '</span>';
+      esc(x.name) + (x.pid === 'host' ? '<i>房主</i>' : '') + (x.bot ? '<i>電腦</i>' : '') +
+      (!x.bot && x.prac ? '<i class="pk">✅ 練過</i>' : '') + '</span>';
   }).join('') || '<span class="seat">等緊人加入…</span>';
   renderCols();
   try{ renderQR(); }catch(e){}
@@ -2368,6 +2455,12 @@ function renderLobby(){
   var isHost = (NET.role === 'host' || NET.role === 'local');
   $('lb-cfg').style.display = isHost ? 'flex' : 'none';
   $('btn-start').style.display = isHost ? 'block' : 'none';
+  if ($('btn-tut-lobby')){
+    $('btn-tut-lobby').style.display = 'block';
+    $('btn-tut-lobby').textContent = (NET.conn && (NET.seats || {})[NET.pid] && (NET.seats || {})[NET.pid].prac)
+      ? tr('📖 再練一次', '📖 再练一次', '📖 Practise again')
+      : tr('📖 自己練一次（唔計分）', '📖 自己练一次（不计分）', '📖 Practise once (no score)');
+  }
   $('lb-hint').textContent = isHost ?
     tr('家人掃上面 QR 即入房；或者喺首頁「加入房間」輸入房號同 PIN。',
        '家人扫上面 QR 即入房；或者在首页「加入房间」输入房号和 PIN。',
@@ -2376,10 +2469,13 @@ function renderLobby(){
   if (NET.role === 'local') $('lb-hint').textContent = tr('單機試玩：用「電腦玩家」加減對手，撳「開始遊戲」即開波。',
     '单机试玩：用「电脑玩家」加减对手，按「开始游戏」就开始。',
     'Solo play: add or remove computer players, then press Start.');
-  if (NET.role === 'client' && NET.meta && NET.meta.practice){
-    $('lb-hint').textContent = tr('房主而家喺度練教學局，練完就會開正式第一局。',
-      '房主现在在练教学局，练完就会开正式第一局。',
-      'The host is running the practice round; the real game starts right after.');
+  if (NET.role === 'client'){
+    var meSeat = (NET.seats || {})[NET.pid] || {};
+    if (!meSeat.prac){
+      $('lb-hint').textContent = tr('未輪到你練：撳「📖 自己練一次」跟住做一遍（自己部機玩，唔影響其他人）。',
+        '还没练过：按「📖 自己练一次」跟着做一遍（自己手机上玩，不影响其他人）。',
+        'Not practised yet: tap “Practise once” and play it yourself — it does not affect the others.');
+    }
   }
   renderLangBar();
   localize(document.getElementById('v-lobby'));
@@ -2525,7 +2621,6 @@ function parkDeck(){
 function render(st){
   V = st;
   if (DRAG.on) return;
-  try{ renderPrac(st); }catch(e){}
   try{ nudgeTick(st, myPlayer()); }catch(e){}
   if (!st || st.phase === 'lobby'){ showView('v-lobby'); renderLobby(); return; }
   showView('v-game');
@@ -2685,7 +2780,6 @@ function renderGame(st){
 
   /* 覆蓋層 */
   renderAnnounce(st);
-  renderPrac(st);
   nudgeTick(st, me);
   if (st.phase === 'bust') showBust(st);
   else if (st.phase === 'templeEnd') showTempleEnd(st);
@@ -2693,25 +2787,6 @@ function renderGame(st){
   else hideOv();
 }
 
-
-/* ══ v5.12：客人跟住房主練習局（唯讀） ══ */
-function renderPrac(st){
-  var bar = $('prac-bar'), tip = $('prac-tip');
-  if (!bar || !tip) return;
-  var on = !!(st && st.prac && NET.role === 'client');
-  bar.classList.toggle('hide', !on);
-  if (!on){ tip.classList.add('hide'); return; }
-  bar.textContent = tr('👀 房主練緊教學局 · 你睇住先', '👀 房主在练教学局 · 你先看着', '👀 Host is practising · just watch');
-  var i = (typeof st.tutI === 'number') ? st.tutI : -1;
-  var s = TUT_STEPS[i];
-  if (!s){ tip.classList.add('hide'); return; }
-  var TH = s.h, TP = s.p;
-  if (LANG === 'en'){ TH = s.hen || TH; TP = s.en || TP; }
-  else if (LANG === 'hans'){ TH = s.h2 || TH; TP = s.p2 || TP; }
-  var key = i + '|' + LANG;
-  if (tip._k !== key){ tip._k = key; tip.innerHTML = '<h4>' + TH + '</h4><p>' + TP + '</p>'; }
-  tip.classList.remove('hide');
-}
 
 /* ══ v5.12：10 秒都未揀 → 已決定的睇名單、未決定的出大掣彈窗 ══ */
 var NUDGE = { sig: '', t0: 0, off: false, k: '' };
@@ -3100,16 +3175,15 @@ function warmArt(){
 function startPractice(){
   var name = NET.name || myName() || '我';
   if (!PRACTICE.on){
-    if (NET.role !== 'host' && NET.role !== 'local'){
-      toast('教學局要房主喺大廳開');
+    /* 開咗局就唔可以中途練（會同正式進度撞） */
+    if (NET.room && V && V.phase && V.phase !== 'lobby'){
+      toast(tr('開始咗遊戲就唔練得，等下一局', '开始了游戏就不能练，等下一局', 'Practise before the round starts'));
       return;
     }
     PRACTICE.on = true;
     PRACTICE.role = NET.role;
-    NET.role = 'local';          /* 練習期間唔寫 Firebase */
-    if (NET.room && PRACTICE.role === 'host'){
-      try{ NET.room.child('meta/practice').set(true); }catch(e){}
-    }
+    PRACTICE.i = 0;
+    NET.role = 'local';          /* 練習期間唔寫 Firebase：每人自己部機玩自己嗰局 */
   }
   var myPid = NET.pid || 'host';
   G = newEngine({ decideSeconds: 0, crowdMode: false, tutorial: false, showRem: false },
@@ -3138,24 +3212,31 @@ function endPractice(toGame){
   var td = $('tutdone'); if (td) td.classList.add('hide');
   var tb = $('btn-tut-game'); if (tb) tb.textContent = '📖 教學';
   if (!PRACTICE.on){ if (toGame) startGame(); return; }
+  /* 行到最後一步（或者直接開局）就當練完，大廳會打勾 */
+  var finished = !!toGame || (PRACTICE.i || 0) >= (TUT_STEPS.length - 1);
   PRACTICE.on = false;
   NET.role = PRACTICE.role || NET.role;
-  if (NET.room && NET.role === 'host'){
-    try{ NET.room.child('meta/practice').set(false); }catch(e){}
-    if (!toGame){
-      /* 練習完但未開正式局：寫返大廳狀態，其他人才會離開「睇住練」畫面 */
-      try{ NET.room.child('state').set({ v: 1, phase: 'lobby' }); }catch(e){}
-      NET.last = '';
-    }
+  if (finished && NET.room && NET.pid && NET.conn){
+    try{ NET.room.child('seats/' + NET.pid + '/prac').set(Date.now()); }catch(e){}
   }
-  G = null; V = null; NET.last = '';
+  G = null; NET.last = '';
   hideOv();
   if (toGame){
     var t = $('cfg-tut'); if (t) t.classList.remove('on');
     if (NET.cfg) NET.cfg.tutorial = false;
     if (NET.room && NET.role === 'host') NET.room.child('cfg/tutorial').set(false);
     startGame();
+    return;
+  }
+  /* 練緊嘅時候唔收房間狀態，所以練完要自己讀一次返嚟 */
+  if (NET.conn === 'client' && NET.room){
+    NET.room.child('state').once('value').then(function(sn){
+      V = sn.val() || { v: 1, phase: 'lobby' };
+      if (V.phase && V.phase !== 'lobby'){ showView('game'); render(V); }
+      else enterLobbyUI();
+    }).catch(function(){ V = null; enterLobbyUI(); });
   }else{
+    V = null;
     enterLobbyUI();
   }
 }
@@ -3243,6 +3324,7 @@ function tutCurSeq(){
 }
 
 function tutShow(){
+  PRACTICE.i = TUT.i;
   var s = TUT_STEPS[TUT.i];
   if (!s){ tutEnd(false); return; }
   var el = tutTargetEl();
@@ -3364,18 +3446,27 @@ function bindUI(){
     var n = myName();
     if (!n){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
     localStorage.setItem('incan_name', n);
-    if (NET.role === 'client'){ toast('入咗房就跟房主安排'); return; }
     if (PRACTICE.on) return;
-    if (NET.role !== 'host' && NET.role !== 'local') soloGame();
+    if (NET.role !== 'host' && NET.role !== 'local' && NET.role !== 'client') soloGame();
     startPractice();
   };
   $('btn-tut-game').onclick = function(){
     if (PRACTICE.on){ endPractice(false); return; }
-    toast('教學只可以喺大廳開（會開一局練習局）');
+    if (!NET.room || !V || !V.phase || V.phase === 'lobby'){ startPractice(); return; }
+    toast(tr('想練就等這局完，返大廳撳「自己練一次」', '想练就等这局结束，回大厅按「自己练一次」', 'Finish this round, then practise in the lobby'));
   };
   $('btn-start').onclick = function(){
     if (NET.role !== 'host' && NET.role !== 'local'){ toast('只有房主可以開始'); return; }
-    if ($('cfg-tut') && $('cfg-tut').classList.contains('on')){ startPractice(); return; }
+    if ($('cfg-tut') && $('cfg-tut').classList.contains('on')){
+      var raw = (NET.seatArr || []).filter(function(x){ return !x.bot && x.on !== false && !x.prac; });
+      if (raw.length){
+        var nm = raw.map(function(x){ return x.name; }).join('、');
+        var msg = tr('仲有 ' + raw.length + ' 人未練過：' + nm + '\n\n照開始？',
+          '还有 ' + raw.length + ' 人没练过：' + nm + '\n\n照开始？',
+          raw.length + ' player(s) have not practised: ' + nm + '\n\nStart anyway?');
+        if (!confirm(msg)) return;
+      }
+    }
     startGame();
   };
 
@@ -3443,6 +3534,12 @@ function bindUI(){
       if (SND.on) sfx('count');
     };
   }
+  $('btn-tut-lobby').onclick = function(){ startPractice(); };
+  $('btn-rename').onclick = openRename;
+  $('rn-ok').onclick = confirmRename;
+  $('rn-no').onclick = closeRename;
+  $('rename-ov').onclick = function(e){ if (e.target === this) closeRename(); };
+  $('rn-in').onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); confirmRename(); } };
   $('btn-exit').onclick = leaveRoom;
   $('btn-exit2').onclick = leaveRoom;
   $('ov').onclick = function(e){ if (e.target === this && V && V.phase === 'bust') hideOv(); };
