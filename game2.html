@@ -504,6 +504,62 @@ body[data-mode="me"]{--lastMul:1.5}
   .zone i{font-size:18px}
   .zone b{font-size:13.5px}
 }
+
+/* ══ v5.12：紅色箭咀（指住「開始探險」／牌堆） ══ */
+@keyframes ptrBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(5px)}}
+.ptr{width:0;height:0;margin:2px auto 3px;border-left:11px solid transparent;
+  border-right:11px solid transparent;border-top:16px solid #e5452c;
+  animation:ptrBob .85s ease-in-out infinite;
+  filter:drop-shadow(0 0 8px rgba(229,69,44,.85))}
+@keyframes goGlow{0%{box-shadow:0 0 0 0 rgba(229,69,44,.6),0 6px 16px rgba(0,0,0,.5)}
+  70%{box-shadow:0 0 0 9px rgba(229,69,44,0),0 6px 16px rgba(0,0,0,.5)}
+  100%{box-shadow:0 0 0 0 rgba(229,69,44,0),0 6px 16px rgba(0,0,0,.5)}}
+#btn-go.pulse{animation:goGlow 1.5s ease-out infinite}
+.ptr-deck{position:absolute;top:-19px;left:50%;margin-left:-11px;z-index:21;
+  width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;
+  border-top:16px solid #e5452c;animation:ptrBob .85s ease-in-out infinite;
+  filter:drop-shadow(0 0 8px rgba(229,69,44,.85))}
+.ptr-deck.hide{display:none}
+
+/* ══ v5.12：神殿入口空槽（唔再係一個怪怪的文字框） ══ */
+.cd.empty{width:min(100%,calc(var(--cardW,110px) * 1.34));height:calc(var(--cardH,154px));padding:0;margin:auto;
+  perspective:none;background:none;border:0;box-shadow:none;display:block}
+.cd.empty .gate{width:100%;height:100%;border-radius:12px;
+  border:2px dashed rgba(242,211,133,.45);
+  background:radial-gradient(circle at 50% 42%,rgba(242,211,133,.13),rgba(0,0,0,.45) 72%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  text-align:center;padding:0 6px}
+.cd.empty .gate i{font-style:normal;font-size:calc(var(--cardW,110px)*0.24);line-height:1;
+  color:#f2d385;opacity:.7;text-shadow:0 0 14px rgba(242,211,133,.5)}
+.cd.empty .gate b{font-size:calc(var(--cardW,110px)*0.135);color:#efdcb4;letter-spacing:2px}
+.cd.empty .gate span{font-size:calc(var(--cardW,110px)*0.098);color:#a8c7ac;line-height:1.55}
+
+/* ══ v5.12：客人睇住房主練教學局 ══ */
+#prac-bar{position:fixed;left:50%;top:46px;transform:translateX(-50%);z-index:66;
+  max-width:92vw;padding:6px 15px;border-radius:999px;font-size:12.5px;font-weight:700;
+  color:#fff2dd;background:linear-gradient(180deg,#8a3168,#4a1332);border:1px solid #ea86c2;
+  box-shadow:0 8px 22px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prac-tip{position:fixed;left:9px;right:9px;bottom:56px;z-index:64;max-height:42vh;overflow:auto;
+  padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(48,30,16,.97),rgba(22,13,7,.97));
+  border:1px solid #7c5527;box-shadow:0 12px 30px rgba(0,0,0,.65);color:#efe3ca}
+#prac-tip h4{margin:0 0 6px;font-size:15px;color:#f2d385;letter-spacing:1px}
+#prac-tip p{margin:0;font-size:13px;line-height:1.72;color:#e6d8bd}
+#prac-tip p b{color:#ffe9a6}
+
+/* ══ v5.12：10 秒催人（已決定的看名單／未決定的看大掣） ══ */
+#nudge-o{position:fixed;left:50%;top:46px;transform:translateX(-50%);z-index:66;
+  max-width:92vw;padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:700;
+  color:#ffe8d8;background:linear-gradient(180deg,#a32410,#4a1206);border:1px solid #ff6a4a;
+  box-shadow:0 10px 26px rgba(0,0,0,.65);pointer-events:none;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+#nudge-me .ovcard{max-width:min(430px,92vw);text-align:center}
+#nudge-me h3{margin:0 0 8px;font-size:19px;color:#ffdca4;letter-spacing:1px}
+#nudge-me p{margin:0 0 10px;font-size:13px;line-height:1.7;color:#e2d3b6}
+#nudge-me .row{gap:8px}
+#nudge-me .big{flex:1;padding:14px 10px;font-size:15px}
+#nudge-me .skip{margin:11px auto 0;display:block;background:none;border:0;box-shadow:none;
+  color:#c9b48b;font-size:12px;font-family:inherit;letter-spacing:.5px;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 <!-- QR 產生器：qrcode-generator 1.4.4（MIT），內嵌為咗離線都用得 -->
 <script>
@@ -658,6 +714,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
     <div id="g-board">
       <div class="path" id="g-path"></div>
       <div id="g-deck" class="hide">
+        <div id="deck-ptr" class="ptr-deck hide"></div>
         <div class="deckstack" id="deck-stack">
           <div class="dc"></div><div class="dc"></div><div class="dc">☀</div>
         </div>
@@ -695,6 +752,10 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
   </section>
 </div>
 
+<div id="prac-bar" class="hide"></div>
+<div id="prac-tip" class="hide"></div>
+<div id="nudge-o" class="hide"></div>
+<div id="nudge-me" class="overlay hide" style="z-index:75"><div class="ovcard" id="nudge-me-card"></div></div>
 <div id="ov" class="overlay hide"><div class="ovcard" id="ov-card"></div></div>
 <div id="fb" class="overlay hide"><div class="ovcard fbc">
   <h2>回報問題</h2>
@@ -1494,12 +1555,15 @@ function pump(force){
   if (!G) return;
   var st;
   try{ st = snapshot(); }catch(e){ return; }
+  /* 練習局：房主照樣把畫面寫出去，其他人才跟得到（engine 唔寫，唔會污染正式局） */
+  var pracHost = !!(PRACTICE.on && PRACTICE.role === 'host');
+  if (pracHost){ st.prac = 1; st.tutI = (TUT.on ? TUT.i : -1); }
   var k = snapKey(st);
   if (!force && k === NET.last) return;
   NET.last = k;
-  if (NET.role === 'host' && NET.on && NET.room){
+  if ((NET.role === 'host' && NET.on && NET.room) || (pracHost && NET.room)){
     NET.room.child('state').set(st);
-    NET.room.child('engine').set({ s: encEngine(), ts: Date.now() });
+    if (!pracHost) NET.room.child('engine').set({ s: encEngine(), ts: Date.now() });
   }
   render(st);
 }
@@ -1715,6 +1779,7 @@ function bindHost(){
 
 function onAction(a){
   if (!a || !G) return;
+  if (PRACTICE.on) return;          /* 練習局係房主自己練，唔收其他人動作 */
   if (a.type === 'decide'){ decide(a.pid, a.go); return; }
   if (a.type === 'skip'){ skipNow(); return; }
   if (a.type === 'draw'){ tapDraw(a.pid); return; }
@@ -2409,11 +2474,14 @@ function cardHTML(c, last, instant){
 function renderPath(st){
   var pEl = $('g-path'), list = st.path || [];
   var ids = list.map(function(c){ return c.id; }).join(',');
-  var old = pEl._ids || '';
+  var old = (pEl._ids === undefined) ? null : pEl._ids;
   if (ids === old) return;
 
   if (!list.length){
-    pEl.innerHTML = '<div class="cd empty">神殿入口…</div>';
+    pEl.innerHTML = '<div class="cd empty"><div class="gate"><i>☀</i><b>' +
+      tr('神殿入口', '神殿入口', 'Temple gate') + '</b><span>' +
+      tr('撳右邊牌堆', '点右边牌堆', 'Tap the deck →') +
+      '</span></div></div>';
     pEl._ids = '';
     return;
   }
@@ -2457,6 +2525,8 @@ function parkDeck(){
 function render(st){
   V = st;
   if (DRAG.on) return;
+  try{ renderPrac(st); }catch(e){}
+  try{ nudgeTick(st, myPlayer()); }catch(e){}
   if (!st || st.phase === 'lobby'){ showView('v-lobby'); renderLobby(); return; }
   showView('v-game');
   renderGame(st);
@@ -2591,20 +2661,120 @@ function renderGame(st){
   }
 
   /* 決策區（有 key，避免拖拽中重畫） */
-  var key = [st.phase, st.waitReady ? 1 : 0, st.decidedCount, st.inCount,
-             st.countFrom ? 1 : 0, me ? me.st : '-', me && me.decided ? 1 : 0, MY.choice].join('|');
   var box = $('g-decide');
-  if (box.getAttribute('data-k') !== key){
-    box.setAttribute('data-k', key);
-    buildDecide(st, me);
+  if (st.prac && NET.role === 'client'){
+    /* 客人睇住房主練教學局：唯讀，唔會搶到操作 */
+    if (box.getAttribute('data-k') !== 'prac'){
+      box.setAttribute('data-k', 'prac');
+      box.innerHTML = '<div class="waitbox">👀 ' +
+        tr('你睇住先，唔使撳', '你看着就行，不用按', 'Just watch — nothing to tap') +
+        '<small>' + tr('練完會由房主開正式局', '练完会由房主开正式局', 'The real game starts after') + '</small></div>';
+    }
+  }else{
+    var key = [st.phase, st.waitReady ? 1 : 0, st.decidedCount, st.inCount,
+               st.countFrom ? 1 : 0, me ? me.st : '-', me && me.decided ? 1 : 0, MY.choice].join('|');
+    if (box.getAttribute('data-k') !== key){
+      box.setAttribute('data-k', key);
+      buildDecide(st, me);
+    }
   }
+
+  /* 輪到你翻牌：牌堆上加紅箭咀 */
+  var dptr = $('deck-ptr');
+  if (dptr) dptr.classList.toggle('hide', !(st.phase === 'drawReady' && !st.waitReady && st.flipPid === NET.pid));
 
   /* 覆蓋層 */
   renderAnnounce(st);
+  renderPrac(st);
+  nudgeTick(st, me);
   if (st.phase === 'bust') showBust(st);
   else if (st.phase === 'templeEnd') showTempleEnd(st);
   else if (st.phase === 'gameEnd') showEnd(st);
   else hideOv();
+}
+
+
+/* ══ v5.12：客人跟住房主練習局（唯讀） ══ */
+function renderPrac(st){
+  var bar = $('prac-bar'), tip = $('prac-tip');
+  if (!bar || !tip) return;
+  var on = !!(st && st.prac && NET.role === 'client');
+  bar.classList.toggle('hide', !on);
+  if (!on){ tip.classList.add('hide'); return; }
+  bar.textContent = tr('👀 房主練緊教學局 · 你睇住先', '👀 房主在练教学局 · 你先看着', '👀 Host is practising · just watch');
+  var i = (typeof st.tutI === 'number') ? st.tutI : -1;
+  var s = TUT_STEPS[i];
+  if (!s){ tip.classList.add('hide'); return; }
+  var TH = s.h, TP = s.p;
+  if (LANG === 'en'){ TH = s.hen || TH; TP = s.en || TP; }
+  else if (LANG === 'hans'){ TH = s.h2 || TH; TP = s.p2 || TP; }
+  var key = i + '|' + LANG;
+  if (tip._k !== key){ tip._k = key; tip.innerHTML = '<h4>' + TH + '</h4><p>' + TP + '</p>'; }
+  tip.classList.remove('hide');
+}
+
+/* ══ v5.12：10 秒都未揀 → 已決定的睇名單、未決定的出大掣彈窗 ══ */
+var NUDGE = { sig: '', t0: 0, off: false, k: '' };
+/* 每秒自己撳一次：狀態唔變都要計時，否則 10 秒提示永遠唔會彈 */
+if (!window._nudgeTimer){
+  window._nudgeTimer = setInterval(function(){
+    if (!V) return;
+    try{ nudgeTick(V, myPlayer()); }catch(e){}
+  }, 1000);
+}
+function nudgeTick(st, me){
+  var meOv = $('nudge-me'), oBar = $('nudge-o');
+  if (!meOv || !oBar) return;
+  if (!st || st.phase !== 'decide' || st.prac){
+    meOv.classList.add('hide'); oBar.classList.add('hide'); NUDGE.sig = ''; return;
+  }
+  var sig = (st.temple || 1) + '|' + ((st.path || []).length) + '|' + (st.inCount || 0);
+  if (sig !== NUDGE.sig){ NUDGE.sig = sig; NUDGE.t0 = Date.now(); NUDGE.off = false; NUDGE.k = ''; }
+
+  var passed;
+  /* 要用絕對結束時間計，因為 decideLeft 係寫入時影快相，客戶端會停在舊值 */
+  if (st.cfg && st.cfg.decideSeconds > 0 && st.decideEnds){
+    var remain = (st.decideEnds - Date.now()) / 1000;
+    passed = st.cfg.decideSeconds - Math.max(0, remain);
+  }else if (st.cfg && st.cfg.decideSeconds > 0 && st.decideLeft >= 0){
+    passed = st.cfg.decideSeconds - st.decideLeft;
+  }else{
+    passed = Math.floor((Date.now() - NUDGE.t0) / 1000);
+  }
+  var waiting = (st.players || []).filter(function(p){ return p.st === 'in' && !p.decided; });
+  if (passed < 10 || !waiting.length){
+    meOv.classList.add('hide'); oBar.classList.add('hide'); return;
+  }
+  var mine = !!(me && me.st === 'in' && !me.decided);
+  if (mine && !NUDGE.off){
+    oBar.classList.add('hide');
+    var ck = waiting.length + '|' + LANG;
+    if (NUDGE.k !== ck){
+      NUDGE.k = ck;
+      var card = $('nudge-me-card');
+      card.innerHTML = '<h3>' + tr('⏰ 你的選擇是⋯', '⏰ 你的选择是⋯', '⏰ Your call…') + '</h3>' +
+        '<p>' + tr('仲有 <b>' + waiting.length + '</b> 人未揀，你都可以再想。<br>撳一個大掣就得，撳完仲可以改。',
+                   '还有 <b>' + waiting.length + '</b> 人没选，你也可以再想。<br>按一个大按钮就行，按完还能改。',
+                   '<b>' + waiting.length + '</b> still deciding — take your time.<br>Tap one button; you can still change it.') + '</p>' +
+        '<div class="row">' +
+          '<button class="big" id="nd-stay">🔦 ' + tr('繼續探險', '继续探险', 'Keep going') + '</button>' +
+          '<button class="big" id="nd-leave">⛺ ' + tr('撤退回營地', '撤退回营地', 'Retreat') + '</button>' +
+        '</div>' +
+        '<button class="skip" id="nd-off">' + tr('唔使彈窗，我自己撳', '不用弹窗，我自己按', 'Hide this, I will tap myself') + '</button>';
+      $('nd-stay').onclick = function(){ NUDGE.off = true; meOv.classList.add('hide'); meDecision('stay'); };
+      $('nd-leave').onclick = function(){ NUDGE.off = true; meOv.classList.add('hide'); meDecision('leave'); };
+      $('nd-off').onclick = function(){ NUDGE.off = true; meOv.classList.add('hide'); };
+    }
+    meOv.classList.remove('hide');
+  }else{
+    meOv.classList.add('hide');
+    var names = waiting.map(function(p){ return p.name; }).join(tr('、', '、', ', '));
+    var txt = tr('⏰ 仲有 ' + waiting.length + ' 人未揀：' + names + ' · 提提佢',
+                 '⏰ 还有 ' + waiting.length + ' 人没选：' + names + ' · 提醒他',
+                 '⏰ ' + waiting.length + ' still deciding: ' + names);
+    if (oBar.textContent !== txt) oBar.textContent = txt;
+    oBar.classList.remove('hide');
+  }
 }
 
 function buildDecide(st, me){
@@ -2612,7 +2782,8 @@ function buildDecide(st, me){
   if (st.waitReady){
     box.innerHTML = '<div class="waitbox">準備入神殿' +
       '<small>準備好就撳「開始探險」（全部人撳完即開波）</small>' +
-      '<button class="big" id="btn-go" style="padding:8px 22px;font-size:15px;margin-top:4px">開始探險</button></div>';
+      '<div class="ptr" aria-hidden="true"></div>' +
+      '<button class="big pulse" id="btn-go" style="padding:8px 22px;font-size:15px;margin-top:2px">開始探險</button></div>';
     var g = $('btn-go'); if (g) g.onclick = function(){ markReady(); };
     return;
   }
@@ -2969,7 +3140,14 @@ function endPractice(toGame){
   if (!PRACTICE.on){ if (toGame) startGame(); return; }
   PRACTICE.on = false;
   NET.role = PRACTICE.role || NET.role;
-  if (NET.room && NET.role === 'host'){ try{ NET.room.child('meta/practice').set(false); }catch(e){} }
+  if (NET.room && NET.role === 'host'){
+    try{ NET.room.child('meta/practice').set(false); }catch(e){}
+    if (!toGame){
+      /* 練習完但未開正式局：寫返大廳狀態，其他人才會離開「睇住練」畫面 */
+      try{ NET.room.child('state').set({ v: 1, phase: 'lobby' }); }catch(e){}
+      NET.last = '';
+    }
+  }
   G = null; V = null; NET.last = '';
   hideOv();
   if (toGame){
