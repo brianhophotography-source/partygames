@@ -84,7 +84,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(210,160,60,.18)}
 .link.tiny{font-size:11.5px;color:#8a7358}
 .joinbox{background:rgba(0,0,0,.32);border:1px solid #5c3d25;border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px}
 .joinbox .lbl{font-size:12.5px;color:var(--dim);letter-spacing:1px}
-.joinbox .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.joinbox .grid{display:grid;grid-template-columns:1fr;gap:9px}
 .link{background:none;border:none;color:var(--gold2);font-size:13.5px;text-decoration:underline;
   cursor:pointer;font-family:inherit;padding:8px}
 .foot{text-align:center;color:#8a7358;font-size:11.5px;margin-top:auto;padding-top:6px}
@@ -97,8 +97,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(210,160,60,.18)}
 .codebox .plate{width:min(340px,90vw)}
 .codebox .room{margin:0;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:10px;padding-left:10px;color:#ffe6a6;
   text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(210,160,60,.30)}
-.codebox .pin{font-size:12px;color:#e6d3a8;letter-spacing:1.4px;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-.codebox .pin b{color:#fff3d0;letter-spacing:4px}
+.codebox .shareline{font-size:12px;color:#e6d3a8;letter-spacing:1.4px;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 /* 開房後嘅 QR：一掃即入房 */
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
 .qrbox.hide{display:none}
@@ -641,7 +640,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
 <div id="rename-ov" class="hide">
   <div class="rcard">
     <h3>改你嘅名</h3>
-    <input id="rn-in" maxlength="8" placeholder="例：阿明" autocomplete="off" enterkeyhint="done">
+    <input id="rn-in" maxlength="12" placeholder="例：阿明" autocomplete="off" enterkeyhint="done">
     <div class="rbtns">
       <button id="rn-ok" class="big">確認</button>
       <button id="rn-no" class="big ghost">取消</button>
@@ -661,7 +660,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
     </div>
 
     <label class="fld"><span>你的名字</span>
-      <input id="in-name" maxlength="8" placeholder="例：阿明" autocomplete="off">
+      <input id="in-name" maxlength="12" placeholder="例：阿明" autocomplete="off">
     </label>
 
     <div class="row2 one">
@@ -671,8 +670,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
     <div class="joinbox">
       <div class="lbl">加入房間</div>
       <div class="grid">
-        <input id="in-code" maxlength="4" placeholder="房號" autocapitalize="characters" autocomplete="off">
-        <input id="in-pin" maxlength="4" placeholder="PIN" inputmode="numeric" autocomplete="off">
+        <input id="in-code" maxlength="6" placeholder="6 位房號" autocapitalize="characters" autocomplete="off">
       </div>
       <button id="btn-join" class="big">加入房間</button>
     </div>
@@ -692,8 +690,8 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
 
     <div class="codebox">
       <div class="plate">
-        <div class="room" id="lb-code">----</div>
-        <div class="pin">PIN <b id="lb-pin">0000</b></div>
+        <div class="room" id="lb-code">------</div>
+        <div class="shareline">分享房號或 QR 連結即可入房</div>
       </div>
       <div class="qrbox hide" id="lb-qr">
         <img id="lb-qr-img" alt="">
@@ -846,6 +844,7 @@ body{height:100dvh;box-sizing:border-box;padding-top:40px;margin:0;}
 <div id="bigcount" class="hide"><span>⚡ 你會繼續冒險嗎？</span><b>3</b><em id="bc-sub">撳「繼續探險」定「撤退回營地」</em></div>
 <div id="ann-ov" class="hide"><div id="ann-card"></div></div>
 
+<script src="common.js"></script>
 <script>
 /* =========================================================================
    印加寶藏 — 單檔 HTML / Firebase RTDB / 房主權威
@@ -1192,66 +1191,46 @@ function setLang(l){
   renderLangBar();
 }
 
-var FIREBASE_CFG = {
-  apiKey: "AIzaSyDGOfw7L1hi1VkzphU5GVF6aTp4vbc4sz4",
-  authDomain: "partygames-54d1e.firebaseapp.com",
-  databaseURL: "https://partygames-54d1e-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "partygames-54d1e",
-  storageBucket: "partygames-54d1e.firebasestorage.app",
-  messagingSenderId: "832782957250",
-  appId: "1:832782957250:web:791e69fb2b8605c8b5d95b"
-};
-var CDN = {
-  fbApp: 'https://fastly.jsdelivr.net/npm/firebase@10.12.5/firebase-app-compat.js',
-  fbDb:  'https://fastly.jsdelivr.net/npm/firebase@10.12.5/firebase-database-compat.js'
-};
-
-/* ---------- 網絡 ---------- */
+/* ---------- 網絡（common.js / rooms2） ---------- */
 var NET = {
-  role: '', on: false, code: '', pin: '', pid: '', name: '',
-  app: null, db: null, root: null, room: null,
-  seats: {}, meta: {}, last: '', bound: false,
-  hostOffSince: 0
+  role: '', on: false, code: '', pid: '', uid: '', hostUid: '', name: '',
+  db: null, root: null, room: null,
+  seats: {}, meta: {}, cfg: null, last: '', bound: false,
+  hostOffSince: 0, hostAway: false, hostAwayNoted: 0, loggedEnd: false
 };
 
 var G = null;
 var V = null;
 var MY = { choice: '', shownAt: 0 };
 
-function uid(){ return 'p' + Math.random().toString(36).slice(2, 8); }
-function newCode(){
-  var C = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
-  for (var i = 0; i < 4; i++) s += C[Math.floor(Math.random() * C.length)];
-  return s;
+function pgLog(type, extra){
+  try{ if (window.PG && PG.logEvent && NET.code && NET.on) PG.logEvent(type, 'game2', NET.code, extra || {}); }catch(e){}
 }
-function newPin(){ return String(Math.floor(1000 + Math.random() * 9000)); }
-
-function loadScript(src, ok, fail){
-  var s = document.createElement('script');
-  s.src = src; s.async = true;
-  s.onload = ok; s.onerror = function(){ if (fail) fail(); };
-  document.head.appendChild(s);
+function roomRef(code){
+  if (window.PG && PG.roomRef) return PG.roomRef(code);
+  return NET.db.ref('rooms2/' + code);
 }
-function netReady(){
-  return typeof firebase !== 'undefined' && firebase && typeof firebase.database === 'function';
+function sendAction(obj){
+  if (!NET.room || !NET.pid) return;
+  obj.pid = NET.pid; obj.uid = NET.pid; obj.t = obj.type; obj.ts = Date.now();
+  NET.room.child('actions').push(obj);
 }
-function initNet(){
-  if (NET.db) return true;
-  if (!netReady()) return false;
-  try{
-    NET.app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(FIREBASE_CFG);
-    NET.db = firebase.database();
-    return true;
-  }catch(e){ toast('連線失敗：' + (e.message || e)); return false; }
+function onPrivate(v){
+  v = v || {};
+  if (v.choiceAck) MY.ack = v.choiceAck;
+  if (v.nod) onNodValue(v.nod);
 }
+function initNet(){ return !!(NET.db && NET.uid); }
 function withSDK(fn){
-  if (netReady()){ fn(); return; }
-  toast('連線模組載入中…');
-  loadScript(CDN.fbApp, function(){
-    loadScript(CDN.fbDb, function(){
-      if (netReady()) fn(); else toast('連線模組載入失敗');
-    }, function(){ toast('連線模組載入失敗，請檢查網絡'); });
-  }, function(){ toast('連線模組載入失敗，請檢查網絡'); });
+  if (NET.db && NET.uid){ fn(); return; }
+  if (!window.PG || !PG.ready){ toast('連線模組未載入，請檢查網絡後重新整理'); return; }
+  toast('連線中…');
+  PG.ready().then(function(r){
+    NET.db = (r && r.db) || (PG.db && PG.db());
+    NET.uid = (r && r.uid) || (PG.uid && PG.uid()) || '';
+    if (!NET.db || !NET.uid){ toast('連線失敗，請檢查網絡'); return; }
+    fn();
+  }).catch(function(e){ toast('連線失敗：' + ((e && e.message) || '請檢查網絡')); });
 }
 
 /* =========================================================================
@@ -1513,6 +1492,11 @@ function endGame(){
   G.winner = G.players.filter(function(p){ return p.tent === max; }).map(function(p){ return p.pid; });
   G.phase = 'gameEnd'; G.until = 0; G.eventTs = Date.now();
   pump(true);
+  if (NET.role === 'host' && NET.on && NET.room && !NET.loggedEnd){
+    NET.loggedEnd = true;
+    try{ NET.room.child('meta/status').set('ended'); }catch(e){}
+    pgLog('game_end', { players: G.players.length });
+  }
 }
 
 /* 撳一下即跳過：公布結果／崩塌／神廟結算都可以按，唔需要乾等 */
@@ -1540,7 +1524,7 @@ function askSkip(){
   var ph = (NET.role === 'client') ? (V && V.phase) : (G && G.phase);
   if (['announce', 'bust', 'templeEnd'].indexOf(ph) < 0) return;
   if (NET.role === 'client'){
-    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'skip', t: Date.now() });
+    sendAction({ type: 'skip' });
     return;
   }
   skipNow();
@@ -1589,7 +1573,7 @@ function snapshot(){
         pid: p.pid, name: p.name, tent: p.tent, hold: p.hold,
         st: p.st, bot: p.bot, away: p.away, proxy: p.proxy,
         color: p.color || '',
-        choice: p.choice || '',
+        choice: '', /* 未公布決定唔入 public；公布時經 announce */
         decided: p.decided, timeoutN: p.timeoutN, ready: !!p.ready
       };
     }),
@@ -1624,9 +1608,6 @@ function snapKey(st){
 function encEngine(){
   try{ return btoa(unescape(encodeURIComponent(JSON.stringify(G)))); }catch(e){ return ''; }
 }
-function decEngine(s){
-  try{ return JSON.parse(decodeURIComponent(escape(atob(s)))); }catch(e){ return null; }
-}
 
 function pump(force){
   if (NET.role === 'client') return;
@@ -1639,8 +1620,8 @@ function pump(force){
   if (!force && k === NET.last) return;
   NET.last = k;
   if (NET.role === 'host' && NET.on && NET.room){
-    NET.room.child('state').set(st);
-    NET.room.child('engine').set({ s: encEngine(), ts: Date.now() });
+    NET.room.child('public').set(st);
+    NET.room.child('hostPrivate').set({ s: encEngine(), ts: Date.now() });
   }
   render(st);
 }
@@ -1664,7 +1645,7 @@ function hostTick(){
   G.players.forEach(function(p){
     if (p.bot) return;
     var seat = NET.seats[p.pid];
-    var off = !seat || seat.on === false;
+    var off = !seat || seat.on === false || seat.online === false;
     if (NET.role === 'local') off = false;
     p.away = off;
     if (off && !p.proxy){
@@ -1776,9 +1757,9 @@ function hostTick(){
    開房 / 入房
    ========================================================================= */
 function myName(){
-  var n = ($('in-name').value || '').trim().slice(0, 8);
-  if (!n) n = localStorage.getItem('incan_name') || '';
-  return n;
+  var n = ($('in-name').value || '').trim().slice(0, 12);
+  if (!n){ try{ n = (window.PG && PG.getNickname && PG.getNickname()) || localStorage.getItem('incan_name') || ''; }catch(e){} }
+  return String(n).trim().slice(0, 12);
 }
 
 function openRename(){
@@ -1797,16 +1778,16 @@ function closeRename(){
   if ($('rename-ov')) $('rename-ov').classList.add('hide');
 }
 function confirmRename(){
-  var n = ($('rn-in').value || '').replace(/\s+/g, ' ').trim().slice(0, 8);
+  var n = ($('rn-in').value || '').replace(/\s+/g, ' ').trim().slice(0, 12);
   if (!n){ $('rn-err').textContent = tr('唔可以留空', '不能为空', 'Cannot be empty'); return; }
   closeRename();
-  try{ localStorage.setItem('incan_name', n); }catch(e){}
+  try{ localStorage.setItem('incan_name', n); if (window.PG && PG.setNickname) PG.setNickname(n); }catch(e){}
   NET.name = n;
   if ($('in-name')) $('in-name').value = n;
   if (NET.seats && NET.pid && NET.seats[NET.pid]) NET.seats[NET.pid].name = n;
   if (NET.room && NET.pid && NET.role !== 'local'){
     NET.room.child('seats/' + NET.pid).update({ name: n });
-    if (NET.role === 'host') NET.room.child('meta').update({ hostName: n });
+    if (NET.role === 'host') NET.room.child('meta/settings/hostName').set(n);
   }
   NET.seatArr = null;
   try{ onSeats(NET.seats || {}); }catch(e){}
@@ -1823,26 +1804,23 @@ function createRoom(){
 
 function createRoomGo(name){
   if (!initNet()) return;
-  var code = newCode(), pin = newPin();
-  var room = NET.db.ref('rooms/' + code);
-  room.once('value').then(function(snap){
-    if (snap.exists()){ createRoom(); return null; }
+  name = String(name || '').trim().slice(0, 12);
+  try{ if (window.PG && PG.setNickname) PG.setNickname(name); }catch(e){}
+  var settings = { decideSeconds: 30, crowdMode: false, tutorial: false, bots: 0, showRem: false, hostName: name };
+  PG.createRoom('game2', name, settings).then(function(code){
+    var room = roomRef(code);
     NET.room = room; NET.root = room;
-    NET.code = code; NET.pin = pin; NET.pid = 'host'; NET.name = name;
+    NET.code = code; NET.pid = NET.uid; NET.hostUid = NET.uid; NET.name = name;
     NET.role = 'host'; NET.on = true; NET.bound = false; NET.last = ''; NET.conn = 'host';
-    return room.set({
-      meta: { ts: Date.now(), host: 'host', hostName: name, pin: pin, ver: 2 },
-      seats: {},
-      state: { v: 1, phase: 'lobby' },
-      cfg: { decideSeconds: 30, crowdMode: false, tutorial: false, bots: 0, showRem: false }
-    }).then(function(){
+    NET.cfg = settings; NET.seats = {}; NET.loggedEnd = false; NET.hostAway = false;
+    return room.child('public').set({ v: 1, phase: 'lobby' }).then(function(){
       return writeSeat(name, false);
     }).then(function(){
       bindHost();
       startPump();
       enterLobbyUI();
       setInterval(function(){
-        try{ if (NET.room && NET.conn === 'host') NET.room.child('seats/host/ts').set(Date.now()); }catch(e){}
+        try{ if (NET.room && NET.conn === 'host') NET.room.child('seats/' + NET.pid).update({ ts: Date.now(), on: true, online: true }); }catch(e){}
       }, 20000);
       toast('房間已開：' + code);
     });
@@ -1863,6 +1841,7 @@ function freeColor(){
 }
 
 function writeSeat(name, isBot){
+  /* 座位已由 PG.createRoom/joinRoom 以 uid 建立；呢度只補遊戲欄位（自己座位） */
   var ref = NET.room.child('seats/' + NET.pid);
   var col = '';
   if (!isBot){
@@ -1870,13 +1849,15 @@ function writeSeat(name, isBot){
     try{ pref = localStorage.getItem('incan_color') || ''; }catch(e){}
     var taken = {};
     Object.keys(NET.seats || {}).forEach(function(k){
+      if (k === NET.pid) return;
       var c = (NET.seats[k] || {}).color;
       if (c) taken[c] = 1;
     });
     col = (pref && !taken[pref]) ? pref : freeColor();
   }
-  var p = ref.set({ name: name, ts: Date.now(), on: true, bot: !!isBot, color: col });
-  if (!isBot) ref.onDisconnect().update({ on: false, ts: Date.now() });
+  var p = ref.update({ name: name, ts: Date.now(), on: true, online: true,
+                       bot: !!isBot, color: col, score: 0, eliminated: false });
+  try{ ref.onDisconnect().update({ on: false, online: false, ts: Date.now() }); }catch(e){}
   return p;
 }
 
@@ -1884,19 +1865,34 @@ function bindHost(){
   if (NET.bound || !NET.room) return;
   NET.bound = true;
   NET.room.child('seats').on('value', function(s){ onSeats(s.val() || {}); });
-  NET.room.child('cfg').on('value', function(s){ applyCfg(s.val() || {}); });
-  NOD.last = Date.now();
-  NET.room.child('nod').on('value', onNod);
-  NET.room.child('act').on('child_added', function(s){
+  NET.room.child('meta/settings').on('value', function(s){ applyCfg(s.val() || {}); });
+  NET.room.child('private/' + NET.pid).on('value', function(s){ onPrivate(s.val() || {}); });
+  NET.room.child('actions').on('child_added', function(s){
     var a = s.val(); s.ref.remove();
     try{ onAction(a); }catch(e){ if (window.console) console.error(e); }
   });
 }
 
 function onAction(a){
-  if (!a || !G) return;
+  if (!a || !a.uid || a.uid !== a.pid) return;
+  if (a.type === 'nod'){
+    var to = String(a.to || '');
+    if (!to || to === a.uid) return;
+    if (!(NET.seats || {})[to] && !byPid(to)) return;
+    try{
+      NET.room.child('private/' + to + '/nod').set({
+        from: a.uid, fromName: String(a.fromName || '有人').slice(0, 12), ts: Date.now()
+      });
+    }catch(e){}
+    return;
+  }
+  if (!G) return;
   if (PRACTICE.on) return;          /* 練習局係房主自己練，唔收其他人動作 */
-  if (a.type === 'decide'){ decide(a.pid, a.go); return; }
+  if (a.type === 'decide'){
+    decide(a.pid, a.go);
+    try{ NET.room.child('private/' + a.pid + '/choiceAck').set(a.go === 'leave' ? 'leave' : 'stay'); }catch(e){}
+    return;
+  }
   if (a.type === 'skip'){ skipNow(); return; }
   if (a.type === 'draw'){ tapDraw(a.pid); return; }
   if (a.type === 'ready'){
@@ -1936,7 +1932,7 @@ function ensureCrowd(){
   if (seatStats().total <= MAX_HUMAN || crowdOn()) return false;
   var el = $('cfg-crowd'); if (el) el.classList.add('on');
   if (NET.cfg) NET.cfg.crowdMode = true;
-  if (NET.room && NET.role === 'host') NET.room.child('cfg/crowdMode').set(true);
+  if (NET.room && NET.role === 'host') NET.room.child('meta/settings/crowdMode').set(true);
   return true;
 }
 
@@ -1944,9 +1940,18 @@ function onSeats(map){
   NET.seats = map;
   var arr = Object.keys(map).map(function(k){
     var v = map[k] || {};
-    return { pid: k, name: (v.name || '玩家').slice(0, 8), ts: v.ts || 0, on: v.on !== false, bot: !!v.bot,
+    return { pid: k, name: (v.nickname || v.name || '玩家').slice(0, 12), ts: v.ts || v.joinedAt || 0,
+             on: v.on !== false && v.online !== false, bot: !!v.bot,
              color: v.color || '', prac: v.prac || 0 };
-  }).filter(function(x){
+  });
+  /* 電腦玩家唔寫 seats（座位只限本人寫）：數目存 meta/settings.bots，各端合成顯示 */
+  if (NET.on && NET.role !== 'local'){
+    var botN = (NET.cfg && NET.cfg.bots) || 0;
+    for (var bi = 1; bi <= botN; bi++){
+      if (!map['b' + bi]) arr.push({ pid: 'b' + bi, name: '電腦' + bi, ts: 4102444800000 + bi, on: true, bot: true, color: '', prac: 0 });
+    }
+  }
+  arr = arr.filter(function(x){
     /* 電腦永遠保留；真人要有 on，而且心跳唔可以太舊（>180 秒當走咗），
        免得關咗分頁／重新整理留低一個「鬼影玩家」卡住開局 */
     if (x.bot) return true;
@@ -1955,7 +1960,7 @@ function onSeats(map){
   });
   var used = {};
   arr.sort(function(a, b){
-    if ((a.pid === 'host') !== (b.pid === 'host')) return a.pid === 'host' ? -1 : 1;
+    if ((a.pid === NET.hostUid) !== (b.pid === NET.hostUid)) return a.pid === NET.hostUid ? -1 : 1;
     return a.ts - b.ts;
   });
   arr.forEach(function(x){
@@ -1984,13 +1989,15 @@ function mySeatColor(){
   var me = (NET.seats || {})[NET.pid] || {};
   return me.color || '';
 }
-/* 開房後 QR：一掃即入房（連結帶 r=房號、k=PIN，開啟時自動入房） */
+/* 開房後 QR：一掃即入房（連結帶 6 位房號，開啟時自動入房） */
 var QR_CACHE = '';
 function joinLink(){
   if (!NET.code) return '';
-  /* 用現有網址做底（file:// 同 http(s) 都啱），清走舊 query 再掛房號同 PIN */
+  try{
+    if (window.PG && PG.shareUrl) return PG.shareUrl('game2.html', NET.code);
+  }catch(e){}
   var base = (location.href || '').split('#')[0].split('?')[0];
-  return base + '?r=' + encodeURIComponent(NET.code) + '&k=' + encodeURIComponent(NET.pin || '');
+  return base + '?room=' + encodeURIComponent(NET.code);
 }
 function renderQR(){
   var box = $('lb-qr'), img = $('lb-qr-img'), cap = $('lb-qr-cap');
@@ -2061,6 +2068,7 @@ function pickColor(hex){
 
 function applyCfg(cfg){
   NET.cfg = cfg;
+  try{ if (NET.on && NET.role !== 'local') onSeats(NET.seats || {}); }catch(e){}
   if (NET.role === 'host'){
     if (cfg.decideSeconds != null) $('cfg-secs').value = String(cfg.decideSeconds);
     $('cfg-crowd').classList.toggle('on', !!cfg.crowdMode);
@@ -2077,70 +2085,63 @@ function joinRoom(){
   var name = myName();
   if (!name){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
   localStorage.setItem('incan_name', name);
-  var code = ($('in-code').value || '').trim().toUpperCase();
-  var pin = ($('in-pin').value || '').trim();
-  if (code.length !== 4){ toast('房號係 4 位'); return; }
-  if (pin.length !== 4){ toast('PIN 係 4 位數字'); return; }
-  withSDK(function(){ joinRoomGo(name, code, pin); });
+  var code = ($('in-code').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6){ toast('房號係 6 位'); return; }
+  withSDK(function(){ joinRoomGo(name, code); });
 }
 
-function joinRoomGo(name, code, pin){
+function joinRoomGo(name, code){
   if (!initNet()) return;
-  var room = NET.db.ref('rooms/' + code);
-  room.once('value').then(function(snap){
-    if (!snap.exists()){ toast('搵唔到房間 ' + code); return; }
-    var d = snap.val() || {};
-    if ((d.meta || {}).pin !== pin){ toast('PIN 唔啱'); return; }
-    /* 位滿就唔好再加入（真人＋電腦合計上限 15；自己重新整理唔計） */
-    var myPid0 = '';
-    try{ myPid0 = sessionStorage.getItem('incan_pid') || ''; }catch(e){}
-    var seatNow = 0, sObj = d.seats || {};
+  name = String(name || '').trim().slice(0, 12);
+  var room = roomRef(code);
+  Promise.all([room.child('meta').once('value'), room.child('seats').once('value')]).then(function(snaps){
+    var meta = snaps[0].val();
+    if (!meta){ toast('搵唔到房間 ' + code); return null; }
+    if (meta.game && meta.game !== 'game2'){ toast('呢個房號唔係印加寶藏房間'); return null; }
+    if (meta.host === NET.uid){ toast('你係呢間房嘅房主，唔使再入房'); return null; }
+    var sObj = snaps[1].val() || {};
+    var seatNow = ((meta.settings || {}).bots) || 0;
     Object.keys(sObj).forEach(function(k){
-      if (k === myPid0) return;
+      if (k === NET.uid) return;
       var v = sObj[k] || {};
       if (v.bot){ seatNow++; return; }
-      if (v.on === false) return;
-      if (Date.now() - (v.ts || 0) > 180000) return;
+      if (v.on === false || v.online === false) return;
+      if (Date.now() - (v.ts || v.joinedAt || 0) > 180000) return;
       seatNow++;
     });
-    if (seatNow >= MAX_CROWD){ toast('房間滿咗（最多 ' + MAX_CROWD + ' 個位）'); return; }
-    NET.room = room; NET.root = room;
-    NET.code = code; NET.pin = pin; NET.name = name; NET.conn = 'client';
-    /* 同一個 tab 重開（掃碼後 reload、重新整理）沿用同一個 pid，
-       否則 Firebase 會多一個「鬼影玩家」，房主開局時仲要等佢 */
-    try{ NET.pid = sessionStorage.getItem('incan_pid') || ''; }catch(e){ NET.pid = ''; }
-    if (!NET.pid || NET.pid === 'host'){
-      NET.pid = uid();
-      try{ sessionStorage.setItem('incan_pid', NET.pid); }catch(e){}
-    }
-    NET.role = 'client'; NET.on = true; NET.last = '';
-    return writeSeat(name, false).then(function(){
-      room.child('state').on('value', function(s){
-        if (PRACTICE.on) return;      /* 練緊自己嗰局，唔好被房間狀態蓋走 */
-        V = s.val();
-        if (!V) return;
-        render(V);
-      });
-      room.child('seats').on('value', function(s){ onSeats(s.val() || {}); });
-      room.child('meta').on('value', function(s){
-        NET.meta = s.val() || {};
-        try{ onMetaNod(); }catch(e){}
-        if (V && V.phase === 'lobby') renderLobby();
-      });
-      room.child('cfg').on('value', function(s){
-        NET.cfg = s.val() || NET.cfg;
-        if (V && V.phase === 'lobby') renderLobby();
-      });
-      NOD.last = Date.now();
-      room.child('nod').on('value', onNod);
-      enterLobbyUI();
-      setInterval(hostWatch, 2000);
-      /* 心跳：每 20 秒報一次，房主就知道我仲在線 */
-      setInterval(function(){
-        try{ if (NET.room && NET.conn === 'client' && NET.pid) NET.room.child('seats/' + NET.pid + '/ts').set(Date.now()); }catch(e){}
-      }, 20000);
-      window.addEventListener('pagehide', function(){
-        try{ if (NET.room && NET.conn === 'client' && NET.pid) NET.room.child('seats/' + NET.pid).update({ on: false }); }catch(e){}
+    if (seatNow >= MAX_CROWD){ toast('房間滿咗（最多 ' + MAX_CROWD + ' 個位）'); return null; }
+    NET.seats = sObj;
+    return PG.joinRoom(code, name, 'game2').then(function(meta2){
+      NET.room = room; NET.root = room;
+      NET.code = code; NET.name = name; NET.conn = 'client';
+      NET.pid = NET.uid; NET.hostUid = meta2.host || meta.host || '';
+      NET.meta = meta2; NET.cfg = meta2.settings || {};
+      NET.role = 'client'; NET.on = true; NET.last = ''; NET.hostAway = false;
+      try{ if (window.PG && PG.setNickname) PG.setNickname(name); }catch(e){}
+      return writeSeat(name, false).then(function(){
+        room.child('public').on('value', function(s){
+          if (PRACTICE.on) return;      /* 練緊自己嗰局，唔好被房間狀態蓋走 */
+          V = s.val();
+          if (!V) return;
+          render(V);
+        });
+        room.child('seats').on('value', function(s){ onSeats(s.val() || {}); });
+        room.child('meta').on('value', function(s){
+          NET.meta = s.val() || {};
+          if (NET.meta.host) NET.hostUid = NET.meta.host;
+          if (NET.meta.settings) applyCfg(NET.meta.settings);
+          if (V && V.phase === 'lobby') renderLobby();
+        });
+        room.child('private/' + NET.pid).on('value', function(s){ onPrivate(s.val() || {}); });
+        enterLobbyUI();
+        setInterval(hostWatch, 2000);
+        /* 心跳：每 20 秒報一次，房主就知道我仲在線 */
+        setInterval(function(){
+          try{ if (NET.room && NET.conn === 'client' && NET.pid) NET.room.child('seats/' + NET.pid).update({ ts: Date.now(), on: true, online: true }); }catch(e){}
+        }, 20000);
+        window.addEventListener('pagehide', function(){
+          try{ if (NET.room && NET.conn === 'client' && NET.pid) NET.room.child('seats/' + NET.pid).update({ on: false, online: false }); }catch(e){}
+        });
       });
     });
   }).catch(function(e){
@@ -2149,42 +2150,27 @@ function joinRoomGo(name, code, pin){
 }
 
 function hostWatch(){
+  /* 房主離線唔再接手（engine 只存 hostPrivate）：等房主返嚟，唔好亂郁 */
   if (PRACTICE.on) return;
   if (NET.role !== 'client' || !NET.root) return;
-  var host = (NET.meta || {}).host || '';
-  if (host === NET.pid) return;
+  var host = NET.hostUid || (NET.meta || {}).host || '';
+  if (!host || host === NET.pid) return;
   var s = (NET.seats || {})[host];
-  var off = !s || s.on === false;
-  if (!off){ NET.hostOffSince = 0; return; }
+  var off = !s || s.on === false || s.online === false;
+  if (!off){
+    if (NET.hostAway){ NET.hostAway = false; toast('房主返咗嚟，繼續遊戲'); if (V && V.phase === 'lobby') renderLobby(); }
+    NET.hostOffSince = 0;
+    return;
+  }
   if (!NET.hostOffSince) NET.hostOffSince = Date.now();
   if (Date.now() - NET.hostOffSince < 6000) return;
-  var humans = Object.keys(NET.seats || {}).filter(function(k){ return !NET.seats[k].bot; })
-    .map(function(k){ return { pid: k, ts: NET.seats[k].ts || 0 }; })
-    .sort(function(a, b){ return a.ts - b.ts; });
-  if (!humans.length || humans[0].pid !== NET.pid) return;
-  NET.hostOffSince = 0;
-  NET.root.child('meta/host').transaction(function(cur){
-    if (cur === host) return NET.pid;
-    return cur;
-  }).then(function(res){
-    if (res && res.committed) becomeHost();
-  }).catch(function(){});
-}
-
-function becomeHost(){
-  if (NET.role === 'host') return;
-  NET.role = 'host'; NET.bound = false;
-  toast('房主離線，你接手主持');
-  NET.root.child('engine').once('value').then(function(s){
-    var v = s.val();
-    if (!v || !v.s){ toast('遊戲進度已失，需要重開'); return; }
-    G = decEngine(v.s);
-    if (!G){ toast('遊戲進度已失，需要重開'); return; }
-    bindHost();
-    NET.room.child('state').off();
-    startPump();
-    pump(true);
-  });
+  NET.hostAway = true;
+  if (Date.now() - (NET.hostAwayNoted || 0) > 15000){
+    NET.hostAwayNoted = Date.now();
+    toast(tr('房主離線，等待房主返嚟…', '房主离线，等待房主回来…', 'Host offline — waiting for the host to return…'));
+    try{ note(tr('⏳ 等待房主返嚟', '⏳ 等待房主回来', '⏳ Waiting for host')); }catch(e){}
+    if (V && V.phase === 'lobby') renderLobby();
+  }
 }
 
 /* =========================================================================
@@ -2193,8 +2179,8 @@ function becomeHost(){
 function soloGame(){
   var name = myName();
   if (!name){ toast('請先輸入你的名字'); $('in-name').focus(); return; }
-  NET.role = 'local'; NET.on = false; NET.pid = 'host'; NET.name = name;
-  NET.code = '單機'; NET.pin = '0000';
+  NET.role = 'local'; NET.on = false; NET.pid = 'host'; NET.hostUid = 'host'; NET.name = name;
+  NET.code = '單機';
   NET.seats = { host: { name: name, ts: Date.now(), on: true, bot: false, color: (function(){
     try{ return localStorage.getItem('incan_color') || MCOL[0]; }catch(e){ return MCOL[0]; } })() } };
   for (var i = 1; i <= 2; i++){
@@ -2212,17 +2198,15 @@ function startGame(){
   /* 房主開房但冇人加入：自動補 2 個電腦，唔會開唔到局 */
   (function(){
     var seat = NET.seats || {};
-    var humans = Object.keys(seat).filter(function(k){ return !seat[k].bot && seat[k].on !== false; }).length;
-    var bots = Object.keys(seat).filter(function(k){ return seat[k].bot; }).length;
+    var humans = Object.keys(seat).filter(function(k){ return !seat[k].bot && seat[k].on !== false && seat[k].online !== false; }).length;
+    var bots = ((NET.cfg && NET.cfg.bots) || 0) + Object.keys(seat).filter(function(k){ return seat[k].bot; }).length;
     if (humans <= 1 && bots === 0){
-      for (var i = 1; i <= 2; i++){
-        var pid = 'b' + i;
-        seat[pid] = { name: '電腦' + i, ts: Date.now() + i, on: true, bot: true, color: '' };
-        if (NET.room && NET.on) NET.room.child('seats/' + pid).set(seat[pid]);
+      NET.cfg = NET.cfg || {}; NET.cfg.bots = 2;
+      if (NET.room && NET.on) NET.room.child('meta/settings/bots').set(2);
+      if (NET.role === 'local'){
+        for (var i = 1; i <= 2; i++) NET.seats['b' + i] = { name: '電腦' + i, ts: Date.now() + i, on: true, bot: true, color: '' };
       }
-      NET.seats = seat;
-      NET.seatArr = null;
-      onSeats(seat);
+      onSeats(NET.seats || {});
       toast('冇其他人加入，幫你加咗 2 個電腦');
     }
   })();
@@ -2242,7 +2226,7 @@ function startGame(){
     tutorial: $('cfg-tut').classList.contains('on'),
     showRem: $('cfg-rem').classList.contains('on')
   };
-  if (NET.on && NET.room) NET.room.child('cfg').update(cfg);
+  if (NET.on && NET.room) NET.room.child('meta/settings').update(cfg);
   var limit = cfg.crowdMode ? MAX_CROWD : MAX_HUMAN;
   var humans = arr.filter(function(x){ return !x.bot; }).length;
   if (humans > limit){ toast('真人數超過上限 ' + limit + ' 人'); return; }
@@ -2253,9 +2237,14 @@ function startGame(){
   G.waitReady = true; G.readySince = Date.now(); G.until = 0;
   G.players.forEach(function(p){ p.ready = !!p.bot; });
 
-  MY.choice = '';
+  MY.choice = ''; MY.ack = '';
   warmArt();
   showView('game');
+  if (NET.role === 'host' && NET.on && NET.room){
+    NET.loggedEnd = false;
+    try{ NET.room.child('meta/status').set('playing'); }catch(e){}
+    pgLog('game_start', { players: arr.length });
+  }
   _lastFit = '';
   pump(true);
   if (NET.role === 'local') startPump();
@@ -2268,7 +2257,7 @@ function markReady(){
     if (p && !p.ready){ p.ready = true; checkReady(); pump(true); }
   }else if (NET.role === 'client'){
     if (!V || !V.waitReady) return;
-    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'ready', t: Date.now() });
+    sendAction({ type: 'ready' });
   }
 }
 
@@ -2302,12 +2291,13 @@ function meDecision(go){
   var me = myPlayer();
   me.decided = true;
   MY.choice = go;
+  MY.ack = '';
   MY.sentAt = Date.now();
   TUT.didDecide = true;
   vibrate(go === 'leave' ? [20, 40, 30] : 25);
   beep(go === 'leave' ? 300 : 620, 0.1, 'sine', 0.06);
   if (NET.role === 'client'){
-    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'decide', go: go, t: Date.now() });
+    sendAction({ type: 'decide', go: go });
     render(V);
   }else{
     decide(NET.pid, go);
@@ -2328,7 +2318,7 @@ function tapDeck(){
   }
   vibrate(14); beep(300, 0.05, 'square', 0.04);
   if (NET.role === 'client'){
-    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'draw', t: Date.now() });
+    sendAction({ type: 'draw' });
   }else{
     tapDraw(NET.pid);
   }
@@ -2532,8 +2522,7 @@ function showView(id){
   });
 }
 function enterLobbyUI(){
-  $('lb-code').textContent = NET.code || '----';
-  $('lb-pin').textContent = NET.pin || '0000';
+  $('lb-code').textContent = NET.code || '------';
   try{ renderQR(); }catch(e){}
   showView('v-lobby');
   V = V || { phase: 'lobby' };
@@ -2548,7 +2537,7 @@ function renderLobby(){
     var col = x.color || MCOL[i % MCOL.length];
     return '<span class="seat' + (x.on ? '' : ' off') + (x.bot ? ' bot' : '') + '">' +
       '<b class="dot" style="background:' + col + '"></b>' +
-      esc(x.name) + (x.pid === 'host' ? '<i>房主</i>' : '') + (x.bot ? '<i>電腦</i>' : '') +
+      esc(x.name) + (x.pid === NET.hostUid ? '<i>房主</i>' : '') + (x.bot ? '<i>電腦</i>' : '') +
       (!x.bot && x.prac ? '<i class="pk">✅ 練過</i>' : '') + '</span>';
   }).join('') || '<span class="seat">等緊人加入…</span>';
   renderCols();
@@ -2569,14 +2558,16 @@ function renderLobby(){
     $('btn-tut-lobby').textContent = tr('📖 按下去了解遊戲玩法', '📖 按下去了解游戏玩法', '📖 Tap to learn how to play');
   }
   $('lb-hint').textContent = isHost ?
-    tr('家人掃上面 QR 即入房；或者喺首頁「加入房間」輸入房號同 PIN。',
-       '家人扫上面 QR 即入房；或者在首页「加入房间」输入房号和 PIN。',
-       'Family scans the QR above to join, or enters the room code and PIN on the home screen.') :
+    tr('家人掃上面 QR 即入房；或者喺首頁「加入房間」輸入 6 位房號。',
+       '家人扫上面 QR 即入房；或者在首页「加入房间」输入 6 位房号。',
+       'Family scans the QR above to join, or enters the 6-character room code on the home screen.') :
     tr('等房主撳「開始遊戲」。', '等房主按「开始游戏」。', 'Waiting for the host to start.');
   if (NET.role === 'local') $('lb-hint').textContent = tr('單機試玩：用「電腦玩家」加減對手，撳「開始遊戲」即開波。',
     '单机试玩：用「电脑玩家」加减对手，按「开始游戏」就开始。',
     'Solo play: add or remove computer players, then press Start.');
-  if (NET.role === 'client'){
+  if (NET.role === 'client' && NET.hostAway){
+    $('lb-hint').textContent = tr('房主離線，等待房主返嚟…', '房主离线，等待房主回来…', 'Host offline — waiting for the host to return…');
+  }else if (NET.role === 'client'){
     var meSeat = (NET.seats || {})[NET.pid] || {};
     if (!meSeat.prac){
       $('lb-hint').textContent = tr('未輪到你練：撳「📖 自己練一次」跟住做一遍（自己部機玩，唔影響其他人）。',
@@ -2856,9 +2847,9 @@ function renderGame(st){
   /* 手機端對賬：自己撳咗但房主未收到（倒數尾聲／網絡慢）→ 自動重送，確保最後選擇真正執行 */
   if (NET.role === 'client' && me && MY.choice && me.st === 'in'
       && (st.phase === 'decide' || st.phase === 'countdown' || st.phase === 'countLock')
-      && me.choice !== MY.choice && Date.now() - (MY.sentAt || 0) > 320){
+      && MY.ack !== MY.choice && Date.now() - (MY.sentAt || 0) > 700){
     MY.sentAt = Date.now();
-    if (NET.room) NET.room.child('act').push({ pid: NET.pid, type: 'decide', go: MY.choice, t: Date.now() });
+    sendAction({ type: 'decide', go: MY.choice });
   }
 
   /* 決策區（有 key，避免拖拽中重畫） */
@@ -2915,11 +2906,13 @@ function sendNod(toPid){
   if (!toPid) return;
   var nm = NET.name || myName() || '有人';
   closeNod();
-  if (NET.room && NET.conn){
-    var pay = { from: NET.pid, fromName: nm, ts: Date.now() };
-    NET.room.child('nod/' + toPid).set(pay);
-    /* meta 通道：座位／狀態一定要同步到，用同一條路徑最穩 */
-    NET.room.child('meta/nod').set({ to: toPid, from: pay.from, fromName: nm, ts: pay.ts });
+  if (NET.room && NET.conn === 'host'){
+    /* 房主直接寫對方 private；客人經 actions 交房主寫，唔入 public/meta */
+    try{ NET.room.child('private/' + toPid + '/nod').set({ from: NET.pid, fromName: nm.slice(0, 12), ts: Date.now() }); }catch(e){}
+    toast(tr('🔔 已提提佢', '🔔 已提醒他', '🔔 Nudge sent'));
+    try{ if (navigator.vibrate) navigator.vibrate(60); }catch(e){}
+  }else if (NET.room && NET.conn === 'client'){
+    sendAction({ type: 'nod', to: toPid, fromName: nm.slice(0, 12) });
     toast(tr('🔔 已提提佢', '🔔 已提醒他', '🔔 Nudge sent'));
     try{ if (navigator.vibrate) navigator.vibrate(60); }catch(e){}
   }else{
@@ -2934,15 +2927,7 @@ function paintNodLine(){
     el.classList.add('hide');
   }
 }
-function onMetaNod(){
-  var m = (NET.meta && NET.meta.nod) || null;
-  if (!m || !m.to) return;
-  var map = {}; map[m.to] = m;
-  onNod(map);
-}
-function onNod(map){
-  if (!map || !NET.pid) return;
-  var v = map[NET.pid];
+function onNodValue(v){
   if (!v || !v.ts) return;
   if (v.ts <= NOD.last) return;
   NOD.last = v.ts;
@@ -3425,13 +3410,13 @@ function endPractice(toGame){
   if (toGame){
     var t = $('cfg-tut'); if (t) t.classList.remove('on');
     if (NET.cfg) NET.cfg.tutorial = false;
-    if (NET.room && NET.role === 'host') NET.room.child('cfg/tutorial').set(false);
+    if (NET.room && NET.role === 'host') NET.room.child('meta/settings/tutorial').set(false);
     startGame();
     return;
   }
   /* 練緊嘅時候唔收房間狀態，所以練完要自己讀一次返嚟 */
   if (NET.conn === 'client' && NET.room){
-    NET.room.child('state').once('value').then(function(sn){
+    NET.room.child('public').once('value').then(function(sn){
       V = sn.val() || { v: 1, phase: 'lobby' };
       if (V.phase && V.phase !== 'lobby'){ showView('game'); render(V); }
       else enterLobbyUI();
@@ -3681,7 +3666,7 @@ function tutPoll(){
    事件
    ========================================================================= */
 function bindUI(){
-  $('in-name').value = localStorage.getItem('incan_name') || '';
+  $('in-name').value = ((window.PG && PG.getNickname && PG.getNickname()) || localStorage.getItem('incan_name') || '').slice(0, 12);
   $('btn-create').onclick = createRoom;
   $('btn-solo').onclick = function(){
     var n = myName();
@@ -3730,8 +3715,8 @@ function bindUI(){
       NET.seats['b' + n] = { name: '電腦' + n, ts: Date.now() + n, on: true, bot: true };
       onSeats(NET.seats);
     }else if (NET.room){
-      NET.room.child('cfg/bots').set(n);
-      NET.room.child('seats/b' + n).set({ name: '電腦' + n, ts: Date.now() + n, on: true, bot: true });
+      NET.room.child('meta/settings/bots').set(n);
+      onSeats(NET.seats || {});
     }
     $('lb-botn').textContent = n;
     if (total > MAX_HUMAN && ensureCrowd()){
@@ -3747,13 +3732,13 @@ function bindUI(){
       delete NET.seats[k];
       onSeats(NET.seats);
     }else if (NET.room){
-      NET.room.child('cfg/bots').set(n);
-      NET.room.child('seats/' + k).remove();
+      NET.room.child('meta/settings/bots').set(n);
+      onSeats(NET.seats || {});
     }
     $('lb-botn').textContent = n;
   };
   $('cfg-secs').onchange = function(){
-    if (NET.room && NET.role === 'host') NET.room.child('cfg/decideSeconds').set(parseInt(this.value, 10) || 0);
+    if (NET.room && NET.role === 'host') NET.room.child('meta/settings/decideSeconds').set(parseInt(this.value, 10) || 0);
   };
   ['cfg-crowd', 'cfg-tut', 'cfg-rem'].forEach(function(id){
     var el = $(id); if (!el) return;
@@ -3762,7 +3747,7 @@ function bindUI(){
       this.classList.toggle('on');
       var key = id === 'cfg-crowd' ? 'crowdMode' : (id === 'cfg-tut' ? 'tutorial' : 'showRem');
       if (NET.room && NET.role === 'host'){
-        NET.room.child('cfg/' + key).set(this.classList.contains('on'));
+        NET.room.child('meta/settings/' + key).set(this.classList.contains('on'));
         if (NET.role === 'host' && G) G.cfg[key] = this.classList.contains('on');
         pump(true);
       }
@@ -3875,10 +3860,14 @@ function sendFeedback(){
   };
   var posted = false, saved = false;
 
-  /* ① 靜默寫入 Firebase 做備份（唔靠任何第三方） */
+  /* ① 靜默寫入 Firebase 做備份（經 PG 匿名登入，feedback 只寫不讀） */
   try{
-    if (window.firebase && firebase.database){
-      firebase.database().ref('feedback').push(info).then(function(){ saved = true; }, function(){});
+    if (window.PG && PG.ready){
+      PG.ready().then(function(r){
+        info.uid = r.uid;
+        info.msg = String(info.msg || '').slice(0, 1200);
+        return r.db.ref('feedback').push(info);
+      }).then(function(){ saved = true; }, function(){});
       saved = true;
     }
   }catch(e){}
@@ -3921,8 +3910,8 @@ function sendFeedback(){
 function leaveRoom(){
   if (!confirm('確定要離開房間？')) return;
   try{
-    if (NET.room && NET.role === 'host') NET.room.child('seats/host').update({ on: false });
-    else if (NET.room && NET.role === 'client') NET.room.child('seats/' + NET.pid).update({ on: false });
+    if (NET.room && NET.pid && NET.on) NET.room.child('seats/' + NET.pid).update({ on: false, online: false });
+    if (window.PG && PG.leaveRoom && NET.code && NET.on) PG.leaveRoom(NET.code);
   }catch(e){}
   location.reload();
 }
@@ -3930,17 +3919,17 @@ function leaveRoom(){
 window.addEventListener('DOMContentLoaded', function(){
   bindUI();
   var q = new URLSearchParams(location.search);
-  if (q.get('r')){
-    var qc = (q.get('r') || '').toUpperCase().slice(0, 4);
-    var qk = (q.get('k') || '').slice(0, 4);
+  var qc = '';
+  try{ qc = (window.PG && PG.roomFromUrl && PG.roomFromUrl()) || ''; }catch(e){}
+  if (!qc) qc = (q.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (qc.length === 6){
     $('in-code').value = qc;
-    if (qk) $('in-pin').value = qk;
     /* 掃 QR 入嚟：記住過名字就即刻入房，唔使再撳 */
-    var savedName = (localStorage.getItem('incan_name') || '').trim();
-    if (qc.length === 4 && qk.length === 4 && savedName){
+    var savedName = myName();
+    if (savedName){
       $('in-name').value = savedName;
       toast(tr('掃 QR 入房：' + qc, '扫 QR 入房：' + qc, 'Joining room ' + qc));
-      withSDK(function(){ joinRoomGo(savedName, qc, qk); });
+      withSDK(function(){ joinRoomGo(savedName, qc); });
     }
   }
   showView('v-home');

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>partygames 管理後台</title>
+<style>
+  :root{
+    --bg:#050b16; --panel:#0a1626; --panel2:#0d1d33;
+    --line:#1d3a5c; --text:#eaf6ff; --muted:#9db8d2;
+    --teal:#2ee6a8; --cyan:#37e0ff; --yellow:#ffd94d; --red:#ff7a7a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -10%, #0c2242 0%, var(--bg) 60%);
+    color:var(--text); font-family:"PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-size:19px; line-height:1.55; min-height:100vh;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:24px 16px 64px}
+  h1{font-size:32px; margin:8px 0 4px; letter-spacing:1px}
+  h1 .accent{color:var(--teal)}
+  h2{font-size:24px; margin:0 0 14px; color:var(--cyan)}
+  .sub{color:var(--muted); margin:0 0 20px}
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:16px;
+    padding:20px; margin:0 0 20px;
+    box-shadow:0 0 0 1px rgba(55,224,255,.06), 0 10px 30px rgba(0,0,0,.35);
+  }
+  .big-btn{
+    display:inline-block; min-height:60px; padding:14px 28px;
+    font-size:21px; font-weight:700; border-radius:14px; cursor:pointer;
+    border:2px solid var(--teal); background:rgba(46,230,168,.14); color:var(--teal);
+  }
+  .big-btn:active{transform:translateY(1px)}
+  .big-btn:disabled{opacity:.45; cursor:default}
+  .btn-yellow{border-color:var(--yellow); background:rgba(255,217,77,.12); color:var(--yellow)}
+  .btn-ghost{border-color:var(--line); background:transparent; color:var(--muted); min-height:52px; font-size:18px; padding:10px 20px}
+  .copy-btn{
+    min-height:48px; padding:8px 18px; font-size:17px; font-weight:700;
+    border-radius:10px; cursor:pointer; border:2px solid var(--cyan);
+    background:rgba(55,224,255,.10); color:var(--cyan); margin-left:10px; vertical-align:middle;
+  }
+  .kv{margin:10px 0; word-break:break-all}
+  .kv .k{color:var(--muted); margin-right:8px}
+  .kv .v{font-weight:700; color:var(--yellow)}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:17px}
+  .error{
+    display:none; border:2px solid var(--red); background:rgba(255,122,122,.10);
+    color:#ffd7d7; border-radius:14px; padding:16px 18px; margin:0 0 20px; font-size:18px;
+  }
+  .error.show{display:block}
+  .stat-row{display:flex; flex-wrap:wrap; gap:16px}
+  .stat{
+    flex:1 1 200px; text-align:center; padding:18px 10px;
+    border:1px solid var(--line); border-radius:14px; background:rgba(55,224,255,.05);
+  }
+  .stat .num{font-size:52px; font-weight:800; color:var(--teal); line-height:1.1}
+  .stat .lbl{color:var(--muted); font-size:17px}
+  .table-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse; width:100%; min-width:640px; font-size:18px}
+  th,td{padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap}
+  th{color:var(--cyan); font-size:17px}
+  td.num,th.num{text-align:right}
+  .room-code{font-weight:800; color:var(--yellow); letter-spacing:2px}
+  .pill{display:inline-block; padding:2px 12px; border-radius:999px; font-size:16px; border:1px solid var(--line)}
+  .pill.lobby{color:var(--cyan); border-color:var(--cyan)}
+  .pill.playing{color:var(--teal); border-color:var(--teal)}
+  .pill.ended{color:var(--muted)}
+  .event{padding:9px 2px; border-bottom:1px solid var(--line); font-size:18px}
+  .event .t{color:var(--muted); margin-right:10px}
+  .event .type{font-weight:800; margin-right:10px}
+  .type-room_created{color:var(--yellow)} .type-join{color:var(--cyan)}
+  .type-game_start{color:var(--teal)} .type-game_end{color:var(--muted)}
+  .muted{color:var(--muted)} .small{font-size:16px}
+  .hidden{display:none !important}
+  .row-flex{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>partygames <span class="accent">管理後台</span></h1>
+  <p class="sub">即時在線、開緊的房、每日統計。數據只記暱稱同遊戲事件。</p>
+
+  <div id="errorBox" class="error" role="alert"></div>
+
+  <!-- 登入區 -->
+  <section id="loginCard" class="card hidden">
+    <h2>管理員登入</h2>
+    <p id="loginHint">用 Google 帳戶登入先睇到數據。</p>
+    <p id="anonNote" class="muted small hidden"></p>
+    <button id="googleBtn" class="big-btn" type="button">用 Google 登入</button>
+  </section>
+
+  <!-- 帳戶區（登入後） -->
+  <section id="accountCard" class="card hidden">
+    <div class="row-flex">
+      <h2 style="margin:0">目前帳戶</h2>
+      <button id="signOutBtn" class="big-btn btn-ghost" type="button">登出</button>
+    </div>
+    <p class="kv"><span class="k">Email</span><span class="v" id="accEmail">—</span>
+      <button class="copy-btn" type="button" data-copy="accEmail">複製</button></p>
+    <p class="kv"><span class="k">UID</span><span class="v mono" id="accUid">—</span>
+      <button class="copy-btn" type="button" data-copy="accUid">複製 UID</button></p>
+    <p class="muted small">將上面 UID 填入 Firebase 規則入面 <span class="mono">ADMIN_UID</span> 嘅位置，先讀到後台數據。</p>
+  </section>
+
+  <div id="dashboard" class="hidden">
+    <!-- 在線 -->
+    <section class="card">
+      <h2>即時在線</h2>
+      <div class="stat-row">
+        <div class="stat"><div class="num" id="onlineNum">—</div><div class="lbl">在線人數</div></div>
+        <div class="stat"><div class="num" id="roomNum">—</div><div class="lbl">開緊的房</div></div>
+      </div>
+      <p id="onlineByGame" class="muted" style="margin:14px 0 0"></p>
+    </section>
+
+    <!-- 房間列表 -->
+    <section class="card">
+      <h2>開緊的房（rooms2）</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>房號</th><th>遊戲</th><th>房主</th>
+            <th class="num">座位</th><th class="num">在線</th><th>狀態</th><th>建立時間</th>
+          </tr></thead>
+          <tbody id="roomsBody"></tbody>
+        </table>
+      </div>
+      <p id="roomsNote" class="muted small"></p>
+    </section>
+
+    <!-- 統計 -->
+    <section class="card">
+      <h2>事件統計（adminLog）</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>遊戲</th>
+            <th class="num">今日開房</th><th class="num">今日入房</th>
+            <th class="num">今日開局</th><th class="num">今日完局</th>
+            <th class="num">7 日開房</th><th class="num">7 日入房</th>
+            <th class="num">7 日開局</th><th class="num">7 日完局</th>
+          </tr></thead>
+          <tbody id="statsBody"></tbody>
+        </table>
+      </div>
+      <p class="muted small">「7 日」連今日在內共 7 個曆日。</p>
+      <button id="cleanupBtn" class="big-btn btn-yellow" type="button">清理 30 日前紀錄</button>
+      <p id="cleanupResult" class="muted" style="margin:12px 0 0"></p>
+    </section>
+
+    <!-- 最近事件 -->
+    <section class="card">
+      <h2>最近事件（最新 50 筆）</h2>
+      <div id="eventsList"><p class="muted">載入緊…</p></div>
+    </section>
+  </div>
+
+  <p id="bootMsg" class="muted">連線緊…</p>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var GAME_NAMES = { game1: '射龍門', game2: '印加寶藏', game3: 'Yaniv', yaniv: 'Yaniv' };
+  var TYPE_NAMES = { room_created: '開房', join: '入房', game_start: '開局', game_end: '完局' };
+  var STATUS_NAMES = { lobby: '等緊人', playing: '玩緊', ended: '已完' };
+  var TYPES = ['room_created', 'join', 'game_start', 'game_end'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var db = null, auth = null, listenersOn = false;
+
+  function gameName(g) { return GAME_NAMES[g] || String(g || '（未知）'); }
+  function fmtTime(ts) {
+    if (!ts || typeof ts !== 'number') return '—';
+    try { return new Date(ts).toLocaleString('zh-HK', { hour12: false }); }
+    catch (e) { return new Date(ts).toString(); }
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+
+  function showError(msg) {
+    var box = $('errorBox');
+    box.textContent = msg;
+    box.classList.add('show');
+  }
+  function clearError() { $('errorBox').classList.remove('show'); }
+
+  function dataError(what, err) {
+    var code = (err && (err.code || err.message)) || String(err);
+    if (/PERMISSION_DENIED/i.test(code)) {
+      showError('讀唔到「' + what + '」數據（PERMISSION_DENIED）。多數係未將你嘅 UID 填入 Firebase 規則嘅 ADMIN_UID 白名單，填好再重新整理呢頁。');
+    } else {
+      showError('讀唔到「' + what + '」數據：' + code);
+    }
+  }
+
+  /* ---------- 複製按鈕 ---------- */
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = $(btn.getAttribute('data-copy')).textContent;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '已複製 ✓';
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    });
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 數據渲染（全部 textContent，暱稱唔會變 HTML） ---------- */
+
+  function renderPresence(val) {
+    var entries = val ? Object.keys(val).map(function (k) { return val[k] || {}; }) : [];
+    $('onlineNum').textContent = String(entries.length);
+    var byGame = {};
+    entries.forEach(function (p) {
+      var g = gameName(p.game);
+      byGame[g] = (byGame[g] || 0) + 1;
+    });
+    var parts = Object.keys(byGame).map(function (g) { return g + ' ' + byGame[g] + ' 人'; });
+    $('onlineByGame').textContent = parts.length ? parts.join('　·　') : '而家無人喺房入面。';
+  }
+
+  function renderRooms(val) {
+    var codes = val ? Object.keys(val) : [];
+    $('roomNum').textContent = String(codes.length);
+    var rows = codes.map(function (code) {
+      var room = val[code] || {};
+      var meta = room.meta || {};
+      var seats = room.seats || {};
+      var seatUids = Object.keys(seats);
+      var online = seatUids.filter(function (u) { return seats[u] && seats[u].online; }).length;
+      var hostSeat = meta.host && seats[meta.host];
+      return {
+        code: code, game: meta.game, status: meta.status || '',
+        createdAt: meta.createdAt || 0,
+        host: (hostSeat && hostSeat.name) || (meta.host ? String(meta.host).slice(0, 8) + '…' : '—'),
+        seats: seatUids.length, online: online
+      };
+    }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+
+    var body = $('roomsBody');
+    body.textContent = '';
+    if (!rows.length) {
+      var tr = el('tr'); var td = el('td', 'muted', '而家無房開緊。');
+      td.colSpan = 7; tr.appendChild(td); body.appendChild(tr);
+    }
+    rows.slice(0, 200).forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 'room-code', r.code));
+      tr.appendChild(el('td', null, gameName(r.game)));
+      tr.appendChild(el('td', null, r.host));
+      tr.appendChild(el('td', 'num', r.seats));
+      tr.appendChild(el('td', 'num', r.online));
+      var tdStatus = el('td');
+      var pill = el('span', 'pill ' + (STATUS_NAMES[r.status] ? r.status : 'ended'),
+                    STATUS_NAMES[r.status] || r.status || '—');
+      tdStatus.appendChild(pill); tr.appendChild(tdStatus);
+      tr.appendChild(el('td', null, fmtTime(r.createdAt)));
+      body.appendChild(tr);
+    });
+    $('roomsNote').textContent = rows.length > 200
+      ? '只顯示最新 200 間（共 ' + rows.length + ' 間）。' : '';
+  }
+
+  function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); }
+
+  function renderStats(events) {
+    var todayStart = startOfDay(Date.now());
+    var per = {}; /* game -> {today:{type:n}, week:{type:n}} */
+    function bucket(g) {
+      if (!per[g]) {
+        per[g] = { today: {}, week: {} };
+        TYPES.forEach(function (t) { per[g].today[t] = 0; per[g].week[t] = 0; });
+      }
+      return per[g];
+    }
+    events.forEach(function (e) {
+      if (!e || TYPES.indexOf(e.type) < 0) return;
+      var b = bucket(e.game || '');
+      b.week[e.type]++;
+      if (typeof e.ts === 'number' && e.ts >= todayStart) b.today[e.type]++;
+    });
+
+    var body = $('statsBody');
+    body.textContent = '';
+    var games = Object.keys(per).sort();
+    if (!games.length) {
+      var tr = el('tr'); var td = el('td', 'muted', '過去 7 日無事件紀錄。');
+      td.colSpan = 9; tr.appendChild(td); body.appendChild(tr);
+      return;
+    }
+    var total = { today: {}, week: {} };
+    TYPES.forEach(function (t) { total.today[t] = 0; total.week[t] = 0; });
+    games.forEach(function (g) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, gameName(g)));
+      TYPES.forEach(function (t) {
+        tr.appendChild(el('td', 'num', per[g].today[t]));
+        total.today[t] += per[g].today[t];
+      });
+      TYPES.forEach(function (t) {
+        tr.appendChild(el('td', 'num', per[g].week[t]));
+        total.week[t] += per[g].week[t];
+      });
+      body.appendChild(tr);
+    });
+    if (games.length > 1) {
+      var trT = el('tr');
+      var tdName = el('td', null, '全部'); tdName.style.fontWeight = '800';
+      trT.appendChild(tdName);
+      TYPES.forEach(function (t) { trT.appendChild(el('td', 'num', total.today[t])); });
+      TYPES.forEach(function (t) { trT.appendChild(el('td', 'num', total.week[t])); });
+      body.appendChild(trT);
+    }
+  }
+
+  function renderEvents(events) {
+    var list = $('eventsList');
+    list.textContent = '';
+    if (!events.length) {
+      list.appendChild(el('p', 'muted', '未有事件紀錄。'));
+      return;
+    }
+    events.forEach(function (e) {
+      var row = el('div', 'event');
+      row.appendChild(el('span', 't', fmtTime(e.ts)));
+      row.appendChild(el('span', 'type type-' + e.type, TYPE_NAMES[e.type] || e.type || '事件'));
+      var detail = gameName(e.game) + '　房 ' + (e.room || '—');
+      if (e.name) detail += '　' + e.name;
+      else if (e.uid) detail += '　' + String(e.uid).slice(0, 8) + '…';
+      row.appendChild(el('span', null, detail));
+      list.appendChild(row);
+    });
+  }
+
+  /* ---------- listeners ---------- */
+
+  function startListeners() {
+    if (listenersOn || !db) return;
+    listenersOn = true;
+    clearError();
+
+    db.ref('presence').on('value',
+      function (s) { renderPresence(s.val()); },
+      function (e) { dataError('在線人數', e); });
+
+    db.ref('rooms2').on('value',
+      function (s) { renderRooms(s.val()); },
+      function (e) { dataError('房間列表', e); });
+
+    var weekStart = startOfDay(Date.now() - 6 * 86400000);
+    db.ref('adminLog').orderByChild('ts').startAt(weekStart).limitToLast(10000).on('value',
+      function (s) {
+        var evts = [];
+        s.forEach(function (child) { evts.push(child.val()); });
+        renderStats(evts);
+      },
+      function (e) { dataError('事件統計', e); });
+
+    db.ref('adminLog').orderByChild('ts').limitToLast(50).on('value',
+      function (s) {
+        var evts = [];
+        s.forEach(function (child) { evts.push(child.val()); });
+        renderEvents(evts.reverse());
+      },
+      function (e) { dataError('最近事件', e); });
+  }
+
+  function stopListeners() {
+    if (!db) return;
+    db.ref('presence').off();
+    db.ref('rooms2').off();
+    db.ref('adminLog').off();
+    listenersOn = false;
+  }
+
+  /* ---------- 清理 30 日前 adminLog ---------- */
+
+  $('cleanupBtn').addEventListener('click', async function () {
+    if (!db) return;
+    var btn = $('cleanupBtn');
+    btn.disabled = true;
+    $('cleanupResult').textContent = '搵緊 30 日前嘅紀錄…';
+    try {
+      var cutoff = Date.now() - 30 * 86400000;
+      var snap = await db.ref('adminLog').orderByChild('ts').endAt(cutoff).once('value');
+      var keys = [];
+      snap.forEach(function (child) { keys.push(child.key); });
+      if (!keys.length) {
+        $('cleanupResult').textContent = '無 30 日前嘅紀錄，唔使清理。';
+        return;
+      }
+      if (!window.confirm('搵到 ' + keys.length + ' 筆 30 日前紀錄，確定刪除？')) {
+        $('cleanupResult').textContent = '已取消，無刪任何嘢。';
+        return;
+      }
+      for (var i = 0; i < keys.length; i += 500) {
+        var updates = {};
+        keys.slice(i, i + 500).forEach(function (k) { updates[k] = null; });
+        await db.ref('adminLog').update(updates);
+      }
+      $('cleanupResult').textContent = '已刪除 ' + keys.length + ' 筆舊紀錄。';
+    } catch (e) {
+      dataError('清理紀錄', e);
+      $('cleanupResult').textContent = '';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /* ---------- 登入流程 ----------
+     注意：唔用 PG.ready()，因為佢會自動匿名登入。
+     用 PG.loadSdk() 只載 SDK，再自己檢查 session 係咪 Google 帳戶。 */
+
+  function showLogin(user) {
+    $('bootMsg').classList.add('hidden');
+    $('dashboard').classList.add('hidden');
+    $('accountCard').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');
+    stopListeners();
+    if (user && user.isAnonymous) {
+      var note = $('anonNote');
+      note.textContent = '而家係匿名 session（玩遊戲用嗰種），撳下面用 Google 登入會取代佢。';
+      note.classList.remove('hidden');
+    } else {
+      $('anonNote').classList.add('hidden');
+    }
+  }
+
+  function showDashboard(user) {
+    $('bootMsg').classList.add('hidden');
+    $('loginCard').classList.add('hidden');
+    $('accountCard').classList.remove('hidden');
+    $('dashboard').classList.remove('hidden');
+    $('accEmail').textContent = user.email || '（無 email）';
+    $('accUid').textContent = user.uid;
+    startListeners();
+  }
+
+  $('googleBtn').addEventListener('click', async function () {
+    var btn = $('googleBtn');
+    btn.disabled = true;
+    clearError();
+    try {
+      var provider = new window.firebase.auth.GoogleAuthProvider();
+      await auth.signInWithPopup(provider);
+      /* onAuthStateChanged 會切去 dashboard */
+    } catch (e) {
+      var code = (e && e.code) || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        showError('登入視窗俾你閂咗，再撳一次試下。');
+      } else if (code === 'auth/popup-blocked') {
+        showError('瀏覽器擋住咗登入彈窗，請容許呢個網站彈窗再試。');
+      } else {
+        showError('Google 登入失敗：' + (code || (e && e.message) || e));
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('signOutBtn').addEventListener('click', function () {
+    stopListeners();
+    auth.signOut().catch(function () {});
+  });
+
+  PG.loadSdk().then(function (sdk) {
+    db = sdk.db;
+    auth = sdk.auth;
+    auth.onAuthStateChanged(function (user) {
+      if (user && !user.isAnonymous) showDashboard(user);
+      else showLogin(user);
+    });
+  }).catch(function (e) {
+    $('bootMsg').classList.add('hidden');
+    showError('連唔到 Firebase：' + ((e && e.message) || e) + '。檢查下網絡再重新整理。');
+  });
+})();
+</script>
+</body>
+</html>
