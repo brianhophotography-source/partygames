@@ -118,10 +118,11 @@
       hostUid: settings.hostUid || players[0].uid,
       players: players.map(function (p) {
         return {
-          uid: p.uid, name: p.name || '玩家', coins: 2,
+          uid: p.uid, name: p.name || '玩家', coins: 2, isBot: !!p.isBot,
           identities: deck.splice(0, 2), revealed: [], eliminated: false
         };
       }),
+      claimCounts: {},      // 公開資訊：uid -> role -> 宣稱次數（畀 AI/玩家判斷吹牛）
       order: players.map(function (p) { return p.uid; }),
       deck: deck,
       turnUid: players[0].uid,
@@ -147,7 +148,9 @@
       p.revealed = p.revealed || [];
       p.coins = p.coins || 0;
       p.eliminated = !!p.eliminated;
+      p.isBot = !!p.isBot;
     });
+    state.claimCounts = state.claimCounts || {};
     state.order = state.order || state.players.map(function (p) { return p.uid; });
     state.deck = state.deck || [];
     state.waitingFor = state.waitingFor || [];
@@ -167,6 +170,12 @@
   }
 
   function fail(error) { return { ok: false, error: error }; }
+
+  function noteClaim(state, uid, role) {
+    state.claimCounts = state.claimCounts || {};
+    state.claimCounts[uid] = state.claimCounts[uid] || {};
+    state.claimCounts[uid][role] = (state.claimCounts[uid][role] || 0) + 1;
+  }
 
   function checkWinner(state) {
     var alive = alivePlayers(state);
@@ -398,6 +407,7 @@
       exchangeDrawn: [],
       exchangeKeepCount: 0
     };
+    if (meta.claim) noteClaim(state, actor.uid, meta.claim);
     logEvent(state, describeAction(state, state.pending) + '。');
 
     if (meta.claim) {
@@ -474,6 +484,7 @@
     }
     var blocker = playerByUid(state, action.uid);
     state.pending.block = { blockerUid: blocker.uid, claimRole: claimRole };
+    noteClaim(state, blocker.uid, claimRole);
     logEvent(state, blocker.name + ' 宣稱係' + roleName(claimRole) + '，擋招！');
     openChallengeWindow(state, 'challengeBlock', blocker.uid);
     return null;
@@ -636,12 +647,13 @@
       deckCount: state.deck.length,
       players: state.players.map(function (p) {
         return {
-          uid: p.uid, name: p.name, coins: p.coins,
+          uid: p.uid, name: p.name, coins: p.coins, isBot: !!p.isBot,
           revealed: p.revealed.slice(),
           identityCount: p.identities.length,
           eliminated: p.eliminated
         };
       }),
+      claimCounts: clone(state.claimCounts || {}),
       pending: pending,
       waitingFor: (state.waitingFor || []).slice(),
       responses: clone(state.responses || {}),
@@ -670,6 +682,172 @@
     return out;
   }
 
+  /* ---------- 電腦玩家 AI（純函數） ----------
+   * aiAction(state, uid, rng?) -> action | null（唔係佢決策就 null）
+   * 只用公開資訊（籌碼、已公開身份、宣稱次數、階段）+ 自己手牌，
+   * 唔睇其他人未公開身份、牌堆內容。換牌時 pool 係自己嘅牌，可以睇。 */
+  var ROLE_VALUE = { boss: 5, thug: 4, clerk: 3, courier: 2, auntie: 2 };
+
+  function aiKnownCount(state, me, role) {
+    // 自己手牌 + 全場已公開：呢啲張數唔可能喺宣稱者手上
+    var n = me.identities.filter(function (r) { return r === role; }).length;
+    state.players.forEach(function (p) {
+      n += (p.revealed || []).filter(function (r) { return r === role; }).length;
+    });
+    return n;
+  }
+
+  function aiLieChance(state, me, claimerUid, role) {
+    var left = 3 - aiKnownCount(state, me, role); // 仲可能喺出面嘅張數
+    if (left <= 0) return 1;                      // 三張都見晒，必定吹牛
+    var claimer = playerByUid(state, claimerUid);
+    var p = left === 1 ? 0.62 : left === 2 ? 0.38 : 0.26;
+    var claims = (state.claimCounts && state.claimCounts[claimerUid] &&
+      state.claimCounts[claimerUid][role]) || 0;
+    if (claims >= 3) p += 0.08;                   // 成日宣稱同一角色，可疑啲
+    if (claimer && claimer.identities.length === 1) p += 0.06; // 得一張仲敢宣稱
+    return Math.min(0.95, p);
+  }
+
+  function aiShouldChallenge(state, me, claimerUid, role, rand) {
+    var p = aiLieChance(state, me, claimerUid, role);
+    var claimer = playerByUid(state, claimerUid);
+    var threshold = 0.42;
+    if (me.identities.length === 1) threshold += 0.14;        // 自己剩一張，唔好搏
+    if (claimer && claimer.identities.length === 1) threshold -= 0.12; // 質疑中就淘汰佢
+    var pending = state.pending;
+    if (pending && pending.action === 'assassinate' && pending.targetUid === me.uid) {
+      threshold -= 0.18;                                      // 暗殺緊自己，博一博
+    }
+    if (pending && pending.action === 'tax' && claimer &&
+        claimer.coins >= 4) threshold -= 0.05;                // 唔好畀佢儲夠趕人
+    if (p >= 1) return true;
+    return rand() < Math.max(0.03, Math.min(0.92, p - threshold + 0.5));
+  }
+
+  function aiTarget(state, me, rand) {
+    var targets = alivePlayers(state).filter(function (p) { return p.uid !== me.uid; });
+    if (!targets.length) return null;
+    var scored = targets.map(function (p) {
+      var score = p.coins + rand() * 3;
+      if (p.identities.length === 1) score += 5;  // 優先打剩一張嘅
+      return { p: p, score: score };
+    }).sort(function (a, b) { return b.score - a.score; });
+    return scored[0].p;
+  }
+
+  function aiChooseAction(state, me, rand) {
+    var target = aiTarget(state, me, rand);
+    if (me.coins >= 10) {
+      return { type: 'action', uid: me.uid, action: 'coup', targetUid: target.uid };
+    }
+    var has = function (r) { return me.identities.indexOf(r) !== -1; };
+    var options = []; // [weight, actionObj]
+    var add = function (w, action, targetUid) {
+      if (w > 0) options.push([w, { type: 'action', uid: me.uid, action: action, targetUid: targetUid || null }]);
+    };
+    add(1.2, 'income');
+    add(2.2, 'aid');
+    add(has('boss') ? 6 : 1.6, 'tax');                       // 有真老闆多用，偶爾吹牛
+    if (target && target.coins >= 1) {
+      add(has('clerk') ? (target.coins >= 2 ? 4 : 1.5) : 0.7, 'steal', target.uid);
+    }
+    var weakHand = !has('boss') && !has('thug');
+    add(has('courier') ? (weakHand ? 3.5 : 1.2) : 0.5, 'exchange');
+    if (me.coins >= 3 && target) {
+      var finish = target.identities.length === 1;
+      add(has('thug') ? (finish ? 7 : 3.5) : (finish ? 1.6 : 0.7), 'assassinate', target.uid);
+    }
+    if (me.coins >= 7 && target) {
+      var coupW = target.identities.length === 1 ? 9 : me.coins >= 9 ? 7 : 3;
+      add(coupW, 'coup', target.uid);
+    }
+    var total = options.reduce(function (s, o) { return s + o[0]; }, 0);
+    var roll = rand() * total;
+    for (var i = 0; i < options.length; i++) {
+      roll -= options[i][0];
+      if (roll <= 0) return options[i][1];
+    }
+    return options[options.length - 1][1];
+  }
+
+  function aiAction(state, uid, rng) {
+    if (!state || state.phase !== 'playing') return null;
+    var rand = rng || Math.random;
+    var me = playerByUid(state, uid);
+    if (!me || me.eliminated) return null;
+    var pending = state.pending;
+
+    if (state.stage === 'chooseAction') {
+      if (state.turnUid !== uid) return null;
+      return aiChooseAction(state, me, rand);
+    }
+    if (state.stage === 'challengeAction' || state.stage === 'challengeBlock') {
+      if ((state.waitingFor || []).indexOf(uid) === -1) return null;
+      var isBlock = state.stage === 'challengeBlock';
+      var claimerUid = isBlock ? pending.block.blockerUid : pending.actorUid;
+      var claimRole = isBlock ? pending.block.claimRole : pending.claimRole;
+      return aiShouldChallenge(state, me, claimerUid, claimRole, rand)
+        ? { type: 'challenge', uid: uid }
+        : { type: 'pass', uid: uid };
+    }
+    if (state.stage === 'blockWindow') {
+      if ((state.waitingFor || []).indexOf(uid) === -1) return null;
+      var claims = ACTIONS[pending.action].blockClaims || [];
+      var trueClaim = claims.filter(function (r) {
+        return me.identities.indexOf(r) !== -1;
+      })[0];
+      var actor = playerByUid(state, pending.actorUid);
+      if (trueClaim) {
+        var blockP = 0.92;
+        if (pending.action === 'aid' && actor && actor.coins <= 2) blockP = 0.6;
+        if (rand() < blockP) return { type: 'block', uid: uid, claimRole: trueClaim };
+        return { type: 'pass', uid: uid };
+      }
+      // 冇真角色：偶爾吹牛擋，被暗殺/剩一張時博啲
+      var bluffP = pending.action === 'assassinate'
+        ? (me.identities.length === 1 ? 0.55 : 0.35)
+        : pending.action === 'steal' ? 0.2 : 0.14;
+      if (rand() < bluffP) {
+        return { type: 'block', uid: uid,
+          claimRole: claims[Math.floor(rand() * claims.length)] };
+      }
+      return { type: 'pass', uid: uid };
+    }
+    if (state.stage === 'chooseLose') {
+      if (!state.pendingLose || state.pendingLose.uid !== uid) return null;
+      var worst = 0;
+      me.identities.forEach(function (r, i) {
+        if ((ROLE_VALUE[r] || 0) < (ROLE_VALUE[me.identities[worst]] || 0)) worst = i;
+      });
+      return { type: 'chooseLose', uid: uid, index: worst };
+    }
+    if (state.stage === 'chooseExchange') {
+      if (!pending || pending.actorUid !== uid) return null;
+      var pool = me.identities.concat(pending.exchangeDrawn || []);
+      var ranked = pool.map(function (r, i) { return { r: r, i: i }; })
+        .sort(function (a, b) {
+          return (ROLE_VALUE[b.r] || 0) - (ROLE_VALUE[a.r] || 0);
+        });
+      var keep = [], keptRoles = {};
+      ranked.forEach(function (x) {
+        if (keep.length >= pending.exchangeKeepCount) return;
+        if (keptRoles[x.r] && ranked.some(function (y) {
+          return !keptRoles[y.r] && keep.indexOf(y.i) === -1 &&
+            (ROLE_VALUE[y.r] || 0) >= (ROLE_VALUE[x.r] || 0) - 1;
+        })) return; // 寧願要多樣性，唔好兩張一樣（除非冇更好選擇，下一輪補）
+        keep.push(x.i); keptRoles[x.r] = true;
+      });
+      ranked.forEach(function (x) {
+        if (keep.length < pending.exchangeKeepCount && keep.indexOf(x.i) === -1) {
+          keep.push(x.i);
+        }
+      });
+      return { type: 'chooseExchange', uid: uid, keepIndexes: keep };
+    }
+    return null;
+  }
+
   var api = {
     VERSION: VERSION,
     ROLES: ROLES,
@@ -682,6 +860,7 @@
     publicView: publicView,
     privateData: privateData,
     normalizeState: normalizeState,
+    aiAction: aiAction,
     playerByUid: playerByUid,
     alivePlayers: alivePlayers,
     roleName: roleName

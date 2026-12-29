@@ -140,8 +140,8 @@
       settings: normalizeSettings(settings),
       players: players.map(function (p) {
         return {
-          uid: p.uid, name: p.name || '', score: 0, roundPoints: 0,
-          hand: [], eaten: []
+          uid: p.uid, name: p.name || '', isBot: !!p.isBot,
+          score: 0, roundPoints: 0, hand: [], eaten: []
         };
       }),
       order: players.map(function (p) { return p.uid; }),
@@ -354,6 +354,7 @@
     state.submissions = state.submissions || {};
     state.players = toArray(state.players);
     state.players.forEach(function (p) {
+      p.isBot = !!p.isBot;
       p.hand = toArray(p.hand);
       p.eaten = toArray(p.eaten);
       p.score = p.score || 0;
@@ -396,7 +397,7 @@
       deckCount: state.deck.length,
       players: state.players.map(function (p) {
         return {
-          uid: p.uid, name: p.name, score: p.score,
+          uid: p.uid, name: p.name, isBot: !!p.isBot, score: p.score,
           roundPoints: p.roundPoints,
           handCount: p.hand.length,
           eatenCount: p.eaten.length,
@@ -431,6 +432,75 @@
     return out;
   }
 
+  /* ---------- 電腦玩家 AI（純函數，房主／單機 client 驅動） ----------
+   * 揀牌評估每張手牌落邊隊：做第 6 張／細過晒隊尾要食隊嘅預期件數
+   * 乘大權重；安全入隊就計「其他人啱啱出到隊尾同你之間、填滿條隊
+   * 令你變第六張」嘅風險（間距越大、隊越長、隊入面件數越多越危險），
+   * 再加少少「早啲用咗危險細牌」嘅偏好。唔用隨機，結果可測。 */
+  function aiCardCost(state, card) {
+    var rows = state.rows;
+    var rowIdx = bestRow(rows, card);
+    if (rowIdx === -1) {
+      /* 細過晒隊尾：要食最少件數嗰隊，成本即嗰隊件數 */
+      return 100 + rowPoints(rows[minPointsRow(rows)]) * 10;
+    }
+    var row = rows[rowIdx];
+    if (row.length >= 5) {
+      /* 做第六張：食晒成隊 */
+      return 100 + rowPoints(row) * 10;
+    }
+    var tail = row[row.length - 1];
+    var gap = card - tail;                 /* 隊尾同你之間有幾多個位 */
+    var others = Math.max(1, state.players.length - 1);
+    var need = 5 - row.length;             /* 要幾多張填入先令你變第六 */
+    var lambda = others * Math.max(0, gap - 1) / 90;  /* 預期填入張數（粗估） */
+    /* Poisson 尾概率：填入 >= need 張 */
+    var pFill = 1, term = Math.exp(-lambda), cum = term;
+    for (var k = 1; k < need; k++) { term *= lambda / k; cum += term; }
+    pFill = Math.max(0, 1 - cum);
+    var stake = rowPoints(row) + cardPoints(card);
+    var cost = pFill * stake * 10;
+    cost += row.length * 0.35;             /* 隊越長越唔想再黐 */
+    if (row.length === 4) cost += stake * 0.12;  /* 做第五張，之後成隊變陷阱 */
+    cost += gap * 0.015;                   /* 貼住隊尾最安全 */
+    cost += card * 0.004;                  /* 安全時早啲用細牌（細牌遲啲更危險） */
+    return cost;
+  }
+
+  function aiChooseCard(state, uid) {
+    var player = playerByUid(state, uid);
+    if (!player || !player.hand.length) return null;
+    var best = null, bestCost = Infinity;
+    sortHand(player.hand).forEach(function (card) {
+      var cost = aiCardCost(state, card);
+      if (cost < bestCost - 1e-9) { bestCost = cost; best = card; }
+    });
+    return best;
+  }
+
+  /* 揀隊：食最少叉燒件數嗰隊（同分取編號最細） */
+  function aiChooseRow(state, uid) {
+    return minPointsRow(state.rows);
+  }
+
+  /* 輪到電腦行動就回傳合法 action，否則 null。
+   * choosing：未暗出先出牌；chooseRow：等緊佢揀隊先揀。 */
+  function aiAction(state, uid) {
+    if (!state || state.phase !== 'playing') return null;
+    var player = playerByUid(state, uid);
+    if (!player) return null;
+    if (state.turnPhase === 'chooseRow') {
+      if (!state.pending || !state.pending.current ||
+          state.pending.current.uid !== uid) return null;
+      return { type: 'chooseRow', uid: uid, row: aiChooseRow(state, uid) };
+    }
+    if (state.turnPhase !== 'choosing') return null;
+    if (Object.prototype.hasOwnProperty.call(state.submissions || {}, uid)) return null;
+    var card = aiChooseCard(state, uid);
+    if (card === null) return null;
+    return { type: 'play', uid: uid, card: card };
+  }
+
   var api = {
     VERSION: VERSION,
     DECK_SIZE: DECK_SIZE,
@@ -453,7 +523,11 @@
     normalizeState: normalizeState,
     privateHands: privateHands,
     privateData: privateData,
-    playerByUid: playerByUid
+    playerByUid: playerByUid,
+    aiCardCost: aiCardCost,
+    aiChooseCard: aiChooseCard,
+    aiChooseRow: aiChooseRow,
+    aiAction: aiAction
   };
 
   if (typeof module !== 'undefined' && module.exports) {

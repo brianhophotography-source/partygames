@@ -104,7 +104,7 @@
       players: players.map(function (p) {
         var pigs = [];
         for (var i = 0; i < pigsEach; i++) pigs.push(newPig());
-        return { uid: p.uid, name: p.name || '', pigs: pigs, hand: [] };
+        return { uid: p.uid, name: p.name || '', pigs: pigs, hand: [], isBot: !!p.isBot };
       }),
       order: players.map(function (p) { return p.uid; }),
       turnUid: players[0].uid,
@@ -224,6 +224,7 @@
     state.order = toArray(state.order);
     state.players = toArray(state.players);
     state.players.forEach(function (p) {
+      p.isBot = !!p.isBot; // Firebase 會跌走 false，補回 boolean
       p.hand = toArray(p.hand);
       p.pigs = toArray(p.pigs).map(function (pig) {
         pig = pig || {};
@@ -336,6 +337,7 @@
         return {
           uid: p.uid,
           name: p.name,
+          isBot: !!p.isBot,
           handCount: p.hand ? p.hand.length : 0,
           dirtyCount: dirtyCount(p),
           pigs: clone(p.pigs)
@@ -350,6 +352,98 @@
     var out = {};
     state.players.forEach(function (p) { out[p.uid] = clone(p.hand || []); });
     return out;
+  }
+
+  /* ---------- 電腦 AI（純函數，房主／單機 client 驅動） ----------
+   * aiAction(state, uid, rng?) -> 合法 action（play 或 discard）| null
+   * 評分原則：贏到即贏；優先搞領先／就快贏嘅對手（農夫洗、打雷拆鎖舍、
+   * 落雨洗露天）；保護自己污糟豬（入舍＞上鎖＞避雷針，愈接近贏愈優先）；
+   * 落雨計埋洗自己嘅代價，唔抵就棄牌換，唔會亂出。 */
+  function progressOf(p) {
+    return p.pigs.length ? dirtyCount(p) / p.pigs.length : 0;
+  }
+  function threatOf(p) {
+    var d = dirtyCount(p), n = p.pigs.length;
+    var t = progressOf(p) * 40;
+    if (n && d === n - 1) t += 45;       // 差一隻就贏，最危險
+    else if (n && d === n - 2) t += 15;
+    return t;
+  }
+  function rainScore(state, me) {
+    var own = 0, oppValue = 0;
+    state.players.forEach(function (p) {
+      p.pigs.forEach(function (pig) {
+        if (!pig.dirty || pig.barn) return;
+        if (p.uid === me.uid) own++;
+        else oppValue += 26 + threatOf(p) * 0.7;
+      });
+    });
+    if (!own && !oppValue) return -20;   // 洗唔到任何豬，唔好浪費
+    return 8 + oppValue - own * (34 + progressOf(me) * 30);
+  }
+  function playScore(state, me, cardType, target) {
+    var owner = target ? playerByUid(state, target.uid) : null;
+    var pig = owner && target ? owner.pigs[target.pigIndex] : null;
+    if (cardType === 'mud') {
+      if (dirtyCount(me) === me.pigs.length - 1) return 1000; // 出咗即贏
+      return 80 + (pig && pig.locked ? 14 : pig && pig.barn ? 9 : 0);
+    }
+    if (cardType === 'barn') {
+      return pig.dirty ? 74 + progressOf(me) * 18 : 44;
+    }
+    if (cardType === 'lock') {
+      return pig.dirty ? 76 + progressOf(me) * 14 : 38;
+    }
+    if (cardType === 'rod') {
+      if (pig.dirty && pig.locked) return 72 + progressOf(me) * 12;
+      return pig.dirty ? 50 : 30;
+    }
+    if (cardType === 'farmer') {
+      // 入舍豬只有農夫洗到，優先；對手愈接近贏愈要搞佢
+      return 58 + threatOf(owner) + (pig.barn ? 10 : 0);
+    }
+    if (cardType === 'thunder') {
+      // 拆領先者保護污糟豬嘅舍，尤其上咗鎖嗰啲（拆完先洗得）
+      return 42 + threatOf(owner) * 0.9 + (pig.dirty ? 16 : 0) + (pig.locked ? 16 : 0);
+    }
+    if (cardType === 'rain') return rainScore(state, me);
+    return 0;
+  }
+  /* 呢張牌留住有幾有用（棄牌時棄最冇用嗰張；重複牌打折） */
+  function cardUsefulness(state, me, cardType) {
+    if (cardType === 'rain') return Math.max(0, rainScore(state, me));
+    var targets = legalTargets(state, me.uid, cardType);
+    if (!targets.length) return 0;
+    var best = 0;
+    targets.forEach(function (t) {
+      best = Math.max(best, playScore(state, me, cardType, t));
+    });
+    return Math.min(best, 95);
+  }
+  function aiAction(state, uid, rng) {
+    if (!state || state.phase !== 'playing' || state.turnUid !== uid) return null;
+    var me = playerByUid(state, uid);
+    if (!me || !me.hand || !me.hand.length) return null;
+    var rand = rng || Math.random;
+    var best = null, bestScore = -Infinity;
+    legalPlayActions(state, uid).forEach(function (action) {
+      var card = me.hand.find(function (c) { return c.id === action.cardId; });
+      var target = action.targetUid
+        ? { uid: action.targetUid, pigIndex: action.pigIndex } : null;
+      var score = playScore(state, me, card.type, target) + rand() * 3;
+      if (score > bestScore) { bestScore = score; best = action; }
+    });
+    var seen = {};
+    me.hand.forEach(function (card) {
+      seen[card.type] = (seen[card.type] || 0) + 1;
+      var dupFactor = seen[card.type] === 1 ? 1 : seen[card.type] === 2 ? 0.55 : 0.3;
+      var score = 34 - cardUsefulness(state, me, card.type) * dupFactor * 0.32 + rand() * 3;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { type: 'discard', uid: uid, cardId: card.id };
+      }
+    });
+    return best;
   }
 
   var api = {
@@ -371,6 +465,7 @@
     publicView: publicView,
     normalizeState: normalizeState,
     privateHands: privateHands,
+    aiAction: aiAction,
     playerByUid: playerByUid,
     dirtyCount: dirtyCount,
     allDirty: allDirty
