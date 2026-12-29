@@ -213,6 +213,18 @@
   <!-- 入口 -->
   <section id="screenEntry">
     <div class="panel">
+      <h2>🎓 第一次玩？</h2>
+      <button class="btn green" id="tutorialBtn">🎓 教學關卡（一步步教你）</button>
+      <div class="divider">或者自己練吓</div>
+      <label>電腦對手數目</label>
+      <div class="seg" id="segSoloBots">
+        <button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="sel">3</button>
+        <button data-v="4">4</button><button data-v="5">5</button>
+      </div>
+      <button class="btn" id="soloBtn">🤖 自己玩（對電腦，離線）</button>
+      <p class="muted">單機用門檻 ≤7、目標 200 分，唔使網絡都玩得。</p>
+    </div>
+    <div class="panel">
       <h2>🏔️ 開局啦</h2>
       <label for="nickname">你嘅暱稱</label>
       <input type="text" id="nickname" maxlength="12" placeholder="例如：阿明" autocomplete="nickname">
@@ -234,18 +246,6 @@
         <p>分數累積，超過目標分（100／200）淘汰，剩最後一人贏。
         累積分恰好去到 100 或 200 會減半，係翻身機會！</p>
       </details>
-    </div>
-    <div class="panel">
-      <h2>🎓 第一次玩？</h2>
-      <button class="btn green" id="tutorialBtn">🎓 教學關卡（一步步教你）</button>
-      <div class="divider">或者自己練吓</div>
-      <label>電腦對手數目</label>
-      <div class="seg" id="segSoloBots">
-        <button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="sel">3</button>
-        <button data-v="4">4</button><button data-v="5">5</button>
-      </div>
-      <button class="btn" id="soloBtn">🤖 自己玩（對電腦，離線）</button>
-      <p class="muted">單機用門檻 ≤7、目標 200 分，唔使網絡都玩得。</p>
     </div>
   </section>
 
@@ -408,6 +408,8 @@
   var gameEndLogged = false, busy = false;
   var solo = false, localState = null, prevUid = null, soloBots = 3, soloName = '';
   var botTimer = null;
+  var botScheduledKey = '';
+  var botTurnSince = 0;
   var tut = null;
   var BOT_NAMES = ['電腦阿雪', '電腦小峰', '電腦冰冰', '電腦山山', '電腦雲雲'];
   function botPlayers(n) {
@@ -783,18 +785,35 @@
 
   /* 電腦回合：房主（或單機）client 驅動，經同一引擎驗證 */
   function maybeBotTurn() {
-    clearTimeout(botTimer);
     var st = solo ? localState : hostState;
-    if (!st || st.phase !== 'playing' || !isHost()) return;
+    if (!st || st.phase !== 'playing' || !isHost()) { botScheduledKey = ''; return; }
     var cur = st.players.filter(function (x) { return x.uid === st.turnUid; })[0];
-    if (!cur || !cur.isBot) return;
+    if (!cur || !cur.isBot) { botScheduledKey = ''; return; }
+    // 同一回合階段只排一次；watchdog 重複呼叫唔會重置計時/重複驅動
+    var key = st.round + ':' + cur.uid + ':' + st.turnPhase + ':' +
+      ((st.lastAction && st.lastAction.ts) || 0) + ':' + cur.hand.length;
+    if (key === botScheduledKey) return;
+    botScheduledKey = key;
+    botTurnSince = Date.now();
+    clearTimeout(botTimer);
     botTimer = setTimeout(function () {
+      botScheduledKey = '';
       var st2 = solo ? localState : hostState;
-      if (!st2 || st2.phase !== 'playing' || st2.turnUid !== cur.uid) return;
+      if (!st2 || st2.phase !== 'playing' || st2.turnUid !== cur.uid) { maybeBotTurn(); return; }
       var action = L.aiAction(st2, cur.uid);
-      if (action) applyAsHost(action);
+      var ok = action && applyAsHost(action);
+      if (!ok) {
+        // AI 無動作/被拒都唔好卡死：用逾時動作兜底推進
+        var st3 = solo ? localState : hostState;
+        if (st3 && st3.phase === 'playing' && st3.turnUid === cur.uid) {
+          applyAsHost({ type: 'timeout', uid: cur.uid });
+        }
+      }
     }, 900);
   }
+  // Watchdog：任何路徑漏觸發（開局/真人出牌/結算/還原/背景分頁計時被凍結）
+  // 都會喺 1 秒內補觸發，電腦回合唔會永久卡住
+  setInterval(function () { maybeBotTurn(); }, 1000);
 
   function handleGuestAction(action) {
     if (!action || !action.uid || action.uid === uid) return;
