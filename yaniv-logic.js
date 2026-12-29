@@ -148,7 +148,7 @@
       phase: 'playing',
       settings: normalizeSettings(opts.settings),
       players: players.map(function (p) {
-        return { uid: p.uid, name: p.name || '', score: 0, eliminated: false, hand: [] };
+        return { uid: p.uid, name: p.name || '', score: 0, eliminated: false, hand: [], isBot: !!p.isBot };
       }),
       order: players.map(function (p) { return p.uid; }),
       round: 1,
@@ -395,7 +395,7 @@
       players: state.players.map(function (p) {
         return {
           uid: p.uid, name: p.name, score: p.score,
-          eliminated: p.eliminated, handCount: p.hand ? p.hand.length : 0
+          eliminated: p.eliminated, handCount: p.hand ? p.hand.length : 0, isBot: !!p.isBot
         };
       }),
       reveal: state.phase === 'playing' ? null : clone(state.reveal),
@@ -408,6 +408,141 @@
     var out = {};
     state.players.forEach(function (p) { out[p.uid] = clone(p.hand || []); });
     return out;
+  }
+
+
+  /* ---------- 電腦 AI（純函數） ----------
+   * 策略：枚舉所有合法棄牌，評估棄後手牌分 + 張數風險 - 組牌潛力；
+   * 抽牌比較上家棄牌頭/尾帶來的最佳後續 vs 抽牌堆期望；
+   * 叫 Yaniv 按自己分數、對手張數（張數少較可能低分）、
+   * 自己累積分（Assaf +30 會否淘汰）同對手累積分判斷風險。
+   */
+  function handPotential(hand) {
+    var pot = 0;
+    var byRank = {}, bySuit = {};
+    hand.forEach(function (c) {
+      if (c.rank === 0) { pot += 2.2; return; } // Joker 靈活
+      byRank[c.rank] = (byRank[c.rank] || 0) + 1;
+      (bySuit[c.suit] = bySuit[c.suit] || []).push(c.rank);
+    });
+    Object.keys(byRank).forEach(function (r) {
+      var n = byRank[r];
+      if (n >= 2) pot += (n - 1) * Math.min(6, cardValue({ rank: Number(r) }) * 0.55);
+    });
+    Object.keys(bySuit).forEach(function (suit) {
+      var ranks = bySuit[suit].slice().sort(function (a, b) { return a - b; });
+      for (var i = 0; i < ranks.length; i++) {
+        for (var j = i + 1; j < ranks.length; j++) {
+          var gap = ranks[j] - ranks[i];
+          if (gap === 1) pot += 1.4;
+          else if (gap === 2) pot += 0.8;
+        }
+      }
+    });
+    return pot;
+  }
+  function evaluateHand(hand) {
+    // 越低越好：分數主導，張數多 Assaf 風險高，潛力扣減
+    return handValue(hand) * 1.25 + hand.length * 0.85 - Math.min(6, handPotential(hand));
+  }
+  function enumerateDiscards(hand) {
+    var out = [];
+    var n = hand.length;
+    for (var mask = 1; mask < (1 << n); mask++) {
+      var cards = [];
+      for (var i = 0; i < n; i++) if (mask & (1 << i)) cards.push(hand[i]);
+      if (validateDiscard(cards).ok) out.push(cards);
+    }
+    return out;
+  }
+  function bestDiscard(hand) {
+    var best = null, bestScore = Infinity;
+    enumerateDiscards(hand).forEach(function (cards) {
+      var ids = cards.map(function (c) { return c.id; });
+      var rest = hand.filter(function (c) { return ids.indexOf(c.id) === -1; });
+      // 棄得多張額外獎勵（減少張數同下家可攞嘅資訊），但唔好棄 Joker/低牌組
+      var score = evaluateHand(rest) - (cards.length - 1) * 0.6;
+      if (score < bestScore) { bestScore = score; best = cards; }
+    });
+    return best;
+  }
+  function bestAfterOneDiscard(hand) {
+    var best = evaluateHand(hand);
+    enumerateDiscards(hand).forEach(function (cards) {
+      var ids = cards.map(function (c) { return c.id; });
+      var rest = hand.filter(function (c) { return ids.indexOf(c.id) === -1; });
+      var score = evaluateHand(rest) - (cards.length - 1) * 0.6;
+      if (score < best) best = score;
+    });
+    return best;
+  }
+  function aiChooseDraw(state, uid) {
+    var player = playerByUid(state, uid);
+    if (!player) return 'deck';
+    var table = state.tableDiscard || [];
+    if (!table.length) return 'deck';
+    // 抽牌堆期望：平均牌約 6.5 分、潛力一般；以現手牌最佳後續加期望成本估
+    var deckScore = bestAfterOneDiscard(player.hand) + 1.2;
+    var options = [
+      { source: 'tableHead', card: table[0] },
+      { source: 'tableTail', card: table[table.length - 1] }
+    ];
+    var best = null, bestScore = Infinity;
+    options.forEach(function (o) {
+      if (best && o.card.id === best.card.id) return;
+      var score = bestAfterOneDiscard(player.hand.concat([o.card]));
+      // 明牌低分/Joker 本身有價值，輕微獎勵；高分明牌畀下家資訊
+      score += cardValue(o.card) * 0.3; // 攞明牌要真係有用，唔好攞完下回合原封不動棄返
+      if (o.card.rank !== 0) {
+        var sameRank = player.hand.filter(function (c) { return c.rank === o.card.rank; }).length;
+        var adjacent = player.hand.filter(function (c) {
+          return c.suit === o.card.suit && Math.abs(c.rank - o.card.rank) === 1;
+        }).length;
+        score -= sameRank * 2.5 + adjacent * 1.5; // 湊組/湊順獎勵
+      } else {
+        score -= 2; // Joker 值得攞
+      }
+      if (score < bestScore) { bestScore = score; best = o; }
+    });
+    return (best && bestScore < deckScore) ? best.source : 'deck';
+  }
+  function aiShouldCallYaniv(state, uid, rng) {
+    var player = playerByUid(state, uid);
+    if (!player) return false;
+    var value = handValue(player.hand);
+    if (value > state.settings.threshold) return false;
+    var opps = activePlayers(state).filter(function (p) { return p.uid !== uid; });
+    var minOppCards = Math.min.apply(null, opps.map(function (p) { return p.hand.length; }));
+    var rand = rng ? rng() : Math.random();
+    // 基礎意願：分越低越敢叫
+    var willingness = value <= 3 ? 1 : value === 4 ? 0.95 :
+      value === 5 ? 0.72 : value === 6 ? 0.58 : 0.45;
+    // 對手張數少 = 較可能低分，Assaf 風險升
+    if (minOppCards <= 2) willingness -= 0.35;
+    else if (minOppCards === 3) willingness -= 0.15;
+    else if (minOppCards >= 5) willingness += 0.12;
+    // 自己 Assaf 會淘汰就保守啲（除非分極低）
+    if (player.score + value + 30 > state.settings.target && value > 3) willingness -= 0.3;
+    // 對手就嚟爆分，成功叫可以淘汰佢哋，進取啲
+    var oppNearOut = opps.some(function (p) {
+      return p.score + 8 > state.settings.target;
+    });
+    if (oppNearOut) willingness += 0.12;
+    // 手牌張數多但分低（例如幾張低牌）唔好拖
+    if (player.hand.length >= 4 && value <= 4) willingness += 0.1;
+    willingness += Math.min(0.2, (state.round || 1) * 0.008); // 打得耐進取啲，唔好拖局
+    return rand < Math.max(0.08, Math.min(1, willingness));
+  }
+  function aiAction(state, uid, rng) {
+    var player = playerByUid(state, uid);
+    if (!player || state.phase !== 'playing' || state.turnUid !== uid) return null;
+    if (state.turnPhase === 'discard') {
+      if (aiShouldCallYaniv(state, uid, rng)) return { type: 'yaniv', uid: uid };
+      var cards = bestDiscard(player.hand);
+      if (!cards) return null;
+      return { type: 'discard', uid: uid, cardIds: cards.map(function (c) { return c.id; }) };
+    }
+    return { type: 'draw', uid: uid, source: aiChooseDraw(state, uid) };
   }
 
   var api = {
@@ -428,6 +563,11 @@
     normalizeState: normalizeState,
     privateHands: privateHands,
     activePlayers: activePlayers,
+    aiAction: aiAction,
+    aiChooseDraw: aiChooseDraw,
+    aiShouldCallYaniv: aiShouldCallYaniv,
+    bestDiscard: bestDiscard,
+    enumerateDiscards: enumerateDiscards,
     playerByUid: playerByUid
   };
 

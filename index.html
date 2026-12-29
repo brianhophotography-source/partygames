@@ -574,7 +574,7 @@ kbd{
      accent  主色（整頁配色會跟著換）
      accent2 強調色（金色、亮色）
      meta    三個短標籤：人數 / 時長 / 類型
-     art     內建向量預覽圖的 key（'acey'、'inca' 或 'yaniv'）
+     art     內建向量預覽圖的 key（'acey'、'inca'、'yaniv'、'mudpig'、'teahouse'、'queue'、'heartcard' 或 'waterbluff'）
      image   可選：改用你自己的圖片，例如 'images/game1.jpg'
      ========================================================== */
   var GAMES = [
@@ -612,6 +612,61 @@ kbd{
       accent2: '#ffb347',
       meta: ['2–6 人', '15–30 分鐘', '啤牌 · 鬥膽'],
       art: 'yaniv'
+    },
+    {
+      code: 'UNIT-04',
+      sub: 'MUD PIG BATTLE',
+      title: '豬豬泥巴戰',
+      desc: '邊個先整污糟晒自己啲豬就贏。差一隻嗰陣，全場落雨、派農夫，誓要洗返乾淨你啲豬。',
+      url: 'game4.html',
+      accent: '#ff8fab',
+      accent2: '#ffd23f',
+      meta: ['2–6 人', '10–15 分鐘', '互搞 · 熱身'],
+      art: 'mudpig'
+    },
+    {
+      code: 'UNIT-05',
+      sub: 'TEAHOUSE STORM',
+      title: '茶餐廳風雲',
+      desc: '人人宣稱自己係老闆、打手、師奶，吹牛攞錢偷錢暗殺；質疑錯，死嗰個係你。',
+      url: 'game5.html',
+      accent: '#ff5d8f',
+      accent2: '#2ee6a8',
+      meta: ['2–6 人', '15–25 分鐘', '吹牛 · 背刺'],
+      art: 'teahouse'
+    },
+    {
+      code: 'UNIT-06',
+      sub: 'CHAR SIU QUEUE',
+      title: '排隊食叉燒',
+      desc: '所有人同時出牌排四條隊，邊個令條隊爆第六張，就要食晒成隊叉燒。十個人都玩得。',
+      url: 'game6.html',
+      accent: '#ff7a45',
+      accent2: '#ffcf4a',
+      meta: ['2–10 人', '20–30 分鐘', '同時出牌 · 大局'],
+      art: 'queue'
+    },
+    {
+      code: 'UNIT-07',
+      sub: 'HEART CARD',
+      title: '心意卡',
+      desc: '每人手上得一張牌，抽一張打一張。猜中、比細、交換、保護——邊個將心意送到最後？',
+      url: 'game7.html',
+      accent: '#c8394a',
+      accent2: '#f0c76a',
+      meta: ['2–6 人', '10–20 分鐘', '推理 · 心機'],
+      art: 'heartcard'
+    },
+    {
+      code: 'UNIT-08',
+      sub: 'WATER BLUFF',
+      title: '大話水槍',
+      desc: '蓋住出牌聲明係本回合點數，下一位信定質疑？講大話或者質疑錯，都要捱水槍，六分之一中水出局。',
+      url: 'game8.html',
+      accent: '#37d68f',
+      accent2: '#ffb347',
+      meta: ['2–6 人', '10–20 分鐘', '吹牛 · 質疑'],
+      art: 'waterbluff'
     }
   ];
 
@@ -843,7 +898,178 @@ kbd{
         '<g transform="translate(650 430) rotate(14 80 110)"><rect width="160" height="220" rx="14" fill="#f8fafc" class="stroke-a" stroke-width="2.4"/><text x="24" y="52" font-family="monospace" font-size="42" font-weight="bold" fill="#1e293b">2</text><text x="80" y="140" font-size="54" text-anchor="middle" fill="#f59e0b">♦</text></g>' +
         '<g fill="#eaf7ff" opacity=".2"><circle cx="180" cy="90" r="2.4"/><circle cx="420" cy="70" r="2"/><circle cx="900" cy="300" r="2.4"/><circle cx="120" cy="420" r="2"/></g>' +
         '<rect width="1000" height="700" fill="url(#vigY)"/>' +
+      '</svg>',
+
+    /* 豬豬泥巴戰：大豬 + 泥坑 + 雨 */
+    mudpig:
+      '<svg class="art" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="skyP" x1="0" y1="0" x2=".3" y2="1">' +
+            '<stop offset="0" stop-color="#120a14"/><stop offset=".55" stop-color="#241126"/><stop offset="1" stop-color="#0a0710"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="spotP" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" class="stop-a" stop-opacity=".4"/><stop offset="1" class="stop-a" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="vigP" cx="52%" cy="44%" r="74%">' +
+            '<stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".82"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<rect width="1000" height="700" fill="url(#skyP)"/>' +
+        '<ellipse cx="600" cy="400" rx="440" ry="300" fill="url(#spotP)"/>' +
+        /* 泥坑 */
+        '<ellipse cx="600" cy="540" rx="330" ry="95" fill="#4a2c17" opacity=".92"/>' +
+        '<ellipse cx="520" cy="520" rx="180" ry="55" fill="#5d3a1f" opacity=".9"/>' +
+        '<ellipse cx="700" cy="560" rx="150" ry="45" fill="#3c2413" opacity=".9"/>' +
+        /* 大豬 */
+        '<g>' +
+          '<ellipse cx="600" cy="420" rx="190" ry="140" fill="#ffb3c6" class="stroke-a" stroke-width="3"/>' +
+          '<circle cx="470" cy="330" r="42" fill="#ffb3c6" class="stroke-a" stroke-width="3"/>' +
+          '<circle cx="730" cy="330" r="42" fill="#ffb3c6" class="stroke-a" stroke-width="3"/>' +
+          '<circle cx="470" cy="330" r="20" fill="#ff8fab"/>' +
+          '<circle cx="730" cy="330" r="20" fill="#ff8fab"/>' +
+          '<ellipse cx="600" cy="445" rx="72" ry="52" fill="#ffd6e0" class="stroke-a" stroke-width="2.6"/>' +
+          '<circle cx="576" cy="445" r="11" fill="#c2436b"/><circle cx="624" cy="445" r="11" fill="#c2436b"/>' +
+          '<circle cx="520" cy="385" r="13" fill="#241126"/><circle cx="680" cy="385" r="13" fill="#241126"/>' +
+          '<circle cx="525" cy="380" r="4.5" fill="#fff"/><circle cx="685" cy="380" r="4.5" fill="#fff"/>' +
+          /* 泥點 */
+          '<circle cx="480" cy="470" r="26" fill="#5d3a1f" opacity=".9"/>' +
+          '<circle cx="725" cy="485" r="32" fill="#4a2c17" opacity=".9"/>' +
+          '<circle cx="640" cy="330" r="17" fill="#5d3a1f" opacity=".85"/>' +
+          '<circle cx="545" cy="520" r="20" fill="#3c2413" opacity=".9"/>' +
+        '</g>' +
+        /* 雨點同避雷針 */
+        '<g class="stroke-a2" stroke-width="3" stroke-linecap="round" opacity=".8">' +
+          '<path d="M180 120 l-16 44"/><path d="M280 90 l-16 44"/><path d="M860 110 l-16 44"/><path d="M770 80 l-16 44"/>' +
+        '</g>' +
+        '<g transform="translate(845 300)"><path d="M0 90 L0 10" class="stroke-a2" stroke-width="5" stroke-linecap="round"/><polygon points="6,-28 -14,18 2,18 -8,52 20,2 4,2" fill="#ffd23f"/></g>' +
+        '<rect width="1000" height="700" fill="url(#vigP)"/>' +
+      '</svg>',
+
+    /* 茶餐廳風雲：霓虹招牌 + 奶茶 + 籌碼 */
+    teahouse:
+      '<svg class="art" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="skyT" x1="0" y1="0" x2=".3" y2="1">' +
+            '<stop offset="0" stop-color="#0d0714"/><stop offset=".55" stop-color="#1d1030"/><stop offset="1" stop-color="#070510"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="spotT" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" class="stop-a" stop-opacity=".42"/><stop offset="1" class="stop-a" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="vigT" cx="52%" cy="44%" r="74%">' +
+            '<stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".82"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<rect width="1000" height="700" fill="url(#skyT)"/>' +
+        '<ellipse cx="600" cy="380" rx="450" ry="310" fill="url(#spotT)"/>' +
+        /* 霓虹招牌框 */
+        '<rect x="300" y="130" width="600" height="360" rx="26" fill="none" class="stroke-a" stroke-width="5" opacity=".95"/>' +
+        '<rect x="322" y="152" width="556" height="316" rx="18" fill="none" class="stroke-a2" stroke-width="2.4" opacity=".8"/>' +
+        '<text x="600" y="285" font-size="118" font-weight="bold" text-anchor="middle" fill="#ffe9f2" letter-spacing="10">茶餐廳</text>' +
+        '<text x="600" y="375" font-family="monospace" font-size="40" letter-spacing="14" text-anchor="middle" class="fill-a2">TEAHOUSE</text>' +
+        '<g class="stroke-a2" stroke-width="2.4" opacity=".75"><path d="M400 420 H800"/></g>' +
+        '<text x="600" y="458" font-size="30" text-anchor="middle" fill="#d8e6ff" opacity=".9">邊個講大話？</text>' +
+        /* 奶茶杯 */
+        '<g transform="translate(150 420)">' +
+          '<path d="M10 0 H150 L138 150 H22 Z" fill="#f4e3cf" class="stroke-a" stroke-width="3"/>' +
+          '<path d="M14 34 H146 L140 92 H20 Z" fill="#c98a4b"/>' +
+          '<path d="M105 -78 L84 6" class="stroke-a2" stroke-width="10" stroke-linecap="round"/>' +
+          '<ellipse cx="80" cy="2" rx="70" ry="12" fill="#e8c39a"/>' +
+        '</g>' +
+        /* 籌碼 */
+        '<g><circle cx="880" cy="545" r="46" fill="#1d1030" class="stroke-a2" stroke-width="5" stroke-dasharray="12 9"/><text x="880" y="562" font-family="monospace" font-size="42" font-weight="bold" text-anchor="middle" class="fill-a2">7</text></g>' +
+        '<g><circle cx="795" cy="585" r="36" fill="#1d1030" class="stroke-a" stroke-width="4.4" stroke-dasharray="10 8"/><text x="795" y="599" font-family="monospace" font-size="33" font-weight="bold" text-anchor="middle" class="fill-a">3</text></g>' +
+        '<rect width="1000" height="700" fill="url(#vigT)"/>' +
+      '</svg>',
+
+    /* 排隊食叉燒：四條隊 + 叉燒碟 */
+    queue:
+      '<svg class="art" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="skyQ" x1="0" y1="0" x2=".3" y2="1">' +
+            '<stop offset="0" stop-color="#140a06"/><stop offset=".55" stop-color="#2b1408"/><stop offset="1" stop-color="#0b0605"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="spotQ" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" class="stop-a" stop-opacity=".4"/><stop offset="1" class="stop-a" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="vigQ" cx="52%" cy="44%" r="74%">' +
+            '<stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".82"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<rect width="1000" height="700" fill="url(#skyQ)"/>' +
+        '<ellipse cx="620" cy="380" rx="450" ry="310" fill="url(#spotQ)"/>' +
+        /* 四條隊 */
+        '<g transform="translate(300 120)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">12</text></g>' +
+        '<g transform="translate(432 120)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">27</text></g>' +
+        '<g transform="translate(564 120)"><rect width="118" height="92" rx="12" fill="#ffe2c2" class="stroke-a2" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">41</text></g>' +
+        '<g transform="translate(300 235)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">8</text></g>' +
+        '<g transform="translate(432 235)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">33</text></g>' +
+        '<g transform="translate(564 235)"><rect width="118" height="92" rx="12" fill="#ffe2c2" class="stroke-a2" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">55</text></g>' +
+        '<g transform="translate(696 235)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">71</text></g>' +
+        '<g transform="translate(300 350)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">19</text></g>' +
+        '<g transform="translate(432 350)"><rect width="118" height="92" rx="12" fill="#ffe2c2" class="stroke-a2" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">44</text></g>' +
+        '<g transform="translate(300 465)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">5</text></g>' +
+        '<g transform="translate(432 465)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">22</text></g>' +
+        '<g transform="translate(564 465)"><rect width="118" height="92" rx="12" fill="#fff7ed" class="stroke-a" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">60</text></g>' +
+        '<g transform="translate(696 465)"><rect width="118" height="92" rx="12" fill="#ffe2c2" class="stroke-a2" stroke-width="2.6"/><text x="59" y="58" font-family="monospace" font-size="40" font-weight="bold" text-anchor="middle" fill="#7c2d12">88</text></g>' +
+        /* 叉燒碟 */
+        '<g transform="translate(120 470)">' +
+          '<ellipse cx="90" cy="95" rx="105" ry="34" fill="#f8fafc" opacity=".95"/>' +
+          '<ellipse cx="90" cy="88" rx="82" ry="26" fill="#e2e8f0"/>' +
+          '<g fill="#b45309"><rect x="28" y="52" width="52" height="26" rx="9" transform="rotate(-8 54 65)"/><rect x="72" y="44" width="52" height="26" rx="9" transform="rotate(5 98 57)"/><rect x="50" y="70" width="52" height="26" rx="9" transform="rotate(-3 76 83)"/></g>' +
+          '<g fill="#f59e0b" opacity=".85"><rect x="34" y="56" width="40" height="7" rx="3.5" transform="rotate(-8 54 60)"/><rect x="78" y="48" width="40" height="7" rx="3.5" transform="rotate(5 98 52)"/></g>' +
+        '</g>' +
+        '<text x="845" y="120" font-family="monospace" font-size="34" letter-spacing="6" text-anchor="middle" class="fill-a2">55 = 7件</text>' +
+        '<rect width="1000" height="700" fill="url(#vigQ)"/>' +
+      '</svg>',
+
+    /* 心意卡：信封 + 心 + 兩張牌 */
+    heartcard:
+      '<svg class="art" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="skyH" x1="0" y1="0" x2=".3" y2="1">' +
+            '<stop offset="0" stop-color="#160709"/><stop offset=".55" stop-color="#33121c"/><stop offset="1" stop-color="#0a0507"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="spotH" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" class="stop-a" stop-opacity=".42"/><stop offset="1" class="stop-a" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="vigH" cx="52%" cy="44%" r="74%">' +
+            '<stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".82"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<rect width="1000" height="700" fill="url(#skyH)"/>' +
+        '<ellipse cx="620" cy="370" rx="450" ry="310" fill="url(#spotH)"/>' +
+        '<g transform="rotate(-9 470 360)"><rect x="380" y="180" width="190" height="270" rx="16" fill="#fff6e4" class="stroke-a2" stroke-width="3"/><text x="475" y="300" font-size="84" text-anchor="middle">🛡</text><text x="475" y="385" font-size="34" font-weight="bold" text-anchor="middle" fill="#7a2434">1 點</text></g>' +
+        '<g transform="rotate(8 680 350)"><rect x="590" y="165" width="190" height="270" rx="16" fill="#fff6e4" class="stroke-a" stroke-width="3"/><text x="685" y="290" font-size="84" text-anchor="middle">🌹</text><text x="685" y="375" font-size="34" font-weight="bold" text-anchor="middle" fill="#7a2434">8 點</text></g>' +
+        '<g transform="translate(430 440)"><rect width="390" height="190" rx="14" fill="#f3e2c2" class="stroke-a2" stroke-width="3"/><path d="M6 14 L195 128 L384 14" fill="none" class="stroke-a" stroke-width="4"/><circle cx="195" cy="118" r="34" class="fill-a"/><text x="195" y="134" font-size="38" text-anchor="middle" fill="#fff6e4">♥</text></g>' +
+        '<text x="845" y="130" font-family="monospace" font-size="32" letter-spacing="5" text-anchor="middle" class="fill-a2">16 張牌</text>' +
+        '<rect width="1000" height="700" fill="url(#vigH)"/>' +
+      '</svg>',
+
+    /* 大話水槍：蓋牌 + 水槍 + 水花 */
+    waterbluff:
+      '<svg class="art" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="skyW" x1="0" y1="0" x2=".3" y2="1">' +
+            '<stop offset="0" stop-color="#06110d"/><stop offset=".55" stop-color="#123528"/><stop offset="1" stop-color="#050a08"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="spotW" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" class="stop-a" stop-opacity=".4"/><stop offset="1" class="stop-a" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="vigW" cx="52%" cy="44%" r="74%">' +
+            '<stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".82"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<rect width="1000" height="700" fill="url(#skyW)"/>' +
+        '<ellipse cx="620" cy="380" rx="450" ry="310" fill="url(#spotW)"/>' +
+        '<g transform="rotate(-12 430 330)"><rect x="345" y="195" width="170" height="240" rx="14" fill="#fdfbf4" class="stroke-a2" stroke-width="3"/><text x="430" y="330" font-size="92" font-weight="bold" text-anchor="middle" fill="#182430">A</text><text x="430" y="398" font-size="46" text-anchor="middle" fill="#182430">♠</text></g>' +
+        '<g transform="rotate(4 590 320)"><rect x="505" y="185" width="170" height="240" rx="14" fill="#1a3327" class="stroke-a" stroke-width="3"/><text x="590" y="330" font-size="80" text-anchor="middle" class="fill-a2">?</text></g>' +
+        '<g transform="rotate(14 745 335)"><rect x="660" y="200" width="170" height="240" rx="14" fill="#1a3327" class="stroke-a" stroke-width="3"/><text x="745" y="345" font-size="80" text-anchor="middle" class="fill-a2">?</text></g>' +
+        '<g transform="translate(360 500)"><rect x="0" y="30" width="230" height="52" rx="24" class="fill-a"/><rect x="205" y="42" width="90" height="28" rx="12" class="fill-a2"/><path d="M55 78 L95 78 L82 165 L38 165 Z" class="fill-a2"/><circle cx="120" cy="56" r="30" fill="#0d2a1e" class="stroke-a2" stroke-width="3"/></g>' +
+        '<g fill="#7dd3fc"><circle cx="700" cy="540" r="13"/><circle cx="745" cy="515" r="9"/><circle cx="785" cy="548" r="15"/><circle cx="825" cy="520" r="8"/><path d="M665 555 q60 -28 130 -6" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/></g>' +
+        '<text x="845" y="130" font-family="monospace" font-size="32" letter-spacing="5" text-anchor="middle" class="fill-a2">信定質疑？</text>' +
+        '<rect width="1000" height="700" fill="url(#vigW)"/>' +
       '</svg>'
+
   };
 
   /* ==========================================================

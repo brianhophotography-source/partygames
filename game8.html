@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNIT-08 · 大話水槍</title>
+<style>
+  :root{
+    --bg:#07090b; --panel:rgba(16,26,22,.93); --panel2:rgba(10,18,15,.95);
+    --amber:#ffb347; --amber2:#ffd79a; --green:#37d68f; --red:#ff5468;
+    --text:#eafaf1; --muted:#94b3a5; --border:rgba(255,179,71,.32);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(120% 85% at 50% 0%,#123528 0%,#0a1a15 45%,var(--bg) 100%);
+    color:var(--text);min-height:100dvh;
+    font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    font-size:18px;line-height:1.45;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 14px 46px}
+  header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 2px}
+  header .titles{flex:1;min-width:0}
+  .unit{color:var(--amber);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;font-size:12px;opacity:.85}
+  h1{margin:0;font-size:31px;letter-spacing:.05em}
+  h1 .accent{color:var(--amber2)}
+  .sub{color:var(--muted);font-size:14px;letter-spacing:.16em}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;margin:12px 0;
+    box-shadow:0 0 28px rgba(55,214,143,.1)}
+  .panel h2{margin:0 0 10px;font-size:21px;color:var(--amber2)}
+  label{display:block;color:var(--muted);font-size:15px;margin:12px 0 6px}
+  input[type=text]{width:100%;font-size:21px;padding:13px;border-radius:12px;border:2px solid var(--border);
+    background:#0d1915;color:var(--text);outline:none}
+  input[type=text]:focus{border-color:var(--amber)}
+  input.code-input{text-transform:uppercase;letter-spacing:.34em;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .btn{display:block;width:100%;min-height:58px;margin:10px 0;border:none;border-radius:14px;font-size:21px;
+    font-weight:700;cursor:pointer;padding:12px 16px;background:linear-gradient(180deg,var(--amber2),var(--amber));color:#3a2100}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.green{background:linear-gradient(180deg,#8cf0c2,var(--green));color:#03301f}
+  .btn.red{background:linear-gradient(180deg,#ff96a4,var(--red));color:#fff}
+  .btn.ghost{background:transparent;border:2px solid var(--border);color:var(--text)}
+  .btn.small{min-height:46px;font-size:17px;margin:6px 0}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--muted);margin:14px 0 2px;font-size:15px}
+  .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--border)}
+  .muted{color:var(--muted);font-size:15px}
+  .hidden{display:none!important}
+  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:46px;font-weight:800;letter-spacing:.16em;
+    text-align:center;color:var(--amber2);margin:2px 0 6px}
+  .qr{display:flex;justify-content:center;margin:8px 0}
+  .qr img{background:#fff;padding:8px;border-radius:12px;width:200px}
+  .seat{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;
+    margin:7px 0;background:var(--panel2);font-size:19px}
+  .seat .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
+  .badge.host{background:var(--amber);color:#3a2100;border-color:var(--amber);font-weight:700}
+  .badge.bot{background:rgba(255,179,71,.16);color:var(--amber2)}
+  /* 遊戲 */
+  .rankbar{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 10px;
+    padding:10px;border-radius:16px;background:linear-gradient(180deg,rgba(255,179,71,.18),rgba(255,179,71,.05));
+    border:1px solid var(--border)}
+  .rankbar .lab{font-size:14px;color:var(--muted);letter-spacing:.1em}
+  .rankbar .rk{font-size:44px;font-weight:800;color:var(--amber2);line-height:1}
+  .topbar{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin:4px 0}
+  .opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+  .opp{background:var(--panel2);border:2px solid var(--border);border-radius:15px;padding:9px 11px}
+  .opp.turn{border-color:var(--amber);box-shadow:0 0 16px rgba(255,179,71,.3)}
+  .opp.out{opacity:.45}
+  .opp .nm{font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .opp .meta{display:flex;gap:8px;color:var(--muted);font-size:13.5px;flex-wrap:wrap;margin-top:2px}
+  .chambers{display:flex;gap:3px;margin-top:6px}
+  .chambers i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:block}
+  .chambers i.used{background:var(--red);border-color:var(--red)}
+  .chambers i.dead{background:#6b1220;border-color:#6b1220}
+  .tbl{margin:10px 0;min-height:64px;background:rgba(0,0,0,.26);border-radius:14px;padding:8px 10px}
+  .tbl .cap{font-size:13.5px;color:var(--muted);margin-bottom:4px}
+  .play{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:16px}
+  .play .who{color:var(--amber2)}
+  .mini{display:flex;gap:3px}
+  .mini i{width:22px;height:30px;border-radius:4px;border:1px solid var(--amber);
+    background:repeating-linear-gradient(45deg,#1a3327 0 4px,#25493a 4px 8px);display:block}
+  .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+  .card{position:relative;border-radius:12px;background:linear-gradient(170deg,#fdfbf4,#e7dfcd);color:#182430;
+    border:2px solid #c9bfa6;padding:6px 4px;text-align:center;cursor:pointer;min-height:96px;
+    box-shadow:0 4px 10px rgba(0,0,0,.45)}
+  .card .rk{font-size:26px;font-weight:800;line-height:1.1}
+  .card .st{font-size:20px;line-height:1}
+  .card.red{color:#c42a3d}
+  .card.sel{outline:3px solid var(--amber);box-shadow:0 0 0 3px rgba(255,179,71,.4),0 6px 14px rgba(0,0,0,.5);transform:translateY(-3px)}
+  .card.dim{opacity:.6}
+  .actbar{margin-top:10px}
+  .log{margin:10px 0 0;padding:10px 12px;background:rgba(0,0,0,.28);border-radius:12px;font-size:14.5px;color:var(--muted)}
+  #modal{position:fixed;inset:0;z-index:80;background:rgba(3,6,4,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+  #modal.hidden{display:none}
+  #mcard{width:100%;max-width:440px;background:linear-gradient(180deg,#1a2c22,#0d1712);border:2px solid var(--amber);
+    border-radius:20px;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.8)}
+  #mcard h3{margin:0 0 8px;font-size:22px;color:var(--amber2)}
+  #mcard p{margin:6px 0;font-size:17px}
+  .revrow{display:flex;gap:6px;justify-content:center;margin:10px 0}
+  .revrow .card{width:56px;min-height:84px;cursor:default}
+  .revrow .card .rk{font-size:22px}
+  .spin{font-size:38px;text-align:center;margin:8px 0;animation:spinp 1s ease-in-out infinite}
+  @keyframes spinp{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:95;
+    background:rgba(8,16,12,.97);border:1px solid var(--amber);color:var(--text);padding:11px 16px;border-radius:12px;
+    font-size:17px;max-width:88vw;opacity:0;pointer-events:none;transition:all .22s ease}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  details.rules{margin-top:12px;color:var(--muted);font-size:15.5px}
+  details.rules summary{cursor:pointer;color:var(--amber2);font-size:17px;padding:6px 0}
+  details.rules b{color:var(--text)}
+
+  .tutbox{background:linear-gradient(180deg,rgba(240,199,106,.22),rgba(240,199,106,.08));border:2px solid var(--amber);border-radius:16px;padding:14px;margin:10px 0}
+  .tutbox .tutstep{color:var(--amber2);font-weight:800;font-size:16px;letter-spacing:.08em}
+  .tutbox .tuttext{font-size:20px;line-height:1.55;margin:6px 0}
+  .tutbox .tutrow{display:flex;gap:8px;flex-wrap:wrap}
+  .tutbox .tutrow .btn{flex:1;min-width:140px}
+  .tut-hl{outline:4px solid #7CFC9A!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(124,252,154,.35),0 0 24px rgba(124,252,154,.8)!important;animation:tutpulse 1s ease-in-out infinite}
+  @keyframes tutpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="titles">
+      <div class="unit">UNIT-08</div>
+      <h1>大話<span class="accent">水槍</span></h1>
+      <div class="sub">吹牛 · 水槍 · 六分之一</div>
+    </div>
+    <a class="btn ghost small" href="index.html" style="width:auto;min-height:50px;margin:0;text-decoration:none;display:flex;align-items:center">／返回選單</a>
+    <button class="btn ghost small" id="fbBtn" style="width:auto;min-height:50px;margin:0">回報問題</button>
+    <button class="btn ghost small" id="soundBtn" style="width:60px;min-height:50px;margin:0">🔊</button>
+  </header>
+
+  <section id="v-entry">
+    <div class="panel">
+      <label>你的名字</label>
+      <input id="nickname" type="text" maxlength="12" placeholder="例：阿明">
+      <button class="btn" id="createBtn">開新房間</button>
+      <div class="divider"><span>或者</span></div>
+      <label>房號（6 位）</label>
+      <input id="joinCode" class="code-input" type="text" maxlength="6" placeholder="ABCDEF">
+      <button class="btn ghost" id="joinBtn">入房</button>
+      <button class="btn ghost" id="soloBtn">離線單機（同電腦玩，唔需要網絡）</button>
+      <button class="btn" id="tutorialBtn">🎓 教學關卡（跟住做，幾分鐘學識）</button>
+      <details class="rules">
+        <summary>玩法（30 秒睇完）</summary>
+        <p><b>目標：</b>最後一個未俾水槍射中嘅人贏。</p>
+        <p><b>每個回合</b>抽一個「本回合點數」（A／K／Q／J）。</p>
+        <p><b>輪到你：</b>由手牌揀 1–3 張蓋住打出，聲明「呢幾張係本回合點數」。</p>
+        <p><b>下一位</b>可以選擇：跟住出自己嘅牌，或者撳「🚨 質疑佢」翻開上一手。</p>
+        <p><b>翻牌：</b>如果有任何一張唔係本回合點數 → 出牌嘅人講大話，佢要轉水槍；全部啱 → 質疑嘅人轉水槍。</p>
+        <p><b>水槍：</b>每個人 6 格，每轉一次多一格風險（第一次 1/6，第二次 2/6…），中水即出局。</p>
+        <p>出牌後手牌會自動補到 5 張，所以唔會冇牌出。</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="v-lobby" class="hidden">
+    <div class="panel">
+      <h2 id="lobbyTitle">大廳</h2>
+      <div class="room-code" id="roomCode">------</div>
+      <div class="qr" id="qrBox"></div>
+      <div class="muted" id="lobbyHint" style="text-align:center">家人掃上面 QR 即入房</div>
+      <div id="seats" style="margin-top:10px"></div>
+      <div class="muted" id="seatNote" style="margin-top:8px"></div>
+      <button class="btn" id="botBtn">＋ 電腦玩家</button>
+      <button class="btn" id="startBtn">開始遊戲</button>
+      <button class="btn ghost" id="renameBtn">✏️ 改你嘅名</button>
+      <button class="btn ghost" id="leaveBtn">離開房間</button>
+    </div>
+  </section>
+
+  <section id="v-game" class="hidden">
+    <div id="tutBox" class="tutbox hidden"></div>
+    <div class="topbar">
+      <div id="roundInfo">第 1 回合</div>
+      <div id="deckInfo">牌堆 0</div>
+    </div>
+    <div class="rankbar"><span class="lab">本回合點數</span><span class="rk" id="rankBig">A</span></div>
+    <div class="opps" id="opps"></div>
+    <div class="tbl" id="tbl"></div>
+    <div id="meBox" class="tbl" style="background:var(--panel)">
+      <div class="cap" id="meTitle">我嘅手牌</div>
+      <div class="hand" id="myHand"></div>
+      <div class="actbar" id="actBar"></div>
+    </div>
+    <div class="log" id="logBox"></div>
+  </section>
+</div>
+
+<div id="modal" class="hidden"><div id="mcard">
+  <h3 id="mTitle"></h3>
+  <div id="mBody"></div>
+  <div id="mFoot"></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="common.js"></script>
+<script>
+(function(){
+'use strict';
+var GAME='waterbluff';
+function $(id){ return document.getElementById(id); }
+function esc(s){ try{ return PG.esc(s); }catch(e){ return String(s==null?'':s); } }
+var toastTimer=null;
+function toast(msg,ms){
+  var t=$('toast'); t.textContent=String(msg||'');
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },ms||2300);
+}
+var AC=null, soundOn=true;
+try{ soundOn=localStorage.getItem('pg_sound')!=='0'; }catch(e){}
+function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function beep(freq,dur,type,vol){
+  if(!soundOn) return;
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine'; o.frequency.value=freq; g.gain.value=vol==null?0.06:vol;
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+(dur||0.08));
+  }catch(e){}
+}
+function sfx(k){
+  if(k==='tap') beep(500,.05,'square',.04);
+  else if(k==='play') beep(330,.08,'triangle',.07);
+  else if(k==='challenge'){ beep(220,.1,'sawtooth',.09); setTimeout(function(){ beep(160,.16,'sawtooth',.09); },110); }
+  else if(k==='shot'){ beep(90,.35,'sawtooth',.16); }
+  else if(k==='safe') { beep(720,.08,'sine',.06); setTimeout(function(){ beep(940,.1,'sine',.05); },90); }
+  else if(k==='turn') beep(780,.09,'sine',.05);
+}
+
+var RANKS=['A','K','Q','J'];
+var SUITS=['♠','♥','♦','♣'];
+
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function findP(st,uid){ for(var i=0;i<st.players.length;i++) if(st.players[i].uid===uid) return st.players[i]; return null; }
+function aliveList(st){ return st.players.filter(function(p){ return !p.out; }); }
+function pushLog(st,t){ st.log.unshift(t); if(st.log.length>10) st.log.length=10; }
+function nameOf(st,u){ var p=findP(st,u); return p?p.name:'玩家'; }
+function nextUid(st,uid){
+  var idx=-1,i;
+  for(i=0;i<st.players.length;i++) if(st.players[i].uid===uid){ idx=i; break; }
+  if(idx<0) return '';
+  for(i=1;i<=st.players.length;i++){ var p=st.players[(idx+i)%st.players.length]; if(!p.out) return p.uid; }
+  return '';
+}
+var deckSalt=0;
+function buildDeck(copies){
+  var d=[],i,j,n,k,salt=(++deckSalt)+'-'+Date.now().toString(36);
+  for(i=0;i<copies;i++) for(j=0;j<RANKS.length;j++){
+    k=RANKS[j];
+    for(n=0;n<6;n++) d.push({id:k+'#'+salt+'-'+i+'-'+n,k:k,s:SUITS[(i*6+n)%4]});
+  }
+  return d;
+}
+function newGame(players){
+  return { phase:'playing', round:0, rank:'A', deck:[], table:[], log:[], reveal:null, winner:'',
+    players:players.map(function(p){ return {uid:p.uid,name:p.name,bot:!!p.bot,out:false,spins:0,hand:[]}; }) };
+}
+function collectAndDeal(st){
+  var all=(st.deck||[]).slice();
+  st.players.forEach(function(p){ all=all.concat(p.hand||[]); p.hand=[]; });
+  (st.table||[]).forEach(function(t){ all=all.concat(t.cards||[]); });
+  st.table=[];
+  var need=st.players.length*5;
+  if(all.length<need) all=all.concat(buildDeck(st.players.length>=5?2:1));
+  st.deck=shuffle(all);
+  st.players.forEach(function(p){
+    if(p.out) return;
+    for(var i=0;i<5&&st.deck.length;i++) p.hand.push(st.deck.pop());
+  });
+}
+function startRound(st,firstUid){
+  st.round++;
+  st.phase='playing'; st.reveal=null; st.winner=''; st.endLogged=false;
+  collectAndDeal(st);
+  var prev=st.rank;
+  var r=RANKS[Math.floor(Math.random()*RANKS.length)];
+  if(RANKS.length>1){ var guard=0; while(r===prev&&guard++<6) r=RANKS[Math.floor(Math.random()*RANKS.length)]; }
+  st.rank=r;
+  var f=firstUid||'';
+  if(!f||!findP(st,f)||findP(st,f).out) f=aliveList(st)[0].uid;
+  st.turn=f;
+  pushLog(st,'🎲 第 '+st.round+' 回合 · 本回合點數 '+r+' · '+nameOf(st,f)+' 先出');
+}
+function refill(st,p){
+  while(p.hand.length<5&&st.deck.length) p.hand.push(st.deck.pop());
+}
+
+function applyPlay(st,uid,act){
+  if(st.phase!=='playing') return {ok:false,err:'而家唔係出牌時間'};
+  if(st.turn!==uid) return {ok:false,err:'未輪到你'};
+  var p=findP(st,uid);
+  if(!p||p.out) return {ok:false,err:'你已經出局'};
+  var ids=(act.cards||[]).slice(0,3);
+  if(ids.length<1) return {ok:false,err:'最少要出 1 張'};
+  if(ids.length>3) return {ok:false,err:'一次最多 3 張'};
+  if(new Set(ids).size!==ids.length) return {ok:false,err:'唔可以重複揀同一張牌'};
+  var picked=[],i,j;
+  for(i=0;i<ids.length;i++){
+    var found=null;
+    for(j=0;j<p.hand.length;j++) if(p.hand[j].id===ids[i]){ found=p.hand[j]; break; }
+    if(!found) return {ok:false,err:'手上冇呢張牌'};
+    picked.push(found);
+  }
+  p.hand=p.hand.filter(function(c){ return ids.indexOf(c.id)<0; });
+  st.table.push({uid:uid,name:p.name,cards:picked,claim:st.rank});
+  refill(st,p);
+  pushLog(st,'🃏 '+p.name+' 出 '+picked.length+' 張，聲明係 '+st.rank);
+  st.turn=nextUid(st,uid);
+  return {ok:true};
+}
+
+function applyChallenge(st,uid){
+  if(st.phase!=='playing') return {ok:false,err:'而家唔可以質疑'};
+  if(st.turn!==uid) return {ok:false,err:'未輪到你'};
+  var last=st.table[st.table.length-1];
+  if(!last) return {ok:false,err:'枱面冇牌可以質疑'};
+  if(last.uid===uid) return {ok:false,err:'唔可以質疑自己'};
+  var bad=last.cards.filter(function(c){ return c.k!==last.claim; });
+  var liar=bad.length>0;
+  var shooter=liar?last.uid:uid;
+  pushLog(st,'🚨 '+nameOf(st,uid)+' 質疑 '+last.name+(liar?' → 佢講大話！':' → 全部真嘅！'));
+  var sp=findP(st,shooter);
+  sp.spins++;
+  var chance=sp.spins/6;
+  var dead=(Math.random()<chance);
+  if(dead) sp.out=true;
+  st.reveal={
+    by:uid, byName:nameOf(st,uid), target:last.uid, targetName:last.name,
+    cards:last.cards.map(function(c){ return {k:c.k,s:c.s}; }),
+    claim:last.claim, liar:liar,
+    shooter:shooter, shooterName:nameOf(st,shooter),
+    spins:sp.spins, dead:dead, ts:Date.now()
+  };
+  st.phase='reveal';
+  if(dead) pushLog(st,'💀 '+sp.name+' 中水出局');
+  else pushLog(st,'😮‍💨 '+sp.name+' 執返條命（'+sp.spins+'/6）');
+  var alive=aliveList(st);
+  if(alive.length<=1){
+    st.phase='gameEnd';
+    st.winner=alive.length?alive[0].uid:'';
+    if(st.winner) pushLog(st,'👑 '+nameOf(st,st.winner)+' 贏咗！');
+  }
+  return {ok:true};
+}
+
+function nextAfterReveal(st){
+  if(st.phase==='gameEnd') return;
+  var rv=st.reveal||{};
+  var first=rv.shooter;
+  if(!first||!findP(st,first)||findP(st,first).out) first='';
+  startRound(st,first||aliveList(st)[0].uid);
+}
+
+/* 冇牌出就會卡住：有上一手就焗質疑，冇就重新洗牌開新回合 */
+function unstick(st){
+  if(!st||st.phase!=='playing') return false;
+  var p=findP(st,st.turn);
+  if(!p||p.hand.length>0) return false;
+  var last=st.table[st.table.length-1];
+  if(last&&last.uid!==p.uid){
+    pushLog(st,'♻️ '+p.name+' 冇牌出，一定要質疑');
+    applyChallenge(st,p.uid);
+  }else{
+    pushLog(st,'♻️ 牌堆抽完，重新洗牌開新一回合');
+    startRound(st,p.uid);
+  }
+  return true;
+}
+
+/* ---------- 電腦 AI ---------- */
+function botAction(st,uid){
+  var p=findP(st,uid);
+  if(!p||p.out||st.turn!==uid||st.phase!=='playing') return null;
+  var last=st.table[st.table.length-1];
+  /* 質疑判斷：對手一次聲明好多張、或者自己手上好多本回合點數 → 更加似講大話 */
+  if(last&&last.uid!==uid){
+    var mine=p.hand.filter(function(c){ return c.k===st.rank; }).length;
+    var prob=0.22+last.cards.length*0.16+mine*0.07;
+    if(prob>0.8) prob=0.8;
+    if(Math.random()<prob) return {type:'challenge'};
+  }
+  var honest=p.hand.filter(function(c){ return c.k===st.rank; });
+  var pick;
+  if(honest.length&&Math.random()<0.75){ pick=[honest[0]]; if(honest.length>1&&Math.random()<0.3) pick.push(honest[1]); }
+  else { pick=[p.hand[Math.floor(Math.random()*p.hand.length)]]; }
+  return {type:'play',cards:pick.map(function(c){ return c.id; })};
+}
+
+function publicView(st){
+  return {
+    phase:st.phase, round:st.round, rank:st.rank, turn:st.turn, deckN:st.deck.length,
+    table:st.table.map(function(t){ return {uid:t.uid,name:t.name,n:t.cards.length,claim:t.claim}; }),
+    reveal:st.reveal, winner:st.winner||'', log:st.log.slice(0,8),
+    players:st.players.map(function(p){
+      return {uid:p.uid,name:p.name,bot:p.bot,out:p.out,spins:p.spins,handN:p.hand.length};
+    })
+  };
+}
+
+/* ---------- 連線 ---------- */
+var uid='', code='', meta=null, seats={}, pub=null, myHand=[], hostState=null, quickGame=false;
+var actionsBound=false, qrDrawnFor='', lastTurn='', revealKey='', selCards=[];
+
+function isHost(){ return !!(meta&&meta.host&&meta.host===uid); }
+/* 電腦唔寫入 seats（規則只准本人寫自己座位），改記喺 meta/settings/bots */
+function botCount(){
+  var n=(meta&&meta.settings&&meta.settings.bots)||0;
+  n=parseInt(n,10)||0;
+  return Math.max(0,Math.min(6,n));
+}
+function setBots(n){
+  n=Math.max(0,Math.min(6,n|0));
+  if(quickGame){ meta.settings=meta.settings||{}; meta.settings.bots=n; render(); return; }
+  PG.roomRef(code).child('meta/settings').update({bots:n}).catch(function(e){ toast('改唔到電腦數目：'+(e.message||e)); });
+}
+function seatList(){
+  var arr=[];
+  Object.keys(seats||{}).forEach(function(k){
+    var v=seats[k]||{};
+    if(v.online===false) return;
+    arr.push({uid:k,name:v.name||'玩家',bot:!!v.bot,joinedAt:v.joinedAt||0});
+  });
+  arr.sort(function(a,b){
+    if((a.uid===(meta&&meta.host))!==(b.uid===(meta&&meta.host))) return (a.uid===(meta&&meta.host))?-1:1;
+    return (a.joinedAt||0)-(b.joinedAt||0);
+  });
+  return arr;
+}
+function allSeats(){
+  var arr=seatList();
+  var want=Math.min(6-arr.length,botCount());
+  for(var i=1;i<=want;i++) arr.push({uid:'bot-'+i,name:'電腦'+i,bot:true,joinedAt:9e12+i});
+  return arr;
+}
+
+function hostSync(){
+  if(quickGame||!isHost()||!hostState) return Promise.resolve();
+  if(hostState.phase==='gameEnd'&&!hostState.endLogged){
+    hostState.endLogged=true;
+    try{ PG.logEvent('game_end',GAME,code,{players:hostState.players.length}); }catch(e){}
+  }
+  var ref=PG.roomRef(code), writes=[];
+  writes.push(ref.child('public').set(publicView(hostState)));
+  writes.push(ref.child('hostPrivate').set({state:hostState}));
+  writes.push(ref.child('meta/status').set(hostState.phase));
+  hostState.players.forEach(function(p){
+    if(p.bot) return;
+    var inbox={hand:p.hand}; if(hostState.nods&&hostState.nods[p.uid]) inbox.nod=hostState.nods[p.uid]; writes.push(ref.child('private/'+p.uid).set(inbox));
+  });
+  return Promise.all(writes).catch(function(e){ toast('同步失敗：'+(e.message||e)); });
+}
+
+function actAsRaw(uid2,act){
+  act=act||{};
+  if(act.type==='start'){
+    var ps=allSeats().map(function(s){ return {uid:s.uid,name:s.name,bot:s.bot}; });
+    if(ps.length<2){ toast('最少 2 個人'); return; }
+    hostState=newGame(ps);
+    startRound(hostState,ps[0].uid);
+    hostSync();
+    try{ PG.logEvent('game_start',GAME,code,{players:ps.length}); }catch(e){}
+    return;
+  }
+  if(act.type==='bot'){
+    if(pub&&pub.phase&&pub.phase!=='lobby'){ toast('開咗局就唔加得電腦'); return; }
+    if(allSeats().length>=6){ toast('最多 6 個位'); return; }
+    setBots(botCount()+1);
+    return;
+  }
+  if(act.type==='kickbot'){
+    if(pub&&pub.phase&&pub.phase!=='lobby') return;
+    setBots(botCount()-1);
+    return;
+  }
+  if(act.type==='nod'){
+    if(!hostState||!act.to||act.to===uid2) return;
+    var tp=findP(hostState,act.to);
+    if(!tp||tp.bot) return;
+    hostState.nods=hostState.nods||{};
+    var now=Date.now(), prev=hostState.nods[act.to];
+    if(prev&&prev.from===uid2&&now-prev.ts<10000) return;
+    var sp=findP(hostState,uid2);
+    hostState.nods[act.to]={from:uid2,fromName:((sp&&sp.name)||'有人').slice(0,12),ts:now};
+    hostSync();
+    return;
+  }
+  if(act.type==='play'){ var r=applyPlay(hostState,uid2,act); if(!r.ok){ if(uid2===uid){ toast(r.err); sfx('shot'); } return; } hostSync(); return; }
+  if(act.type==='challenge'){ var r2=applyChallenge(hostState,uid2); if(!r2.ok){ if(uid2===uid){ toast(r2.err); } return; } hostSync(); return; }
+  if(act.type==='next'){
+    if(!hostState||hostState.phase==='playing') return;
+    if(hostState.phase==='gameEnd'){
+      var ps2=hostState.players.map(function(p){ return {uid:p.uid,name:p.name,bot:p.bot}; });
+      hostState=newGame(ps2);
+      startRound(hostState,ps2[0].uid);
+    }else{
+      nextAfterReveal(hostState);
+    }
+    hostSync();
+    return;
+  }
+}
+function refreshLocal(){
+  if(!quickGame) return;
+  pub=hostState?publicView(hostState):null;
+  myHand=hostState?((findP(hostState,uid)||{}).hand||[]):[];
+  render();
+}
+function actAs(u,a){ actAsRaw(u,a); if(quickGame) refreshLocal(); }
+
+function send(act){
+  if(tut.on&&(act.type==='next'||act.type==='start')) return;
+  if(tut.on&&act.type==='challenge'&&tut.step===2){ var _orig=Math.random; Math.random=function(){ return 0.99; }; try{ actAs(uid,act); }finally{ Math.random=_orig; } return; }
+  if(quickGame){ actAs(uid,act); return; }
+  if(isHost()){ actAs(uid,act); return; }
+  PG.roomRef(code).child('actions').push(Object.assign({uid:uid,ts:Date.now()},act))
+    .catch(function(e){ toast('送唔到：'+(e.message||e)); });
+}
+
+function nicknameOrDefault(){
+  var v=$('nickname').value.trim().slice(0,12);
+  if(!v){ v='玩家'+Math.floor(10+Math.random()*90); $('nickname').value=v; }
+  try{ PG.setNickname(v); }catch(e){}
+  return v;
+}
+function enterRoom(roomCode){
+  code=roomCode;
+  $('v-entry').classList.add('hidden');
+  $('v-lobby').classList.remove('hidden');
+  try{ PG.setPresence(code,GAME); }catch(e){}
+  var ref=PG.roomRef(code);
+  ref.child('meta').on('value',function(s){
+    meta=s.val()||{};
+    if(!meta.host){ toast('間房唔見咗'); return; }
+    attachHostActions(); restoreHost(); render();
+  });
+  ref.child('seats').on('value',function(s){ seats=s.val()||{}; render(); });
+  ref.child('public').on('value',function(s){ pub=s.val()||null; render(); });
+  ref.child('private/'+uid).on('value',function(s){ var v=s.val()||{}; myHand=v.hand||[]; onNod(v.nod); render(); });
+  render();
+}
+function attachHostActions(){
+  if(!isHost()||actionsBound) return;
+  actionsBound=true;
+  PG.roomRef(code).child('actions').on('child_added',function(snap){
+    var a=snap.val()||{};
+    snap.ref.remove().catch(function(){});
+    if(a.uid) actAs(a.uid,a);
+  });
+}
+function restoreHost(){
+  if(!isHost()||hostState||!meta||meta.status==='lobby') return;
+  PG.roomRef(code).child('hostPrivate/state').once('value').then(function(s){
+    var st=s.val();
+    if(st&&!hostState){ hostState=st; toast('已還原牌局，繼續做裁判 👑'); render(); }
+  }).catch(function(){});
+}
+
+$('createBtn').addEventListener('click',function(){
+  var n=nicknameOrDefault(); this.disabled=true;
+  PG.createRoom(GAME,n,{maxPlayers:6})
+    .then(function(c){ enterRoom(c); })
+    .catch(function(e){ toast('開房失敗：'+(e.message||e)); })
+    .then(function(){ $('createBtn').disabled=false; });
+});
+$('joinBtn').addEventListener('click',function(){
+  var c=String($('joinCode').value||'').trim().toUpperCase();
+  if(c.length!==6){ toast('房號要 6 位'); return; }
+  this.disabled=true;
+  PG.joinRoom(c,nicknameOrDefault(),GAME)
+    .then(function(){ enterRoom(c); })
+    .catch(function(e){ toast('入唔到房：'+(e.message||e)); })
+    .then(function(){ $('joinBtn').disabled=false; });
+});
+$('leaveBtn').addEventListener('click',function(){
+  if(!confirm('離開呢間房？')) return;
+  var done=function(){ location.href='game8.html'; };
+  if(quickGame){ done(); return; }
+  try{ Promise.resolve(PG.leaveRoom(code)).then(done,done); }catch(e){ done(); }
+});
+$('botBtn').addEventListener('click',function(){ sfx('tap'); send({type:'bot'}); });
+$('startBtn').addEventListener('click',function(){
+  if(allSeats().length<2){ toast('最少要 2 個人（或加電腦）'); return; }  sfx('play'); send({type:'start'});
+});
+$('soundBtn').addEventListener('click',function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; try{ localStorage.setItem('pg_sound',soundOn?'1':'0'); }catch(e){} });
+$('soundBtn').textContent=soundOn?'🔊':'🔇';
+
+/* ---------- 渲染 ---------- */
+function render(){
+  if(pub&&pub.phase&&pub.phase!=='lobby'){
+    $('v-lobby').classList.add('hidden');
+    $('v-game').classList.remove('hidden');
+    renderGame();
+  }else{
+    $('v-game').classList.add('hidden');
+    $('v-lobby').classList.remove('hidden');
+    renderLobby();
+  }
+  document.body.dataset.dbg=JSON.stringify({code:code,me:uid,host:isHost(),bots:botCount(),
+    seats:Object.keys(seats||{}).length,all:allSeats().length,phase:(pub&&pub.phase)||'lobby',
+    turn:(pub&&pub.turn)||'',st:(hostState?hostState.phase:'-')});
+}
+function renderLobby(){
+  $('roomCode').textContent=code||'------';
+  var arr=allSeats(), host=(meta&&meta.host)||'';
+  $('seats').innerHTML=arr.map(function(s){
+    return '<div class="seat" data-uid="'+esc(s.uid)+'" data-bot="'+(s.bot?1:0)+'"><span class="nm">'+esc(s.name)+'</span>'+
+      (s.uid===host?'<span class="badge host">房主</span>':'')+
+      (s.bot?'<span class="badge bot">電腦</span>':'')+
+      (s.bot&&isHost()?'<span class="badge" style="color:#ff9aa6">✕ 移走</span>':'')+'</div>';
+  }).join('')||'<div class="muted">等緊人加入…</div>';
+  Array.prototype.forEach.call($('seats').querySelectorAll('[data-bot="1"]'),function(el){
+    if(!isHost()) return;
+    el.onclick=function(){ if(confirm('移走呢個電腦？')) send({type:'kickbot',uid:this.getAttribute('data-uid')}); };
+  });
+  $('seatNote').textContent='而家 '+arr.length+' 個人 · 建議 3–4 人（最多 6）';
+  $('botBtn').style.display=isHost()?'block':'none';
+  $('startBtn').style.display=isHost()?'block':'none';
+  $('lobbyTitle').textContent=isHost()?'大廳 · 你係房主':(quickGame?'單機測試':'大廳 · 等房主開始');
+  if(code&&!quickGame){
+    if(qrDrawnFor!==code){ qrDrawnFor=code; try{ PG.renderQR($('qrBox'),PG.shareUrl('game8.html',code)); }catch(e){} }
+  }else $('qrBox').innerHTML='';
+  $('lobbyHint').textContent=isHost()?'家人掃上面 QR 即入房；或者入 game8.html 輸房號。':'等房主撳「開始遊戲」。';
+}
+
+function cardFace(c,extra){
+  var red=(c.s==='♥'||c.s==='♦');
+  return '<div class="card'+(red?' red':'')+(extra?' '+extra:'')+'" data-id="'+c.id+'">'+
+    '<div class="rk">'+c.k+'</div><div class="st">'+c.s+'</div></div>';
+}
+
+function renderGame(){
+  if(!pub) return;
+  var P=(pub.players||[]).map(function(p){
+    return {uid:p.uid,name:p.name||'玩家',bot:!!p.bot,out:!!p.out,spins:p.spins||0,handN:p.handN||0};
+  });
+  var T=pub.table||[];
+  $('roundInfo').textContent='第 '+pub.round+' 回合';
+  $('deckInfo').textContent='牌堆 '+(pub.deckN||0)+' 張';
+  $('rankBig').textContent=pub.rank||'-';
+
+  var me=uid;
+  $('opps').innerHTML=P.filter(function(p){ return p.uid!==me; }).map(function(p){
+    var dots='';
+    for(var i=0;i<6;i++){
+      var cls=p.out?'dead':(i<p.spins?'used':'');
+      dots+='<i class="'+cls+'"></i>';
+    }
+    return '<div class="opp'+(pub.turn===p.uid?' turn':'')+(p.out?' out':'')+'">'+
+      '<div class="nm">'+esc(p.name)+(p.bot?' <span class="badge bot">電腦</span>':'')+'</div>'+
+      '<div class="meta"><span>'+(p.out?'💀 出局':'手牌 '+p.handN)+'</span><span>水槍 '+p.spins+'/6</span></div>'+
+      '<div class="chambers">'+dots+'</div></div>';
+  }).join('');
+
+  $('tbl').innerHTML=T.length
+    ? '<div class="cap">枱面（只有最後一手可以被質疑）</div>'+T.slice(-3).map(function(t,i,arr){
+        var backs=''; for(var k=0;k<t.n;k++) backs+='<i></i>';
+        return '<div class="play"><span class="who">'+esc(t.name)+'</span><span>出 '+t.n+' 張（聲明 '+t.claim+'）</span>'+
+          '<span class="mini">'+backs+'</span>'+(i===arr.length-1?'<span class="badge" style="color:#ffd79a">最後一手</span>':'')+'</div>';
+      }).join('')
+    : '<div class="cap">枱面未有牌，由第一個出牌開始。</div>';
+
+  var meP=P.filter(function(p){ return p.uid===me; })[0];
+  var myTurn=(pub.turn===me&&pub.phase==='playing'&&meP&&!meP.out);
+  $('meTitle').innerHTML=meP
+    ? ('我嘅手牌 · '+(meP.out?'💀 出局':'水槍 '+meP.spins+'/6')+(myTurn?' · <b style="color:#ffd79a">輪到你</b>':''))
+    : '呢局已經開始咗 · 你等下局再加入（或者叫房主重開）';
+
+  var hand=myHand||[];
+  $('myHand').innerHTML=hand.map(function(c){
+    var on=selCards.indexOf(c.id)>=0;
+    return cardFace(c,(on?'sel ':'')+(myTurn?'':'dim'));
+  }).join('')||'<div class="muted">冇牌</div>';
+
+  renderAct(myTurn);
+  var hostOff=!isHost()&&meta&&meta.host&&seats[meta.host]&&seats[meta.host].online===false;
+  $('logBox').innerHTML=(hostOff?'<div style="color:#ffd79a">⏳ 房主離線，牌局暫停，等房主返嚟…</div>':'')+
+    (pub.log||[]).map(function(t){ return '<div>'+esc(t)+'</div>'; }).join('');
+
+  if(pub.phase==='playing'&&!$('modal').classList.contains('hidden')&&$('modal').dataset.kind!=='fb'){ closeModal(); revealKey=''; }
+  if(pub.reveal&&pub.phase!=='playing') showReveal();
+  if(pub.turn===me&&lastTurn!==me&&pub.phase==='playing'){ sfx('turn'); vibrate([120,60,120]); }
+  lastTurn=pub.turn;
+  tutAfterRender();
+}
+
+function renderAct(myTurn){
+  var box=$('actBar');
+  if(!myTurn){ box.innerHTML='<div class="muted">等其他人…</div>'+nodBtnHTML(); bindNodBtn(box); return; }
+  var last=(pub.table||[])[(pub.table||[]).length-1];
+  var canCh=!!(last&&last.uid!==uid);
+  var n=selCards.length;
+  var html='<div class="muted" style="margin-bottom:6px">揀 1–3 張，蓋住打出，聲明佢哋係 '+pub.rank+'</div>';
+  html+='<button class="btn green" id="playBtn"'+(n?'':' disabled')+'>出 '+n+' 張 '+pub.rank+'</button>';
+  if(canCh) html+='<button class="btn red" id="chBtn">🚨 質疑 '+esc(last.name)+'（佢話係 '+last.n+' 張 '+last.claim+'）</button>';
+  box.innerHTML=html;
+  $('playBtn').onclick=function(){
+    sfx('play');
+    send({type:'play',cards:selCards.slice()});
+    selCards=[];
+  };
+  if(canCh) $('chBtn').onclick=function(){
+    sfx('challenge');
+    send({type:'challenge'});
+    selCards=[];
+  };
+}
+
+document.getElementById('myHand').addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('.card'):null;
+  if(!el) return;
+  var id=el.getAttribute('data-id');
+  if(!id) return;
+  var i=selCards.indexOf(id);
+  if(i>=0) selCards.splice(i,1);
+  else{ if(selCards.length>=3){ toast('一次最多 3 張'); return; } selCards.push(id); }
+  sfx('tap');
+  renderGame();
+});
+
+/* ---------- 彈窗：翻牌審判 + 水槍 ---------- */
+function showModal(t,b,f){ $('mTitle').innerHTML=t; $('mBody').innerHTML=b; $('mFoot').innerHTML=f||''; $('modal').classList.remove('hidden'); }
+function closeModal(){ $('modal').classList.add('hidden'); }
+
+function showReveal(){
+  var rv=pub.reveal||{};
+  var key=String(rv.ts||0)+':'+pub.round;
+  if(revealKey===key) return;
+  revealKey=key;
+  var cards=(rv.cards||[]).map(function(c){
+    var red=(c.s==='♥'||c.s==='♦');
+    return '<div class="card'+(red?' red':'')+'"><div class="rk">'+c.k+'</div><div class="st">'+(c.s||'')+'</div></div>';
+  }).join('');
+  var title=rv.liar?'😈 捉到講大話！':'✅ 佢冇講大話';
+  var body='<p>'+esc(rv.targetName)+' 話係「'+rv.claim+'」×'+(rv.cards||[]).length+'</p>'+
+    '<div class="revrow">'+cards+'</div>'+
+    '<p>'+esc(rv.byName)+' 質疑 → '+(rv.liar?'有牌唔對點，'+esc(rv.targetName)+' 要轉水槍':'全部啱點，'+esc(rv.byName)+' 要轉水槍')+'</p>'+
+    '<div class="spin">💦</div>'+
+    '<p style="text-align:center;font-size:20px">'+esc(rv.shooterName)+'：第 '+rv.spins+' 次 · 機率 '+(rv.spins*100/6).toFixed(0)+'%</p>'+
+    (rv.dead?'<p style="text-align:center;font-size:26px;color:#ff5468">💥 中水！出局</p>'
+            :'<p style="text-align:center;font-size:24px;color:#8cf0c2">😮‍💨 空槍，仲有得玩</p>');
+  var isEnd=pub.phase==='gameEnd';
+  var foot;
+  if(isEnd){
+    var w='';
+    (pub.players||[]).forEach(function(p){ if(p.uid===pub.winner) w=p.name; });
+    body+='<p style="text-align:center;font-size:22px;color:#ffd79a">👑 '+(w?esc(w):'')+' 贏咗成場</p>';
+    foot=isHost()?'<button class="btn" id="nextBtn">再玩一場</button>':'<p class="muted" style="text-align:center">等房主開新一場…</p>';
+  }else{
+    foot=isHost()?'<button class="btn" id="nextBtn">繼續下一回合</button>':'<p class="muted" style="text-align:center">等房主繼續…</p>';
+  }
+  showModal(title,body,foot);
+  if(rv.dead) sfx('shot'); else sfx('safe');
+  var nb=$('nextBtn');
+  if(nb) nb.onclick=function(){ closeModal(); revealKey=''; send({type:'next'}); };
+}
+
+/* ---------- 電腦代打 ---------- */
+setInterval(function(){
+  if(tut.on) return;
+  if(!hostState||hostState.phase!=='playing') return;
+  if(!isHost()&&!quickGame) return;
+  if(unstick(hostState)){
+    if(quickGame) refreshLocal(); else hostSync();
+    return;
+  }
+  var p=findP(hostState,hostState.turn);
+  if(!p||!p.bot) return;
+  var a=botAction(hostState,hostState.turn);
+  if(!a) return;
+  if(a.type==='challenge') applyChallenge(hostState,hostState.turn);
+  else { var r=applyPlay(hostState,hostState.turn,a); if(!r.ok){ var b=botAction(hostState,hostState.turn); if(b&&b.type==='challenge') applyChallenge(hostState,hostState.turn); } }
+  if(quickGame) refreshLocal(); else hostSync();
+},1200);
+
+/* 玩家自己回合超時唔會自動出牌（家庭聚會，唔想搶人決定） */
+
+
+/* ---------- 參考 game2 通用細節：提提佢 / 回報 / 改名 / 單機 ---------- */
+var seenNodTs=0;
+function onNod(n){
+  if(!n||!n.ts||n.ts<=seenNodTs) return;
+  seenNodTs=n.ts;
+  if(n.from===uid) return;
+  toast('🔔 '+(n.fromName||'有人')+' 提提你：輪到你喇！',4200);
+  vibrate([220,90,220]); sfx('turn');
+}
+function nodBtnHTML(){
+  if(quickGame||!pub||pub.phase!=='playing'||!pub.turn||pub.turn===uid) return '';
+  var tp=(pub.players||[]).filter(function(p){ return p.uid===pub.turn; })[0];
+  if(!tp||tp.bot) return '';
+  return '<button class="btn ghost" id="nodBtn">🔔 提提 '+esc(tp.name)+'（震一震佢部機）</button>';
+}
+function bindNodBtn(box){
+  var b=box.querySelector('#nodBtn');
+  if(b) b.onclick=function(){ vibrate(60); send({type:'nod',to:pub.turn}); toast('🔔 已提提佢'); };
+}
+$('fbBtn').addEventListener('click',function(){
+  showModal('回報問題',
+    '<p class="muted">遇到問題或者有意見，寫低就得，我哋會跟進。唔需要填名同聯絡方法。</p>'+
+    '<textarea id="fbText" maxlength="1000" rows="4" style="width:100%;font-size:17px;padding:10px;border-radius:10px" placeholder="例：入房之後畫面卡住…"></textarea>',
+    '<button class="btn" id="fbSend">送出</button><button class="btn ghost" id="fbCancel">取消</button>');
+  $('modal').dataset.kind='fb';
+  $('fbCancel').onclick=function(){ closeModal(); $('modal').dataset.kind=''; };
+  $('fbSend').onclick=function(){
+    var msg=($('fbText').value||'').trim().slice(0,1000);
+    if(!msg){ toast('寫幾隻字先送得'); return; }
+    this.disabled=true;
+    PG.ready().then(function(ctx){
+      return PG.db().ref('feedback').push({message:msg,game:GAME,name:(($('nickname').value||'').trim().slice(0,12)),uid:ctx.uid,ts:Date.now()});
+    }).then(function(){ closeModal(); $('modal').dataset.kind=''; toast('多謝回報，已送出 🙏'); })
+      .catch(function(e){ toast('送唔到：'+(e.message||e)); $('fbSend').disabled=false; });
+  };
+});
+$('renameBtn').addEventListener('click',function(){
+  var cur=($('nickname').value||'').trim();
+  var v=prompt('改你嘅名（最多 12 字）',cur);
+  if(v==null) return;
+  v=v.trim().slice(0,12);
+  if(!v){ toast('個名唔可以空白'); return; }
+  $('nickname').value=v;
+  try{ PG.setNickname(v); }catch(e){}
+  if(!quickGame&&code&&uid){
+    PG.roomRef(code).child('seats/'+uid+'/name').set(v)
+      .then(function(){ toast('已改名做 '+v); })
+      .catch(function(e){ toast('改唔到：'+(e.message||e)); });
+  }else if(quickGame&&seats[uid]){ seats[uid].name=v; render(); }
+});
+$('soloBtn').addEventListener('click',function(){
+  quickGame=true; uid='p1';
+  meta={host:'p1',settings:{bots:0}};
+  seats={'p1':{name:nicknameOrDefault(),online:true,joinedAt:1}};
+  code='';
+  $('v-entry').classList.add('hidden');
+  $('v-lobby').classList.remove('hidden');
+  hostState=null; pub=null; render();
+  toast('單機模式：加電腦玩家就可以開始');
+});
+
+/* ---------- 啟動 ---------- */
+PG.ready().then(function(ctx){
+  if(quickGame) return;
+  uid=ctx.uid;
+  $('nickname').value=PG.getNickname()||'';
+  var r=null;
+  try{ r=PG.roomFromUrl(); }catch(e){}
+  if(r){
+    PG.joinRoom(r,nicknameOrDefault(),GAME)
+      .then(function(){ enterRoom(r); })
+      .catch(function(e){ toast('自動入房失敗：'+(e.message||e)); });
+  }
+}).catch(function(){
+  toast('連線失敗，可以撳「開新房間」玩單機測試');
+  $('createBtn').textContent='單機測試（唔連線）';
+  $('createBtn').onclick=function(){
+    quickGame=true; uid='p1';
+    meta={host:'p1',settings:{bots:0}}; seats={'p1':{name:nicknameOrDefault(),online:true,joinedAt:1}};
+    code='';
+    $('v-entry').classList.add('hidden');
+    $('v-lobby').classList.remove('hidden');
+    hostState=null; pub=null; render();
+  };
+});
+
+
+/* ---------- 🎓 教學關卡（離線固定劇本，唔寫 Firebase / adminLog） ---------- */
+var tut={on:false,step:0,sub:0};
+function tc(k,s,id){ return {id:id,k:k,s:s}; }
+function tutSetup(rank,turn,hands,spins,logTxt){
+  var names={p1:(($('nickname').value||'').trim().slice(0,12)||'你'),bot1:'阿珍'};
+  hostState=newGame([{uid:'p1',name:names.p1,bot:false},{uid:'bot1',name:names.bot1,bot:true}]);
+  hostState.round=(tut.step>=7?3:(tut.step>=3?2:1));
+  hostState.phase='playing'; hostState.rank=rank; hostState.turn=turn;
+  hostState.table=[]; hostState.reveal=null; hostState.winner=''; hostState.log=[logTxt];
+  hostState.deck=[tc('J','♣','deck1'),tc('Q','♣','deck2'),tc('K','♣','deck3'),tc('A','♣','deck4')];
+  Object.keys(hands).forEach(function(id){
+    var p=findP(hostState,id); p.hand=hands[id].slice(); p.spins=(spins&&spins[id])||0; p.out=false;
+  });
+  selCards=[]; revealKey='';
+  refreshLocal();
+}
+function tutR1(){ tutSetup('A','p1',
+  {p1:[tc('A','♠','p1a1'),tc('K','♠','p1k'),tc('Q','♥','p1q'),tc('J','♦','p1j'),tc('A','♥','p1a2')],
+   bot1:[tc('K','♥','b1k1'),tc('Q','♠','b1q'),tc('J','♣','b1j'),tc('K','♦','b1k2'),tc('Q','♦','b1q2')]},
+  {p1:0,bot1:0},'🎓 第一回合：本回合點數 A'); }
+function tutR2(){ tutSetup('K','bot1',
+  {p1:[tc('Q','♠','p1q'),tc('J','♥','p1j'),tc('A','♦','p1a'),tc('Q','♣','p1q2'),tc('J','♠','p1j2')],
+   bot1:[tc('K','♠','b1k1'),tc('A','♠','b1a'),tc('Q','♥','b1q'),tc('J','♦','b1j'),tc('K','♥','b1k2')]},
+  {p1:0,bot1:1},'🎓 第二回合：本回合點數 K（阿珍已轉過1次水槍）');
+  applyPlay(hostState,'bot1',{cards:['b1k1']}); refreshLocal(); }
+function tutR3(){ tutSetup('Q','bot1',
+  {p1:[tc('Q','♠','p1q'),tc('A','♥','p1a'),tc('K','♦','p1k'),tc('J','♣','p1j'),tc('A','♠','p1a2')],
+   bot1:[tc('J','♠','b1j'),tc('A','♦','b1a'),tc('K','♠','b1k'),tc('J','♥','b1j2'),tc('A','♣','b1a2')]},
+  {p1:1,bot1:5},'🎓 第三回合：本回合點數 Q（教學加速：阿珍已轉過5次水槍）');
+  applyPlay(hostState,'bot1',{cards:['b1j']}); refreshLocal(); }
+var TUT8=[
+ {setup:tutR1,text:'歡迎嚟到大話水槍教學！本回合點數係 A，你手上有兩張 A。先出一張真 A：揀高亮嗰張 A，蓋住打出，聲明「呢張係 A」。出牌後會自動補牌。',expect:[{t:'card',k:'A',hint:'撳高亮嘅 A 牌'},{t:'play',hint:'撳綠色「出 1 張 A」掣'}]},
+ {text:'阿珍跟住出1張，聲明係 A。但其實佢手上冇 A……佢講大話！撳下面睇佢出牌。',bot:[{uid:'bot1',act:{cards:['b1k1']}}]},
+ {text:'輪到你揀：跟住出自己嘅牌，定係質疑佢？佢一次過聲明係 A，但你手上已經有兩張 A，佢有 A 嘅機會好低。撳紅色「質疑」掣，翻開佢張牌！',expect:[{t:'challenge',hint:'撳紅色「🚨 質疑阿珍」掣'}]},
+ {text:'捉到講大話！佢出嘅係 K，唔係 A，所以阿珍要轉水槍：第1次中水機率 1/6，佢今次空槍。記住：質疑啱，對方轉槍；質疑錯，就到你轉。撳彈窗繼續。',expect:[{t:'modal',hint:'撳彈窗入面嘅繼續掣'}]},
+ {setup:tutR2,text:'第二回合，點數變 K。阿珍先出1張聲明係 K（今次係真嘅）。你手上冇 K，一係質疑佢，一係跟住講大話。教學要你試吓講大話：揀一張 Q 蓋住打出，聲明係 K。',expect:[{t:'card',k:'Q',hint:'撳高亮嘅 Q 牌（講大話！）'},{t:'play',hint:'撳綠色出牌掣，聲明係 K'}]},
+ {text:'阿珍唔信你，質疑你！翻開係 Q，唔係 K——你講大話被捉到，要轉水槍。撳下面睇結果。',botChallenge:true},
+ {text:'你第1次轉水槍，機率1/6，今次空槍好彩。但記住：每轉一次，下次機率就升一格（2/6、3/6…），轉得越多越危險。撳彈窗繼續。',expect:[{t:'modal',hint:'撳彈窗入面嘅繼續掣'}]},
+ {setup:tutR3,text:'第三回合，點數係 Q。教學加速：阿珍已經轉過5次水槍，再轉第6次就必定中水。佢啱啱出1張聲明係 Q，但佢手上冇 Q——又講大話。質疑佢，送佢出局！',expect:[{t:'challenge',hint:'撳紅色「🚨 質疑阿珍」掣'}]},
+ {text:'又捉到！阿珍第6次轉水槍，機率6/6，必定中水出局。得返你一個，你贏咗成場！撳彈窗完成教學。',expect:[{t:'modal',hint:'撳彈窗入面嘅掣完成教學'}]},
+ {done:true,text:'教學完成！🎉 記住三招：有真牌就出真牌、冇真牌可以講大話搏冇人質疑、覺得對方講大話就質疑佢。輸家轉水槍，機率逐次升，中水出局，最後生存者贏。而家去打一局真嘅啦！'}
+];
+function tutCur(){ return TUT8[tut.step]; }
+function tutExpect(){ var s=tutCur(); return (s&&s.expect)?s.expect[tut.sub]:null; }
+function tutShow(){
+  var box=$('tutBox'); if(!tut.on){ box.classList.add('hidden'); return; }
+  var s=tutCur(); if(!s) return;
+  box.classList.remove('hidden');
+  var ex=tutExpect();
+  var html='<div class="tutstep">🎓 教學關卡 · 第 '+(tut.step+1)+' / '+TUT8.length+' 步</div>'+
+    '<div class="tuttext">'+esc(s.text)+'</div>'+
+    (ex?'<div class="tuttext" style="color:#7CFC9A;font-weight:800">👉 '+esc(ex.hint)+'</div>':'')+
+    '<div class="tutrow">';
+  if(s.bot||s.botChallenge) html+='<button class="btn" id="tutNext">▶ 睇電腦點行</button>';
+  if(s.done) html+='<button class="btn" id="tutSolo">🤖 去打一局單機</button><button class="btn" id="tutCreate">🏠 開房同朋友玩</button>';
+  html+='<button class="btn ghost" id="tutExit">✕ 退出教學</button></div>';
+  box.innerHTML=html;
+  var nb=$('tutNext'); if(nb) nb.onclick=function(){ tutBot(); };
+  var eb=$('tutExit'); if(eb) eb.onclick=function(){ tutLeave(); };
+  var sb=$('tutSolo'); if(sb) sb.onclick=function(){ location.href=location.pathname+'?solo=1'; };
+  var cb=$('tutCreate'); if(cb) cb.onclick=function(){ location.href=location.pathname; };
+  tutHighlight();
+}
+function tutHighlight(){
+  if(!tut.on) return;
+  Array.prototype.forEach.call(document.querySelectorAll('.tut-hl'),function(el){ el.classList.remove('tut-hl'); });
+  var ex=tutExpect(); if(!ex) return;
+  var el=null;
+  if(ex.t==='card'){
+    var c=(myHand||[]).filter(function(x){ return x.k===ex.k&&selCards.indexOf(x.id)<0; })[0];
+    if(c) el=document.querySelector('#myHand .card[data-id="'+c.id+'"]');
+  }else if(ex.t==='play') el=$('playBtn');
+  else if(ex.t==='challenge') el=$('chBtn');
+  else if(ex.t==='modal'){ el=$('nextBtn'); if(el) el.textContent='🎓 教學：繼續'; }
+  if(el) el.classList.add('tut-hl');
+}
+function tutAfterRender(){ if(tut.on) tutHighlight(); }
+function tutAdvance(){
+  var s=tutCur();
+  if(s&&s.expect&&tut.sub<s.expect.length-1){ tut.sub++; tutShow(); return; }
+  tut.step++; tut.sub=0;
+  var ns=tutCur();
+  if(ns&&ns.setup) ns.setup();
+  tutShow();
+}
+function tutBot(){
+  var s=tutCur(); if(!s) return;
+  if(s.bot) s.bot.forEach(function(b){ applyPlay(hostState,b.uid,b.act); });
+  if(s.botChallenge){
+    var orig=Math.random; Math.random=function(){ return 0.99; };
+    try{ applyChallenge(hostState,'bot1'); }finally{ Math.random=orig; }
+  }
+  refreshLocal();
+  tutAdvance();
+}
+function tutWrong(){
+  toast('唔係呢度呀，跟住綠色高亮同上面指示做 👆',2600);
+  sfx('bad'); vibrate(80);
+  tutHighlight();
+}
+function tutLeave(){ location.href=location.pathname; }
+document.addEventListener('click',function(e){
+  if(!tut.on) return;
+  var ex=tutExpect(); if(!ex) return;
+  var cardEl=e.target.closest?e.target.closest('#myHand .card'):null;
+  var playEl=e.target.closest?e.target.closest('#playBtn'):null;
+  var chEl=e.target.closest?e.target.closest('#chBtn'):null;
+  var modalEl=e.target.closest?e.target.closest('#nextBtn'):null;
+  if(!cardEl&&!playEl&&!chEl&&!modalEl) return;
+  var ok=false;
+  if(cardEl&&ex.t==='card'){
+    var c=(myHand||[]).filter(function(x){ return x.id===cardEl.getAttribute('data-id'); })[0];
+    ok=!!(c&&c.k===ex.k&&selCards.length===0);
+  }else if(playEl&&ex.t==='play') ok=!playEl.disabled&&selCards.length===1;
+  else if(chEl&&ex.t==='challenge') ok=true;
+  else if(modalEl&&ex.t==='modal') ok=true;
+  if(!ok){ e.preventDefault(); e.stopPropagation(); tutWrong(); return; }
+  if(modalEl){ e.preventDefault(); e.stopPropagation(); closeModal(); revealKey=''; }
+  setTimeout(function(){ if(tut.on) tutAdvance(); },60);
+},true);
+$('tutorialBtn').addEventListener('click',function(){
+  tut.on=true; tut.step=0; tut.sub=0;
+  quickGame=true; uid='p1'; code='';
+  meta={host:'p1',settings:{bots:0}};
+  seats={'p1':{name:nicknameOrDefault(),online:true,joinedAt:1}};
+  $('v-entry').classList.add('hidden');
+  $('v-lobby').classList.add('hidden');
+  $('v-game').classList.remove('hidden');
+  TUT8[0].setup();
+  tutShow();
+  window.scrollTo(0,0);
+});
+if(/[?&]solo=1/.test(location.search)){ setTimeout(function(){ var b=$('soloBtn'); if(b) b.click(); },350); }
+
+})();
+</script>
+</body>
+</html>
