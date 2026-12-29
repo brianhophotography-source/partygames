@@ -164,6 +164,14 @@
     padding:13px 20px;font-size:18px;max-width:92vw;text-align:center;display:none}
   .toast.show{display:block}
   .hidden{display:none!important}
+  .dim{opacity:.4}
+  .pulse{animation:tutPulse 0.9s ease-in-out infinite alternate;outline:4px solid var(--green);outline-offset:2px}
+  .check-row{display:flex;align-items:center;gap:14px;font-size:21px;font-weight:700;
+    padding:14px;border:2px solid var(--border);border-radius:14px;margin:12px 0;cursor:pointer;color:var(--text)}
+  .check-row input{width:32px;height:32px;flex:none;accent-color:var(--green)}
+  .check-row small{display:block;font-weight:400;color:var(--muted);font-size:16px}
+  .solo-link{display:block;width:100%;background:none;border:none;color:var(--muted);
+    font-size:16px;text-decoration:underline;cursor:pointer;padding:10px}
   .home-logo{display:flex;flex-direction:column;align-items:center;gap:0;background:var(--panel);
     border:2px solid var(--border);color:var(--cyan2);border-radius:14px;min-width:62px;min-height:62px;
     font-size:13px;font-weight:800;cursor:pointer;padding:6px 4px;line-height:1.15}
@@ -213,18 +221,6 @@
   <!-- 入口 -->
   <section id="screenEntry">
     <div class="panel">
-      <h2>🎓 第一次玩？</h2>
-      <button class="btn green" id="tutorialBtn">🎓 教學關卡（一步步教你）</button>
-      <div class="divider">或者自己練吓</div>
-      <label>電腦對手數目</label>
-      <div class="seg" id="segSoloBots">
-        <button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="sel">3</button>
-        <button data-v="4">4</button><button data-v="5">5</button>
-      </div>
-      <button class="btn" id="soloBtn">🤖 自己玩（對電腦，離線）</button>
-      <p class="muted">單機用門檻 ≤7、目標 200 分，唔使網絡都玩得。</p>
-    </div>
-    <div class="panel">
       <h2>🏔️ 開局啦</h2>
       <label for="nickname">你嘅暱稱</label>
       <input type="text" id="nickname" maxlength="12" placeholder="例如：阿明" autocomplete="nickname">
@@ -246,6 +242,18 @@
         <p>分數累積，超過目標分（100／200）淘汰，剩最後一人贏。
         累積分恰好去到 100 或 200 會減半，係翻身機會！</p>
       </details>
+    </div>
+    <div class="panel">
+      <h2>🎓 第一次玩？</h2>
+      <button class="btn green" id="tutorialBtn">🎓 教學關卡（一步步教你）</button>
+      <p class="muted">唔使網絡，18 步打一次就識。開房後房主亦可以剔「開局前教學」，全房一齊學。</p>
+    </div>
+    <div>
+      <div class="seg" id="segSoloBots" style="max-width:320px;margin:0 auto">
+        <button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="sel">3</button>
+        <button data-v="4">4</button><button data-v="5">5</button>
+      </div>
+      <button class="solo-link" id="soloBtn">🤖 自己一個練吓（離線對電腦，上面揀數目）</button>
     </div>
   </section>
 
@@ -305,6 +313,11 @@
       </div>
       <button class="btn ghost" id="readyBtn">我準備好 ✅</button>
     </div>
+    <div class="panel hidden" id="lobbyTutPanel">
+      <h2>🎓 開局前教學</h2>
+      <p class="muted" style="text-align:center">房主剔咗教學：唔識玩嘅撳入去打一次教學（自己部機打，唔影響間房），識玩嘅唔使入。打完返嚟撳「我準備好」，全員 ready 房主先開到局。</p>
+      <button class="btn green" id="lobbyTutBtn">🎓 入教學關卡</button>
+    </div>
     <div class="panel" id="botsPanel">
       <h2>🤖 電腦玩家補位</h2>
       <p class="muted" id="botsInfo" style="text-align:center">唔夠人？加電腦一齊玩（總人數 2–6）</p>
@@ -328,6 +341,10 @@
       <div class="seg" id="segTimer">
         <button data-v="0">關</button><button data-v="30">30 秒</button><button data-v="60">60 秒</button>
       </div>
+      <label class="check-row" id="tutCheckRow">
+        <input type="checkbox" id="tutCheck">
+        <span>🎓 開局前教學<small>剔咗之後全房大廳顯示教學入口，所有真人撳 Ready 先開到局</small></span>
+      </label>
       <label>最多人數</label>
       <div class="seg" id="segMax">
         <button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button>
@@ -544,7 +561,7 @@
   $('createBtn').addEventListener('click', function () {
     setEntryBusy(true);
     PG.createRoom(GAME, nicknameOrDefault(),
-      { threshold: 7, target: 200, timer: 0, maxPlayers: 6 })
+      { threshold: 7, target: 200, timer: 0, maxPlayers: 6, bots: 3, tutorial: false })
       .then(function (roomCode) { enterRoom(roomCode); })
       .catch(function (e) { toast('開房失敗：' + (e.message || e)); sfx('error'); })
       .then(function () { setEntryBusy(false); });
@@ -633,6 +650,11 @@
     });
     ref.child('seats').on('value', function (snap) {
       seats = snap.val() || {};
+      // 真人入房令總數超 6：自動減少電腦補位，唔使房主手動調
+      if (isHost() && meta && meta.status === 'lobby' &&
+          Object.keys(seats).length + lobbyBots() > 6) {
+        setLobbyBots(6 - Object.keys(seats).length);
+      }
       render();
     });
     ref.child('public').on('value', function (snap) {
@@ -913,6 +935,21 @@
         .catch(function (err) { toast('設定失敗：' + (err.message || err)); });
     });
   }
+  function lobbyTutorial() {
+    return !!(meta && meta.settings && meta.settings.tutorial);
+  }
+  function notReadyHumans() {
+    return Object.keys(seats).filter(function (u) {
+      var seat = seats[u] || {};
+      return seat.online !== false && !seat.ready;
+    });
+  }
+  $('tutCheck').addEventListener('change', function () {
+    if (!isHost() || (meta && meta.status !== 'lobby')) return;
+    PG.roomRef(code).child('meta/settings').update({ tutorial: !!$('tutCheck').checked })
+      .catch(function (e) { toast('設定失敗：' + (e.message || e)); });
+  });
+  $('lobbyTutBtn').addEventListener('click', startTutorial);
   bindSeg('segThreshold', 'threshold');
   bindSeg('segTarget', 'target');
   bindSeg('segTimer', 'timer');
@@ -922,6 +959,13 @@
     if (!isHost() || busy) return;
     var uids = Object.keys(seats);
     var bots = lobbyBots();
+    if (lobbyTutorial()) {
+      var waiting = notReadyHumans();
+      if (waiting.length) {
+        toast('等埋 ' + waiting.map(function (u) { return (seats[u] && seats[u].name) || '玩家'; }).join('、') + ' 撳 Ready 先開得');
+        sfx('error'); return;
+      }
+    }
     if (uids.length + bots < 2) { toast('至少要 2 位玩家（可加電腦補位）先開得'); sfx('error'); return; }
     var s = settings();
     if (uids.length + bots > s.maxPlayers) {
@@ -1153,13 +1197,30 @@
         list.appendChild(row);
       });
     }
+    var tutOn = lobbyTutorial();
+    $('lobbyTutPanel').classList.toggle('hidden', !tutOn);
+    $('tutCheck').checked = tutOn;
+    $('tutCheck').disabled = !isHost();
+    $('tutCheckRow').style.opacity = isHost() ? '' : '.65';
+    var waiting = tutOn ? notReadyHumans() : [];
+    var waitingNames = waiting.map(function (u) {
+      return (seats[u] && seats[u].name) || '玩家';
+    }).join('、');
     var startBtn = $('startBtn');
     startBtn.classList.toggle('hidden', !isHost());
-    startBtn.disabled = uids.length + bots < 2;
+    startBtn.disabled = uids.length + bots < 2 || waiting.length > 0;
+    startBtn.textContent = waiting.length
+      ? '▶️ 等 ' + waitingNames + ' Ready…'
+      : '▶️ 開始遊戲';
     $('roomHint').textContent = isHost()
       ? (uids.length + bots < 2 ? '等朋友入房，或者加電腦補位，至少 2 人先開得。'
+         : waiting.length ? '教學模式：等 ' + waitingNames + ' 撳「我準備好」（你自己都要撳），全員 ready 先開得。'
+         : tutOn ? '全員 ready 晒，人齊就撳「開始遊戲」！'
          : '人齊就撳「開始遊戲」！設定開局後會鎖定。')
-      : '等房主開始… 你可以先撳「我準備好」，或者改個名。';
+      : (tutOn
+          ? (meReady ? '你 ready 咗 ✅ 等其他人同房主開局…'
+                     : '唔識玩先入教學，打完（或者本身識）就撳「我準備好 ✅」')
+          : '等房主開始… 你可以先撳「我準備好」，或者改個名。');
   }
 
   function renderGame() {
@@ -1208,13 +1269,20 @@
       label.textContent = pub.phase === 'gameEnd' ? '🏆 完局！' : '攤牌結算中…';
       tb.className = 'turn-banner wait';
     } else if (phase === 'discard') {
-      label.textContent = '▶ 輪到你！揀牌棄，或者叫 Yaniv';
+      var selCards = selectedCards();
+      var selCheck = L.validateDiscard(selCards);
+      label.textContent = selCards.length && selCheck.ok
+        ? '▶ 揀好啦！撳下面綠色「棄牌」確認'
+        : selCards.length
+          ? '▶ 呢組唔得：要單張／同點數組／同花順'
+          : '▶ 輪到你：先揀牌棄牌' +
+            (L.handValue(myHand) <= s.threshold ? '，或者叫 Yaniv！' : '');
       tb.className = 'turn-banner';
     } else if (phase === 'draw') {
-      label.textContent = '▶ 棄咗啦，而家抽一張';
+      label.textContent = '▶ 而家抽牌：撳牌堆，或者上家棄牌嘅頭／尾';
       tb.className = 'turn-banner';
     } else {
-      label.textContent = '等 ' + nameOf(pub.turnUid) + ' 出牌…';
+      label.textContent = '⏳ 等緊 ' + nameOf(pub.turnUid) + ' 出牌…';
       tb.className = 'turn-banner wait';
     }
     tb.appendChild(label);
@@ -1229,6 +1297,8 @@
     // 枱面
     $('deckCount').textContent = pub.deckCount;
     $('deckBtn').disabled = phase !== 'draw';
+    $('deckBtn').classList.toggle('pulse', phase === 'draw');
+    $('deckBtn').classList.toggle('dim', phase !== 'draw');
     var td = $('tableDiscard');
     td.textContent = '';
     var table = pub.tableDiscard || [];
@@ -1241,8 +1311,10 @@
     table.forEach(function (card, idx) {
       var el = cardEl(card, false);
       var isHead = idx === 0, isTail = idx === table.length - 1;
+      if (phase === 'draw' && !(isHead || isTail)) el.classList.add('dim');
       if (phase === 'draw' && (isHead || isTail)) {
         el.classList.add('pickable');
+        el.classList.add('pulse');
         el.title = isHead && isTail ? '撳嚟攞呢張' : (isHead ? '撳嚟攞頭一張' : '撳嚟攞尾一張');
         el.addEventListener('click', function () {
           draw(isHead ? 'tableHead' : 'tableTail');
@@ -1278,6 +1350,7 @@
     L.sortHand(myHand).forEach(function (card) {
       var el = cardEl(card, false);
       if (selected[card.id]) el.classList.add('selected');
+      if (phase !== 'discard') el.classList.add('dim');
       el.addEventListener('click', function () {
         if (phase !== 'discard') return;
         if (selected[card.id]) delete selected[card.id];
@@ -1534,6 +1607,8 @@
     }
     $('tutNextBtn').classList.toggle('hidden', step.expect.type !== 'next');
     $('tutFinish').classList.toggle('hidden', step.expect.type !== 'finish');
+    $('tutToSoloBtn').classList.toggle('hidden', !!code);
+    $('tutToRoomBtn').textContent = code ? '🏔️ 返大廳（撳 Ready）' : '🏔️ 開房同朋友玩';
     $('tutDiscardBtn').disabled = step.expect.type !== 'discard';
     $('tutYanivBtn').disabled = step.expect.type !== 'yaniv';
   }
@@ -1582,6 +1657,7 @@
   $('tutToSoloBtn').addEventListener('click', function () { exitTutorial(); startSolo(); });
   $('tutToRoomBtn').addEventListener('click', function () {
     exitTutorial();
+    if (code) { toast('返到大廳，記得撳「我準備好 ✅」'); return; }
     toast('撳「開新房」就可以同朋友玩 🏔️');
     $('nickname').focus();
   });
