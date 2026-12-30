@@ -3,215 +3,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UNIT-04 · 豬豬泥巴戰</title>
+<title>豬豬泥巴戰 · Drecksau 農場版</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e5b27'/%3E%3Ccircle cx='32' cy='36' r='20' fill='%23ffb3c8' stroke='%236c3e16' stroke-width='3'/%3E%3Cellipse cx='32' cy='40' rx='9' ry='6' fill='%23ff85a8'/%3E%3Ccircle cx='29' cy='40' r='1.8' fill='%235a2434'/%3E%3Ccircle cx='35' cy='40' r='1.8' fill='%235a2434'/%3E%3Ccircle cx='24' cy='31' r='2.4' fill='%232c1608'/%3E%3Ccircle cx='40' cy='31' r='2.4' fill='%232c1608'/%3E%3Cpath d='M16 42 Q26 52 46 46 Q38 56 22 52 Z' fill='%237b4b1e'/%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#04070f; --panel:rgba(10,28,48,.88); --panel2:rgba(7,21,39,.92);
-    --cyan:#00d8ff; --cyan2:#5ff2ff; --green:#2ee6a8; --yellow:#ffd23f;
-    --red:#ff4d63; --text:#e9f6ff; --muted:#9fc3dd; --border:rgba(0,216,255,.35);
-    --mud:#8a5a2b; --mud-dark:#5d3a17; --pink:#ffb3c8; --pink-dark:#ff7ba3;
+    --bg:#152c16; --panel:rgba(46,29,16,.9); --panel2:rgba(33,20,10,.94);
+    --cyan:#f6c945; --cyan2:#ffe58a; --green:#57cf6c; --yellow:#f6c945;
+    --red:#e65147; --text:#fff8ea; --muted:#d7c29e; --border:rgba(246,201,69,.38);
+    --mud:#8a5523; --mud-dark:#573413; --pink:#ffb6ca; --pink-dark:#ff7fa3;
+    --barn:#c93d2b;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:radial-gradient(120% 90% at 50% 0%, #0a2b4a 0%, #07182c 45%, var(--bg) 100%);
+    background:
+      radial-gradient(110% 55% at 50% -6%, #458939 0%, #2b5a27 42%, #193718 76%, var(--bg) 100%);
     color:var(--text); min-height:100dvh;
     font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
     font-size:18px; line-height:1.45;
   }
-  .mudground{position:fixed;left:0;right:0;bottom:0;width:100%;height:110px;pointer-events:none;opacity:.5;z-index:0}
-  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 14px 40px}
-  header{display:flex;align-items:center;gap:10px;padding:14px 0 4px}
+  /* 農場木欄與泥地景深 */
+  .mudground{position:fixed;left:0;right:0;bottom:0;width:100%;height:124px;pointer-events:none;opacity:.85;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:0 14px 44px}
+  header{display:flex;align-items:center;gap:8px;padding:12px 0 4px}
   header .titles{flex:1;min-width:0}
-  .unit{color:var(--cyan);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;font-size:13px}
-  h1{margin:0;font-size:30px;letter-spacing:.04em}
+  .unit{color:var(--yellow);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;font-size:12px;font-weight:700}
+  h1{margin:0;font-size:29px;letter-spacing:.04em;text-shadow:0 3px 10px rgba(0,0,0,.45)}
   h1 .accent{color:var(--pink)}
-  .icon-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);
-    border-radius:12px;min-width:52px;min-height:52px;font-size:22px;cursor:pointer}
+  .icon-btn{background:var(--panel);border:1.5px solid var(--border);color:var(--text);
+    border-radius:12px;min-width:48px;min-height:48px;font-size:20px;cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  .icon-btn:active{transform:scale(.95)}
   .banner{display:none;margin:10px 0;padding:12px 14px;border-radius:12px;font-size:17px;
-    background:rgba(255,77,99,.16);border:1px solid var(--red);color:#ffd7dc}
+    background:rgba(230,81,71,.2);border:1.5px solid var(--red);color:#ffe0dc}
   .banner.show{display:block}
-  .banner.info{background:rgba(0,216,255,.12);border-color:var(--border);color:var(--text)}
-  .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;
-    padding:18px 16px;margin:14px 0;box-shadow:0 0 24px rgba(0,216,255,.08)}
-  .panel h2{margin:0 0 12px;font-size:22px}
-  label{display:block;color:var(--muted);font-size:16px;margin:12px 0 6px}
-  input[type=text]{width:100%;font-size:22px;padding:14px;border-radius:12px;
-    border:2px solid var(--border);background:#03101c;color:var(--text);outline:none}
-  input[type=text]:focus{border-color:var(--cyan)}
+  .banner.info{background:rgba(246,201,69,.16);border-color:var(--border);color:var(--text)}
+  .panel{
+    background:linear-gradient(180deg,rgba(62,40,22,.92),rgba(38,24,12,.95));
+    border:1.5px solid var(--border);border-radius:18px;
+    padding:16px 15px;margin:13px 0;
+    box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,235,180,.14);
+  }
+  .panel h2{margin:0 0 10px;font-size:21px;color:#ffe7a6}
+  label{display:block;color:var(--muted);font-size:15.5px;margin:11px 0 6px}
+  input[type=text]{width:100%;font-size:21px;padding:13px;border-radius:12px;
+    border:2px solid var(--border);background:#1b1109;color:var(--text);outline:none}
+  input[type=text]:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(246,201,69,.18)}
   input.code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
-  .btn{display:block;width:100%;min-height:60px;margin:12px 0;border:none;border-radius:14px;
-    font-size:22px;font-weight:700;cursor:pointer;padding:12px 16px;
-    background:linear-gradient(180deg,var(--cyan2),var(--cyan));color:#02222e}
-  .btn:active{transform:scale(.985)}
-  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-  .btn.yellow{background:linear-gradient(180deg,#ffe27a,var(--yellow));color:#3a2a00}
-  .btn.green{background:linear-gradient(180deg,#7dffce,var(--green));color:#02301f}
-  .btn.mudbtn{background:linear-gradient(180deg,#b07a3f,var(--mud));color:#fff7ea}
-  .btn.ghost{background:transparent;border:2px solid var(--border);color:var(--text)}
-  .btn.small{min-height:52px;font-size:18px;margin:8px 0}
-  .host-bar{border:1px dashed var(--yellow);border-radius:14px;padding:10px 12px;margin:12px 0}
-  .host-bar .cap{color:var(--yellow);font-weight:800;font-size:16px}
+  .btn{display:block;width:100%;min-height:56px;margin:10px 0;border:none;border-radius:14px;
+    font-size:20px;font-weight:800;cursor:pointer;padding:11px 16px;
+    background:linear-gradient(180deg,#ffea96,var(--yellow));color:#3d2404;
+    box-shadow:0 4px 0 #9e6e10,0 8px 18px rgba(0,0,0,.35)}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #9e6e10}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+  .btn.yellow{background:linear-gradient(180deg,#ffea96,var(--yellow));color:#3d2404}
+  .btn.green{background:linear-gradient(180deg,#89eb98,var(--green));color:#0d3315;box-shadow:0 4px 0 #267835,0 8px 18px rgba(0,0,0,.32)}
+  .btn.mudbtn{background:linear-gradient(180deg,#b4773a,var(--mud));color:#fff8ea;box-shadow:0 4px 0 #4f2c0d}
+  .btn.ghost{background:rgba(20,12,6,.42);border:1.5px solid var(--border);color:#ffecc2;box-shadow:none}
+  .btn.small{min-height:48px;font-size:17px;margin:8px 0}
+  .host-bar{border:1.5px dashed var(--yellow);border-radius:14px;padding:10px 12px;margin:12px 0;background:rgba(30,18,8,.65)}
+  .host-bar .cap{color:var(--yellow);font-weight:800;font-size:15.5px}
   /* 返回派對遊戲選單 */
   .pgbar{display:flex;align-items:center;height:34px;margin:4px 0 0}
-  .pgbar a{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:10px;
-    font-size:12px;letter-spacing:.16em;font-weight:800;text-decoration:none;color:var(--text);
-    background:var(--panel);border:1px solid var(--border)}
-  .pgbar a:active{transform:scale(.97)}
-  .pgbar i{font-style:normal;font-size:12px;color:var(--cyan)}
-  .pgbar em{font-style:normal;font-weight:600;letter-spacing:.12em;color:var(--muted)}
-  @media (max-width:430px){.pgbar em{display:none}}
   .pgbar button{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:10px;
     font-size:12px;letter-spacing:.16em;font-weight:800;color:var(--text);cursor:pointer;font-family:inherit;
     background:var(--panel);border:1px solid var(--border)}
   .pgbar button:active{transform:scale(.97)}
+  .pgbar i{font-style:normal;font-size:12px;color:var(--yellow)}
+  .pgbar em{font-style:normal;font-weight:600;letter-spacing:.12em;color:var(--muted)}
+  @media (max-width:430px){.pgbar em{display:none}}
   .rename-row{display:flex;gap:8px;margin-top:10px}
   .rename-row input{flex:1}
-  .rename-row .btn{width:auto;margin:0;min-height:56px;font-size:19px;padding:8px 18px}
+  .rename-row .btn{width:auto;margin:0;min-height:54px;font-size:18px;padding:8px 16px}
   .bot-ctrl{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0}
-  .bot-ctrl button{width:58px;height:58px;font-size:28px;border-radius:14px;cursor:pointer;
-    background:#03101c;color:var(--text);border:2px solid var(--border)}
+  .bot-ctrl button{width:54px;height:54px;font-size:26px;border-radius:14px;cursor:pointer;
+    background:#1b1109;color:var(--text);border:2px solid var(--border)}
   .bot-ctrl button:disabled{opacity:.35}
   .bot-ctrl .n{font-size:30px;font-weight:800;min-width:44px;text-align:center;color:var(--yellow)}
-  .tut-guide{background:rgba(255,210,63,.13);border:2px solid var(--yellow);border-radius:16px;
-    padding:16px;margin:14px 0;font-size:20px;line-height:1.55}
-  .tut-guide .step{color:var(--yellow);font-weight:800;font-size:15px;letter-spacing:.15em}
+  .tut-guide{background:linear-gradient(180deg,rgba(246,201,69,.22),rgba(138,85,35,.22));
+    border:2px solid var(--yellow);border-radius:16px;padding:15px;margin:12px 0;font-size:18.5px;line-height:1.55}
+  .tut-guide .step{color:var(--yellow);font-weight:800;font-size:14px;letter-spacing:.15em}
   .tut-glow{outline:4px solid var(--green)!important;outline-offset:3px;animation:tutPulse 1s ease-in-out infinite alternate}
   @keyframes tutPulse{from{box-shadow:0 0 4px var(--green)}to{box-shadow:0 0 22px var(--green)}}
-  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:18px 0 4px}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:16px 0 4px}
   .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--border)}
-  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:52px;font-weight:800;
+  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:48px;font-weight:800;
     letter-spacing:.18em;text-align:center;color:var(--yellow);margin:4px 0}
   .qr{display:flex;justify-content:center;margin:10px 0}
   .qr img,.qr canvas,.qr table{background:#fff;padding:8px;border-radius:12px}
-  .seat{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);
-    border-radius:14px;margin:8px 0;background:var(--panel2);font-size:20px}
-  .seat .dot{width:14px;height:14px;border-radius:50%;background:#5a7186;flex:none}
+  .seat{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--border);
+    border-radius:14px;margin:8px 0;background:var(--panel2);font-size:19px}
+  .seat .dot{width:13px;height:13px;border-radius:50%;background:#6e5b46;flex:none}
   .seat .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
   .seat .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .badge{font-size:14px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
-  .badge.host{color:#3a2a00;background:var(--yellow);border-color:var(--yellow);font-weight:700}
-  .badge.ready{color:#02301f;background:var(--green);border-color:var(--green);font-weight:700}
+  .badge{font-size:13.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
+  .badge.host{color:#3a2400;background:var(--yellow);border-color:var(--yellow);font-weight:700}
+  .badge.ready{color:#0d3315;background:var(--green);border-color:var(--green);font-weight:700}
   .seg{display:flex;gap:8px;margin:6px 0 2px}
-  .seg button{flex:1;min-height:54px;font-size:19px;border-radius:12px;cursor:pointer;
-    background:#03101c;color:var(--muted);border:2px solid var(--border)}
-  .seg button.sel{background:rgba(0,216,255,.22);color:var(--text);border-color:var(--cyan);font-weight:700}
+  .seg button{flex:1;min-height:50px;font-size:18px;border-radius:12px;cursor:pointer;
+    background:#1b1109;color:var(--muted);border:2px solid var(--border)}
+  .seg button.sel{background:rgba(246,201,69,.24);color:#fff6dc;border-color:var(--yellow);font-weight:800}
   .seg button:disabled{opacity:.55;cursor:default}
-  .muted{color:var(--muted);font-size:16px}
-  details.rules{margin-top:14px;color:var(--text);font-size:18px}
-  details.rules summary{cursor:pointer;color:var(--cyan2);font-size:20px;padding:10px 0;font-weight:700}
-  details.rules li{margin:8px 0}
-  /* 遊戲畫面 */
-  .opponents{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
-  .opp{background:var(--panel);border:2px solid var(--border);border-radius:16px;padding:10px 12px}
-  .opp.turn{border-color:var(--yellow);box-shadow:0 0 16px rgba(255,210,63,.35)}
-  .opp .nm{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .opp .meta{color:var(--muted);font-size:15px}
-  .opp .meta .dirty-num{color:var(--pink);font-weight:800;font-size:17px}
-  .turn-banner{text-align:center;font-size:23px;font-weight:800;padding:12px;border-radius:14px;
-    background:rgba(255,210,63,.14);border:1px solid var(--yellow);color:var(--yellow);margin:10px 0}
+  .muted{color:var(--muted);font-size:15px}
+  details.rules{margin-top:12px;color:var(--text);font-size:17px}
+  details.rules summary{cursor:pointer;color:var(--yellow);font-size:19px;padding:8px 0;font-weight:700}
+  details.rules li{margin:7px 0}
+
+  /* 農場牧場牌桌舞台 */
+  .farm-stage{
+    position:relative;overflow:hidden;border-radius:20px;padding:14px 10px 16px;
+    background:
+      radial-gradient(95% 65% at 50% 6%,rgba(255,232,140,.14),transparent 60%),
+      linear-gradient(180deg,#2e622b 0%,#244e23 56%,#483017 100%);
+    border:2px solid rgba(246,201,69,.48);
+    box-shadow:inset 0 0 0 3px rgba(58,34,15,.55),0 14px 32px rgba(0,0,0,.45);
+  }
+  .farm-fence{
+    position:absolute;left:0;right:0;top:0;height:14px;pointer-events:none;opacity:.45;
+    background:repeating-linear-gradient(90deg,#7b4d22 0 18px,#523113 18px 26px);
+    border-bottom:2px solid #3a200a;
+  }
+  .opponents{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0}
+  .opp{background:linear-gradient(180deg,rgba(56,36,20,.92),rgba(36,22,12,.95));
+    border:2px solid var(--border);border-radius:16px;padding:10px 11px;
+    box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .opp.turn{border-color:var(--yellow);box-shadow:0 0 18px rgba(246,201,69,.4)}
+  .opp .nm{font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff4dc}
+  .opp .meta{color:var(--muted);font-size:14px}
+  .opp .meta .dirty-num{color:var(--pink);font-weight:800;font-size:16px}
+  .turn-banner{text-align:center;font-size:21px;font-weight:800;padding:11px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(246,201,69,.24),rgba(138,85,35,.22));
+    border:1.5px solid var(--yellow);color:#fff2bd;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
   .turn-banner.wait{background:var(--panel2);border-color:var(--border);color:var(--muted);font-weight:600}
-  .last-action{text-align:center;font-size:18px;color:var(--cyan2);min-height:28px;margin:6px 0}
-  .table-row{display:flex;gap:18px;align-items:flex-start;justify-content:center;margin:8px 0;flex-wrap:wrap}
+  .last-action{text-align:center;font-size:16.5px;color:#ffe6a8;min-height:26px;margin:6px 0;font-weight:600}
+  .table-row{display:flex;gap:18px;align-items:flex-start;justify-content:center;margin:8px 0 10px;flex-wrap:wrap}
   .pile{text-align:center}
-  .pile .cap{color:var(--muted);font-size:15px;margin-top:6px}
-  .deck-card{width:76px;height:104px;border-radius:12px;border:2px solid var(--mud);
-    background:repeating-linear-gradient(45deg,#3a2410 0 6px,#5d3a17 6px 12px);
-    color:var(--pink);font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto}
-  /* 豬仔格 */
+  .pile .cap{color:#e6d5b2;font-size:14px;margin-top:5px;font-weight:600}
+  .deck-card{width:76px;height:104px;border-radius:12px;border:2.5px solid #f6c945;
+    background:repeating-linear-gradient(45deg,#6b3e19 0 7px,#8a5324 7px 14px);
+    color:var(--pink);font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto;
+    box-shadow:0 6px 14px rgba(0,0,0,.45)}
+
+  /* 髒小豬 SVG 豬圈格 */
   .pig-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .pig{position:relative;border:2px solid rgba(255,179,200,.45);border-radius:14px;
-    background:linear-gradient(180deg,rgba(255,179,200,.16),rgba(255,179,200,.05));
-    width:64px;min-height:76px;padding:4px 2px 3px;text-align:center;color:var(--text);
-    font-family:inherit}
-  .pig .face{font-size:34px;line-height:1.15;display:block}
-  .pig .st{font-size:13px;font-weight:700;display:block;line-height:1.25}
-  .pig .gear{font-size:15px;line-height:1.2;display:block;min-height:18px}
-  .pig.dirty{background:linear-gradient(180deg,#7a4d20,#4a2c0e);border-color:var(--mud)}
-  .pig.dirty .st{color:#ffd9a8}
-  .pig.clean .st{color:var(--pink)}
+  .pig{position:relative;border:2px solid rgba(255,210,160,.45);border-radius:14px;
+    background:linear-gradient(180deg,#529947,#346e2e);
+    width:68px;min-height:82px;padding:3px 2px 4px;text-align:center;color:var(--text);
+    font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .14s,box-shadow .18s}
+  .pig .pig-art{width:54px;height:52px;display:block;flex:0 0 auto}
+  .pig .st{font-size:11.5px;font-weight:800;display:block;line-height:1.15;
+    padding:1px 5px;border-radius:99px;background:rgba(0,0,0,.35)}
+  .pig.dirty{background:linear-gradient(180deg,#8c5827,#543111);border-color:#d19852}
+  .pig.dirty .st{color:#ffe0a8;background:rgba(50,24,6,.55)}
+  .pig.clean .st{color:#ffe4ee}
+  .pig.has-barn{border-color:#e2604c}
   button.pig{cursor:default}
-  button.pig.target{cursor:pointer;border-color:var(--green);outline:3px solid var(--green);
+  button.pig.target{cursor:pointer;border-color:#8cff9c;outline:3px solid #65f57b;
     outline-offset:1px;animation:pulse 1s ease-in-out infinite alternate}
-  @keyframes pulse{from{box-shadow:0 0 4px rgba(46,230,168,.4)}to{box-shadow:0 0 18px rgba(46,230,168,.95)}}
+  button.pig.target:hover{transform:translateY(-3px) scale(1.04)}
+  @keyframes pulse{from{box-shadow:0 0 6px rgba(101,245,123,.45)}to{box-shadow:0 0 22px rgba(101,245,123,.95)}}
   .my-pigs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-  .my-pigs .pig{width:88px;min-height:104px;border-radius:16px}
-  .my-pigs .pig .face{font-size:48px}
-  .my-pigs .pig .st{font-size:16px}
-  .my-pigs .pig .gear{font-size:19px;min-height:24px}
+  .my-pigs .pig{width:92px;min-height:108px;border-radius:16px;padding:4px 3px 5px}
+  .my-pigs .pig .pig-art{width:76px;height:74px}
+  .my-pigs .pig .st{font-size:13.5px;padding:2px 7px}
   .my-info{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-  .my-dirty{font-size:20px;font-weight:800}
-  .my-dirty .num{color:var(--pink);font-size:30px}
-  /* 手牌大卡 */
-  .hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:18px 2px 6px;min-height:150px}
-  .fcard{width:104px;min-height:142px;border-radius:14px;border:3px solid #c9d6e2;background:#fff;
-    color:#14202e;padding:8px 6px;cursor:pointer;text-align:center;font-family:inherit;
-    box-shadow:0 3px 8px rgba(0,0,0,.45);transition:transform .12s}
-  .fcard .icon{font-size:44px;line-height:1.2;display:block}
-  .fcard .cname{font-size:22px;font-weight:800;display:block}
-  .fcard .cdesc{font-size:13px;color:#44586c;display:block;line-height:1.3;margin-top:3px}
-  .fcard.selected{transform:translateY(-16px);outline:4px solid var(--yellow);outline-offset:1px}
-  .fcard.no-target{opacity:.55}
-  .fcard.t-mud{background:linear-gradient(180deg,#fff4e6,#f3ddba);border-color:var(--mud)}
-  .fcard.t-rain{background:linear-gradient(180deg,#eaf6ff,#c4e4ff);border-color:#4da3ff}
-  .fcard.t-barn{background:linear-gradient(180deg,#fff0f0,#ffd9d9);border-color:#e05a5a}
-  .fcard.t-lock{background:linear-gradient(180deg,#fffbe6,#ffedb3);border-color:#d9a400}
-  .fcard.t-rod{background:linear-gradient(180deg,#fdf6ff,#ecd9ff);border-color:#9b59d0}
-  .fcard.t-thunder{background:linear-gradient(180deg,#eef0ff,#ccd2ff);border-color:#5a67d8}
-  .fcard.t-farmer{background:linear-gradient(180deg,#f0fff4,#c9f2d4);border-color:#2ea86a}
+  .my-dirty{font-size:19px;font-weight:800}
+  .my-dirty .num{color:var(--yellow);font-size:28px}
+
+  /* 手牌大卡（桌遊質感） */
+  .hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:18px 2px 6px;min-height:152px}
+  .fcard{width:106px;min-height:146px;border-radius:14px;border:3px solid #e6d5b2;background:#fff8eb;
+    color:#26180d;padding:7px 6px;cursor:pointer;text-align:center;font-family:inherit;
+    box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.55);transition:transform .14s}
+  .fcard .icon{font-size:40px;line-height:1.15;display:block}
+  .fcard .cname{font-size:20px;font-weight:900;display:block}
+  .fcard .ctag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:99px;
+    margin:2px 0;background:rgba(0,0,0,.1);color:#3a2714}
+  .fcard .cdesc{font-size:12px;color:#4a3b2c;display:block;line-height:1.28;margin-top:2px}
+  .fcard.selected{transform:translateY(-16px) scale(1.03);outline:4px solid var(--yellow);outline-offset:1px}
+  .fcard.no-target{opacity:.52}
+  .fcard.t-mud{background:linear-gradient(180deg,#fff3df,#ecc995);border-color:#9e6024}
+  .fcard.t-rain{background:linear-gradient(180deg,#ebf7ff,#b7dfff);border-color:#3b93e6}
+  .fcard.t-barn{background:linear-gradient(180deg,#fff0ed,#ffcfc6);border-color:#d64b3b}
+  .fcard.t-lock{background:linear-gradient(180deg,#fffce6,#ffe596);border-color:#c99200}
+  .fcard.t-rod{background:linear-gradient(180deg,#f9f0ff,#e3c7ff);border-color:#8d4ec9}
+  .fcard.t-thunder{background:linear-gradient(180deg,#eef1ff,#c5cdff);border-color:#4b57cc}
+  .fcard.t-farmer{background:linear-gradient(180deg,#eefff2,#bceecb);border-color:#2a995d}
   .fcard.small{width:76px;min-height:104px;cursor:default}
-  .fcard.small .icon{font-size:34px}
-  .fcard.small .cname{font-size:18px}
+  .fcard.small .icon{font-size:32px}
+  .fcard.small .cname{font-size:16px}
   .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-  .actions .btn{margin:0;min-height:66px}
-  .hint{text-align:center;color:var(--muted);min-height:28px;font-size:18px;margin-top:10px}
-  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
-  .emoji-bar button{font-size:30px;width:58px;height:58px;border-radius:16px;cursor:pointer;
-    background:var(--panel);border:1px solid var(--border)}
-  .emoji-pop{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:60;
+  .actions .btn{margin:0;min-height:60px}
+  .hint{text-align:center;color:#ffecc8;min-height:26px;font-size:16.5px;margin-top:9px;font-weight:600}
+  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+  .emoji-bar button{font-size:28px;width:54px;height:54px;border-radius:16px;cursor:pointer;
+    background:var(--panel);border:1.5px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .emoji-bar button:active{transform:scale(.92)}
+  .emoji-pop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:80;
     background:var(--panel2);border:2px solid var(--yellow);border-radius:20px;
-    padding:16px 26px;font-size:26px;text-align:center;pointer-events:none;
-    animation:pop 2.2s ease forwards}
-  .emoji-pop .big-emoji{font-size:64px;display:block}
+    padding:14px 24px;font-size:24px;text-align:center;pointer-events:none;
+    box-shadow:0 16px 40px rgba(0,0,0,.6);animation:pop 2.2s ease forwards}
+  .emoji-pop .big-emoji{font-size:58px;display:block}
   @keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}
     15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}
     25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
-  .overlay{position:fixed;inset:0;background:rgba(2,6,14,.88);z-index:50;overflow-y:auto;
-    display:none;padding:22px 14px 40px}
-  .overlay.show{display:block}
-  .overlay .sheet{max-width:600px;margin:0 auto;background:var(--panel2);
-    border:2px solid var(--yellow);border-radius:20px;padding:20px 16px}
-  .overlay h2{text-align:center;font-size:32px;margin:4px 0 8px}
-  .result-row{border:1px solid var(--border);border-radius:14px;padding:12px;margin:10px 0;background:var(--panel)}
-  .result-row.winner{border-color:var(--yellow);box-shadow:0 0 16px rgba(255,210,63,.35)}
-  .result-row .head{display:flex;justify-content:space-between;gap:10px;font-size:21px;font-weight:700;flex-wrap:wrap}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;
-    background:#0b2137;border:1px solid var(--cyan);color:var(--text);border-radius:14px;
-    padding:13px 20px;font-size:18px;max-width:92vw;text-align:center;display:none}
+
+  /* ===== 髒小豬天氣＆動作高潮特效 ===== */
+  #fx-rain{
+    position:fixed;inset:0;z-index:72;pointer-events:none;opacity:0;
+    background:
+      repeating-linear-gradient(108deg,transparent 0 18px,rgba(155,215,255,.32) 18px 20px,transparent 20px 38px),
+      linear-gradient(180deg,rgba(25,75,140,.42),rgba(12,35,68,.2));
+  }
+  #fx-rain.on{animation:rainFall 1.05s ease-out forwards}
+  @keyframes rainFall{
+    0%{opacity:0;background-position:0 -60px,0 0}
+    20%{opacity:1}
+    80%{opacity:.9;background-position:-36px 90px,0 0}
+    100%{opacity:0;background-position:-48px 140px,0 0}
+  }
+  #fx-thunder{
+    position:fixed;inset:0;z-index:73;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 28%,rgba(255,252,190,.88),rgba(130,145,255,.45) 55%,rgba(12,14,44,.6));
+  }
+  #fx-thunder.on{animation:thunderZap .65s ease-out forwards}
+  @keyframes thunderZap{0%{opacity:0}12%{opacity:1}28%{opacity:.2}45%{opacity:.95}100%{opacity:0}}
+  body.shake-fx .wrap{animation:barnShake .48s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes barnShake{
+    0%,100%{transform:translate3d(0,0,0)}
+    20%{transform:translate3d(-7px,-2px,0)}
+    40%{transform:translate3d(7px,2px,0)}
+    60%{transform:translate3d(-5px,1px,0)}
+    80%{transform:translate3d(4px,-1px,0)}
+  }
+  .fx-part{
+    position:fixed;z-index:85;pointer-events:none;font-size:24px;
+    animation:partBurst var(--dur,1.05s) cubic-bezier(.15,.72,.28,1) forwards;
+  }
+  @keyframes partBurst{
+    0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
+    18%{opacity:1}
+    80%{opacity:1}
+    100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-130px))) scale(1.15) rotate(var(--rot,300deg));opacity:0}
+  }
+
+  /* 自訂彈窗＆結算 */
+  .overlay{position:fixed;inset:0;background:rgba(12,18,10,.86);z-index:60;overflow-y:auto;
+    display:none;padding:22px 14px 40px;align-items:center;justify-content:center}
+  .overlay.show{display:flex}
+  .overlay .sheet{width:100%;max-width:540px;margin:auto;background:linear-gradient(180deg,#382214,#22140a);
+    border:2px solid var(--yellow);border-radius:20px;padding:20px 16px;box-shadow:0 22px 54px rgba(0,0,0,.7)}
+  .overlay h2{text-align:center;font-size:28px;margin:4px 0 8px;color:#ffe7a6}
+  .result-row{border:1px solid var(--border);border-radius:14px;padding:12px;margin:10px 0;background:rgba(20,12,6,.55)}
+  .result-row.winner{border-color:var(--yellow);box-shadow:0 0 16px rgba(246,201,69,.38)}
+  .result-row .head{display:flex;justify-content:space-between;gap:10px;font-size:20px;font-weight:700;flex-wrap:wrap}
+  .cfm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .cfm-btns .btn{margin:0;min-height:52px;font-size:18px}
+  .fb-area{width:100%;min-height:96px;resize:vertical;padding:11px 12px;border-radius:12px;
+    background:#190f07;border:1.5px solid var(--border);color:var(--text);font-family:inherit;font-size:16px;outline:none}
+  .fb-area:focus{border-color:var(--yellow)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;
+    background:#2a190c;border:1.5px solid var(--yellow);color:#fff2cc;border-radius:14px;
+    padding:12px 20px;font-size:17px;max-width:92vw;text-align:center;display:none;box-shadow:0 10px 26px rgba(0,0,0,.55)}
   .toast.show{display:block}
   .hidden{display:none!important}
   @media (max-width:420px){
-    .fcard{width:94px;min-height:132px}
-    .my-pigs .pig{width:76px;min-height:96px}
-    .pig{width:58px;min-height:72px}
-    .room-code{font-size:42px}
+    .fcard{width:94px;min-height:134px}
+    .my-pigs .pig{width:78px;min-height:98px}
+    .my-pigs .pig .pig-art{width:64px;height:62px}
+    .pig{width:60px;min-height:76px}
+    .pig .pig-art{width:46px;height:44px}
+    .room-code{font-size:40px}
   }
 </style>
 </head>
 <body>
-<svg class="mudground" viewBox="0 0 800 110" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0,110 L0,70 Q120,40 260,62 T520,58 T800,66 L800,110 Z" fill="#3a2410"/>
-  <ellipse cx="150" cy="82" rx="90" ry="14" fill="#5d3a17"/>
-  <ellipse cx="480" cy="90" rx="120" ry="15" fill="#5d3a17"/>
-  <ellipse cx="700" cy="80" rx="70" ry="11" fill="#4a2c0e"/>
+<svg class="mudground" viewBox="0 0 800 124" preserveAspectRatio="none" aria-hidden="true">
+  <rect x="0" y="34" width="800" height="8" fill="#6f431d" opacity=".7"/>
+  <rect x="0" y="54" width="800" height="8" fill="#5a3515" opacity=".7"/>
+  <g fill="#7c4c22" opacity=".75">
+    <rect x="60" y="24" width="12" height="58"/><rect x="190" y="24" width="12" height="58"/>
+    <rect x="330" y="24" width="12" height="58"/><rect x="470" y="24" width="12" height="58"/>
+    <rect x="610" y="24" width="12" height="58"/><rect x="740" y="24" width="12" height="58"/>
+  </g>
+  <path d="M0,124 L0,76 Q140,48 290,70 T560,64 T800,72 L800,124 Z" fill="#4f3014"/>
+  <ellipse cx="160" cy="96" rx="95" ry="15" fill="#7c4c1f"/>
+  <ellipse cx="480" cy="102" rx="130" ry="16" fill="#7c4c1f"/>
+  <ellipse cx="700" cy="92" rx="75" ry="12" fill="#643b15"/>
 </svg>
 <div class="wrap">
   <div class="pgbar"><button type="button" id="homeBtn" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></button></div>
   <header>
     <div class="titles">
-      <div class="unit">UNIT-04</div>
+      <div class="unit">UNIT-04 · DRECKSAU</div>
       <h1>🐷 豬豬<span class="accent">泥巴戰</span></h1>
     </div>
+    <button class="icon-btn" id="fbBtn" title="回報問題" aria-label="回報問題">💬</button>
     <button class="icon-btn" id="soundBtn" title="音效開關" aria-label="音效開關">🔊</button>
     <button class="icon-btn hidden" id="leaveBtn" title="離開房間" aria-label="離開房間">🚪</button>
   </header>
@@ -264,7 +352,8 @@
   <!-- 教學 -->
   <section id="screenTutorial" class="hidden">
     <div class="tut-guide"><div class="step" id="tutStep"></div><div id="tutText"></div></div>
-    <div class="panel" style="padding:14px 10px">
+    <div class="panel farm-stage" style="padding:18px 10px 14px">
+      <div class="farm-fence" aria-hidden="true"></div>
       <div class="muted" id="tutOppName" style="text-align:center;font-size:18px"></div>
       <div class="my-pigs" id="tutOpp"></div>
       <div class="my-info">
@@ -331,7 +420,8 @@
     <div class="opponents" id="opponents"></div>
     <div class="turn-banner wait" id="turnBanner">等緊…</div>
     <div class="last-action" id="lastAction"></div>
-    <div class="panel" style="padding:14px 10px">
+    <div class="panel farm-stage" style="padding:18px 10px 14px">
+      <div class="farm-fence" aria-hidden="true"></div>
       <div class="table-row">
         <div class="pile">
           <div class="deck-card" aria-hidden="true">🐷</div>
@@ -381,6 +471,36 @@
     <button class="btn yellow hidden" id="restartBtn">再嚟一場 🔁</button>
     <button class="btn ghost hidden" id="backLobbyBtn">返大廳</button>
     <p class="muted" id="resultWait" style="text-align:center"></p>
+  </div>
+</div>
+
+<!-- 農場天氣特效層 -->
+<div id="fx-rain" aria-hidden="true"></div>
+<div id="fx-thunder" aria-hidden="true"></div>
+
+<!-- 自訂確認／連結彈窗（取代瀏覽器原生 confirm / prompt） -->
+<div class="overlay" id="cfmOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:440px">
+    <h2 id="cfmTitle">確認動作</h2>
+    <p id="cfmBody" style="text-align:center;font-size:17px;color:var(--muted);margin:6px 0 12px;line-height:1.55"></p>
+    <input type="text" id="cfmInput" class="hidden" readonly style="font-size:15px;padding:10px;text-align:center">
+    <div class="cfm-btns" id="cfmBtns">
+      <button class="btn ghost" id="cfmCancel" type="button">取消</button>
+      <button class="btn yellow" id="cfmOk" type="button">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 問題回報彈窗 -->
+<div class="overlay" id="fbOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:460px">
+    <h2>💬 回報問題或建議</h2>
+    <p class="muted" style="text-align:center;margin:0 0 10px">發現 Bug 或有玩法意見？直接留言畀我哋改進！</p>
+    <textarea id="fbText" class="fb-area" maxlength="500" placeholder="例如：邊張牌想再清晰啲、手機畫面有冇遮擋…"></textarea>
+    <div class="cfm-btns">
+      <button class="btn ghost" id="fbCancel" type="button">關閉</button>
+      <button class="btn green" id="fbSend" type="button">送出回報</button>
+    </div>
   </div>
 </div>
 
@@ -500,7 +620,125 @@
   });
   renderSoundBtn();
 
-  /* ---------- 豬仔 / 牌面 ---------- */
+  /* ---------- 自訂確認彈窗 & 回報彈窗（零原生 confirm / prompt） ---------- */
+  var cfmHandler = null;
+  function closeConfirm() {
+    $('cfmOverlay').classList.remove('show');
+    cfmHandler = null;
+  }
+  function showConfirm(title, body, okText, onOk) {
+    $('cfmTitle').textContent = title || '確認動作';
+    $('cfmBody').textContent = body || '';
+    $('cfmInput').classList.add('hidden');
+    $('cfmCancel').classList.remove('hidden');
+    $('cfmOk').textContent = okText || '確定';
+    cfmHandler = onOk || null;
+    $('cfmOverlay').classList.add('show');
+  }
+  function showLinkModal(url) {
+    $('cfmTitle').textContent = '📤 複製房間連結';
+    $('cfmBody').textContent = '長按或者全選下面條連結發畀朋友即可入房：';
+    var inp = $('cfmInput');
+    inp.value = url;
+    inp.classList.remove('hidden');
+    $('cfmCancel').classList.add('hidden');
+    $('cfmOk').textContent = '複製並關閉';
+    cfmHandler = function () {
+      try { inp.select(); document.execCommand('copy'); toast('連結已複製 📋'); } catch (e) {}
+    };
+    $('cfmOverlay').classList.add('show');
+    setTimeout(function () { try { inp.select(); } catch (e) {} }, 60);
+  }
+  $('cfmCancel').addEventListener('click', closeConfirm);
+  $('cfmOk').addEventListener('click', function () {
+    var fn = cfmHandler;
+    closeConfirm();
+    if (fn) fn();
+  });
+  $('cfmOverlay').addEventListener('click', function (e) {
+    if (e.target === $('cfmOverlay')) closeConfirm();
+  });
+
+  $('fbBtn').addEventListener('click', function () {
+    $('fbText').value = '';
+    $('fbOverlay').classList.add('show');
+    setTimeout(function () { try { $('fbText').focus(); } catch (e) {} }, 60);
+  });
+  $('fbCancel').addEventListener('click', function () { $('fbOverlay').classList.remove('show'); });
+  $('fbOverlay').addEventListener('click', function (e) {
+    if (e.target === $('fbOverlay')) $('fbOverlay').classList.remove('show');
+  });
+  $('fbSend').addEventListener('click', function () {
+    var msg = $('fbText').value.trim().slice(0, 500);
+    if (!msg) { toast('寫低少少意見先啦 ✍️'); return; }
+    $('fbOverlay').classList.remove('show');
+    try {
+      if (window.PG && PG.db) {
+        PG.db().ref('feedback').push({
+          game: GAME, msg: msg, nick: myName(), code: code || '',
+          ts: Date.now(), ua: navigator.userAgent.slice(0, 120)
+        }).then(function () { toast('多謝回報！我哋收到啦 💬'); })
+          .catch(function () { toast('已記低意見，離線模式下未能上傳'); });
+      } else {
+        toast('多謝你嘅建議！（離線模式）');
+      }
+    } catch (e) { toast('多謝你嘅建議！'); }
+  });
+
+  /* ---------- 農場天氣 & 動作高潮特效 ---------- */
+  function burstParts(icons, count, yPct) {
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'fx-part';
+      el.textContent = icons[i % icons.length];
+      el.style.left = (16 + Math.random() * 68) + '%';
+      el.style.top = ((yPct || 46) + (Math.random() * 18 - 9)) + '%';
+      el.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 200) + 'px');
+      el.style.setProperty('--dy', Math.round(-75 - Math.random() * 115) + 'px');
+      el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 520) + 'deg');
+      el.style.setProperty('--dur', (0.85 + Math.random() * 0.45).toFixed(2) + 's');
+      document.body.appendChild(el);
+      (function (node) { setTimeout(function () { node.remove(); }, 1400); })(el);
+    }
+  }
+  function shakeBarn() {
+    document.body.classList.remove('shake-fx');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake-fx');
+    setTimeout(function () { document.body.classList.remove('shake-fx'); }, 520);
+  }
+  function triggerCardFx(type) {
+    if (type === 'rain') {
+      var r = $('fx-rain');
+      r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
+      burstParts(['💧', '🌧️', '🫧'], 10, 32);
+      setTimeout(function () { r.classList.remove('on'); }, 1100);
+    } else if (type === 'thunder') {
+      var th = $('fx-thunder');
+      th.classList.remove('on'); void th.offsetWidth; th.classList.add('on');
+      shakeBarn();
+      burstParts(['⚡', '🌩️', '💥'], 9, 36);
+      setTimeout(function () { th.classList.remove('on'); }, 700);
+    } else if (type === 'mud') {
+      burstParts(['🟤', '💦', '🐷'], 8, 52);
+    } else if (type === 'farmer') {
+      burstParts(['🫧', '🧼', '✨', '👨‍🌾'], 9, 44);
+    } else if (type === 'barn') {
+      burstParts(['🏠', '🪵', '✨'], 7, 48);
+    } else if (type === 'lock') {
+      burstParts(['🔒', '✨'], 6, 48);
+    } else if (type === 'rod') {
+      burstParts(['⚡', '🛡️', '✨'], 7, 44);
+    } else if (type === 'win') {
+      burstParts(['🏆', '🐷', '🟤', '🎉', '✨'], 18, 48);
+    }
+  }
+
+  /* ---------- 豬仔 SVG 插畫 / 牌面 ---------- */
+  var CARD_TAGS = {
+    mud: '進攻', rain: '天氣', barn: '保護', lock: '保護',
+    rod: '保護', thunder: '破壞', farmer: '破壞'
+  };
   function pigLabel(pig) {
     var parts = [pig.dirty ? '污糟' : '乾淨'];
     if (pig.barn) parts.push('入舍');
@@ -508,24 +746,91 @@
     if (pig.rod) parts.push('避雷針');
     return parts.join('·');
   }
+  function pigArtSVG(pig) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 80 76');
+    svg.setAttribute('class', 'pig-art');
+    svg.setAttribute('aria-hidden', 'true');
+    var out = '';
+    // 避雷針（屋頂上方）
+    if (pig.rod) {
+      out += '<line x1="63" y1="6" x2="63" y2="23" stroke="#d9a54c" stroke-width="3" stroke-linecap="round"/>';
+      out += '<polygon points="63,2 59,10 64,9 61,15 68,7 63,8" fill="#ffe45e" stroke="#b37400" stroke-width=".6"/>';
+    }
+    // 豬舍（紅瓦頂＋木板牆）
+    if (pig.barn) {
+      out += '<rect x="11" y="25" width="58" height="46" rx="4" fill="#6b3e1b" stroke="#3c200b" stroke-width="2"/>';
+      out += '<rect x="16" y="30" width="48" height="39" rx="2" fill="#2c1708" opacity=".68"/>';
+      out += '<polygon points="40,8 6,29 74,29" fill="#c93d2b" stroke="#7d1f14" stroke-width="2.2" stroke-linejoin="round"/>';
+      out += '<polygon points="40,12 14,27 66,27" fill="#e0533f" opacity=".55"/>';
+      out += '<line x1="16" y1="29" x2="64" y2="29" stroke="#f6c945" stroke-width="2"/>';
+    }
+    // 草地或泥巴水氹底座
+    if (pig.dirty) {
+      out += '<ellipse cx="40" cy="66" rx="29" ry="7.5" fill="#5e3612"/>';
+      out += '<ellipse cx="40" cy="65" rx="23" ry="5.2" fill="#8f5823"/>';
+    } else {
+      out += '<ellipse cx="40" cy="66" rx="26" ry="6" fill="#24521f" opacity=".65"/>';
+    }
+    // 豬仔耳朵
+    out += '<path d="M22 33 Q17 20 29 27 Z" fill="#ff9eb8" stroke="#80374c" stroke-width="1.8" stroke-linejoin="round"/>';
+    out += '<path d="M58 33 Q63 20 51 27 Z" fill="#ff9eb8" stroke="#80374c" stroke-width="1.8" stroke-linejoin="round"/>';
+    // 豬仔圓滾滾身體＋頭部
+    out += '<circle cx="40" cy="46" r="19.5" fill="#ffb8cc" stroke="#80374c" stroke-width="2"/>';
+    // 泥巴濺印（污糟狀態：快樂泥巴豬！）
+    if (pig.dirty) {
+      out += '<path d="M22 44 Q28 36 37 42 Q44 35 55 41 Q60 52 51 61 Q39 67 27 60 Q20 53 22 44 Z" fill="#7c4b1e" opacity=".92"/>';
+      out += '<circle cx="29" cy="36" r="4.2" fill="#6b3e16"/>';
+      out += '<circle cx="52" cy="34" r="3.4" fill="#6b3e16"/>';
+      out += '<circle cx="56" cy="50" r="3.2" fill="#5c3310"/>';
+      out += '<circle cx="24" cy="54" r="2.8" fill="#5c3310"/>';
+    } else {
+      // 乾淨豬粉紅腮紅＋閃光
+      out += '<circle cx="27" cy="48" r="3.5" fill="#ff85a8" opacity=".65"/>';
+      out += '<circle cx="53" cy="48" r="3.5" fill="#ff85a8" opacity=".65"/>';
+      out += '<path d="M61 24 L63 20 L65 24 L69 26 L65 28 L63 32 L61 28 L57 26 Z" fill="#fff7b0" opacity=".9"/>';
+    }
+    // 眼睛（污糟時得意笑眼 ^ ^，乾淨時圓眼）
+    if (pig.dirty) {
+      out += '<path d="M29 41 Q32.5 37 36 41" fill="none" stroke="#241206" stroke-width="2.3" stroke-linecap="round"/>';
+      out += '<path d="M44 41 Q47.5 37 51 41" fill="none" stroke="#241206" stroke-width="2.3" stroke-linecap="round"/>';
+    } else {
+      out += '<circle cx="32.5" cy="41" r="2.6" fill="#2a141c"/>';
+      out += '<circle cx="47.5" cy="41" r="2.6" fill="#2a141c"/>';
+      out += '<circle cx="33.3" cy="40.1" r=".9" fill="#fff"/>';
+      out += '<circle cx="48.3" cy="40.1" r=".9" fill="#fff"/>';
+    }
+    // 豬鼻＋鼻孔＋笑容
+    out += '<ellipse cx="40" cy="49.5" rx="8.8" ry="6.2" fill="#ff8eb0" stroke="#80374c" stroke-width="1.6"/>';
+    out += '<ellipse cx="36.8" cy="49.5" rx="1.7" ry="2.4" fill="#5e1f33"/>';
+    out += '<ellipse cx="43.2" cy="49.5" rx="1.7" ry="2.4" fill="#5e1f33"/>';
+    out += '<path d="M35 58 Q40 62 45 58" fill="none" stroke="#5e1f33" stroke-width="1.8" stroke-linecap="round"/>';
+    // 上鎖（金色大鎖掛喺豬舍右下）
+    if (pig.locked) {
+      out += '<path d="M58 55 L58 50 A5 5 0 0 1 68 50 L68 55" fill="none" stroke="#ffe57f" stroke-width="2.8" stroke-linecap="round"/>';
+      out += '<rect x="55" y="54" width="16" height="14" rx="3" fill="#f6c945" stroke="#7c5200" stroke-width="1.8"/>';
+      out += '<circle cx="63" cy="60.5" r="2" fill="#4f3100"/>';
+      out += '<rect x="62" y="61" width="2" height="4" rx="1" fill="#4f3100"/>';
+    }
+    svg.innerHTML = out;
+    return svg;
+  }
   function pigEl(pig, ownerUid, pigIndex, targetKeys) {
     var key = ownerUid + ':' + pigIndex;
     var isTarget = !!(targetKeys && targetKeys[key]);
     var d = document.createElement(isTarget ? 'button' : 'div');
     if (isTarget) d.type = 'button';
-    d.className = 'pig ' + (pig.dirty ? 'dirty' : 'clean') + (isTarget ? ' target' : '');
+    d.className = 'pig ' + (pig.dirty ? 'dirty' : 'clean') +
+      (pig.barn ? ' has-barn' : '') + (isTarget ? ' target' : '');
     d.title = pigLabel(pig);
     d.setAttribute('aria-label', pigLabel(pig) + (isTarget ? '（撳嚟出牌）' : ''));
-    var face = document.createElement('span');
-    face.className = 'face';
-    face.textContent = '🐷';
-    var gear = document.createElement('span');
-    gear.className = 'gear';
-    gear.textContent = (pig.barn ? '🏠' : '') + (pig.locked ? '🔒' : '') + (pig.rod ? '⚡' : '');
+    d.appendChild(pigArtSVG(pig));
     var st = document.createElement('span');
     st.className = 'st';
-    st.textContent = pig.dirty ? '🟤 污糟' : '✨ 乾淨';
-    d.appendChild(face); d.appendChild(gear); d.appendChild(st);
+    st.textContent = (pig.dirty ? '🟤 污糟' : '✨ 乾淨') +
+      (pig.locked ? ' 🔒' : '') + (pig.rod ? ' ⚡' : '');
+    d.appendChild(st);
     if (isTarget) {
       d.addEventListener('click', function () {
         var card = selectedCard();
@@ -548,6 +853,11 @@
     nm.className = 'cname'; nm.textContent = info.name;
     d.appendChild(icon); d.appendChild(nm);
     if (!small) {
+      if (CARD_TAGS[card.type]) {
+        var tag = document.createElement('span');
+        tag.className = 'ctag'; tag.textContent = CARD_TAGS[card.type];
+        d.appendChild(tag);
+      }
       var desc = document.createElement('span');
       desc.className = 'cdesc'; desc.textContent = info.desc;
       d.appendChild(desc);
@@ -595,9 +905,15 @@
 
   $('homeBtn').addEventListener('click', function () {
     var inGame = solo || !!tut || !!(pub && meta && meta.status !== 'lobby');
-    if (inGame && !confirm('牌局進行中，確定返遊戲目錄？（會離開呢局）')) return;
-    if (code && !solo) { try { PG.leaveRoom(code); } catch (e) {} }
-    location.href = 'index.html';
+    var goHome = function () {
+      if (code && !solo) { try { PG.leaveRoom(code); } catch (e) {} }
+      location.href = 'index.html';
+    };
+    if (inGame) {
+      showConfirm('返遊戲目錄？', '牌局進行中，確定離開呢局返遊戲選單？', '確定離開', goHome);
+      return;
+    }
+    goHome();
   });
   $('segSoloBots').addEventListener('click', function (e) {
     var btn = e.target.closest('button');
@@ -639,11 +955,15 @@
   }
 
   $('leaveBtn').addEventListener('click', function () {
-    if (solo) { if (confirm('離開單機牌局？')) exitSolo(); return; }
-    if (!confirm('離開呢間房？')) return;
-    var done = function () { location.href = 'game4.html'; };
-    try { Promise.resolve(PG.leaveRoom(code)).then(done, done); }
-    catch (e) { done(); }
+    if (solo) {
+      showConfirm('離開單機牌局？', '進度唔會保留，確定返首頁？', '離開', exitSolo);
+      return;
+    }
+    showConfirm('離開呢間房？', '確定離開目前房間？', '離開房間', function () {
+      var done = function () { location.href = 'game4.html'; };
+      try { Promise.resolve(PG.leaveRoom(code)).then(done, done); }
+      catch (e) { done(); }
+    });
   });
 
   /* ---------- 入房後：訂閱資料 ---------- */
@@ -708,10 +1028,16 @@
     var la = pub.lastAction;
     var key = la ? (la.type + ':' + la.cardType + ':' + (la.ts || '') + ':' + pub.turnCount) : '';
     if (key && key !== lastActionKey) {
-      if (lastActionKey) { // 初次載入唔播
-        if (pub.phase === 'gameEnd') sfx('win');
-        else if (la.type === 'discard') sfx('discard');
-        else sfx(la.cardType || 'play');
+      if (lastActionKey || solo) { // 連線初次載入舊紀錄唔播，單機每次出牌都播
+        if (pub.phase === 'gameEnd') {
+          sfx('win');
+          triggerCardFx('win');
+        } else if (la.type === 'discard') {
+          sfx('discard');
+        } else {
+          sfx(la.cardType || 'play');
+          triggerCardFx(la.cardType);
+        }
       }
       lastActionKey = key;
     }
@@ -871,7 +1197,10 @@
   /* 送出自己嘅動作：房主直接行同一驗證函數，客人經 actions */
   function sendAction(type, payload) {
     if (solo) {
-      if (type === 'emoji') { toast('單機模式，電腦收到你嘅 ' + payload.emoji); return; }
+      if (type === 'emoji') {
+        if (EMOJIS.indexOf(payload.emoji) !== -1) showEmojiPop(uid, payload.emoji);
+        return;
+      }
       applyLocal({
         type: type, uid: uid,
         cardId: payload && payload.cardId,
@@ -902,9 +1231,10 @@
       navigator.share({ title: '豬豬泥巴戰', text: '入嚟一齊玩豬豬泥巴戰！房號 ' + code, url: url })
         .catch(function () {});
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); });
+      navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); })
+        .catch(function () { showLinkModal(url); });
     } else {
-      prompt('複製呢條連結畀朋友：', url);
+      showLinkModal(url);
     }
   });
 
@@ -1351,8 +1681,10 @@
       if (!hostState) return;
       var p = hostState.players.filter(function (x) { return x.uid === hostState.turnUid; })[0];
       if (!p || !p.hand || !p.hand.length) { toast('佢手上冇牌，唔使代'); return; }
-      if (!confirm('幫「' + nameOf(p.uid) + '」棄一張牌，換過張新牌，然後跳去下一家？')) return;
-      applyAsHost({ type: 'discard', uid: p.uid, cardId: p.hand[0].id });
+      var targetUid = p.uid, firstCardId = p.hand[0].id;
+      showConfirm('👑 代為棄牌？', '幫「' + nameOf(targetUid) + '」棄一張牌，換過張新牌，然後跳去下一家？', '確定代棄', function () {
+        applyAsHost({ type: 'discard', uid: targetUid, cardId: firstCardId });
+      });
     });
     tools.appendChild(b);
   }
@@ -1477,18 +1809,17 @@
   function tutPigEl(pig, owner, idx, glow) {
     var d = document.createElement('button');
     d.type = 'button';
-    d.className = 'pig ' + (pig.dirty ? 'dirty' : 'clean') + (glow ? ' tut-glow' : '');
+    d.className = 'pig ' + (pig.dirty ? 'dirty' : 'clean') +
+      (pig.barn ? ' has-barn' : '') + (glow ? ' tut-glow' : '');
     d.dataset.tutOwner = owner;
     d.dataset.tutPig = idx;
     d.setAttribute('aria-label', pigLabel(pig));
-    var face = document.createElement('span');
-    face.className = 'face'; face.textContent = '🐷';
-    var gear = document.createElement('span');
-    gear.className = 'gear';
-    gear.textContent = (pig.barn ? '🏠' : '') + (pig.locked ? '🔒' : '') + (pig.rod ? '⚡' : '');
+    d.appendChild(pigArtSVG(pig));
     var st = document.createElement('span');
-    st.className = 'st'; st.textContent = pig.dirty ? '🟤 污糟' : '✨ 乾淨';
-    d.appendChild(face); d.appendChild(gear); d.appendChild(st);
+    st.className = 'st';
+    st.textContent = (pig.dirty ? '🟤 污糟' : '✨ 乾淨') +
+      (pig.locked ? ' 🔒' : '') + (pig.rod ? ' ⚡' : '');
+    d.appendChild(st);
     d.addEventListener('click', function () {
       if (!tut) return;
       var step = tut.steps[tut.idx];
@@ -1496,6 +1827,7 @@
       if (ex.kind === 'play' && ex.target === owner && ex.pig === idx &&
           tutSelectedType() === ex.card) {
         sfx(ex.card === 'mud' ? 'mud' : ex.card);
+        triggerCardFx(ex.card);
         tutAdvance();
       } else if (ex.kind === 'play' && ex.target && tutSelectedType() !== ex.card) {
         tutWrong('先撳綠色高亮嗰張牌 👆');
@@ -1573,6 +1905,10 @@
     tut.selectedId = null;
     if (tut.idx >= tut.steps.length) tut.idx = tut.steps.length - 1;
     sfx('play');
+    if (tut.steps[tut.idx].expect.kind === 'finish') {
+      sfx('win');
+      triggerCardFx('win');
+    }
     renderTut();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
@@ -1584,6 +1920,7 @@
     var ex = tut.steps[tut.idx].expect;
     if (ex.kind === 'play' && !ex.target && tutSelectedType() === ex.card) {
       sfx(ex.card);
+      triggerCardFx(ex.card);
       tutAdvance();
     } else if (ex.kind === 'play' && ex.target) {
       tutWrong('呢張牌要撳一隻豬做目標 👆');
