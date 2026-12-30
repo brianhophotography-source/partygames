@@ -439,9 +439,9 @@
     var shots = shooters.map(function (sp) {
       var res = pullTrigger(sp);
       if (res.dead) {
-        pushLog(st, '💦 ' + sp.name + ' 第 ' + res.shotsAfter + ' 槍中彈出局！（機率 1/' + res.oddsDen + '）');
+        pushLog(st, '💥 ' + sp.name + ' 第 ' + res.shotsAfter + ' 槍中彈倒下！（機率 1/' + res.oddsDen + '）');
       } else {
-        pushLog(st, '😮‍💨 ' + sp.name + ' 第 ' + res.shotsAfter + ' 槍空槍生還（已扣 ' + res.shotsAfter + '/6）');
+        pushLog(st, '😮‍💨 ' + sp.name + ' 第 ' + res.shotsAfter + ' 槍空槍咔噠（已扣 ' + res.shotsAfter + '/6）');
       }
       return res;
     });

@@ -3,73 +3,89 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080d0b">
+<meta name="theme-color" content="#070a08">
 <title>UNIT-08 · 大話酒吧</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b1b14'/><circle cx='16' cy='16' r='11' fill='none' stroke='%23ffb347' stroke-width='2.2'/><circle cx='16' cy='10' r='2.3' fill='%23ffb347'/><circle cx='21.2' cy='13' r='2.3' fill='%2337d68f'/><circle cx='21.2' cy='19' r='2.3' fill='%2337d68f'/><circle cx='16' cy='22' r='2.3' fill='%2337d68f'/><circle cx='10.8' cy='19' r='2.3' fill='%2337d68f'/><circle cx='10.8' cy='13' r='2.3' fill='%2337d68f'/></svg>">
 <style>
   :root{
-    --bg:#060908;
-    --felt:#0e241b;
-    --panel:rgba(15,27,22,.94);
-    --panel2:rgba(9,17,14,.96);
+    --bg:#060807;
+    --panel:rgba(13,20,17,.90);
+    --panel2:rgba(8,14,11,.94);
     --amber:#ffb347;
-    --amber2:#ffe09e;
+    --amber2:#ffe2a8;
+    --gold:#d8a452;
     --green:#37d68f;
-    --green2:#8cf0c2;
+    --green2:#8ef0c4;
     --red:#ff4d63;
-    --red2:#ff96a4;
+    --red2:#ff9aa6;
     --purple:#c77dff;
-    --text:#edf9f2;
-    --muted:#95b5a6;
-    --border:rgba(255,179,71,.30);
-    --border-soft:rgba(255,214,138,.16);
+    --text:#f0f7f2;
+    --muted:#9db5a7;
+    --border:rgba(216,164,82,.34);
+    --border-soft:rgba(255,224,158,.15);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:
-      radial-gradient(100% 70% at 50% -8%, rgba(255,179,71,.18) 0%, transparent 55%),
-      radial-gradient(125% 85% at 50% 10%, #143628 0%, #0a1b15 48%, var(--bg) 100%);
+    background:#050706;
     color:var(--text);min-height:100dvh;
     font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
-    font-size:18px;line-height:1.45;
+    font-size:17px;line-height:1.45;
     overflow-x:hidden;
   }
-  body.shake{animation:screenShake .48s cubic-bezier(.36,.07,.19,.97) both}
-  @keyframes screenShake{
-    10%,90%{transform:translate3d(-3px,0,0)}
-    20%,80%{transform:translate3d(5px,0,0)}
-    30%,50%,70%{transform:translate3d(-7px,1px,0)}
-    40%,60%{transform:translate3d(7px,-1px,0)}
+  /* 全域暗黑酒館底圖（大廳／入口用） */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(90% 60% at 50% 0%, rgba(255,179,71,.14), transparent 58%),
+      linear-gradient(180deg, rgba(5,8,7,.52) 0%, rgba(4,7,6,.82) 72%, #040605 100%),
+      url('assets/g8-bar-bg.webp') center 35%/cover no-repeat;
   }
-  .wrap{max-width:700px;margin:0 auto;padding:0 14px 48px}
-  header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0 4px}
-  header .titles{flex:1;min-width:160px}
-  .unit{color:var(--amber);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;font-size:12px;opacity:.9}
-  h1{margin:0;font-size:30px;letter-spacing:.05em;line-height:1.15}
-  h1 .accent{color:var(--amber2);text-shadow:0 0 18px rgba(255,179,71,.4)}
-  .sub{color:var(--muted);font-size:13.5px;letter-spacing:.12em}
+  body.shake{animation:screenShake .52s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes screenShake{
+    10%,90%{transform:translate3d(-4px,1px,0)}
+    20%,80%{transform:translate3d(6px,-2px,0)}
+    30%,50%,70%{transform:translate3d(-9px,2px,0)}
+    40%,60%{transform:translate3d(9px,-2px,0)}
+  }
+
+  .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 12px 42px;transition:max-width .25s}
+  body.in-game .wrap{max-width:1040px;padding:0 10px 26px}
+  body.display-mode .wrap{max-width:1560px;padding:0 24px 24px}
+
+  header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 4px}
+  header .titles{flex:1;min-width:150px}
+  .unit{color:var(--amber);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;font-size:11.5px;opacity:.92}
+  h1{margin:0;font-size:28px;letter-spacing:.05em;line-height:1.12}
+  h1 .accent{color:var(--amber2);text-shadow:0 0 18px rgba(255,179,71,.42)}
+  .sub{color:var(--muted);font-size:13px;letter-spacing:.1em}
+  body.in-game header{padding:6px 0 2px}
+  body.in-game h1{font-size:22px}
+  body.in-game .sub{display:none}
+
   .hdr-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .hdr-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:4px;
-    min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:700;
+    min-height:40px;padding:0 11px;border-radius:11px;font-size:14px;font-weight:700;
     cursor:pointer;text-decoration:none;color:var(--text);
-    background:rgba(14,26,21,.85);border:1.5px solid var(--border);
+    background:rgba(12,19,16,.84);border:1.5px solid var(--border);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     transition:border-color .18s,background .18s;
   }
-  .hdr-btn:hover{border-color:var(--amber);background:rgba(255,179,71,.12)}
-  .hdr-btn.ico{min-width:44px;padding:0 10px;font-size:19px}
+  .hdr-btn:hover{border-color:var(--amber);background:rgba(255,179,71,.15)}
+  .hdr-btn.ico{min-width:40px;padding:0 9px;font-size:17px}
 
   .panel{
-    background:linear-gradient(180deg,rgba(19,35,28,.95),var(--panel));
-    border:1px solid var(--border);border-radius:20px;padding:16px;margin:12px 0;
-    box-shadow:0 12px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,224,158,.08);
+    background:linear-gradient(180deg,rgba(19,28,23,.92),var(--panel));
+    border:1px solid var(--border);border-radius:20px;padding:16px;margin:10px 0;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,224,158,.1);
   }
   .panel h2{margin:0 0 10px;font-size:21px;color:var(--amber2)}
-  label{display:block;color:var(--muted);font-size:15px;margin:12px 0 6px}
+  label{display:block;color:var(--muted);font-size:14.5px;margin:10px 0 5px}
   input[type=text],textarea{
-    width:100%;font-size:20px;padding:13px 14px;border-radius:13px;border:2px solid var(--border);
-    background:#091410;color:var(--text);outline:none;font-family:inherit;
+    width:100%;font-size:19px;padding:12px 14px;border-radius:12px;border:2px solid var(--border);
+    background:rgba(7,12,10,.92);color:var(--text);outline:none;font-family:inherit;
   }
   input[type=text]:focus,textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,179,71,.18)}
   input.code-input{
@@ -77,46 +93,61 @@
     font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;
   }
   .btn{
-    display:block;width:100%;min-height:56px;margin:9px 0;border:none;border-radius:14px;
-    font-size:20px;font-weight:800;cursor:pointer;padding:12px 16px;
-    background:linear-gradient(180deg,var(--amber2),var(--amber));color:#321b00;
+    display:block;width:100%;min-height:52px;margin:8px 0;border:none;border-radius:13px;
+    font-size:18.5px;font-weight:800;cursor:pointer;padding:11px 15px;
+    background:linear-gradient(180deg,var(--amber2),var(--amber));color:#2d1600;
     box-shadow:0 5px 16px rgba(255,179,71,.22);transition:transform .12s,filter .15s,opacity .15s;
   }
   .btn:hover:not(:disabled){filter:brightness(1.06)}
   .btn:active:not(:disabled){transform:scale(.982)}
   .btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
-  .btn.green{background:linear-gradient(180deg,var(--green2),var(--green));color:#032b1c;box-shadow:0 5px 16px rgba(55,214,143,.22)}
-  .btn.red{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;box-shadow:0 5px 18px rgba(255,77,99,.32)}
-  .btn.purple{background:linear-gradient(180deg,#e0b3ff,var(--purple));color:#26043d}
-  .btn.ghost{background:rgba(255,255,255,.03);border:2px solid var(--border);color:var(--text);box-shadow:none}
-  .btn.small{min-height:46px;font-size:16px;margin:6px 0;padding:8px 14px}
-  .btn-row{display:flex;gap:10px;align-items:center}
-  .btn-row .btn{flex:1;margin:6px 0}
-  .divider{display:flex;align-items:center;gap:10px;color:var(--muted);margin:14px 0 2px;font-size:15px}
+  .btn.green{background:linear-gradient(180deg,var(--green2),var(--green));color:#032b1c;box-shadow:0 5px 16px rgba(55,214,143,.24)}
+  .btn.red{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;box-shadow:0 6px 20px rgba(255,77,99,.36)}
+  .btn.ghost{background:rgba(10,16,13,.65);border:1.5px solid var(--border);color:var(--text);box-shadow:none}
+  .btn.small{min-height:44px;font-size:15.5px;margin:5px 0;padding:8px 13px}
+  .btn-row{display:flex;gap:9px;align-items:center}
+  .btn-row .btn{flex:1;margin:5px 0}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--muted);margin:12px 0 2px;font-size:14.5px}
   .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--border)}
-  .muted{color:var(--muted);font-size:15px}
+  .muted{color:var(--muted);font-size:14.5px}
   .hidden{display:none!important}
+
+  /* 入口貴族預覽條 */
+  .entry-cast{
+    display:flex;justify-content:center;align-items:flex-end;gap:4px;
+    margin:-4px -4px 10px;padding:10px 6px 0;border-radius:14px;overflow:hidden;
+    background:radial-gradient(85% 95% at 50% 10%, rgba(255,179,71,.2), rgba(5,8,7,.75) 75%);
+    border:1px solid var(--border-soft);
+  }
+  .entry-cast img{
+    width:20%;max-width:96px;height:auto;display:block;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.85));
+    transition:transform .25s;
+  }
+  .entry-cast img:nth-child(3){transform:scale(1.08);z-index:2}
+  .entry-cast img:hover{transform:translateY(-5px) scale(1.1)}
 
   /* 大廳 */
   .code-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:2px 0 6px}
   .room-code{
-    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:44px;font-weight:900;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:42px;font-weight:900;
     letter-spacing:.16em;color:var(--amber2);text-shadow:0 0 20px rgba(255,179,71,.35);
   }
   .copy-pill{
-    padding:8px 14px;border-radius:10px;border:1.5px solid var(--border);background:rgba(255,179,71,.12);
-    color:var(--amber2);font-size:15px;font-weight:700;cursor:pointer;min-height:42px;
+    padding:7px 13px;border-radius:10px;border:1.5px solid var(--border);background:rgba(255,179,71,.12);
+    color:var(--amber2);font-size:14.5px;font-weight:700;cursor:pointer;min-height:40px;
   }
   .qr{display:flex;justify-content:center;margin:8px 0}
-  .qr img{background:#fff;padding:8px;border-radius:14px;width:200px}
+  .qr img{background:#fff;padding:8px;border-radius:14px;width:190px}
   .seat{
-    display:flex;align-items:center;gap:10px;padding:11px 13px;
-    border:1px solid var(--border);border-radius:14px;margin:7px 0;background:var(--panel2);font-size:19px;
+    display:flex;align-items:center;gap:10px;padding:9px 12px;
+    border:1px solid var(--border);border-radius:14px;margin:6px 0;background:var(--panel2);font-size:18px;
   }
-  .seat .dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:none}
+  .seat .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:none}
   .seat .dot.bot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .seat-thumb{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top center;background:#121c18;border:1.5px solid var(--gold);flex:none}
   .seat .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-  .badge{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none;font-weight:700}
+  .badge{font-size:12.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none;font-weight:700}
   .badge.host{background:var(--amber);color:#321b00;border-color:var(--amber)}
   .badge.bot{background:rgba(255,179,71,.16);color:var(--amber2)}
   .badge.devil{background:rgba(199,125,255,.18);color:#e6c2ff;border-color:rgba(199,125,255,.55)}
@@ -124,158 +155,284 @@
   .badge.kick{color:#ff9aa6;border-color:rgba(255,77,99,.45);cursor:pointer;background:rgba(255,77,99,.1)}
 
   .setting-card{
-    background:rgba(0,0,0,.24);border:1px solid var(--border-soft);border-radius:15px;
-    padding:12px 14px;margin:12px 0;
+    background:rgba(0,0,0,.32);border:1px solid var(--border-soft);border-radius:15px;
+    padding:10px 13px;margin:10px 0;
   }
-  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
-  .setting-row + .setting-row{border-top:1px solid var(--border-soft);margin-top:6px;padding-top:12px}
-  .setting-title{font-weight:800;font-size:17px}
-  .setting-desc{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0}
+  .setting-row + .setting-row{border-top:1px solid var(--border-soft);margin-top:6px;padding-top:10px}
+  .setting-title{font-weight:800;font-size:16px}
+  .setting-desc{font-size:13px;color:var(--muted);margin-top:2px}
   .bot-ctrl{display:flex;align-items:center;gap:10px;flex:none}
   .bot-ctrl button{
-    width:46px;height:46px;border-radius:12px;border:2px solid var(--border);
-    background:#091410;color:var(--text);font-size:24px;font-weight:800;cursor:pointer;
+    width:44px;height:44px;border-radius:11px;border:2px solid var(--border);
+    background:#091410;color:var(--text);font-size:22px;font-weight:800;cursor:pointer;
   }
   .bot-ctrl button:disabled{opacity:.3;cursor:not-allowed}
-  .bot-ctrl .n{min-width:28px;text-align:center;font-size:24px;font-weight:900;color:var(--amber2)}
+  .bot-ctrl .n{min-width:26px;text-align:center;font-size:22px;font-weight:900;color:var(--amber2)}
 
-  .toggle{position:relative;display:inline-block;width:58px;height:34px;flex:none}
+  .toggle{position:relative;display:inline-block;width:54px;height:32px;flex:none}
   .toggle input{opacity:0;width:0;height:0}
   .toggle span{
     position:absolute;inset:0;border-radius:999px;background:#1c2d25;border:2px solid var(--border);
     transition:.2s;cursor:pointer;
   }
   .toggle span::before{
-    content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;
+    content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;
     background:#d0e2d9;transition:.2s;
   }
   .toggle input:checked + span{background:rgba(199,125,255,.38);border-color:var(--purple)}
-  .toggle input:checked + span::before{transform:translateX(24px);background:#f3d9ff}
+  .toggle input:checked + span::before{transform:translateX(22px);background:#f3d9ff}
   .toggle input:disabled + span{opacity:.5;cursor:default}
 
-  /* 遊戲主區 */
-  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14.5px;color:var(--muted);margin:6px 0}
+  /* ================================================================
+     電影級 2.5D 第一身酒館舞台 (FIRST-PERSON TAVERN STAGE)
+     ================================================================ */
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+    font-size:13.5px;color:var(--muted);margin:2px 0 6px;padding:0 2px;
+  }
   .topbar-right{display:flex;gap:6px;align-items:center}
   .mini-btn{
-    border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);
-    border-radius:9px;padding:4px 10px;font-size:13.5px;font-weight:700;cursor:pointer;
+    border:1px solid var(--border);background:rgba(10,16,13,.8);color:var(--muted);
+    border-radius:9px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;
   }
   .mini-btn:hover{color:var(--text);border-color:var(--amber)}
 
-  /* 本回合點數酒吧牌匾 */
-  .rankbar{
-    position:relative;overflow:hidden;
-    display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 10px;
-    padding:12px 16px;border-radius:18px;
+  .fp-stage{
+    position:relative;
+    width:100%;
+    height:clamp(330px, 47dvh, 470px);
+    border-radius:22px;
+    overflow:hidden;
+    border:1.5px solid rgba(216,164,82,.42);
+    background:#050706;
+    box-shadow:0 20px 55px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.85);
+    user-select:none;
+    touch-action:pan-y;
+  }
+  /* 鏡頭層：隨行動玩家或滑鼠/拖動做第一身視角平移與微推進 */
+  .fp-camera{
+    position:absolute;inset:-4% -6%;
+    transform:translate3d(calc(var(--cam-x, 0%) + var(--look-x, 0px)), var(--look-y, 0px), 0) scale(var(--cam-z, 1.02));
+    transition:transform .75s cubic-bezier(.22,1,.36,1);
+    will-change:transform;
+  }
+  .fp-bg{
+    position:absolute;inset:0;
+    background:url('assets/g8-bar-bg.webp') center 62%/cover no-repeat;
+    filter:brightness(.92) contrast(1.06);
+  }
+  /* 吊燈聚光燈錐：追隨目前發言／出牌對手 */
+  .fp-lamp-beam{
+    position:absolute;inset:0;pointer-events:none;
     background:
-      radial-gradient(60% 100% at 50% 0%, rgba(255,179,71,.24), transparent 72%),
-      linear-gradient(180deg,#183427,#0c1c15);
-    border:1.5px solid rgba(255,179,71,.5);
-    box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,232,175,.18);
+      radial-gradient(46% 68% at var(--spot-x, 50%) 16%, rgba(255,196,104,.24) 0%, rgba(255,168,66,.08) 42%, transparent 74%),
+      radial-gradient(88% 72% at 50% 62%, transparent 45%, rgba(2,4,3,.82) 100%);
+    transition:background .7s ease;
   }
-  .rankbar__badge{
-    width:62px;height:78px;border-radius:11px;flex:none;
-    background:linear-gradient(165deg,#fffdf7,#ebe0c9);color:#1a222b;
-    border:2px solid var(--amber);box-shadow:0 6px 18px rgba(0,0,0,.55);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-weight:900;
-  }
-  .rankbar__badge.red{color:#c9243b}
-  .rankbar__badge .rk{font-size:36px;line-height:1}
-  .rankbar__badge .st{font-size:17px;line-height:1;margin-top:2px}
-  .rankbar__info{display:flex;flex-direction:column;gap:2px}
-  .rankbar__lab{font-size:13px;color:var(--amber2);letter-spacing:.16em;font-weight:800}
-  .rankbar__title{font-size:21px;font-weight:900;color:#fff}
-  .rankbar__sub{font-size:13.5px;color:var(--muted)}
-
-  /* 對手區 */
-  .opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px;margin:8px 0}
-  .opp{
-    background:linear-gradient(180deg,rgba(16,30,24,.95),var(--panel2));
-    border:2px solid var(--border-soft);border-radius:16px;padding:10px 11px;
-    transition:border-color .22s,box-shadow .22s,opacity .22s;
-  }
-  .opp.turn{
-    border-color:var(--amber);
-    box-shadow:0 0 20px rgba(255,179,71,.34),inset 0 0 18px rgba(255,179,71,.09);
-  }
-  .opp.out{opacity:.44;filter:grayscale(.55)}
-  .opp.safe-clear{border-color:rgba(55,214,143,.5)}
-  .opp-top{display:flex;align-items:center;gap:8px}
-  .avatar{
-    width:34px;height:34px;border-radius:50%;flex:none;
-    display:flex;align-items:center;justify-content:center;
-    font-size:17px;font-weight:900;color:#fff;
-    border:1.5px solid rgba(255,255,255,.25);
-  }
-  .opp .nm{font-size:16.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-  .opp-mid{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
-  .opp .meta{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
-  .opp .cards-pill{color:var(--text);font-weight:700}
-  .opp .odds-pill{color:var(--amber2);font-weight:700;font-size:12.5px}
-  .opp .odds-pill.danger{color:var(--red2)}
-  .cyl-wrap{flex:none;display:flex;align-items:center;justify-content:center}
-
-  /* 牌枱中央 */
-  .tbl{
-    margin:10px 0;min-height:76px;
-    background:radial-gradient(100% 100% at 50% 0%,rgba(22,58,42,.65),rgba(7,16,12,.85));
-    border:1px solid rgba(55,214,143,.22);border-radius:16px;padding:10px 12px;
-  }
-  .tbl .cap{font-size:13.5px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-  .play{
-    display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:11px;font-size:15.5px;
-    margin:3px 0;background:rgba(0,0,0,.22);
-  }
-  .play.latest{
-    background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.42);
-    animation:cardSlam .24s cubic-bezier(.22,1,.36,1);
-  }
-  @keyframes cardSlam{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
-  .play .who{color:var(--amber2);font-weight:800}
-  .mini{display:flex;gap:4px;margin-left:auto}
-  .mini i{
-    width:22px;height:31px;border-radius:4px;border:1.5px solid var(--amber);
+  /* 飄動微塵煙霧 */
+  .fp-haze{
+    position:absolute;inset:0;pointer-events:none;opacity:.45;
     background:
-      radial-gradient(circle at 50% 50%, rgba(255,179,71,.35) 0 3px, transparent 4px),
-      repeating-linear-gradient(45deg,#173528 0 4px,#224b3a 4px 8px);
-    display:block;box-shadow:0 2px 6px rgba(0,0,0,.45);
+      radial-gradient(38% 24% at 28% 36%, rgba(255,214,150,.11), transparent 70%),
+      radial-gradient(42% 28% at 72% 42%, rgba(190,220,205,.09), transparent 70%);
+    animation:hazeDrift 11s ease-in-out infinite alternate;
+  }
+  @keyframes hazeDrift{
+    from{transform:translate3d(-14px,4px,0) scale(1)}
+    to{transform:translate3d(16px,-6px,0) scale(1.06)}
   }
 
-  /* 逼宮警告 */
+  /* 對面半圓就座嘅「暗黑撲克貴族」 */
+  .fp-seats{
+    position:absolute;left:4%;right:4%;top:6%;height:56%;
+    display:flex;align-items:flex-end;justify-content:center;gap:clamp(2px,1.5vw,16px);
+    z-index:3;pointer-events:none;
+  }
+  .fp-seat{
+    position:relative;flex:1 1 0;max-width:210px;min-width:0;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    transition:transform .45s cubic-bezier(.22,1,.36,1), filter .4s, opacity .4s;
+    pointer-events:auto;
+  }
+  /* 半圓深度透視：兩翼稍細少少，中間最正對 */
+  .fp-seats[data-count="3"] .fp-seat:nth-child(1){transform:translateY(8px) scale(.92)}
+  .fp-seats[data-count="3"] .fp-seat:nth-child(2){transform:translateY(-2px) scale(1.02);z-index:2}
+  .fp-seats[data-count="3"] .fp-seat:nth-child(3){transform:translateY(8px) scale(.92)}
+  .fp-seats[data-count="4"] .fp-seat:nth-child(1),
+  .fp-seats[data-count="4"] .fp-seat:nth-child(4){transform:translateY(12px) scale(.86)}
+  .fp-seats[data-count="4"] .fp-seat:nth-child(2),
+  .fp-seats[data-count="4"] .fp-seat:nth-child(3){transform:translateY(0) scale(.96);z-index:2}
+  .fp-seats[data-count="5"] .fp-seat:nth-child(1),
+  .fp-seats[data-count="5"] .fp-seat:nth-child(5){transform:translateY(14px) scale(.82)}
+  .fp-seats[data-count="5"] .fp-seat:nth-child(2),
+  .fp-seats[data-count="5"] .fp-seat:nth-child(4){transform:translateY(5px) scale(.90);z-index:2}
+  .fp-seats[data-count="5"] .fp-seat:nth-child(3){transform:translateY(-2px) scale(.98);z-index:3}
+
+  .fp-seat.turn{z-index:5!important}
+  .fp-seat.turn .fp-char{
+    transform:translateY(-7px) scale(1.07);
+    filter:drop-shadow(0 0 22px rgba(255,186,82,.55)) drop-shadow(0 12px 18px rgba(0,0,0,.9)) brightness(1.08);
+  }
+  .fp-seat.out .fp-char{
+    transform:translateY(16px) rotate(-6deg) scale(.93);
+    filter:grayscale(1) brightness(.30) drop-shadow(0 8px 10px rgba(0,0,0,.9));
+    animation:none!important;
+  }
+
+  .fp-char{
+    width:auto;height:94%;max-width:100%;object-fit:contain;object-position:bottom center;
+    filter:drop-shadow(0 12px 18px rgba(0,0,0,.92)) brightness(.92);
+    transform-origin:50% 95%;
+    animation:nobleBreathe 4.2s ease-in-out infinite;
+    transition:transform .45s cubic-bezier(.22,1,.36,1), filter .4s;
+  }
+  .fp-seat:nth-child(2) .fp-char{animation-delay:-1.3s}
+  .fp-seat:nth-child(3) .fp-char{animation-delay:-2.6s}
+  .fp-seat:nth-child(4) .fp-char{animation-delay:-0.7s}
+  .fp-seat:nth-child(5) .fp-char{animation-delay:-2.0s}
+  @keyframes nobleBreathe{
+    0%,100%{transform:translateY(0) scale(1)}
+    50%{transform:translateY(-3.5px) scale(1.012)}
+  }
+
+  /* 角色頭頂狀態氣泡 */
+  .fp-bubble{
+    position:absolute;top:-2px;left:50%;transform:translateX(-50%);z-index:6;
+    white-space:nowrap;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;
+    background:rgba(12,18,15,.92);border:1.5px solid var(--amber);color:var(--amber2);
+    box-shadow:0 4px 14px rgba(0,0,0,.75);
+  }
+  .fp-bubble.speak{
+    background:linear-gradient(180deg,#2c1e0c,#181007);border-color:var(--amber2);color:#fff;
+    animation:bubblePop .25s ease;
+  }
+  .fp-bubble.dead{border-color:var(--red);color:var(--red2);background:rgba(34,8,12,.92)}
+  .fp-bubble.cleared{border-color:var(--green);color:var(--green2);background:rgba(6,28,18,.92)}
+  @keyframes bubblePop{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+
+  /* 角色面前枱邊銘牌＋小牌扇＋6格轉輪 */
+  .fp-plate{
+    position:relative;z-index:6;margin-top:-18px;width:96%;max-width:176px;
+    background:linear-gradient(180deg,rgba(14,22,18,.94),rgba(7,12,10,.96));
+    border:1.5px solid rgba(216,164,82,.42);border-radius:12px;padding:5px 7px;
+    box-shadow:0 6px 18px rgba(0,0,0,.85);
+    display:flex;align-items:center;gap:6px;
+  }
+  .fp-seat.turn .fp-plate{border-color:var(--amber2);box-shadow:0 0 16px rgba(255,179,71,.42),0 6px 18px rgba(0,0,0,.85)}
+  .fp-seat.out .fp-plate{border-color:rgba(255,77,99,.32);opacity:.72}
+  .fp-plate-info{flex:1;min-width:0}
+  .fp-plate-nm{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;line-height:1.15}
+  .fp-plate-sub{font-size:11px;color:var(--amber2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .fp-plate-sub.danger{color:var(--red2);font-weight:800}
+  .fp-mini-fan{display:flex;align-items:center;gap:2px;margin-top:2px}
+  .fp-mini-fan i{
+    width:9px;height:13px;border-radius:2px;border:1px solid var(--gold);
+    background:linear-gradient(145deg,#234a39,#11261d);display:block;
+  }
+
+  /* 中央綠絨木枱面：本回合點數銅牌＋蓋牌堆 */
+  .fp-table-surface{
+    position:absolute;left:5%;right:5%;bottom:20px;height:36%;z-index:4;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    pointer-events:none;
+  }
+  .fp-table-plaque{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:4px 13px 4px 7px;border-radius:999px;
+    background:rgba(7,16,12,.86);border:1.5px solid rgba(255,196,104,.62);
+    box-shadow:0 4px 20px rgba(0,0,0,.75), 0 0 22px rgba(255,179,71,.18);
+  }
+  .fp-plaque-card{
+    width:28px;height:36px;border-radius:6px;flex:none;
+    background:linear-gradient(165deg,#fffef8,#e6dac0);color:#1a222b;
+    border:1.5px solid var(--amber);font-weight:900;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+  }
+  .fp-plaque-card.red{color:#c9243b}
+  .fp-plaque-card .rk{font-size:16px}
+  .fp-plaque-card .st{font-size:10.5px}
+  .fp-plaque-txt{display:flex;flex-direction:column;line-height:1.15}
+  .fp-plaque-txt b{font-size:14px;letter-spacing:.08em;color:var(--amber2)}
+  .fp-plaque-txt span{font-size:11px;color:var(--muted)}
+
+  .fp-pile-wrap{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    transform:perspective(500px) rotateX(14deg);
+  }
+  .fp-pile-cards{display:flex;align-items:center;justify-content:center;min-height:42px}
+  .fp-back-card{
+    width:30px;height:42px;border-radius:5px;margin-left:-9px;
+    border:1.5px solid var(--amber);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,196,104,.38) 0 4px, transparent 5px),
+      repeating-linear-gradient(45deg,#183528 0 4px,#234c3a 4px 8px);
+    box-shadow:0 5px 12px rgba(0,0,0,.78);
+    animation:tossCard .32s cubic-bezier(.22,1,.36,1) both;
+  }
+  .fp-back-card:first-child{margin-left:0}
+  @keyframes tossCard{
+    from{opacity:0;transform:translateY(-28px) scale(1.22) rotate(-14deg)}
+    to{opacity:1;transform:rotate(var(--r, 0deg))}
+  }
+  .fp-pile-cap{
+    padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:800;
+    background:rgba(7,12,10,.88);border:1px solid rgba(255,179,71,.45);color:#fff;
+    box-shadow:0 4px 12px rgba(0,0,0,.75);
+  }
+  .fp-pile-cap b{color:var(--amber2)}
+
+  .fp-look-hint{
+    position:absolute;right:10px;bottom:8px;z-index:6;pointer-events:none;
+    font-size:11px;color:rgba(255,226,168,.55);background:rgba(0,0,0,.45);
+    padding:2px 7px;border-radius:999px;
+  }
+
+  /* ================================================================
+     第一身底部控制台（手持扇形手牌＋操作掣）
+     ================================================================ */
+  .fp-cockpit{
+    position:relative;z-index:6;margin-top:-12px;
+    background:linear-gradient(180deg,rgba(14,22,18,.95),rgba(7,11,9,.98));
+    border:1.5px solid var(--border);border-radius:20px;padding:10px 12px 12px;
+    box-shadow:0 -8px 30px rgba(0,0,0,.65);
+  }
+  .fp-cockpit.my-turn{border-color:var(--amber);box-shadow:0 0 26px rgba(255,179,71,.22),0 -8px 30px rgba(0,0,0,.65)}
+  .me-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+  .me-head-left{display:flex;align-items:center;gap:9px}
+  .me-turn-pill{
+    padding:4px 11px;border-radius:999px;font-size:13.5px;font-weight:900;
+    background:rgba(255,179,71,.2);border:1px solid var(--amber);color:var(--amber2);
+  }
   .force-banner{
-    margin:8px 0;padding:11px 13px;border-radius:13px;text-align:center;
-    background:rgba(255,77,99,.18);border:2px solid var(--red);color:#ffd5db;
-    font-size:16.5px;font-weight:800;animation:pulseRed 1.3s ease-in-out infinite;
+    margin:6px 0;padding:9px 12px;border-radius:12px;text-align:center;
+    background:rgba(255,77,99,.2);border:2px solid var(--red);color:#ffd5db;
+    font-size:15.5px;font-weight:800;animation:pulseRed 1.3s ease-in-out infinite;
   }
   @keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(255,77,99,.35)}50%{box-shadow:0 0 18px 2px rgba(255,77,99,.5)}}
 
-  /* 自己手牌區 */
-  .me-box{
-    background:linear-gradient(180deg,rgba(16,32,25,.96),rgba(9,19,15,.98));
-    border:1.5px solid var(--border);border-radius:18px;padding:12px;margin:10px 0;
+  /* 第一身手持牌扇 */
+  .hand{
+    display:flex;justify-content:center;align-items:flex-end;
+    padding:16px 4px 6px;min-height:126px;perspective:900px;
   }
-  .me-box.my-turn{border-color:var(--amber);box-shadow:0 0 24px rgba(255,179,71,.18)}
-  .me-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-  .me-head-left{display:flex;align-items:center;gap:10px}
-  .me-turn-pill{
-    padding:4px 11px;border-radius:999px;font-size:14px;font-weight:800;
-    background:rgba(255,179,71,.2);border:1px solid var(--amber);color:var(--amber2);
-  }
-  .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
   .card{
-    position:relative;border-radius:12px;user-select:none;
+    position:relative;flex:0 1 88px;width:84px;min-height:112px;margin:0 -4px;
+    border-radius:12px;user-select:none;
     background:linear-gradient(168deg,#fffef9,#e7decb);color:#17222c;
-    border:2px solid #c7bca2;padding:7px 5px;text-align:center;cursor:pointer;min-height:104px;
-    box-shadow:0 5px 12px rgba(0,0,0,.48);
+    border:2px solid #c7bca2;padding:7px 4px;text-align:center;cursor:pointer;
+    box-shadow:0 8px 18px rgba(0,0,0,.62);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    transition:transform .14s cubic-bezier(.22,1,.36,1),box-shadow .14s,border-color .14s,opacity .15s;
+    transform-origin:50% 115%;
+    transform:translateY(var(--arc-y, 0px)) rotate(var(--arc-r, 0deg));
+    transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s,border-color .15s,opacity .15s;
   }
-  .card .corner{position:absolute;top:4px;left:6px;font-size:12px;font-weight:900;line-height:1}
-  .card .rk{font-size:29px;font-weight:900;line-height:1.05}
+  .card:hover:not(.dim):not(.sel){transform:translateY(calc(var(--arc-y, 0px) - 8px)) rotate(var(--arc-r, 0deg)) scale(1.03);z-index:4}
+  .card .corner{position:absolute;top:5px;left:6px;font-size:12px;font-weight:900;line-height:1}
+  .card .rk{font-size:30px;font-weight:900;line-height:1.05}
   .card .st{font-size:21px;line-height:1}
   .card .tag-mini{
-    position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+    position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
     font-size:10px;font-weight:900;padding:1px 5px;border-radius:5px;white-space:nowrap;
   }
   .card.red{color:#c9243b}
@@ -285,39 +442,53 @@
     background:linear-gradient(160deg,#fff9e6,#f0d8ff 65%,#dfbcff);
     color:#5d1ca6;border-color:#c691ff;
   }
-  .card.joker .rk{font-size:15px;letter-spacing:.04em}
+  .card.joker .rk{font-size:14.5px;letter-spacing:.04em}
   .card.joker .st{font-size:24px;color:#d68f00}
   .card.joker .tag-mini{background:rgba(122,47,212,.16);color:#5a1da3}
   .card.devil{
     background:linear-gradient(165deg,#3a1130,#1c0818);
     color:#ff94b2;border-color:#d86bff;
-    box-shadow:0 0 14px rgba(199,125,255,.45),0 5px 12px rgba(0,0,0,.55);
+    box-shadow:0 0 16px rgba(199,125,255,.45),0 8px 18px rgba(0,0,0,.65);
   }
   .card.devil .tag-mini{background:rgba(199,125,255,.32);color:#f3d6ff}
   .card.sel{
-    outline:3px solid var(--amber);
-    box-shadow:0 0 0 3px rgba(255,179,71,.38),0 10px 18px rgba(0,0,0,.6);
-    transform:translateY(-8px);
+    outline:3px solid var(--amber2);z-index:6;
+    box-shadow:0 0 0 3px rgba(255,179,71,.42),0 14px 26px rgba(0,0,0,.78);
+    transform:translateY(-22px) rotate(0deg) scale(1.07)!important;
   }
   .card.dim{opacity:.58;cursor:default}
-  .actbar{margin-top:12px}
 
-  /* 表情互動列 */
-  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+  .actbar{margin-top:6px}
+  .act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .act-grid.single{grid-template-columns:1fr}
+  .act-grid .btn{margin:4px 0;min-height:54px;font-size:17.5px}
+
+  /* 表情列＋單行可展開戰報 */
+  .bottom-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .emoji-bar{display:flex;gap:6px;flex-wrap:wrap}
   .emoji-bar button{
-    width:52px;height:52px;border-radius:14px;font-size:26px;cursor:pointer;
-    background:var(--panel);border:1.5px solid var(--border);
-    transition:transform .12s,border-color .15s;
+    width:42px;height:42px;border-radius:11px;font-size:21px;cursor:pointer;
+    background:rgba(13,22,18,.88);border:1px solid var(--border);transition:transform .12s,border-color .15s;
   }
   .emoji-bar button:active{transform:scale(.9)}
   .emoji-bar button:hover{border-color:var(--amber)}
-  .emoji-pop{
-    position:fixed;left:50%;top:28%;transform:translate(-50%,-50%);z-index:92;
-    background:rgba(10,20,16,.96);border:2px solid var(--amber);border-radius:20px;
-    padding:14px 24px;font-size:22px;font-weight:800;text-align:center;pointer-events:none;
-    box-shadow:0 16px 40px rgba(0,0,0,.7);animation:emojiPop 2.2s ease forwards;
+
+  .log-toggle{
+    flex:1;min-width:200px;background:rgba(0,0,0,.38);border:1px solid var(--border-soft);
+    border-radius:12px;padding:7px 11px;font-size:13.5px;color:var(--muted);cursor:pointer;
   }
-  .emoji-pop .big{font-size:56px;display:block;line-height:1.1}
+  .log-toggle summary{list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .log-toggle summary::-webkit-details-marker{display:none}
+  .log-list{margin-top:6px;padding-top:6px;border-top:1px solid var(--border-soft);max-height:140px;overflow-y:auto}
+  .log-list div{padding:2px 0}
+
+  .emoji-pop{
+    position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);z-index:92;
+    background:rgba(10,18,14,.96);border:2px solid var(--amber);border-radius:20px;
+    padding:12px 22px;font-size:20px;font-weight:800;text-align:center;pointer-events:none;
+    box-shadow:0 16px 40px rgba(0,0,0,.8);animation:emojiPop 2.2s ease forwards;
+  }
+  .emoji-pop .big{font-size:52px;display:block;line-height:1.1}
   @keyframes emojiPop{
     0%{opacity:0;transform:translate(-50%,-36%) scale(.72)}
     16%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
@@ -326,121 +497,195 @@
     100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}
   }
 
-  .log{margin:10px 0 0;padding:10px 12px;background:rgba(0,0,0,.28);border:1px solid var(--border-soft);border-radius:13px;font-size:14px;color:var(--muted)}
-  .log div{padding:2px 0}
-
-  /* 彈窗 & 三拍審判 */
+  /* ================================================================
+     第一身古董左輪對決＋閃光白煙彈窗 (CINEMATIC SHOWDOWN MODAL)
+     ================================================================ */
   #modal{
-    position:fixed;inset:0;z-index:80;background:rgba(3,7,5,.82);
-    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
-    display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;
+    position:fixed;inset:0;z-index:80;background:rgba(3,5,4,.86);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;
   }
   #modal.hidden{display:none}
-  #mcard{
-    width:100%;max-width:460px;max-height:92dvh;overflow-y:auto;
-    background:linear-gradient(180deg,#1a2f24,#0c1712);border:2px solid var(--amber);
-    border-radius:22px;padding:18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.85);
+  #modal.pov-heartbeat{
+    animation:hbPulse .85s ease-in-out infinite;
   }
-  #mcard h3{margin:0 0 8px;font-size:23px;color:var(--amber2);text-align:center}
-  #mcard p{margin:6px 0;font-size:16.5px}
-  .revrow{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+  @keyframes hbPulse{
+    0%,100%{box-shadow:inset 0 0 80px rgba(190,18,38,.28)}
+    50%{box-shadow:inset 0 0 150px rgba(255,46,72,.68)}
+  }
+  #mcard{
+    position:relative;overflow:hidden;
+    width:100%;max-width:480px;max-height:94dvh;overflow-y:auto;
+    background:
+      radial-gradient(80% 50% at 50% 0%, rgba(255,179,71,.16), transparent 65%),
+      linear-gradient(180deg,#18241e,#090f0c);
+    border:2px solid var(--amber);border-radius:22px;padding:16px 16px 18px;
+    box-shadow:0 24px 64px rgba(0,0,0,.92);
+  }
+  #mcard h3{margin:0 0 6px;font-size:22px;color:var(--amber2);text-align:center}
+  #mcard p{margin:5px 0;font-size:16px}
+
+  .revrow{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
   .revrow .card{
-    width:68px;min-height:96px;cursor:default;
+    width:68px;min-height:94px;margin:0;cursor:default;transform:none!important;
     animation:flipIn .42s cubic-bezier(.22,1,.36,1) both;
   }
   .revrow .card .rk{font-size:24px}
   .revrow .card.rev-ok{border-color:var(--green);box-shadow:0 0 16px rgba(55,214,143,.45)}
-  .revrow .card.rev-bad{border-color:var(--red);box-shadow:0 0 18px rgba(255,77,99,.6)}
-  .revrow .card.rev-devil{border-color:var(--purple);box-shadow:0 0 22px rgba(199,125,255,.75)}
+  .revrow .card.rev-bad{border-color:var(--red);box-shadow:0 0 18px rgba(255,77,99,.65)}
+  .revrow .card.rev-devil{border-color:var(--purple);box-shadow:0 0 22px rgba(199,125,255,.78)}
   @keyframes flipIn{
     0%{opacity:0;transform:rotateY(90deg) scale(.85)}
     100%{opacity:1;transform:rotateY(0) scale(1)}
   }
   .rev-verdict{
-    text-align:center;font-size:18px;font-weight:800;padding:9px 12px;border-radius:12px;margin:8px 0;
+    text-align:center;font-size:17px;font-weight:800;padding:8px 12px;border-radius:12px;margin:8px 0;
   }
   .rev-verdict.liar{background:rgba(255,77,99,.18);border:1px solid var(--red);color:#ffd2d8}
   .rev-verdict.truth{background:rgba(55,214,143,.16);border:1px solid var(--green);color:#c7ffe5}
   .rev-verdict.devil{background:rgba(199,125,255,.22);border:1px solid var(--purple);color:#f0d4ff}
-  .rev-stage{text-align:center;margin:10px 0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .cyl-spin{animation:cylSpin .55s linear infinite}
+
+  /* 第一身左輪劇院舞台 */
+  .pov-theater{
+    position:relative;overflow:hidden;border-radius:16px;margin:8px 0;padding:12px 10px;min-height:178px;
+    background:
+      radial-gradient(75% 85% at 50% 25%, rgba(255,180,84,.2), rgba(5,8,7,.92) 78%),
+      url('assets/g8-bar-bg.webp') center/cover no-repeat;
+    border:1px solid rgba(255,196,104,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  }
+  .pov-visual{
+    position:relative;width:100%;height:142px;display:flex;align-items:center;justify-content:center;gap:12px;
+  }
+  .pov-gun{
+    height:138px;width:auto;max-width:74%;object-fit:contain;
+    filter:drop-shadow(0 12px 24px rgba(0,0,0,.92));
+    animation:gunRaise .42s cubic-bezier(.22,1,.36,1) both;
+    transform-origin:75% 75%;
+  }
+  .pov-gun.recoil{animation:gunRecoil .46s cubic-bezier(.22,1,.36,1) both!important}
+  @keyframes gunRaise{
+    from{opacity:0;transform:translate3d(44px,54px,0) rotate(14deg) scale(.86)}
+    to{opacity:1;transform:none}
+  }
+  @keyframes gunRecoil{
+    0%{transform:none}
+    18%{transform:translate3d(18px,-18px,0) rotate(19deg) scale(1.06)}
+    55%{transform:translate3d(4px,-4px,0) rotate(5deg)}
+    100%{transform:none}
+  }
+  .pov-target-char{
+    height:146px;width:auto;object-fit:contain;
+    filter:drop-shadow(0 10px 20px rgba(0,0,0,.9));
+    transition:transform .45s, filter .45s;
+  }
+  .pov-target-char.down{
+    transform:translateY(16px) rotate(-9deg) scale(.92);
+    filter:grayscale(1) brightness(.32) drop-shadow(0 8px 12px rgba(0,0,0,.9));
+  }
+  .cyl-spin{animation:cylSpin .48s linear infinite}
   @keyframes cylSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+  /* 槍口閃光與白煙特效（無血腥、純電影感） */
+  .pov-flash{
+    position:absolute;inset:0;pointer-events:none;z-index:8;
+    background:radial-gradient(circle at 38% 36%, #fffef2 0%, rgba(255,214,112,.92) 24%, rgba(255,140,40,.45) 50%, transparent 74%);
+    animation:muzzleFlash .52s ease-out forwards;
+  }
+  @keyframes muzzleFlash{
+    0%{opacity:1;transform:scale(.6)}
+    22%{opacity:1;transform:scale(1.18)}
+    100%{opacity:0;transform:scale(1.5)}
+  }
+  .pov-smoke{
+    position:absolute;inset:0;pointer-events:none;z-index:7;
+    background:
+      radial-gradient(38% 45% at 32% 48%, rgba(236,242,240,.65), transparent 72%),
+      radial-gradient(45% 52% at 54% 40%, rgba(210,220,218,.52), transparent 75%),
+      radial-gradient(36% 42% at 68% 55%, rgba(230,236,234,.45), transparent 70%);
+    animation:smokeRise 2.4s ease-out forwards;
+  }
+  @keyframes smokeRise{
+    0%{opacity:0;transform:translateY(18px) scale(.8)}
+    16%{opacity:.95;transform:translateY(0) scale(1.05)}
+    100%{opacity:0;transform:translateY(-36px) scale(1.38)}
+  }
+
   .shot-item{
     width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:10px 12px;border-radius:13px;margin:5px 0;font-size:17px;font-weight:800;
-    background:rgba(0,0,0,.3);border:1.5px solid var(--border-soft);
+    padding:9px 12px;border-radius:12px;margin:4px 0;font-size:15.5px;font-weight:800;
+    background:rgba(0,0,0,.44);border:1.5px solid var(--border-soft);
     animation:popFade .28s ease both;
   }
-  .shot-item.dead{border-color:var(--red);background:rgba(255,77,99,.18);color:#ffd5db}
-  .shot-item.safe{border-color:var(--green);background:rgba(55,214,143,.14);color:#c9ffe6}
+  .shot-item.dead{border-color:var(--red);background:rgba(255,77,99,.22);color:#ffd5db}
+  .shot-item.safe{border-color:var(--green);background:rgba(55,214,143,.16);color:#c9ffe6}
   @keyframes popFade{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
   .winner-banner{
-    margin:12px 0 4px;padding:12px;border-radius:14px;text-align:center;
+    margin:10px 0 4px;padding:11px;border-radius:14px;text-align:center;
     background:linear-gradient(180deg,rgba(255,215,100,.24),rgba(255,179,71,.1));
-    border:2px solid var(--amber2);font-size:23px;font-weight:900;color:var(--amber2);
+    border:2px solid var(--amber2);font-size:21px;font-weight:900;color:var(--amber2);
   }
 
   #toast{
-    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:95;
-    background:rgba(8,18,14,.97);border:1.5px solid var(--amber);color:var(--text);padding:11px 18px;
-    border-radius:13px;font-size:16.5px;max-width:90vw;text-align:center;
-    opacity:0;pointer-events:none;transition:all .22s ease;box-shadow:0 10px 28px rgba(0,0,0,.6);
+    position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);z-index:95;
+    background:rgba(8,16,13,.97);border:1.5px solid var(--amber);color:var(--text);padding:10px 17px;
+    border-radius:13px;font-size:15.5px;max-width:90vw;text-align:center;
+    opacity:0;pointer-events:none;transition:all .22s ease;box-shadow:0 10px 28px rgba(0,0,0,.7);
   }
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  details.rules{margin-top:12px;color:var(--muted);font-size:15px}
-  details.rules summary{cursor:pointer;color:var(--amber2);font-size:17px;font-weight:700;padding:6px 0}
-  details.rules p{margin:6px 0}
+  details.rules{margin-top:10px;color:var(--muted);font-size:14.5px}
+  details.rules summary{cursor:pointer;color:var(--amber2);font-size:16px;font-weight:700;padding:6px 0}
+  details.rules p{margin:5px 0}
   details.rules b{color:var(--text)}
 
   /* 教學關卡 */
   .tutbox{
-    background:linear-gradient(180deg,rgba(255,214,112,.22),rgba(255,179,71,.08));
-    border:2px solid var(--amber);border-radius:16px;padding:14px;margin:8px 0 10px;
+    background:linear-gradient(180deg,rgba(44,32,12,.95),rgba(19,15,9,.96));
+    border:2px solid var(--amber);border-radius:15px;padding:11px 13px;margin:4px 0 8px;
+    box-shadow:0 8px 24px rgba(0,0,0,.65);
   }
-  .tutbox .tutstep{color:var(--amber2);font-weight:900;font-size:15px;letter-spacing:.08em}
-  .tutbox .tuttext{font-size:18px;line-height:1.55;margin:6px 0}
-  .tutbox .tuthint{font-size:17px;color:#7CFC9A;font-weight:900;margin:6px 0}
-  .tutbox .tutrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .tutbox .tutrow .btn{flex:1;min-width:140px;margin:4px 0}
+  .tutbox .tutstep{color:var(--amber2);font-weight:900;font-size:13.5px;letter-spacing:.08em}
+  .tutbox .tuttext{font-size:15.5px;line-height:1.5;margin:4px 0}
+  .tutbox .tuthint{font-size:15.5px;color:#7CFC9A;font-weight:900;margin:4px 0}
+  .tutbox .tutrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .tutbox .tutrow .btn{flex:1;min-width:130px;margin:3px 0}
   .tut-hl{
     outline:4px solid #7CFC9A!important;outline-offset:2px;
-    box-shadow:0 0 0 6px rgba(124,252,154,.35),0 0 24px rgba(124,252,154,.85)!important;
+    box-shadow:0 0 0 6px rgba(124,252,154,.35),0 0 24px rgba(124,252,154,.9)!important;
     animation:tutpulse 1s ease-in-out infinite;
   }
-  @keyframes tutpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  @keyframes tutpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
 
   /* 大螢幕電視模式 */
-  body.display-mode .wrap{max-width:1560px;padding:0 28px 28px}
-  .disp-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:10px 0 16px}
-  .disp-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(42px,6vw,84px);font-weight:900;letter-spacing:.16em;color:var(--amber2);line-height:1}
+  .disp-top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:8px 0 12px}
+  .disp-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(40px,5.6vw,78px);font-weight:900;letter-spacing:.16em;color:var(--amber2);line-height:1}
   .disp-rank{
-    display:flex;align-items:center;gap:16px;padding:12px 24px;border-radius:20px;
-    background:linear-gradient(180deg,#1a3b2c,#0d1f17);border:2px solid var(--amber);
+    display:flex;align-items:center;gap:14px;padding:10px 22px;border-radius:18px;
+    background:rgba(12,24,18,.92);border:2px solid var(--amber);
   }
-  .disp-rank .bigrk{font-size:clamp(44px,6vw,78px);font-weight:900;color:var(--amber2);line-height:1}
-  .disp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}
-  .disp-card{background:var(--panel);border:2.5px solid var(--border-soft);border-radius:20px;padding:16px}
-  .disp-card.turn{border-color:var(--amber);box-shadow:0 0 30px rgba(255,179,71,.42)}
-  .disp-card.out{opacity:.42;filter:grayscale(.6)}
-  .disp-card .nm{font-size:clamp(24px,2.4vw,34px);font-weight:900}
-  .disp-card .st{font-size:clamp(17px,1.6vw,22px);color:var(--muted);margin-top:4px}
-  .disp-lobby{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin:16px 0}
+  .disp-rank .bigrk{font-size:clamp(40px,5.4vw,72px);font-weight:900;color:var(--amber2);line-height:1}
+  .disp-lobby{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin:14px 0}
   .disp-qr{background:#fff;border-radius:18px;padding:14px;line-height:0}
-  .disp-qr img{width:min(38vh,360px)!important;height:auto}
-  .disp-table{
-    background:radial-gradient(100% 100% at 50% 0%,rgba(22,64,46,.72),rgba(8,18,14,.92));
-    border:2px solid var(--border);border-radius:22px;padding:20px;margin:16px 0;font-size:clamp(20px,2vw,28px);
-  }
+  .disp-qr img{width:min(36vh,340px)!important;height:auto}
+  .disp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .disp-card{background:var(--panel);border:2px solid var(--border);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
+  .disp-stage{height:clamp(420px, 68dvh, 720px)!important}
 
-  @media (max-width:440px){
-    .hand{gap:5px}
-    .card{min-height:92px;padding:5px 2px}
+  @media (max-width:520px){
+    .fp-stage{height:clamp(295px, 43dvh, 385px)}
+    .fp-plate{padding:4px 5px;gap:4px}
+    .fp-plate-nm{font-size:11.5px}
+    .fp-plate-sub{font-size:10px}
+    .fp-plate svg{width:28px;height:28px}
+    .hand{padding:12px 2px 4px;min-height:110px}
+    .card{width:68px;flex:0 1 70px;min-height:96px;margin:0 -4px}
     .card .rk{font-size:24px}
-    .card .st{font-size:18px}
+    .card .st{font-size:17px}
     .card .corner{font-size:10.5px;left:4px;top:3px}
+    .act-grid .btn{font-size:15.5px;min-height:48px;padding:8px 10px}
     .room-code{font-size:36px}
-    h1{font-size:26px}
+    .fp-look-hint{display:none}
   }
   @media (max-width:760px){
     .disp-lobby{grid-template-columns:1fr;justify-items:center}
@@ -453,7 +698,7 @@
     <div class="titles">
       <div class="unit">UNIT-08 · BLUFF BAR</div>
       <h1>大話<span class="accent">酒吧</span></h1>
-      <div class="sub">吹牛 · 質疑 · 六格左輪水槍</div>
+      <div class="sub">暗黑撲克貴族 · 吹牛質疑 · 六格左輪</div>
     </div>
     <div class="hdr-btns">
       <a class="hdr-btn" href="index.html">← 選單</a>
@@ -466,6 +711,13 @@
   <!-- 入口頁 -->
   <section id="v-entry">
     <div class="panel">
+      <div class="entry-cast" aria-hidden="true">
+        <img src="assets/g8-char-diamond.webp" alt="">
+        <img src="assets/g8-char-queen.webp" alt="">
+        <img src="assets/g8-char-king.webp" alt="">
+        <img src="assets/g8-char-joker.webp" alt="">
+        <img src="assets/g8-char-club.webp" alt="">
+      </div>
       <label for="nickname">你的名字</label>
       <input id="nickname" type="text" maxlength="12" placeholder="例：阿明">
       <button class="btn" id="createBtn" type="button">🏠 開新房間</button>
@@ -473,18 +725,17 @@
       <label for="joinCode">房號（6 位）</label>
       <input id="joinCode" class="code-input" type="text" maxlength="6" placeholder="ABCDEF">
       <button class="btn ghost" id="joinBtn" type="button">🚪 入房</button>
-      <button class="btn ghost" id="soloBtn" type="button">🤖 離線單機（同電腦玩，唔使上網）</button>
+      <button class="btn ghost" id="soloBtn" type="button">🤖 離線單機（同撲克貴族電腦玩）</button>
       <button class="btn green" id="tutorialBtn" type="button">🎓 教學關卡（3 分鐘學識原版玩法）</button>
-      <button class="btn ghost small" id="displayBtn" type="button">📺 大螢幕顯示模式（電視／平板做公用牌桌）</button>
+      <button class="btn ghost small" id="displayBtn" type="button">📺 大螢幕顯示模式（電視／平板公用酒館牌桌）</button>
       <details class="rules">
         <summary>玩法說明（30 秒睇完）</summary>
-        <p><b>目標：</b>最後一個未中水出局嘅人贏。</p>
+        <p><b>目標：</b>同對面嘅暗黑撲克貴族心理對決，成為最後一個生還者。</p>
         <p><b>牌組：</b>2–4 人用 20 張（6A / 6K / 6Q + 2 張 <b>★ Joker 萬能牌</b>）；5–6 人自動擴充至 30 張（同比例）。</p>
-        <p><b>發牌：</b>每回合抽一個「本回合點數」（A / K / Q），每人派 5 張，<b>中途唔補牌</b>。</p>
-        <p><b>輪到你：</b>蓋住打出 1–3 張牌，聲明全部係本回合點數（Joker 可當任何點數）。清晒手牌就暫時安全！</p>
-        <p><b>質疑／逼宮：</b>下一位可以跟住出牌，或者撳「🚨 質疑」翻開上一手。如果全場淨返最後一人仲有牌，佢<b>必須質疑</b>！</p>
-        <p><b>左輪水槍：</b>講大話被捉 → 出牌者扣扳機；全部真牌 → 質疑者扣扳機。每人獨立 6 格彈巢暗藏 1 發，機率逐次升：<b>1/6 → 1/5 → 1/4 → 1/3 → 1/2 → 必中</b>！</p>
-        <p><b>可選「😈 惡魔牌模式」：</b>每回合 1 張本回合點數係惡魔牌，須單張打出；若被質疑，<b>除出牌者外全場所有人</b>都要扣扳機！</p>
+        <p><b>唔補牌：</b>每回合抽「本回合點數」（A / K / Q），每人派 5 張，<b>中途唔補牌</b>。</p>
+        <p><b>吹牛／質疑：</b>蓋住打出 1–3 張牌聲明係本回合點數（Joker 萬能）。清晒手牌就安全！若淨返最後一人有牌，佢<b>必須質疑</b>！</p>
+        <p><b>六格左輪：</b>講大話被捉→出牌者扣扳機；全部真牌→質疑者扣扳機。每人獨立 6 格暗藏 1 發：<b>1/6 → 1/5 → 1/4 → 1/3 → 1/2 → 必中</b>！</p>
+        <p><b>😈 惡魔牌模式（可選）：</b>每回合 1 張本回合點數為惡魔牌，須單張打出；若被質疑，<b>除出牌者外全場所有人</b>都要扣扳機！</p>
       </details>
     </div>
   </section>
@@ -492,21 +743,21 @@
   <!-- 大廳頁 -->
   <section id="v-lobby" class="hidden">
     <div class="panel">
-      <h2 id="lobbyTitle">大廳</h2>
+      <h2 id="lobbyTitle">酒館大廳</h2>
       <div class="code-bar" id="codeBar">
         <div class="room-code" id="roomCode">------</div>
         <button class="copy-pill" id="copyCodeBtn" type="button">複製房號</button>
       </div>
       <div class="qr" id="qrBox"></div>
       <div class="muted" id="lobbyHint" style="text-align:center">朋友掃上面 QR 即入房</div>
-      <div id="seats" style="margin-top:12px"></div>
-      <div class="muted" id="seatNote" style="margin-top:8px"></div>
+      <div id="seats" style="margin-top:10px"></div>
+      <div class="muted" id="seatNote" style="margin-top:6px"></div>
 
       <div class="setting-card" id="lobbySettings">
         <div class="setting-row" id="botRow">
           <div>
-            <div class="setting-title">🤖 電腦玩家</div>
-            <div class="setting-desc">唔夠人隨時加電腦陪玩</div>
+            <div class="setting-title">🎭 撲克貴族電腦</div>
+            <div class="setting-desc">唔夠人隨時加電腦入座對決</div>
           </div>
           <div class="bot-ctrl">
             <button type="button" id="botMinusBtn" aria-label="減少電腦">−</button>
@@ -526,7 +777,7 @@
         </div>
       </div>
 
-      <button class="btn green" id="startBtn" type="button">▶ 開始遊戲</button>
+      <button class="btn green" id="startBtn" type="button">▶ 入座開局</button>
       <div class="btn-row">
         <button class="btn ghost small" id="renameBtn" type="button">✏️ 改名</button>
         <button class="btn ghost small" id="leaveBtn" type="button">🚪 離開房間</button>
@@ -534,9 +785,10 @@
     </div>
   </section>
 
-  <!-- 遊戲頁 -->
+  <!-- 遊戲頁（第一身視角） -->
   <section id="v-game" class="hidden">
     <div id="tutBox" class="tutbox hidden"></div>
+
     <div class="topbar">
       <div id="roundInfo">第 1 回合 · 20 張牌組</div>
       <div class="topbar-right">
@@ -546,49 +798,67 @@
       </div>
     </div>
 
-    <div class="rankbar" id="rankBar">
-      <div class="rankbar__badge" id="rankCard"><span class="rk" id="rankBig">A</span><span class="st" id="rankSuit">♠</span></div>
-      <div class="rankbar__info">
-        <span class="rankbar__lab">TABLE CARD · 本回合點數</span>
-        <span class="rankbar__title" id="rankTitle">全場聲明：A</span>
-        <span class="rankbar__sub">★ Joker 萬能牌可當任何點數 · 出牌唔補牌</span>
+    <!-- 2.5D 第一身酒館舞台 -->
+    <div class="fp-stage" id="fpStage">
+      <div class="fp-camera" id="fpCamera">
+        <div class="fp-bg"></div>
+        <div class="fp-lamp-beam" id="fpLamp"></div>
+        <div class="fp-haze"></div>
+
+        <!-- 對面半圓就座對手 -->
+        <div class="fp-seats" id="opps" data-count="2"></div>
+
+        <!-- 綠絨圓木枱中央：本回合點數＋蓋牌堆 -->
+        <div class="fp-table-surface">
+          <div class="fp-table-plaque">
+            <div class="fp-plaque-card" id="rankCard"><span class="rk" id="rankBig">A</span><span class="st" id="rankSuit">♠</span></div>
+            <div class="fp-plaque-txt">
+              <b id="rankTitle">ACE'S TABLE · 本回合點數 A</b>
+              <span>★ Joker 萬能 · 出牌唔補牌</span>
+            </div>
+          </div>
+          <div class="fp-pile-wrap" id="tbl"></div>
+        </div>
       </div>
+      <div class="fp-look-hint">👀 移動滑鼠可環顧牌桌</div>
     </div>
 
-    <div class="opps" id="opps"></div>
-    <div class="tbl" id="tbl"></div>
-
-    <div id="meBox" class="me-box">
+    <!-- 第一身手持手牌與控制台 -->
+    <div id="meBox" class="fp-cockpit">
       <div class="me-head" id="meHead"></div>
       <div id="forceBanner" class="force-banner hidden">⚠️ 全場其他人已清晒手牌！你必須質疑上一手！</div>
       <div class="hand" id="myHand"></div>
       <div class="actbar" id="actBar"></div>
-    </div>
 
-    <div class="emoji-bar" id="emojiBar" aria-label="快捷表情">
-      <button type="button" data-emoji="😏" title="自信一笑">😏</button>
-      <button type="button" data-emoji="🤨" title="懷疑緊你">🤨</button>
-      <button type="button" data-emoji="🤥" title="講大話啦你">🤥</button>
-      <button type="button" data-emoji="👀" title="睇實你">👀</button>
-      <button type="button" data-emoji="💦" title="好緊張">💦</button>
-      <button type="button" data-emoji="😈" title="嚟質疑我啦">😈</button>
+      <div class="bottom-tools">
+        <div class="emoji-bar" id="emojiBar" aria-label="快捷表情">
+          <button type="button" data-emoji="😏" title="自信一笑">😏</button>
+          <button type="button" data-emoji="🤨" title="懷疑緊你">🤨</button>
+          <button type="button" data-emoji="🤥" title="講大話啦你">🤥</button>
+          <button type="button" data-emoji="👀" title="睇實你">👀</button>
+          <button type="button" data-emoji="💦" title="好緊張">💦</button>
+          <button type="button" data-emoji="😈" title="嚟質疑我啦">😈</button>
+        </div>
+        <details class="log-toggle" id="logDetails">
+          <summary id="logLatest">🎲 牌局準備中…</summary>
+          <div class="log-list" id="logBox"></div>
+        </details>
+      </div>
     </div>
-
-    <div class="log" id="logBox"></div>
   </section>
 
-  <!-- 大螢幕顯示模式（純唯讀，唔佔位） -->
+  <!-- 大螢幕顯示模式（純唯讀，共用酒館舞台） -->
   <section id="v-display" class="hidden">
     <div class="disp-top">
       <div>
-        <div class="muted" style="font-size:18px">📺 大螢幕牌桌 · 房號</div>
+        <div class="muted" style="font-size:16px">📺 大螢幕酒館牌桌 · 房號</div>
         <div class="disp-code" id="dispCode">------</div>
       </div>
       <div class="disp-rank hidden" id="dispRankBox">
         <span class="bigrk" id="dispRank">A</span>
         <div>
           <div style="color:var(--amber2);font-weight:800;font-size:18px" id="dispRound">第 1 回合</div>
-          <div class="muted" id="dispRankSub">本回合點數 · ★ Joker 萬能</div>
+          <div class="muted">本回合點數 · ★ Joker 萬能</div>
         </div>
       </div>
       <button class="btn ghost small" id="dispExitBtn" type="button" style="width:auto">✕ 退出大螢幕</button>
@@ -596,18 +866,27 @@
     <div id="dispLobby" class="disp-lobby hidden">
       <div>
         <div class="disp-qr" id="dispQr"></div>
-        <div class="muted" style="text-align:center;font-size:20px;margin-top:8px">掃 QR 入房玩大話酒吧</div>
+        <div class="muted" style="text-align:center;font-size:19px;margin-top:8px">掃 QR 入座大話酒吧</div>
       </div>
       <div class="disp-grid" id="dispLobbySeats"></div>
     </div>
     <div id="dispGame" class="hidden">
-      <div class="disp-grid" id="dispPlayers"></div>
-      <div class="disp-table" id="dispTable"></div>
+      <div class="fp-stage disp-stage">
+        <div class="fp-camera" id="dispCamera">
+          <div class="fp-bg"></div>
+          <div class="fp-lamp-beam" id="dispLamp"></div>
+          <div class="fp-haze"></div>
+          <div class="fp-seats" id="dispPlayers" data-count="3"></div>
+          <div class="fp-table-surface">
+            <div class="fp-pile-wrap" id="dispTable"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </div>
 
-<!-- 統一自訂彈窗 -->
+<!-- 統一自訂彈窗（含第一身左輪對決） -->
 <div id="modal" class="hidden" role="dialog" aria-modal="true"><div id="mcard">
   <h3 id="mTitle"></h3>
   <div id="mBody"></div>
@@ -633,6 +912,28 @@
     }
   }
 
+  /* ---------- 5 位原創暗黑撲克貴族 ---------- */
+  var NOBLES = [
+    { key: 'king',    title: '黑桃國王', img: 'assets/g8-char-king.webp',    suit: '♠' },
+    { key: 'queen',   title: '紅心皇后', img: 'assets/g8-char-queen.webp',   suit: '♥' },
+    { key: 'joker',   title: '暗夜小丑', img: 'assets/g8-char-joker.webp',   suit: '★' },
+    { key: 'diamond', title: '方塊爵士', img: 'assets/g8-char-diamond.webp', suit: '♦' },
+    { key: 'club',    title: '梅花侍衛', img: 'assets/g8-char-club.webp',    suit: '♣' }
+  ];
+  function nobleForIndex(idx) {
+    return NOBLES[((idx % NOBLES.length) + NOBLES.length) % NOBLES.length];
+  }
+  function nobleForUid(u, playersList) {
+    var ps = playersList || [];
+    var oppIdx = 0;
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i].uid === uid && !displayMode) continue;
+      if (ps[i].uid === u) return nobleForIndex(oppIdx);
+      oppIdx++;
+    }
+    return nobleForIndex(0);
+  }
+
   /* ---------- Toast & Emoji Pop ---------- */
   var toastTimer = null;
   function toast(msg, ms) {
@@ -650,7 +951,7 @@
     setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2300);
   }
 
-  /* ---------- 音效與震動 ---------- */
+  /* ---------- WebAudio 電影音效 ---------- */
   var AC = null, soundOn = true;
   try { soundOn = localStorage.getItem('pg_sound') !== '0'; } catch (e) {}
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -678,46 +979,46 @@
     try {
       var ctx = ensureAC();
       var sr = ctx.sampleRate;
-      var len = Math.max(1, Math.floor(sr * (dur || 0.15)));
+      var len = Math.max(1, Math.floor(sr * (dur || 0.22)));
       var buf = ctx.createBuffer(1, len, sr);
       var data = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
       var src = ctx.createBufferSource();
       src.buffer = buf;
       var g = ctx.createGain();
       var t0 = ctx.currentTime + (delay || 0);
-      g.gain.setValueAtTime(vol || 0.14, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + (dur || 0.15));
+      g.gain.setValueAtTime(vol || 0.22, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + (dur || 0.22));
       src.connect(g); g.connect(ctx.destination);
       src.start(t0);
     } catch (e) {}
   }
   function sfx(k) {
-    if (k === 'tap') tone(540, .045, 'triangle', .045);
-    else if (k === 'play') { tone(310, .07, 'triangle', .07); tone(420, .06, 'sine', .05, .04); }
-    else if (k === 'flip') tone(680, .06, 'triangle', .05);
-    else if (k === 'bad') { tone(210, .1, 'sawtooth', .06); tone(165, .14, 'sawtooth', .06, .09); }
+    if (k === 'tap') tone(520, .04, 'triangle', .045);
+    else if (k === 'play') { noiseBurst(.05, .06, 0); tone(260, .07, 'triangle', .07); tone(390, .05, 'sine', .04, .04); }
+    else if (k === 'flip') { noiseBurst(.04, .05, 0); tone(660, .055, 'triangle', .05); }
+    else if (k === 'bad') { tone(205, .1, 'sawtooth', .06); tone(155, .14, 'sawtooth', .06, .09); }
     else if (k === 'challenge') {
       tone(290, .11, 'sawtooth', .09);
-      tone(220, .11, 'sawtooth', .09, .11);
-      tone(170, .18, 'sawtooth', .10, .22);
+      tone(218, .12, 'sawtooth', .09, .11);
+      tone(162, .20, 'sawtooth', .10, .22);
     } else if (k === 'spin') {
-      for (var i = 0; i < 6; i++) tone(920 + i * 35, .03, 'square', .03, i * 0.11);
+      for (var i = 0; i < 7; i++) tone(980 + i * 32, .025, 'square', .032, i * 0.095);
     } else if (k === 'safe') {
-      tone(1250, .035, 'square', .05); // 乾脆空槍「咔噠」
-      tone(660, .10, 'sine', .06, .14);
-      tone(880, .14, 'sine', .06, .24);
+      tone(1380, .028, 'square', .065); // 金屬撞針空槍「咔噠」
+      tone(700, .09, 'sine', .05, .16);
+      tone(920, .14, 'sine', .05, .26);
     } else if (k === 'shot') {
-      noiseBurst(.28, .22, 0);
-      tone(110, .34, 'sawtooth', .16, 0);
-      tone(65, .36, 'triangle', .14, .05);
+      noiseBurst(.38, .28, 0); // 低沉槍聲爆響
+      tone(120, .28, 'sawtooth', .18, 0);
+      tone(58, .42, 'triangle', .16, .03);
     } else if (k === 'devil') {
       tone(185, .16, 'sawtooth', .10, 0);
-      tone(175, .16, 'sawtooth', .10, .15);
-      tone(130, .28, 'sawtooth', .12, .30);
+      tone(174, .16, 'sawtooth', .10, .15);
+      tone(125, .30, 'sawtooth', .12, .30);
     } else if (k === 'turn') {
-      tone(740, .08, 'sine', .05);
-      tone(980, .10, 'sine', .05, .08);
+      tone(720, .08, 'sine', .05);
+      tone(960, .10, 'sine', .05, .08);
     } else if (k === 'win') {
       [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .2, 'triangle', .07, i * 0.11); });
     }
@@ -731,42 +1032,59 @@
     if (soundOn) sfx('tap');
   });
 
-  /* ---------- SVG 6 格左輪轉輪圖示 ---------- */
+  /* ---------- 第一身鏡頭環顧視差 ---------- */
+  var fpStageEl = $('fpStage');
+  if (fpStageEl) {
+    fpStageEl.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var rect = fpStageEl.getBoundingClientRect();
+      var nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2; // -1..1
+      var ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      var cam = $('fpCamera');
+      if (cam) {
+        cam.style.setProperty('--look-x', (-nx * 14).toFixed(1) + 'px');
+        cam.style.setProperty('--look-y', (-ny * 6).toFixed(1) + 'px');
+      }
+    });
+    fpStageEl.addEventListener('pointerleave', function () {
+      var cam = $('fpCamera');
+      if (cam) {
+        cam.style.setProperty('--look-x', '0px');
+        cam.style.setProperty('--look-y', '0px');
+      }
+    });
+  }
+
+  /* ---------- SVG 6 格黃銅左輪轉輪 ---------- */
   function cylinderSVG(shots, out, size, spinning) {
-    var sz = size || 44;
+    var sz = size || 38;
     var s = Math.max(0, Math.min(6, Number(shots) || 0));
     var holes = '';
     for (var i = 0; i < 6; i++) {
       var ang = (i * 60 - 90) * Math.PI / 180;
       var cx = (50 + Math.cos(ang) * 26).toFixed(1);
       var cy = (50 + Math.sin(ang) * 26).toFixed(1);
-      var fill = '#13261d', stroke = 'rgba(255,224,158,.45)';
-      if (out && i === s - 1) { fill = '#ff4d63'; stroke = '#ffb3be'; }
-      else if (out) { fill = '#3b151c'; stroke = 'rgba(255,110,128,.35)'; }
-      else if (i < s) { fill = '#ffb347'; stroke = '#ffe09e'; }
+      var fill = '#111a16', stroke = 'rgba(255,224,158,.5)';
+      if (out && i === s - 1) { fill = '#ff4d63'; stroke = '#ffc0c9'; }
+      else if (out) { fill = '#351419'; stroke = 'rgba(255,110,128,.35)'; }
+      else if (i < s) { fill = '#d89b3c'; stroke = '#ffe2a8'; }
       holes += '<circle cx="' + cx + '" cy="' + cy + '" r="10.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.4"/>';
       if (!out && i < s) {
-        holes += '<circle cx="' + cx + '" cy="' + cy + '" r="3.2" fill="#3a2000"/>';
+        holes += '<circle cx="' + cx + '" cy="' + cy + '" r="3.4" fill="#2e1800"/>';
       }
     }
-    var ringColor = out ? '#ff4d63' : (s >= 4 ? '#ff7c5c' : '#ffb347');
+    var ringColor = out ? '#ff4d63' : (s >= 4 ? '#ff7c5c' : '#d8a452');
     return '<svg class="' + (spinning ? 'cyl-spin' : '') + '" width="' + sz + '" height="' + sz + '" viewBox="0 0 100 100" aria-hidden="true">' +
-      '<circle cx="50" cy="50" r="45" fill="#182721" stroke="' + ringColor + '" stroke-width="4"/>' +
-      '<circle cx="50" cy="50" r="10" fill="#0d1713" stroke="' + ringColor + '" stroke-width="2.2"/>' +
+      '<circle cx="50" cy="50" r="45" fill="#1b2320" stroke="' + ringColor + '" stroke-width="4.5"/>' +
+      '<circle cx="50" cy="50" r="9.5" fill="#0c1210" stroke="' + ringColor + '" stroke-width="2.2"/>' +
       holes + '</svg>';
   }
 
-  var AVATAR_COLORS = ['#c44569', '#2b8a6e', '#575fcf', '#d97724', '#0f8b9d', '#8854d0'];
-  function avatarBadge(name, idx, isBot) {
-    var col = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-    var ch = isBot ? '🤖' : String(name || '玩').trim().slice(0, 1);
-    return '<span class="avatar" style="background:' + col + '">' + esc(ch) + '</span>';
-  }
   function oddsText(shots, out) {
-    if (out) return '💀 已出局';
+    if (out) return '💀 已倒下';
     var rem = Math.max(1, 6 - (Number(shots) || 0));
-    if (rem === 1) return '下一槍 必中！';
-    return '下一槍 1/' + rem;
+    if (rem === 1) return '下槍 必中！';
+    return '下槍 1/' + rem;
   }
 
   /* ---------- 狀態 ---------- */
@@ -808,14 +1126,14 @@
   function allSeats() {
     var arr = seatList();
     var want = Math.min(Math.max(0, 6 - arr.length), botCount());
-    var botNames = ['阿珍', '阿強', '阿傑', '阿芬', '阿豪'];
     for (var i = 1; i <= want; i++) {
-      arr.push({ uid: 'bot-' + i, name: '電腦' + botNames[(i - 1) % botNames.length], bot: true, joinedAt: 9e12 + i });
+      var nb = nobleForIndex(i - 1);
+      arr.push({ uid: 'bot-' + i, name: nb.title, bot: true, joinedAt: 9e12 + i });
     }
     return arr;
   }
 
-  /* ---------- 同步 ---------- */
+  /* ---------- 同步與電腦節奏 ---------- */
   function hostSync() {
     if (quickGame || !isHost() || !hostState) return Promise.resolve();
     if (hostState.phase === 'gameEnd' && !hostState.endLogged) {
@@ -1014,6 +1332,7 @@
     code = String(roomCode || '').trim().toUpperCase();
     displayMode = true;
     document.body.classList.add('display-mode');
+    document.body.classList.remove('in-game');
     $('v-entry').classList.add('hidden');
     $('v-lobby').classList.add('hidden');
     $('v-game').classList.add('hidden');
@@ -1056,7 +1375,7 @@
     }).catch(function () {});
   }
 
-  /* ---------- 統一彈窗工具（無原生 prompt / confirm） ---------- */
+  /* ---------- 統一彈窗工具 ---------- */
   function clearRevealTimers() {
     revealTimers.forEach(function (t) { clearTimeout(t); });
     revealTimers = [];
@@ -1066,10 +1385,12 @@
     $('mBody').innerHTML = bodyHtml;
     $('mFoot').innerHTML = footHtml || '';
     $('modal').dataset.kind = kind || '';
+    $('modal').classList.remove('pov-heartbeat');
     $('modal').classList.remove('hidden');
   }
   function closeModal() {
     clearRevealTimers();
+    $('modal').classList.remove('pov-heartbeat');
     $('modal').classList.add('hidden');
     $('modal').dataset.kind = '';
   }
@@ -1123,12 +1444,12 @@
   function showRulesModal() {
     showModal(
       '📖 大話酒吧 · 規則速查',
-      '<div style="font-size:15.5px;line-height:1.6;color:var(--muted)">' +
+      '<div style="font-size:15px;line-height:1.6;color:var(--muted)">' +
         '<p><b style="color:var(--amber2)">① 牌組：</b>2–4 人用 20 張（6A / 6K / 6Q + 2 張 <b>★ Joker</b>）；5–6 人用 30 張（9A / 9K / 9Q + 3 張 ★ Joker）。</p>' +
         '<p><b style="color:var(--amber2)">② 唔補牌：</b>每回合抽一個本回合點數（A / K / Q），每人派 5 張。出完唔會補牌，清晒手牌就暫時安全！</p>' +
         '<p><b style="color:var(--amber2)">③ 出牌與質疑：</b>輪到你蓋住出 1–3 張牌，聲明全部係本回合點數（★ Joker 當萬能牌）。下一位可跟出或撳「🚨 質疑」。</p>' +
         '<p><b style="color:var(--amber2)">④ 逼宮：</b>當全場其他人清晒手牌，淨返最後一位有牌者<b>必須質疑</b>上一手！</p>' +
-        '<p><b style="color:var(--amber2)">⑤ 六格左輪水槍：</b>講大話被捉→出牌者扣扳機；全真牌→質疑者扣扳機。每人獨立 6 格暗藏 1 發：<b>1/6 → 1/5 → 1/4 → 1/3 → 1/2 → 必中</b>。</p>' +
+        '<p><b style="color:var(--amber2)">⑤ 六格左輪：</b>講大話被捉→出牌者扣扳機；全真牌→質疑者扣扳機。每人獨立 6 格暗藏 1 發：<b>1/6 → 1/5 → 1/4 → 1/3 → 1/2 → 必中</b>。</p>' +
         '<p><b style="color:#e6c2ff">⑥ 😈 惡魔牌模式（可選）：</b>每回合 1 張本回合點數為惡魔牌，只可單張打出；若被質疑，<b>除出牌者外全場所有人</b>都要扣扳機！</p>' +
       '</div>',
       '<button class="btn small" id="rulesClose" type="button">明白！</button>',
@@ -1163,20 +1484,20 @@
   $('soloBtn').addEventListener('click', function () {
     sfx('tap');
     quickGame = true; uid = 'p1'; code = '';
-    meta = { host: 'p1', settings: { bots: 2, devilMode: false } };
+    meta = { host: 'p1', settings: { bots: 3, devilMode: false } };
     seats = { 'p1': { name: nicknameOrDefault(), online: true, joinedAt: 1 } };
     $('v-entry').classList.add('hidden');
     $('v-lobby').classList.remove('hidden');
     hostState = null; pub = null; myHand = [];
     render();
-    toast('單機模式：已預加 2 位電腦，可以直接開始或加減人數');
+    toast('單機模式：已安排 3 位撲克貴族入座（4 人經典局），可隨時增減人數');
   });
 
   $('displayBtn').addEventListener('click', function () {
     sfx('tap');
     showModal(
       '📺 大螢幕顯示模式',
-      '<p class="muted" style="text-align:center">輸入 6 位房號，喺電視或平板顯示公用牌桌（唔佔玩家位）。</p>' +
+      '<p class="muted" style="text-align:center">輸入 6 位房號，喺電視或平板顯示公用酒館牌桌（唔佔玩家位）。</p>' +
       '<input type="text" id="dispCodeInput" class="code-input" maxlength="6" placeholder="ABCDEF" value="' + esc(($('joinCode').value || '').trim().toUpperCase()) + '">',
       '<div class="btn-row">' +
         '<button class="btn ghost small" id="dcCancel" type="button">取消</button>' +
@@ -1304,10 +1625,12 @@
   function render() {
     if (displayMode) { renderDisplay(); return; }
     if (pub && pub.phase && pub.phase !== 'lobby') {
+      document.body.classList.add('in-game');
       $('v-lobby').classList.add('hidden');
       $('v-game').classList.remove('hidden');
       renderGame();
     } else {
+      document.body.classList.remove('in-game');
       $('v-game').classList.add('hidden');
       if (!$('v-entry').classList.contains('hidden')) return;
       $('v-lobby').classList.remove('hidden');
@@ -1320,15 +1643,24 @@
     $('roomCode').textContent = code || '------';
     var arr = allSeats(), host = (meta && meta.host) || '';
     $('seats').innerHTML = arr.map(function (s, idx) {
+      var thumbHtml = '';
+      if (s.bot) {
+        var bm = /^bot-(\d+)$/.exec(s.uid);
+        var nb = nobleForIndex(bm ? (parseInt(bm[1], 10) - 1) : idx);
+        thumbHtml = '<img class="seat-thumb" src="' + nb.img + '" alt="">';
+      } else {
+        var initCh = String(s.name || '玩').trim().slice(0, 1);
+        thumbHtml = '<span class="seat-thumb" style="display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:var(--amber2);font-size:17px">' + esc(initCh) + '</span>';
+      }
       return '<div class="seat" data-uid="' + esc(s.uid) + '" data-bot="' + (s.bot ? 1 : 0) + '">' +
         '<span class="dot' + (s.bot ? ' bot' : '') + '"></span>' +
-        avatarBadge(s.name, idx, s.bot) +
+        thumbHtml +
         '<span class="nm">' + esc(s.name) + '</span>' +
         (s.uid === host ? '<span class="badge host">房主</span>' : '') +
-        (s.bot ? '<span class="badge bot">電腦</span>' : '') +
+        (s.bot ? '<span class="badge bot">貴族電腦</span>' : '') +
         (s.bot && isHost() ? '<span class="badge kick" data-kick-bot="1">✕ 移除</span>' : '') +
         '</div>';
-    }).join('') || '<div class="muted">等緊人加入…</div>';
+    }).join('') || '<div class="muted">等緊人入座…</div>';
 
     Array.prototype.forEach.call($('seats').querySelectorAll('[data-kick-bot="1"]'), function (el) {
       el.onclick = function () {
@@ -1352,7 +1684,7 @@
     $('devilToggle').disabled = !isHost();
 
     $('startBtn').style.display = isHost() ? 'block' : 'none';
-    $('lobbyTitle').textContent = quickGame ? '🤖 離線單機大廳' : (isHost() ? '🏠 大廳 · 你係房主' : '🏠 大廳 · 等房主開始');
+    $('lobbyTitle').textContent = quickGame ? '🤖 離線單機酒館大廳' : (isHost() ? '🏠 酒館大廳 · 你係房主' : '🏠 酒館大廳 · 等房主開局');
 
     if (code && !quickGame) {
       if (qrDrawnFor !== code) {
@@ -1363,11 +1695,11 @@
       $('qrBox').innerHTML = '';
     }
     $('lobbyHint').textContent = quickGame
-      ? '加減電腦人數或開關惡魔牌模式，隨時撳「開始遊戲」。'
-      : (isHost() ? '朋友掃上面 QR 即入房，或者打開大話酒吧輸入房號。' : '等房主調整設定並開始遊戲。');
+      ? '加減撲克貴族電腦或開關惡魔牌模式，隨時撳「入座開局」。'
+      : (isHost() ? '朋友掃上面 QR 即入座，或者打開大話酒吧輸入房號。' : '等房主調整設定並開局。');
   }
 
-  function cardHTML(c, extraCls, targetRank) {
+  function cardHTML(c, extraCls, targetRank, styleAttr) {
     var isJoker = c.k === L.JOKER;
     var isDevil = !!c.devil;
     var red = !isJoker && !isDevil && (c.s === '♥' || c.s === '♦');
@@ -1385,15 +1717,91 @@
     if (isDevil) miniTag = '<span class="tag-mini">惡魔 · 單出</span>';
     else if (isJoker) miniTag = '<span class="tag-mini">萬能</span>';
     else if (match) miniTag = '<span class="tag-mini">真牌</span>';
-    return '<div class="' + cls + '" data-id="' + esc(c.id || '') + '">' +
+    return '<div class="' + cls + '" data-id="' + esc(c.id || '') + '"' + (styleAttr ? ' style="' + styleAttr + '"' : '') + '>' +
       '<span class="corner">' + corner + '</span>' +
       '<div class="rk">' + rkLabel + '</div>' +
       '<div class="st">' + suitLabel + '</div>' +
       miniTag + '</div>';
   }
 
-  function rankSuitFor(rk) {
-    return rk === 'A' ? '♠' : (rk === 'K' ? '♥' : '♦');
+  function rankMeta(rk) {
+    if (rk === 'K') return { suit: '♥', red: true, label: "KING'S TABLE · 本回合點數 K" };
+    if (rk === 'Q') return { suit: '♦', red: true, label: "QUEEN'S TABLE · 本回合點數 Q" };
+    return { suit: '♠', red: false, label: "ACE'S TABLE · 本回合點數 A" };
+  }
+
+  /* 共用半圓貴族座位渲染（玩家第一身 & 大螢幕通用） */
+  function renderSeatedOpponents(containerEl, camEl, lampEl, list, latestPlay) {
+    containerEl.setAttribute('data-count', String(Math.max(1, Math.min(5, list.length))));
+    var activeIdx = -1;
+    containerEl.innerHTML = list.map(function (p, idx) {
+      var nb = nobleForIndex(idx);
+      var isTurn = pub && pub.turn === p.uid && pub.phase === 'playing';
+      if (isTurn) activeIdx = idx;
+      var cleared = !p.out && p.handN === 0;
+      var danger = !p.out && p.shots >= 4;
+      var bubble = '';
+      if (p.out) {
+        bubble = '<div class="fp-bubble dead">💀 已倒下</div>';
+      } else if (isTurn) {
+        bubble = '<div class="fp-bubble">💭 思考緊…</div>';
+      } else if (latestPlay && latestPlay.uid === p.uid) {
+        bubble = '<div class="fp-bubble speak">「出 ' + (latestPlay.n || 0) + ' 張 ' + esc(latestPlay.claim) + '」</div>';
+      } else if (cleared) {
+        bubble = '<div class="fp-bubble cleared">✅ 已清牌</div>';
+      }
+      var miniFan = '';
+      if (!p.out && p.handN > 0) {
+        for (var k = 0; k < Math.min(5, p.handN); k++) miniFan += '<i></i>';
+      }
+      return '<div class="fp-seat' + (isTurn ? ' turn' : '') + (p.out ? ' out' : '') + '">' +
+        bubble +
+        '<img class="fp-char" src="' + nb.img + '" alt="' + esc(p.name) + '">' +
+        '<div class="fp-plate">' +
+          '<div class="fp-plate-info">' +
+            '<div class="fp-plate-nm">' + esc(p.name) + '</div>' +
+            '<div class="fp-plate-sub' + (danger ? ' danger' : '') + '">' +
+              (p.out ? '💀 出局' : ('扣 ' + p.shots + '/6 · ' + oddsText(p.shots, false))) +
+            '</div>' +
+            (miniFan ? '<div class="fp-mini-fan">' + miniFan + '</div>' : '') +
+          '</div>' +
+          cylinderSVG(p.shots, p.out, 34, false) +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    /* 動態第一身鏡頭平移＋聚光燈聚焦目前對手 */
+    if (camEl && lampEl) {
+      if (activeIdx >= 0 && list.length > 1) {
+        var ratio = activeIdx / (list.length - 1); // 0 (left) .. 1 (right)
+        var camX = ((0.5 - ratio) * 5.5).toFixed(2) + '%';
+        var spotX = (22 + ratio * 56).toFixed(1) + '%';
+        camEl.style.setProperty('--cam-x', camX);
+        camEl.style.setProperty('--cam-z', '1.045');
+        lampEl.style.setProperty('--spot-x', spotX);
+      } else {
+        camEl.style.setProperty('--cam-x', '0%');
+        camEl.style.setProperty('--cam-z', '1.02');
+        lampEl.style.setProperty('--spot-x', '50%');
+      }
+    }
+  }
+
+  function renderTablePile(targetEl, T) {
+    if (!T.length) {
+      targetEl.innerHTML = '<div class="fp-pile-cap" style="opacity:.8">牌桌清空 · 等待先手蓋牌出牌</div>';
+      return;
+    }
+    var last = T[T.length - 1];
+    var totalShown = Math.min(7, T.reduce(function (s, t) { return s + (t.n || 1); }, 0));
+    var rots = [-14, -7, 4, 12, -5, 8, -2];
+    var backs = '';
+    for (var i = 0; i < totalShown; i++) {
+      backs += '<div class="fp-back-card" style="--r:' + rots[i % rots.length] + 'deg;animation-delay:' + (i * 35) + 'ms"></div>';
+    }
+    targetEl.innerHTML =
+      '<div class="fp-pile-cards">' + backs + '</div>' +
+      '<div class="fp-pile-cap"><b>' + esc(last.name) + '</b> 蓋住出 <b>' + (last.n || 0) + ' 張 ' + esc(last.claim) + '</b> · 最後一手</div>';
   }
 
   function renderGame() {
@@ -1403,7 +1811,9 @@
       return { uid: p.uid, name: p.name || '玩家', bot: !!p.bot, out: !!p.out, shots: sh, handN: p.handN || 0 };
     });
     var T = L.toArray(pub.table);
+    var lastPlay = T.length ? T[T.length - 1] : null;
     var rk = pub.rank || 'A';
+    var rm = rankMeta(rk);
     var devilOn = !!(pub.settings && pub.settings.devilMode);
 
     $('roundInfo').textContent = '第 ' + (pub.round || 1) + ' 回合 · ' + (pub.deckSize || 20) + ' 張牌組';
@@ -1412,47 +1822,14 @@
     $('leaveGameTopBtn').textContent = tut.on ? '退出教學' : '離開';
 
     $('rankBig').textContent = rk;
-    var rs = rankSuitFor(rk);
-    $('rankSuit').textContent = rs;
-    $('rankCard').className = 'rankbar__badge' + (rs === '♥' || rs === '♦' ? ' red' : '');
-    $('rankTitle').textContent = '全場聲明：' + rk;
+    $('rankSuit').textContent = rm.suit;
+    $('rankCard').className = 'fp-plaque-card' + (rm.red ? ' red' : '');
+    $('rankTitle').textContent = rm.label;
 
     var me = uid;
-    $('opps').innerHTML = P.map(function (p, idx) {
-      if (p.uid === me) return '';
-      var cleared = !p.out && p.handN === 0;
-      var danger = !p.out && p.shots >= 4;
-      return '<div class="opp' + (pub.turn === p.uid ? ' turn' : '') + (p.out ? ' out' : '') + (cleared ? ' safe-clear' : '') + '">' +
-        '<div class="opp-top">' +
-          avatarBadge(p.name, idx, p.bot) +
-          '<div class="nm">' + esc(p.name) + '</div>' +
-          (p.bot ? '<span class="badge bot">電腦</span>' : '') +
-        '</div>' +
-        '<div class="opp-mid">' +
-          '<div class="meta">' +
-            '<span class="cards-pill">' + (p.out ? '💀 出局' : (cleared ? '✅ 已清牌（安全）' : ('🃏 手牌 ' + p.handN + ' 張'))) + '</span>' +
-            '<span>已扣 ' + p.shots + '/6 槍</span>' +
-            '<span class="odds-pill' + (danger ? ' danger' : '') + '">' + oddsText(p.shots, p.out) + '</span>' +
-          '</div>' +
-          '<div class="cyl-wrap">' + cylinderSVG(p.shots, p.out, 46, false) + '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    $('tbl').innerHTML = T.length
-      ? '<div class="cap"><span>牌桌中央（只可質疑最後一手）</span><span>共 ' + T.length + ' 手</span></div>' +
-        T.slice(-3).map(function (t, i, arr) {
-          var backs = '';
-          for (var k = 0; k < (t.n || 0); k++) backs += '<i></i>';
-          var isLatest = i === arr.length - 1;
-          return '<div class="play' + (isLatest ? ' latest' : '') + '">' +
-            '<span class="who">' + esc(t.name) + '</span>' +
-            '<span>出 ' + (t.n || 0) + ' 張（聲明 ' + esc(t.claim) + '）</span>' +
-            '<span class="mini">' + backs + '</span>' +
-            (isLatest ? '<span class="badge" style="color:var(--amber2);border-color:var(--amber)">最後一手</span>' : '') +
-          '</div>';
-        }).join('')
-      : '<div class="cap"><span>牌桌未有牌 · 等待先手蓋牌出牌</span></div>';
+    var oppList = P.filter(function (p) { return p.uid !== me; });
+    renderSeatedOpponents($('opps'), $('fpCamera'), $('fpLamp'), oppList, lastPlay);
+    renderTablePile($('tbl'), T);
 
     var meP = P.filter(function (p) { return p.uid === me; })[0];
     var myTurn = !!(pub.turn === me && pub.phase === 'playing' && meP && !meP.out);
@@ -1464,37 +1841,45 @@
     if (meP) {
       $('meHead').innerHTML =
         '<div class="me-head-left">' +
-          cylinderSVG(meP.shots, meP.out, 40, false) +
+          cylinderSVG(meP.shots, meP.out, 36, false) +
           '<div>' +
-            '<div style="font-weight:800;font-size:17px">' + esc(meP.name) + '（你）</div>' +
-            '<div class="muted" style="font-size:13.5px">' +
-              (meP.out ? '💀 你已出局，觀戰中' : ('已扣 ' + meP.shots + '/6 槍 · ' + oddsText(meP.shots, false))) +
+            '<div style="font-weight:800;font-size:15.5px">' + esc(meP.name) + '（第一身視角）</div>' +
+            '<div class="muted" style="font-size:12.5px">' +
+              (meP.out ? '💀 你已倒下，觀戰中' : ('已扣 ' + meP.shots + '/6 槍 · ' + oddsText(meP.shots, false))) +
             '</div>' +
           '</div>' +
         '</div>' +
         (myTurn ? '<span class="me-turn-pill">' + (forced ? '⚠️ 必須質疑' : '🔥 輪到你出牌') + '</span>'
                 : (!meP.out && meP.handN === 0 ? '<span class="badge safe">✅ 手牌已清</span>' : ''));
     } else {
-      $('meHead').innerHTML = '<div class="muted">呢局已經開咗 · 你可以觀戰或等下一場加入</div>';
+      $('meHead').innerHTML = '<div class="muted">呢局進行中 · 你正喺吧台觀戰</div>';
     }
 
     var hand = myHand || [];
     if (!myTurn || forced) selCards = [];
-    $('myHand').innerHTML = hand.length
-      ? hand.map(function (c) {
-          var on = selCards.indexOf(c.id) >= 0;
-          return cardHTML(c, (on ? 'sel' : '') + (myTurn && !forced ? '' : ' dim'), rk);
-        }).join('')
-      : '<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px 0">' +
-        (meP && meP.out ? '你已出局，睇住其他人對決！' : '🎉 你已清空手牌，只要冇人質疑就安全過關！') +
+    if (hand.length) {
+      var mid = (hand.length - 1) / 2;
+      $('myHand').innerHTML = hand.map(function (c, i) {
+        var on = selCards.indexOf(c.id) >= 0;
+        var offset = i - mid;
+        var rot = (offset * 4.5).toFixed(1);
+        var lift = (Math.abs(offset) * Math.abs(offset) * 3.2).toFixed(1);
+        return cardHTML(c, (on ? 'sel' : '') + (myTurn && !forced ? '' : ' dim'), rk, '--arc-r:' + rot + 'deg;--arc-y:' + lift + 'px');
+      }).join('');
+    } else {
+      $('myHand').innerHTML = '<div class="muted" style="text-align:center;padding:18px 0">' +
+        (meP && meP.out ? '你已倒下，睇住其餘撲克貴族決戰！' : '🎉 你已清空手牌，冇人質疑就安全過關！') +
         '</div>';
+    }
 
     renderAct(myTurn, forced);
 
     var hostOff = !quickGame && !isHost() && meta && meta.host && seats[meta.host] && seats[meta.host].online === false;
+    var logs = L.toArray(pub.log);
+    $('logLatest').textContent = hostOff ? '⏳ 房主暫時離線，等房主返嚟…' : (logs[0] || '🎲 牌局進行中…');
     $('logBox').innerHTML =
       (hostOff ? '<div style="color:var(--amber2);font-weight:700">⏳ 房主暫時離線，牌局暫停，等房主返嚟…</div>' : '') +
-      L.toArray(pub.log).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
+      logs.map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
 
     if (pub.phase === 'playing' && !$('modal').classList.contains('hidden') && $('modal').dataset.kind === 'reveal') {
       closeModal();
@@ -1513,8 +1898,8 @@
     var box = $('actBar');
     if (!myTurn) {
       var curP = L.toArray(pub.players).filter(function (p) { return p.uid === pub.turn; })[0];
-      var waitTxt = curP ? ('⏳ 等 ' + esc(curP.name) + ' 決定…') : '等緊其他人…';
-      box.innerHTML = '<div class="muted" style="text-align:center;margin-bottom:6px">' + waitTxt + '</div>' + nodBtnHTML();
+      var waitTxt = curP ? ('⏳ 望住 ' + esc(curP.name) + ' 嘅動作…') : '等緊其他人…';
+      box.innerHTML = '<div class="muted" style="text-align:center;margin:4px 0">' + waitTxt + '</div>' + nodBtnHTML();
       bindNodBtn(box);
       return;
     }
@@ -1522,15 +1907,14 @@
     var last = T.length ? T[T.length - 1] : null;
     var canCh = !!(last && last.uid !== uid);
     var n = selCards.length;
-    var html = '';
-
+    var html = '<div class="act-grid' + (forced || !canCh ? ' single' : '') + '">';
     if (!forced) {
-      html += '<div class="muted" style="margin-bottom:6px">揀 1–3 張蓋住打出，聲明佢哋全部係 <b>' + esc(pub.rank) + '</b></div>';
       html += '<button class="btn green" id="playBtn" type="button"' + (n ? '' : ' disabled') + '>🃏 蓋住出 ' + n + ' 張 ' + esc(pub.rank) + '</button>';
     }
     if (canCh) {
-      html += '<button class="btn red" id="chBtn" type="button">🚨 質疑 ' + esc(last.name) + '！（佢話係 ' + (last.n || 0) + ' 張 ' + esc(last.claim) + '）</button>';
+      html += '<button class="btn red" id="chBtn" type="button">🚨 質疑 ' + esc(last.name) + '！（' + (last.n || 0) + ' 張 ' + esc(last.claim) + '）</button>';
     }
+    html += '</div>';
     box.innerHTML = html;
 
     var pb = $('playBtn');
@@ -1553,7 +1937,7 @@
     }
   }
 
-  /* 手牌點擊（只在輪到自己且非逼宮時有效） */
+  /* 第一身手牌點擊 */
   $('myHand').addEventListener('click', function (e) {
     if (!pub || pub.phase !== 'playing' || pub.turn !== uid || pub.mustChallenge) return;
     var el = e.target.closest ? e.target.closest('.card') : null;
@@ -1569,7 +1953,7 @@
     } else {
       if (cardObj.devil) {
         if (selCards.length > 0) {
-          toast('😈 惡魔牌只可以單張打出！已幫你單獨選中惡魔牌');
+          toast('😈 惡魔牌只可以單張打出！已單獨選中');
           selCards = [id];
         } else {
           selCards.push(id);
@@ -1596,7 +1980,7 @@
     renderGame();
   });
 
-  /* ---------- 三拍戲劇審判彈窗 ---------- */
+  /* ---------- 第一身古董左輪對決（三拍＋閃光白煙＋手動扣扳機） ---------- */
   function showReveal() {
     var rv = pub.reveal || {};
     var key = String(rv.ts || 0) + ':' + (pub.round || 0);
@@ -1604,6 +1988,7 @@
     revealKey = key;
     clearRevealTimers();
 
+    var allP = L.toArray(pub.players);
     var cards = L.toArray(rv.cards);
     var shots = L.toArray(rv.shots);
     if (!shots.length) {
@@ -1612,21 +1997,23 @@
         shotsAfter: rv.spins || 1, oddsDen: rv.oddsDen || 6, dead: !!rv.dead
       }];
     }
+    var primary = shots[0];
+    var iAmShooter = !displayMode && shots.some(function (sh) { return sh.uid === uid; });
+    var targetNoble = nobleForUid(primary.uid, allP);
 
     var cardsHtml = cards.map(function (c, i) {
       var extra = c.devil ? 'rev-devil' : (c.valid ? 'rev-ok' : 'rev-bad');
-      return '<div style="animation-delay:' + (i * 180) + 'ms" class="' + extra + '">' +
-        cardHTML(c, extra, rv.claim) + '</div>';
+      return '<div style="animation-delay:' + (i * 180) + 'ms">' + cardHTML(c, extra, rv.claim) + '</div>';
     }).join('');
 
-    // Beat 1: 翻牌
-    var claimLine = '<p style="text-align:center">' + esc(rv.targetName) + ' 聲明係 <b>' + esc(rv.claim) + '</b> ×' + cards.length + '</p>';
+    // Beat 1: 翻牌驗真假
     showModal(
-      '🚨 ' + esc(rv.byName) + ' 質疑！翻開底牌…',
-      claimLine +
+      '🚨 ' + esc(rv.byName) + ' 拍枱質疑！翻開底牌…',
+      '<p style="text-align:center">' + esc(rv.targetName) + ' 聲明係 <b>' + esc(rv.claim) + '</b> ×' + cards.length + '</p>' +
       '<div class="revrow">' + cardsHtml + '</div>' +
       '<div id="revVerdict"></div>' +
-      '<div class="rev-stage" id="revStage"><p class="muted">驗緊底牌…</p></div>' +
+      '<div class="pov-theater" id="povTheater"><p class="muted">吊燈下翻開底牌…</p></div>' +
+      '<div id="revShotsList"></div>' +
       '<div id="revWinner"></div>',
       '<div id="revFootArea"><p class="muted" style="text-align:center">揭曉緊結果…</p></div>',
       'reveal'
@@ -1635,40 +2022,14 @@
       revealTimers.push(setTimeout(function () { sfx('flip'); }, i * 180 + 80));
     });
 
-    var tVerdict = tut.on ? 520 : 860;
-    var tOutcome = tut.on ? 1250 : 2050;
+    var shotFired = false;
+    function fireResolution() {
+      if (shotFired) return;
+      shotFired = true;
+      $('modal').classList.remove('pov-heartbeat');
+      var th = $('povTheater'), sl = $('revShotsList'), wEl = $('revWinner'), fEl = $('revFootArea');
+      if (!th || !fEl) return;
 
-    // Beat 2: 宣布真假 + 轉動左輪彈巢
-    revealTimers.push(setTimeout(function () {
-      var vEl = $('revVerdict'), sEl = $('revStage');
-      if (!vEl || !sEl) return;
-      if (rv.devilTriggered) {
-        $('mTitle').textContent = '😈 惡魔牌發動！';
-        vEl.innerHTML = '<div class="rev-verdict devil">😈 ' + esc(rv.targetName) + ' 打出惡魔牌！除佢之外全場受罰！</div>';
-        sfx('devil');
-      } else if (rv.liar) {
-        $('mTitle').textContent = '😈 捉到講大話！';
-        vEl.innerHTML = '<div class="rev-verdict liar">有牌唔對點！' + esc(rv.targetName) + ' 要扣扳機！</div>';
-      } else {
-        $('mTitle').textContent = '✅ 全部真牌！';
-        vEl.innerHTML = '<div class="rev-verdict truth">完全冇講大話！質疑者 ' + esc(rv.byName) + ' 要扣扳機！</div>';
-      }
-      var firstShot = shots[0];
-      sEl.innerHTML =
-        cylinderSVG(Math.max(0, firstShot.shotsAfter - 1), false, 84, true) +
-        '<p style="margin-top:8px;font-weight:800;color:var(--amber2)">' +
-          (shots.length > 1
-            ? ('全場 ' + shots.length + ' 人同時轉動水槍彈巢…')
-            : (esc(firstShot.name) + ' 扣緊第 ' + firstShot.shotsAfter + ' 槍（中彈機率 1/' + firstShot.oddsDen + '）…')) +
-        '</p>';
-      sfx('spin');
-      vibrate([40, 60, 40, 60, 40]);
-    }, tVerdict));
-
-    // Beat 3: 揭曉生死結果 + 解鎖下一步掣
-    revealTimers.push(setTimeout(function () {
-      var sEl = $('revStage'), wEl = $('revWinner'), fEl = $('revFootArea');
-      if (!sEl || !fEl) return;
       var anyDead = shots.some(function (x) { return x.dead; });
       if (anyDead) {
         sfx('shot');
@@ -1681,22 +2042,41 @@
         vibrate(70);
       }
 
-      var primary = shots[0];
-      sEl.innerHTML =
-        cylinderSVG(primary.shotsAfter, primary.dead, 78, false) +
-        '<div style="width:100%;margin-top:8px">' +
-        shots.map(function (sh) {
+      // 槍口閃光＋白煙＋後座力（無血腥、純暗黑酒館電影感）
+      var visualHtml = '';
+      if (iAmShooter && shots.length === 1) {
+        visualHtml =
+          '<div class="pov-visual">' +
+            '<img class="pov-gun' + (anyDead ? ' recoil' : '') + '" src="assets/g8-revolver-pov.webp" alt="">' +
+            cylinderSVG(primary.shotsAfter, primary.dead, 68, false) +
+          '</div>';
+      } else {
+        visualHtml =
+          '<div class="pov-visual">' +
+            '<img class="pov-target-char' + (primary.dead ? ' down' : '') + '" src="' + targetNoble.img + '" alt="">' +
+            '<img class="pov-gun' + (anyDead ? ' recoil' : '') + '" src="assets/g8-revolver-pov.webp" alt="" style="height:108px">' +
+          '</div>';
+      }
+      th.innerHTML =
+        visualHtml +
+        (anyDead ? '<div class="pov-flash"></div><div class="pov-smoke"></div>' : '') +
+        '<div style="font-size:18px;font-weight:900;color:' + (anyDead ? '#ff9aa6' : '#8ef0c4') + '">' +
+          (anyDead ? '💥 槍聲響起！白煙散去……' : '😮‍💨 咔噠……空槍！執返條命') +
+        '</div>';
+
+      if (sl) {
+        sl.innerHTML = shots.map(function (sh) {
           return '<div class="shot-item ' + (sh.dead ? 'dead' : 'safe') + '">' +
             '<span>' + esc(sh.name) + ' · 第 ' + sh.shotsAfter + ' 槍（1/' + sh.oddsDen + '）</span>' +
-            '<span>' + (sh.dead ? '💦 中彈出局！' : '😮‍💨 空槍生還') + '</span>' +
+            '<span>' + (sh.dead ? '💥 中彈倒下' : '😮‍💨 空槍生還') + '</span>' +
           '</div>';
-        }).join('') +
-        '</div>';
+        }).join('');
+      }
 
       var isEnd = pub.phase === 'gameEnd';
       if (isEnd) {
         var winName = '';
-        L.toArray(pub.players).forEach(function (p) { if (p.uid === pub.winner) winName = p.name; });
+        allP.forEach(function (p) { if (p.uid === pub.winner) winName = p.name; });
         if (wEl) wEl.innerHTML = '<div class="winner-banner">👑 ' + esc(winName || '生還者') + ' 贏咗成場！</div>';
         sfx('win');
         if (isHost() || tut.on) {
@@ -1723,11 +2103,61 @@
         };
       }
       var bl = $('backLobbyBtn');
-      if (bl) {
-        bl.onclick = function () { send({ type: 'backLobby' }); };
-      }
+      if (bl) bl.onclick = function () { send({ type: 'backLobby' }); };
       if (tut.on) tutHighlight();
-    }, tOutcome));
+    }
+
+    var tVerdict = tut.on ? 480 : 820;
+    var tAutoFire = tut.on ? 1200 : (iAmShooter ? 2600 : 1950);
+
+    // Beat 2: 宣布真假 + 第一身舉起古董左輪旋轉彈巢
+    revealTimers.push(setTimeout(function () {
+      var vEl = $('revVerdict'), th = $('povTheater'), fEl = $('revFootArea');
+      if (!vEl || !th) return;
+      if (rv.devilTriggered) {
+        $('mTitle').textContent = '😈 惡魔牌發動！';
+        vEl.innerHTML = '<div class="rev-verdict devil">😈 ' + esc(rv.targetName) + ' 打出惡魔牌！全場其他人受罰！</div>';
+        sfx('devil');
+      } else if (rv.liar) {
+        $('mTitle').textContent = '😈 捉到講大話！';
+        vEl.innerHTML = '<div class="rev-verdict liar">有牌唔對點！' + esc(rv.targetName) + ' 必須扣扳機！</div>';
+      } else {
+        $('mTitle').textContent = '✅ 全部真牌！';
+        vEl.innerHTML = '<div class="rev-verdict truth">完全冇講大話！質疑者 ' + esc(rv.byName) + ' 必須扣扳機！</div>';
+      }
+
+      if (iAmShooter) {
+        $('modal').classList.add('pov-heartbeat');
+        th.innerHTML =
+          '<div class="pov-visual">' +
+            '<img class="pov-gun" src="assets/g8-revolver-pov.webp" alt="">' +
+            cylinderSVG(Math.max(0, primary.shotsAfter - 1), false, 70, true) +
+          '</div>' +
+          '<div style="font-size:15.5px;font-weight:800;color:var(--amber2)">' +
+            '輪到你扣第 ' + primary.shotsAfter + ' 槍（中彈機率 1/' + primary.oddsDen + '）…' +
+          '</div>';
+        if (fEl) {
+          fEl.innerHTML = '<button class="btn red" id="pullTriggerBtn" type="button">🔫 扣動扳機！</button>';
+          $('pullTriggerBtn').onclick = fireResolution;
+        }
+      } else {
+        th.innerHTML =
+          '<div class="pov-visual">' +
+            '<img class="pov-target-char" src="' + targetNoble.img + '" alt="">' +
+            cylinderSVG(Math.max(0, primary.shotsAfter - 1), false, 72, true) +
+          '</div>' +
+          '<div style="font-size:15.5px;font-weight:800;color:var(--amber2)">' +
+            (shots.length > 1
+              ? ('全場 ' + shots.length + ' 位同時轉動彈巢…')
+              : (esc(primary.name) + ' 舉槍扣緊第 ' + primary.shotsAfter + ' 槍（機率 1/' + primary.oddsDen + '）…')) +
+          '</div>';
+      }
+      sfx('spin');
+      vibrate([40, 60, 40, 60, 40]);
+    }, tVerdict));
+
+    // Beat 3: 自動或手動扣下扳機揭曉結果
+    revealTimers.push(setTimeout(fireResolution, tVerdict + tAutoFire));
   }
 
   /* ---------- 大螢幕顯示渲染 ---------- */
@@ -1745,38 +2175,24 @@
       }
       var arr = allSeats();
       $('dispLobbySeats').innerHTML = arr.map(function (s, idx) {
-        return '<div class="disp-card"><div style="display:flex;align-items:center;gap:12px">' +
-          avatarBadge(s.name, idx, s.bot) +
-          '<div class="nm">' + esc(s.name) + '</div></div>' +
-          '<div class="st">' + (s.bot ? '🤖 電腦玩家' : '✅ 已準備好') + '</div></div>';
-      }).join('') || '<div class="muted" style="font-size:24px">等待玩家掃碼加入…</div>';
+        var nb = nobleForIndex(idx);
+        return '<div class="disp-card">' +
+          '<img class="seat-thumb" src="' + nb.img + '" style="width:64px;height:64px" alt="">' +
+          '<div><div style="font-size:24px;font-weight:900">' + esc(s.name) + '</div>' +
+          '<div class="muted">' + (s.bot ? '🎭 撲克貴族電腦' : '✅ 已入座') + '</div></div></div>';
+      }).join('') || '<div class="muted" style="font-size:22px">等待玩家掃碼入座…</div>';
       return;
     }
 
     $('dispRank').textContent = pub.rank || 'A';
     $('dispRound').textContent = '第 ' + (pub.round || 1) + ' 回合' + (pub.settings && pub.settings.devilMode ? ' · 😈 惡魔牌' : '');
-    var P = L.toArray(pub.players);
-    $('dispPlayers').innerHTML = P.map(function (p, idx) {
+    var P = L.toArray(pub.players).map(function (p) {
       var sh = p.shots != null ? p.shots : (p.spins || 0);
-      return '<div class="disp-card' + (pub.turn === p.uid ? ' turn' : '') + (p.out ? ' out' : '') + '">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
-          '<div><div class="nm">' + esc(p.name) + '</div>' +
-          '<div class="st">' + (p.out ? '💀 出局' : (p.handN === 0 ? '✅ 已清牌安全' : ('🃏 手牌 ' + p.handN + ' 張'))) + '</div>' +
-          '<div class="st" style="color:var(--amber2)">已扣 ' + sh + '/6 · ' + oddsText(sh, p.out) + '</div></div>' +
-          cylinderSVG(sh, p.out, 66, false) +
-        '</div></div>';
-    }).join('');
-
+      return { uid: p.uid, name: p.name || '玩家', bot: !!p.bot, out: !!p.out, shots: sh, handN: p.handN || 0 };
+    });
     var T = L.toArray(pub.table);
-    $('dispTable').innerHTML = T.length
-      ? T.slice(-3).map(function (t, i, arr) {
-          var backs = '';
-          for (var k = 0; k < (t.n || 0); k++) backs += '<i></i>';
-          return '<div class="play' + (i === arr.length - 1 ? ' latest' : '') + '" style="font-size:inherit">' +
-            '<span class="who">' + esc(t.name) + '</span><span>出 ' + (t.n || 0) + ' 張（聲明 ' + esc(t.claim) + '）</span>' +
-            '<span class="mini">' + backs + '</span></div>';
-        }).join('')
-      : '<div style="text-align:center;color:var(--muted)">等待先手蓋牌出牌…</div>';
+    renderSeatedOpponents($('dispPlayers'), $('dispCamera'), $('dispLamp'), P, T.length ? T[T.length - 1] : null);
+    renderTablePile($('dispTable'), T);
 
     if (pub.phase === 'playing' && !$('modal').classList.contains('hidden') && $('modal').dataset.kind === 'reveal') {
       closeModal();
@@ -1805,14 +2221,14 @@
     if (b) b.onclick = function () { vibrate(60); send({ type: 'nod', to: pub.turn }); toast('🔔 已提提佢'); };
   }
 
-  /* ---------- 🎓 教學關卡（原版規則：Joker、唔補牌、逼宮、6 格左輪） ---------- */
+  /* ---------- 🎓 教學關卡（第一身對決黑桃國王） ---------- */
   var tut = { on: false, step: 0, sub: 0 };
   function tc(k, s, id, devil) { return { id: id, k: k, s: s, devil: !!devil }; }
 
   function tutSetup(rank, turn, hands, shotsMap, slotsMap, logTxt, roundNum) {
     var myName = ($('nickname').value || '').trim().slice(0, 12) || '你';
     hostState = L.createGame(
-      [{ uid: 'p1', name: myName, bot: false }, { uid: 'bot1', name: '阿珍', bot: true }],
+      [{ uid: 'p1', name: myName, bot: false }, { uid: 'bot1', name: '黑桃國王', bot: true }],
       { devilMode: false }
     );
     hostState.round = roundNum;
@@ -1854,7 +2270,7 @@
         bot1: [tc('K', '♠', 'b2k1'), tc('K', '♥', 'b2k2'), tc('A', '♦', 'b2a'), tc('Q', '♥', 'b2q'), tc('K', '♣', 'b2k3')]
       },
       { p1: 0, bot1: 1 }, { p1: 4, bot1: 6 },
-      '🎓 第 2 回合：本回合點數 K（試吓手上冇真牌時點吹牛）', 2
+      '🎓 第 2 回合：本回合點數 K（體驗吹牛＋第一身舉槍扣扳機）', 2
     );
     L.applyPlay(hostState, 'bot1', { cards: ['b2k1'] });
     refreshLocal();
@@ -1866,7 +2282,7 @@
         bot1: [tc('K', '♠', 'b3k1')]
       },
       { p1: 1, bot1: 5 }, { p1: 5, bot1: 6 },
-      '🎓 第 3 回合：本回合點數 Q（教學加速：阿珍剩 1 張牌，且已扣 5 槍！）', 3
+      '🎓 第 3 回合：本回合點數 Q（教學加速：黑桃國王剩 1 張牌，且已扣 5 槍！）', 3
     );
     L.applyPlay(hostState, 'bot1', { cards: ['b3k1'] });
     refreshLocal();
@@ -1875,53 +2291,53 @@
   var TUT8 = [
     {
       setup: tutR1,
-      text: '歡迎嚟到大話酒吧教學！本回合點數係 A。你手上有 1 張 A 同 1 張「★ JOKER 萬能牌」（可當任何點數）。試吓一次揀呢兩張一齊打出！記住：出完唔會補牌。',
+      text: '歡迎坐上大話酒吧牌桌！對面坐住黑桃國王。本回合點數係 A，你手上有 1 張 A 同 1 張「★ JOKER 萬能牌」（可當任何點數）。揀齊呢兩張一齊打出！記住：出完唔補牌。',
       expect: [
-        { t: 'card', id: 't1a', hint: '第一步：撳高亮嘅 A 牌' },
-        { t: 'card', id: 't1j', hint: '第二步：再撳高亮嘅 ★ JOKER 萬能牌' },
+        { t: 'card', id: 't1a', hint: '第一步：撳發光嘅 A 牌' },
+        { t: 'card', id: 't1j', hint: '第二步：再撳發光嘅 ★ JOKER 萬能牌' },
         { t: 'play', n: 2, hint: '第三步：撳綠色「蓋住出 2 張 A」掣' }
       ]
     },
     {
-      text: '見到嗎？你手牌變咗 3 張（唔會補牌）。而家輪到阿珍，佢手上其實一張 A 都冇……但佢照出 1 張聲明係 A！撳下面睇佢出牌。',
+      text: '你手牌變咗 3 張（唔會補牌）。而家輪到黑桃國王，佢手上其實冇 A……但佢照出 1 張聲明係 A！撳下面睇佢出牌。',
       bot: [{ uid: 'bot1', act: { cards: ['b1k1'] } }]
     },
     {
-      text: '阿珍話自己出 A，但佢神情可疑！撳紅色「🚨 質疑」掣，當面翻開佢張牌！',
-      expect: [{ t: 'challenge', hint: '撳紅色「🚨 質疑阿珍」掣' }]
+      text: '黑桃國王眼神閃縮！撳紅色「🚨 質疑」掣，喺吊燈下當面翻開佢張牌！',
+      expect: [{ t: 'challenge', hint: '撳紅色「🚨 質疑 黑桃國王」掣' }]
     },
     {
-      text: '捉到佢講大話！佢出嘅係 K 唔係 A，阿珍要扣第 1 槍（機率 1/6），今次空槍執返條命。下次佢再開槍，機率就會變 1/5！等彈窗揭曉完，撳彈窗入面嘅繼續掣。',
-      expect: [{ t: 'modal', hint: '等轉輪停定後，撳彈窗入面嘅繼續掣' }]
+      text: '捉到佢講大話！佢出嘅係 K 唔係 A，黑桃國王要扣第 1 槍（機率 1/6），今次空槍咔噠生還，下次再扣就會升到 1/5！等揭曉完撳彈窗繼續。',
+      expect: [{ t: 'modal', hint: '等開槍結果出現後，撳彈窗入面嘅繼續掣' }]
     },
     {
       setup: tutR2,
-      text: '第 2 回合點數轉咗做 K，阿珍先出 1 張真 K。但你手上完全冇 K！呢個時候一定要吹牛博佢唔質疑：揀 1 張 Q 蓋住打出，假裝係 K。',
+      text: '第 2 回合點數變 K，黑桃國王先出 1 張真 K。你手上完全冇 K，要靠吹牛搏佢唔信：揀 1 張 Q 蓋住打出，聲明係 K！',
       expect: [
-        { t: 'card', id: 't2q1', hint: '撳高亮嘅 Q 牌（準備吹牛！）' },
+        { t: 'card', id: 't2q1', hint: '撳發光嘅 Q 牌（準備吹牛！）' },
         { t: 'play', n: 1, hint: '撳綠色出牌掣，聲明係 K' }
       ]
     },
     {
-      text: '阿珍覺得你講大話，決定質疑你！撳下面睇翻牌同開槍結果。',
+      text: '黑桃國王唔信你，決定拍枱質疑！準備體驗第一身舉槍扣扳機，撳下面睇結果。',
       botChallenge: true
     },
     {
-      text: '吹牛被捉，你扣咗第 1 槍（1/6 空槍生還）。記住：真正 6 格左輪每扣一次少一格（1/6 → 1/5 → 1/4 → 1/3 → 1/2 → 必中）！撳彈窗繼續。',
-      expect: [{ t: 'modal', hint: '等轉輪停定後，撳彈窗入面嘅繼續掣' }]
+      text: '吹牛被捉，你體驗咗第一身左輪扣第 1 槍（1/6 空槍生還）！記住 6 格左輪機率：1/6 → 1/5 → 1/4 → 1/3 → 1/2 → 必中。撳彈窗繼續。',
+      expect: [{ t: 'modal', hint: '扣扳機揭曉後，撳彈窗入面嘅繼續掣' }]
     },
     {
       setup: tutR3,
-      text: '第 3 回合（教學加速）：阿珍已經扣過 5 槍，下一槍係 1/1 必中！而且佢啱啱打清晒最後 1 張牌，全場淨返你有牌——觸發「逼宮強制質疑」，你一定要撳質疑！',
-      expect: [{ t: 'challenge', hint: '全場得返你有牌，撳紅色「🚨 質疑阿珍」送佢出局！' }]
+      text: '第 3 回合（教學加速）：黑桃國王已扣過 5 槍，下一槍 1/1 必中！而且佢打清晒最後 1 張牌，全場淨返你有牌——觸發「逼宮強制質疑」！',
+      expect: [{ t: 'challenge', hint: '全場得返你有牌，撳紅色「🚨 質疑 黑桃國王」送佢退場！' }]
     },
     {
-      text: '翻開係 K，唔係 Q！阿珍第 6 槍必中出局，你成為最後生還者贏晒成場！撳彈窗完成教學。',
+      text: '翻開係 K 唔係 Q！黑桃國王第 6 槍中彈白煙散去，你成為最後生還者贏晒成場！撳彈窗完成教學。',
       expect: [{ t: 'modal', hint: '撳彈窗入面嘅掣完成教學' }]
     },
     {
       done: true,
-      text: '教學完成！🎉 你已經完全掌握《大話酒吧》精髓：★ Joker 萬能牌、出牌唔補牌、清牌逼宮、同真正 6 格左輪心跳機率！大廳仲可以開啟進階「😈 惡魔牌模式」。即刻開一局真嘅試下啦！'
+      text: '教學完成！🎉 你已經完全掌握《大話酒吧》精髓：★ Joker 萬能牌、出牌唔補牌、清牌逼宮、同第一身 6 格左輪對決！大廳仲可以開啟進階「😈 惡魔牌模式」。即刻入座開局啦！'
     }
   ];
 
@@ -1940,7 +2356,7 @@
       '<div class="tuttext">' + esc(s.text) + '</div>' +
       (ex ? '<div class="tuthint">👉 ' + esc(ex.hint) + '</div>' : '') +
       '<div class="tutrow">';
-    if (s.bot || s.botChallenge) html += '<button class="btn small" id="tutNext" type="button">▶ 睇電腦點行</button>';
+    if (s.bot || s.botChallenge) html += '<button class="btn small" id="tutNext" type="button">▶ 睇對手點行</button>';
     if (s.done) {
       html += '<button class="btn green small" id="tutSolo" type="button">🤖 打一局單機</button>' +
         '<button class="btn small" id="tutCreate" type="button">🏠 返首頁開房</button>';
@@ -2057,6 +2473,7 @@
     $('v-entry').classList.add('hidden');
     $('v-lobby').classList.add('hidden');
     $('v-game').classList.remove('hidden');
+    document.body.classList.add('in-game');
     TUT8[0].setup();
     tutShow();
     window.scrollTo(0, 0);
