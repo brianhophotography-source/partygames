@@ -251,7 +251,9 @@
       return '未知抽牌來源';
     }
     player.hand.push(card);
-    state.lastAction = { type: 'draw', uid: player.uid, source: source, ts: ts || null };
+    state.lastAction = { type: 'turn', uid: player.uid,
+      discarded: clone(state.pendingDiscard || []), drawSource: source,
+      takenCard: source === 'deck' ? null : clone(card), ts: ts || null };
     finishTurn(state, ts);
     return null;
   }
@@ -271,7 +273,8 @@
     state.pendingDiscard = cards;
     state.lastDiscardBy = player.uid;
     state.turnPhase = 'draw';
-    state.lastAction = { type: 'discard', uid: player.uid, kind: check.kind, count: cards.length, ts: ts || null };
+    state.lastAction = { type: 'discard', uid: player.uid, kind: check.kind,
+      count: cards.length, discarded: clone(cards), ts: ts || null };
     return null;
   }
 
@@ -369,7 +372,7 @@
       } else {
         err = doDraw(next, player, 'deck', rng, ts);
       }
-      if (!err) next.lastAction = { type: 'timeout', uid: player.uid, ts: ts };
+      if (!err) { next.lastAction.timeout = true; next.lastAction.ts = ts; }
     } else {
       return fail('未知動作：' + action.type);
     }
