@@ -112,14 +112,17 @@
   .card .big .suit{font-size:30px;line-height:1.1}
   .card.red{color:#d61f3a}.card.black{color:#14202e}
   .card.joker{color:#7a2fd4;background:linear-gradient(160deg,#fff,#f3e8ff)}
-  .card.joker .big .rank{font-size:15px;letter-spacing:.18em;writing-mode:vertical-rl}
-  .hand .card.joker .big .rank{font-size:17px}
+  .card{overflow:hidden}
+  .card.joker .big .rank{font-size:13px;letter-spacing:.08em;line-height:1.05;writing-mode:vertical-rl;max-height:82%}
+  .hand .card.joker .big .rank{font-size:14px}
+  #screenGame .hand .card.joker .big .rank{font-size:14px;letter-spacing:.08em}
+  #screenGame .table .card.joker .big .rank{font-size:11px}
   .card.joker .big .suit{font-size:22px}
   .card.small{width:52px;height:74px;padding:3px 5px}
   .card.small .corner{font-size:14px}
   .card.small .big .rank{font-size:25px}
   .card.small .big .suit{font-size:21px}
-  .card.small.joker .big .rank{font-size:11px}
+  .card.small.joker .big .rank{font-size:9px;letter-spacing:.04em}
   .card.pickable{cursor:pointer;outline:3px solid var(--green);outline-offset:2px}
   .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:20px 2px 8px;min-height:140px}
   .hand .card{width:82px;height:116px;cursor:pointer;transition:transform .12s}
@@ -222,7 +225,7 @@
   .disp-discard .card .corner{font-size:27px}
   .disp-discard .card .big .rank{font-size:54px}
   .disp-discard .card .big .suit{font-size:44px}
-  .disp-discard .card.joker .big .rank{font-size:20px}
+  .disp-discard .card.joker .big .rank{font-size:15px}
   .disp-lobby{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
   .disp-qr{background:#fff;border-radius:18px;padding:14px;line-height:0}
   .disp-qr img{width:min(40vh,420px)!important;height:auto}
@@ -531,12 +534,12 @@
   #screenGame .hand .card .corner{font-size:22px}
   #screenGame .hand .card .big .rank{font-size:clamp(44px,13vw,56px)}
   #screenGame .hand .card .big .suit{font-size:clamp(32px,9vw,42px)}
-  #screenGame .righthand{width:clamp(162px,46vw,214px);right:-8px;bottom:5.2dvh;filter:none}
+  #screenGame .righthand{width:clamp(184px,52vw,242px);right:-34px;bottom:4.8dvh;filter:none}
   @media (min-aspect-ratio:1/1){
     body.in-game::before{background-size:cover;background-position:center 30%}
     #screenGame .table{margin-top:2px}
     #screenGame .hand .card{width:clamp(84px,15dvh,120px);margin-left:calc(clamp(84px,15dvh,120px) / -2);bottom:6dvh}
-    #screenGame .righthand{width:clamp(180px,30dvh,250px);right:1vw;bottom:4dvh}
+    #screenGame .righthand{width:clamp(205px,34dvh,285px);right:-1.5vw;bottom:3.6dvh}
   }
 
   /* 真機修正2：改名彈窗＋通知落絨面唔遮樣＋中間牌放大＋資訊唔重疊 */
@@ -554,6 +557,8 @@
   .rename-sheet input:focus{border-color:#e3c98f}
   .rename-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
   .rename-btns .btn{margin:0;min-height:60px;font-size:21px}
+  .yaniv-sheet .yaniv-big{font-size:54px;font-weight:900;color:#e3c98f;line-height:1.1;margin:8px 0}
+  .yaniv-sheet .yaniv-warn{font-size:19px;line-height:1.55;color:#f0dfc0}
   /* 通知移到牌桌下面（絨面區），唔遮對面玩家面 */
   #screenGame .panel .turn-banner{order:2}
   #screenGame .panel .last-action{order:3}
@@ -844,6 +849,19 @@
   </div>
 </div>
 
+<!-- Yaniv 確認彈框 -->
+<div class="rename-overlay" id="yanivOverlay" role="dialog" aria-modal="true" aria-labelledby="yanivTitle">
+  <div class="rename-sheet yaniv-sheet">
+    <h2 id="yanivTitle">🎉 叫 Yaniv？</h2>
+    <div class="yaniv-big hidden" id="yanivBig">+30 罰分</div>
+    <p class="yaniv-warn" id="yanivWarn"></p>
+    <div class="rename-btns">
+      <button class="btn ghost" id="yanivCancelBtn" type="button">取消</button>
+      <button class="btn green" id="yanivOkBtn" type="button">照叫</button>
+    </div>
+  </div>
+</div>
+
 <!-- 結算 -->
 <div class="overlay" id="revealOverlay">
   <div class="sheet nb-sheet">
@@ -1000,10 +1018,10 @@
     soundOn = !soundOn;
     localStorage.setItem('yaniv_sound', soundOn ? 'on' : 'off');
     renderSoundBtn();
-  $('nbCover').addEventListener('click', function () { $('notebook').classList.add('open'); });
     if (soundOn) sfx('draw');
   });
   renderSoundBtn();
+  $('nbCover').addEventListener('click', function () { $('notebook').classList.add('open'); });
 
   /* ---------- 牌面 ---------- */
   var SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
@@ -1618,14 +1636,30 @@
     sendAction('discard', { cardIds: cards.map(function (c) { return c.id; }) });
     render();
   });
+  function closeYanivDialog() { $('yanivOverlay').classList.remove('show'); }
+  $('yanivCancelBtn').addEventListener('click', closeYanivDialog);
+  $('yanivOverlay').addEventListener('click', function (e) { if (e.target === this) closeYanivDialog(); });
+  $('yanivOkBtn').addEventListener('click', function () {
+    closeYanivDialog();
+    sendAction('yaniv', {});
+  });
   $('yanivBtn').addEventListener('click', function () {
     var total = L.handValue(myHand);
     var thr = (pub && pub.settings && pub.settings.threshold) || 7;
-    var warn = total > thr
-      ? '⚠️ 你手牌 ' + total + ' 分，高過門檻 ≤' + thr + '——而家叫係叫錯，即時結算，你手牌＋30 罰分，其他人照計手牌。真係叫？'
-      : '你手牌 ' + total + ' 分，確定叫 Yaniv 攤牌？\n（有人低過或等於你就會 Assaf，＋30 分）';
-    if (!confirm(warn)) return;
-    sendAction('yaniv', {});
+    var miscall = total > thr;
+    var warned = false;
+    try { warned = localStorage.getItem('yaniv_miscall_warned') === '1'; } catch (e) {}
+    $('yanivTitle').textContent = miscall ? '⚠️ 叫錯 Yaniv？' : '🎉 叫 Yaniv？';
+    $('yanivBig').classList.toggle('hidden', !(miscall && warned));
+    $('yanivWarn').textContent = miscall
+      ? (warned
+        ? '你手牌 ' + total + ' 分，高過門檻 ≤' + thr + '，照叫即時結算。'
+        : '你手牌 ' + total + ' 分，高過門檻 ≤' + thr + '——而家叫係叫錯，即時結算，你手牌＋30 罰分，其他人照計手牌。真係叫？（呢個警告只提一次）')
+      : '你手牌 ' + total + ' 分，確定叫 Yaniv 攤牌？（有人低過或等於你就會 Assaf，＋30 分）';
+    if (miscall && !warned) {
+      try { localStorage.setItem('yaniv_miscall_warned', '1'); } catch (e) {}
+    }
+    $('yanivOverlay').classList.add('show');
   });
   function draw(source) { sendAction('draw', { source: source }); }
   $('drawDeckBtn').addEventListener('click', function () { draw('deck'); });
@@ -2156,9 +2190,8 @@
     nb.classList.remove('open');
     $('nbCoverTitle').textContent = gameEnd ? '🏆 最終成績' : '📓 第 ' + pub.round + ' 局成績';
     $('nbCoverSub').textContent = gameEnd && pub.winners
-      ? '冠軍：' + pub.winners.map(nameOf).join('、')
+      ? '冠軍：' + pub.winners.map(nameOf).join('、') + ' · 撳吓打開'
       : (reveal.miscall ? '😬 叫錯 Yaniv！撳吓打開' : reveal.assaf ? '💥 ASSAF！撳吓打開' : '🎉 Yaniv！撳吓打開');
-    setTimeout(function () { if (revealKey === key) nb.classList.add('open'); }, 900);
     $('revealTitle').textContent = gameEnd ? '🏆 完局！' :
       (reveal.miscall ? '😬 叫錯 Yaniv！' : reveal.assaf ? '💥 ASSAF！' : '🎉 Yaniv 成功！');
     var sub = nameOf(reveal.callerUid) + ' 叫 Yaniv（手牌 ' + reveal.callerValue + ' 分）';
