@@ -112,12 +112,14 @@
   .card .big .suit{font-size:30px;line-height:1.1}
   .card.red{color:#d61f3a}.card.black{color:#14202e}
   .card.joker{color:#7a2fd4;background:linear-gradient(160deg,#fff,#f3e8ff)}
-  .card.joker .big .rank{font-size:19px;letter-spacing:.05em}
+  .card.joker .big .rank{font-size:15px;letter-spacing:.18em;writing-mode:vertical-rl}
+  .hand .card.joker .big .rank{font-size:17px}
+  .card.joker .big .suit{font-size:22px}
   .card.small{width:52px;height:74px;padding:3px 5px}
   .card.small .corner{font-size:14px}
   .card.small .big .rank{font-size:25px}
   .card.small .big .suit{font-size:21px}
-  .card.small.joker .big .rank{font-size:13px}
+  .card.small.joker .big .rank{font-size:11px}
   .card.pickable{cursor:pointer;outline:3px solid var(--green);outline-offset:2px}
   .hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:20px 2px 8px;min-height:140px}
   .hand .card{width:82px;height:116px;cursor:pointer;transition:transform .12s}
@@ -220,7 +222,7 @@
   .disp-discard .card .corner{font-size:27px}
   .disp-discard .card .big .rank{font-size:54px}
   .disp-discard .card .big .suit{font-size:44px}
-  .disp-discard .card.joker .big .rank{font-size:27px}
+  .disp-discard .card.joker .big .rank{font-size:20px}
   .disp-lobby{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
   .disp-qr{background:#fff;border-radius:18px;padding:14px;line-height:0}
   .disp-qr img{width:min(40vh,420px)!important;height:auto}
@@ -417,14 +419,14 @@
   @keyframes cardIn{from{opacity:0}}
   #screenGame .hand .card.card-in{animation:cardIn .28s ease-out}
   .notebook{position:relative;perspective:1200px}
-  .nb-pages{background:repeating-linear-gradient(#fdf6e3,#fdf6e3 34px,#e8dcc0 35px);
-    color:#3a2a16;border-radius:6px 14px 14px 6px;padding:18px 16px 14px 30px;
+  .nb-pages{background:repeating-linear-gradient(#e3c491,#e3c491 34px,#c9a86a 35px);
+    color:#2e1f0e;border-radius:6px 14px 14px 6px;padding:18px 16px 14px 30px;
     box-shadow:inset 6px 0 12px rgba(90,60,20,.25),0 10px 30px rgba(0,0,0,.5);
     font-family:"Comic Sans MS","Segoe Print","Noto Sans TC",sans-serif}
   .nb-pages h2{color:#5d262d}
-  .nb-pages .muted{color:#7a6248}
-  .nb-pages .reveal-row{background:rgba(255,252,240,.75);border:1px dashed #b89b6a;color:#3a2a16}
-  .nb-pages .reveal-row .calc{color:#6b543a;font-size:18px}
+  .nb-pages .muted{color:#5d4526}
+  .nb-pages .reveal-row{background:rgba(246,227,188,.8);border:1px dashed #9a7a45;color:#2e1f0e}
+  .nb-pages .reveal-row .calc{color:#54401f;font-size:18px}
   .nb-cover{position:absolute;inset:0;z-index:5;border-radius:6px 14px 14px 6px;
     transform-origin:left center;transition:transform .9s ease-in-out,opacity .9s;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -627,7 +629,7 @@
         <summary>點玩？（規則簡介）</summary>
         <p>每人 5 張牌（52 張＋2 Joker；A=1、J/Q/K=10、Joker=0）。輪到你：先棄牌
         （單張／同點數一組／同花順 3 張以上，A 只可作最小，Joker 可補順），
-        再抽一張——抽牌堆，或者攞上家棄牌嘅頭／尾一張。</p>
+        再抽一張——抽牌堆，或者攞上家棄牌嘅頭／尾一張。棄組合牌跟揀牌次序排頭→尾，下家只攞到頭尾，排位可以係策略（例如大牌放中間）。</p>
         <p>自己回合開始時手牌總分夠低（門檻由房主揀 ≤5 或 ≤7），可以叫「Yaniv!」攤牌：
         成功你 0 分，其他人計手牌分；高過門檻照叫就係叫錯，你手牌＋30 罰分、其他人照計；如果有人手牌低過或等於你，就係 Assaf——
         你手牌分＋30，Assaf 嗰位 0 分。</p>
@@ -653,7 +655,7 @@
         <button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="sel">3</button>
         <button data-v="4">4</button><button data-v="5">5</button>
       </div>
-      <button class="solo-link" id="soloBtn">🤖 自己一個練吓（離線對電腦，上面揀數目）</button>
+      <button class="solo-link" id="soloBtn">🏔️ 自己一個練吓（離線對電腦，上面揀數目）</button>
     </div>
   </section>
 
@@ -688,7 +690,7 @@
       </div>
       <button class="btn yellow hidden" id="tutNextBtn">下一步 ▶️</button>
       <div id="tutFinish" class="hidden">
-        <button class="btn green" id="tutToSoloBtn">🤖 去打一局單機</button>
+        <button class="btn green" id="tutToSoloBtn">🏔️ 去打一局單機</button>
         <button class="btn yellow" id="tutToRoomBtn">🏔️ 開房同朋友玩</button>
       </div>
       <button class="btn ghost" id="tutExitBtn">✕ 退出教學</button>
@@ -720,7 +722,7 @@
         <span id="settingsTitle">⚙️ 房主設定</span><span class="settings-arrow" id="settingsArrow">▶</span>
       </button>
       <div id="settingsBody" class="hidden">
-      <h2 style="margin-top:14px">🤖 電腦玩家補位</h2>
+      <h2 style="margin-top:14px">👥 電腦玩家補位</h2>
       <p class="muted" id="botsInfo" style="text-align:center">唔夠人？加電腦一齊玩（總人數 2–6）</p>
       <div class="bot-ctrl">
         <button id="botMinusBtn" aria-label="減少電腦">−</button>
@@ -880,6 +882,7 @@
   var meta = null, seats = {}, pub = null, myHand = [];
   var hostState = null;          // 只有房主持有完整引擎狀態
   var selected = {};             // cardId -> true
+  var selectedOrder = [];        // 揀牌次序 = 棄牌頭→尾次序（策略排位）
   var handPress = null;          // 撳住出牌狀態
   var handSig = '';              // 手牌 DOM 簽名（唔變唔重建）
   var revealKey = '';            // 筆記本結算簽名（唔重播翻頁）
@@ -895,7 +898,7 @@
   var BOT_NAMES = ['電腦阿雪', '電腦小峰', '電腦冰冰', '電腦山山', '電腦雲雲'];
   function botPlayers(n) {
     var out = [];
-    for (var i = 0; i < n; i++) out.push({ uid: 'bot' + (i + 1), name: '🤖 ' + BOT_NAMES[i], isBot: true });
+    for (var i = 0; i < n; i++) out.push({ uid: 'bot' + (i + 1), name: BOT_NAMES[i], isBot: true });
     return out;
   }
   // 頭像：4x3 圖集按座位序派位，同一局唔撞樣
@@ -1097,7 +1100,7 @@
     uid = 'solo-me';
     solo = true;
     soloName = nicknameOrDefault();
-    selected = {};
+    clearSelected();
     localState = L.createGame({
       players: [{ uid: uid, name: soloName }].concat(botPlayers(soloBots)),
       settings: settings()
@@ -1107,12 +1110,12 @@
     myHand = localState.players[0].hand.slice();
     banner('');
     $('leaveBtn').classList.remove('hidden');
-    toast('🤖 單機開始，你對 ' + soloBots + ' 個電腦');
+    toast('🏔️ 單機開始，你對 ' + soloBots + ' 個電腦');
     render();
     maybeBotTurn();
   }
   function exitSolo() {
-    solo = false; localState = null; pub = null; myHand = []; selected = {};
+    solo = false; localState = null; pub = null; myHand = []; clearSelected();
     clearTimeout(botTimer);
     uid = prevUid; prevUid = null;
     $('leaveBtn').classList.add('hidden');
@@ -1537,7 +1540,7 @@
     });
     hostState.turnStartedAt = Date.now();
     gameEndLogged = false;
-    selected = {};
+    clearSelected();
     try { PG.logEvent('game_start', GAME, code, { players: uids.length + bots }); } catch (e) {}
     syncState().then(function () { busy = false; render(); maybeBotTurn(); });
   });
@@ -1555,7 +1558,7 @@
       localState.turnStartedAt = Date.now();
       pub = L.publicView(localState);
       myHand = localState.players[0].hand.slice();
-      selected = {};
+      clearSelected();
       render(); maybeBotTurn();
       return;
     }
@@ -1595,25 +1598,23 @@
     return pub.turnPhase;
   }
   function selectedCards() {
-    return myHand.filter(function (c) { return selected[c.id]; });
+    var byId = {};
+    myHand.forEach(function (c) { byId[c.id] = c; });
+    var out = [];
+    selectedOrder.forEach(function (id) { if (selected[id] && byId[id]) out.push(byId[id]); });
+    myHand.forEach(function (c) { if (selected[c.id] && out.indexOf(c) === -1) out.push(c); });
+    return out;
   }
-  var discardArm = null; // 棄牌掣兩段確認防誤撳
+  function toggleSelected(id) {
+    if (selected[id]) { delete selected[id]; selectedOrder = selectedOrder.filter(function (x) { return x !== id; }); }
+    else { selected[id] = true; selectedOrder.push(id); }
+  }
+  function clearSelected() { selected = {}; selectedOrder = []; }
   $('discardBtn').addEventListener('click', function () {
     var cards = selectedCards();
     if (!L.validateDiscard(cards).ok) return;
-    var sig = cards.map(function (c) { return c.id; }).join(',');
-    if (discardArm !== sig) {
-      discardArm = sig;
-      var btn = $('discardBtn');
-      btn.classList.add('confirming');
-      btn.textContent = '確定棄 ' + cards.length + ' 張？再撳出牌';
-      setTimeout(function () { if (discardArm === sig) { discardArm = null; render(); } }, 3500);
-      return;
-    }
-    discardArm = null;
-    selected = {};
+    clearSelected();
     $('discardBtn').disabled = true;
-    $('discardBtn').classList.remove('confirming');
     sendAction('discard', { cardIds: cards.map(function (c) { return c.id; }) });
     render();
   });
@@ -1769,7 +1770,7 @@
     $('botPlusBtn').disabled = !isHost() || uids.length + bots >= 6;
     $('botsInfo').textContent = isHost()
       ? '唔夠人？加電腦一齊玩（真人 ' + uids.length + ' + 電腦 ' + bots + '，總數 2–6）'
-      : '房主加咗 ' + bots + ' 個電腦玩家補位 🤖';
+      : '房主加咗 ' + bots + ' 個電腦玩家補位';
     if (bots > 0) {
       botPlayers(bots).forEach(function (bp, bi) {
         var row = document.createElement('div');
@@ -1926,15 +1927,14 @@
           cards = myHand.filter(function (c) { return c.id === press.id; });
         }
         if (L.validateDiscard(cards).ok) {
-          selected = {};
+          clearSelected();
           sendAction('discard', { cardIds: cards.map(function (c) { return c.id; }) });
         }
         render();
         return;
       }
       // 輕撳（可拖去另一張先放手）：揀／取消揀嗰張
-      if (selected[press.id]) delete selected[press.id];
-      else selected[press.id] = true;
+      toggleSelected(press.id);
       sfx('draw');
       render();
     }
@@ -2095,11 +2095,7 @@
     var check = L.validateDiscard(cards);
     var discardBtn = $('discardBtn');
     discardBtn.disabled = !(phase === 'discard' && check.ok);
-    if (discardArm && discardArm !== cards.map(function (c) { return c.id; }).join(',')) discardArm = null;
-    discardBtn.classList.toggle('confirming', !!discardArm);
-    discardBtn.textContent = discardArm
-      ? '確定棄 ' + cards.length + ' 張？再撳出牌'
-      : cards.length ? '棄 ' + cards.length + ' 張（' + check.reason + '）' : '棄牌';
+    discardBtn.textContent = cards.length ? '棄 ' + cards.length + ' 張（' + check.reason + '）' : '棄牌';
     $('yanivBtn').disabled = !(phase === 'discard' && myHand.length); // 長開：>門檻叫錯罰分，玩家自決
     $('yanivBtn').textContent = '🎉 Yaniv!（≤' + s.threshold + '）';
 
@@ -2115,7 +2111,9 @@
     var hint = $('hint');
     if (pub.phase !== 'playing') hint.textContent = '';
     else if (phase === 'discard') {
-      hint.textContent = total <= s.threshold
+      hint.textContent = cards.length >= 2 && check.ok
+        ? '棄牌次序 頭 ' + cardText(cards[0]) + ' → 尾 ' + cardText(cards[cards.length - 1]) + '（跟揀牌次序，下家只攞到頭／尾，排位有策略）'
+        : total <= s.threshold
         ? '手牌夠低！可以叫 Yaniv，或者繼續棄牌搏更低。'
         : (cards.length && !check.ok
             ? '呢組唔得：要單張／同點數組／同花順（3 張以上）'
@@ -2237,21 +2235,21 @@
     var a2 = tc(2,'S'), a3 = tc(3,'H'), aA = tc(1,'D');
     return [
       { text: '① 手牌分越細越好！A=1、J/Q/K=10、Joker=0。你而家 37 分，好高。撳「下一步」。',
-        hand: [K,Q,s7a,s7b,t3], table: [h2,c9], opp: '🤖 電腦阿雪：手牌 5 張', expect: { type: 'next' } },
+        hand: [K,Q,s7a,s7b,t3], table: [h2,c9], opp: '電腦阿雪：手牌 5 張', expect: { type: 'next' } },
       { text: '② 輪到你先棄牌：單張、同點數一組、同花順都得。撳兩張 7，再撳「棄牌」。',
-        hand: [K,Q,s7a,s7b,t3], table: [h2,c9], opp: '🤖 電腦阿雪：手牌 5 張',
+        hand: [K,Q,s7a,s7b,t3], table: [h2,c9], opp: '電腦阿雪：手牌 5 張',
         expect: { type: 'discard', ids: [s7a.id, s7b.id] } },
       { text: '③ 棄完抽一張：抽牌堆，或者攞上家棄牌頭／尾。頭嗰張 2♥ 好細，撳「攞頭一張」。',
-        hand: [K,Q,t3], table: [h2,c9], opp: '🤖 電腦阿雪：手牌 5 張',
+        hand: [K,Q,t3], table: [h2,c9], opp: '電腦阿雪：手牌 5 張',
         expect: { type: 'draw', source: 'tableHead' } },
       { text: '④ 手牌夠細（≤7 分）就撳 Yaniv 結束呢局！高過門檻照叫會叫錯罰＋30。你而家 5 分，撳「🎉 Yaniv!」。',
-        hand: [A,t2,J1,d2], table: [tc(6,'D')], opp: '🤖 電腦阿雪：手牌 5 張',
+        hand: [A,t2,J1,d2], table: [tc(6,'D')], opp: '電腦阿雪：手牌 5 張',
         expect: { type: 'yaniv' } },
       { text: '⑤ 成功！你 0 分。但小心 Assaf：有人同你一樣細或更細，你就罰分。今次你 6 分，阿雪得返 2 張牌，試吓撳 Yaniv。',
-        hand: [a2,a3,aA], table: [tc(10,'H')], opp: '🤖 電腦阿雪：手牌 2 張（小心！）',
+        hand: [a2,a3,aA], table: [tc(10,'H')], opp: '電腦阿雪：手牌 2 張（小心！）',
         expect: { type: 'yaniv' } },
       { text: '⑥ 💥 ASSAF！阿雪 4 分細過你，你罰 +36 分。記住：累積分最少贏，超 200 分淘汰；恰好 100／200 分會減半。識玩啦，去打啦！',
-        hand: [a2,a3,aA], table: [], opp: '🤖 阿雪 4 分（ASSAF!）', expect: { type: 'finish' } }
+        hand: [a2,a3,aA], table: [], opp: '阿雪 4 分（ASSAF!）', expect: { type: 'finish' } }
     ];
   }
   function startTutorial() {

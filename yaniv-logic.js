@@ -545,6 +545,12 @@
       if (aiShouldCallYaniv(state, uid, rng)) return { type: 'yaniv', uid: uid };
       var cards = bestDiscard(player.hand);
       if (!cards) return null;
+      // 棄牌次序策略：大牌放中間，頭／尾放細牌，下家攞唔到大牌
+      cards = cards.slice().sort(function (a, b) { return cardValue(a) - cardValue(b); });
+      if (cards.length >= 3) {
+        var mid = cards.splice(cards.length - 1, 1)[0];
+        cards.splice(Math.floor(cards.length / 2), 0, mid);
+      }
       return { type: 'discard', uid: uid, cardIds: cards.map(function (c) { return c.id; }) };
     }
     return { type: 'draw', uid: uid, source: aiChooseDraw(state, uid) };
