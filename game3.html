@@ -366,6 +366,55 @@
     #screenGame .hand .card{width:clamp(70px,11dvh,104px);margin-left:calc(clamp(70px,11dvh,104px) / -2);bottom:8dvh}
     .hands-overlay{width:min(620px,60vw)}
   }
+
+  /* 用戶真機修正：版面＋寫實大廳＋對手動態＋摺疊設定＋撳住出牌 */
+  :root{--text:#f5ead6;--muted:#d8c3a5;--yellow:#d9b36a;--green:#7fae8b;--red:#c47a7a;
+    --cyan:#c9a25a;--cyan2:#e3c98f;--border:rgba(201,162,90,.45)}
+  body.in-game .wrap{padding-top:6px}
+  body.in-game header{flex:none}
+  #screenGame .opponents{margin-top:4px;align-items:center}
+  #screenGame .opp{display:flex;align-items:center;gap:6px;padding:3px 12px 3px 4px;
+    border-radius:999px;max-width:32vw;background:rgba(24,15,8,.78)}
+  #screenGame .opp-head{flex-direction:row;gap:5px;min-width:0}
+  #screenGame .opp .avatar{width:32px;height:32px}
+  #screenGame .opp .nm{font-size:14px;max-width:72px}
+  #screenGame .opp .meta{flex-direction:column;gap:0;font-size:11px;line-height:1.25;white-space:nowrap}
+  #screenGame .hand{height:27dvh}
+  #screenGame .hand .card{bottom:8.5dvh;touch-action:none}
+  #screenGame .hand .card.pressing{transform:translateX(var(--tx,0px)) translateY(calc(var(--ty,0px) - 10px)) rotate(var(--rot,0deg)) scale(1.02);z-index:42!important;outline:4px solid var(--yellow);outline-offset:1px}
+  .hands-overlay{width:auto;height:21dvh;max-width:94vw;object-fit:contain;bottom:-7dvh}
+  @media (min-aspect-ratio:1/1){.hands-overlay{height:26dvh;width:auto;bottom:-8dvh}
+    #screenGame .opp{max-width:24vw}#screenGame .opp .nm{max-width:120px;font-size:16px}}
+  /* 對手諗牌：浮動＋頭像微傾＋思考點 */
+  @keyframes thinkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes thinkTilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @keyframes thinkDots{0%{content:''}33%{content:'·'}66%{content:'··'}100%{content:'···'}}
+  #screenGame .opp.turn{animation:thinkBob 1.1s ease-in-out infinite;border-color:var(--yellow)}
+  #screenGame .opp.turn .avatar{animation:thinkTilt 1.1s ease-in-out infinite}
+  #screenGame .opp.turn .meta span:last-child::after{content:'';animation:thinkDots 1.2s steps(1) infinite}
+  .fly-card{position:fixed;z-index:65;pointer-events:none;width:52px;aspect-ratio:5/7;
+    transition:transform .55s ease-in-out,opacity .55s;box-shadow:0 8px 18px rgba(0,0,0,.55)}
+  .fly-back{border-radius:7px;border:2px solid rgba(201,162,90,.8)}
+  /* 大廳/首頁寫實茶館風 */
+  body:not(.in-game) .panel,body:not(.in-game) .seat{background:rgba(36,23,13,.90);
+    border-color:rgba(201,162,90,.45);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+  body:not(.in-game) .btn{background:linear-gradient(180deg,#a97c3f,#7d5a2a);color:#fff8ea;
+    box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  body:not(.in-game) .btn.yellow{background:linear-gradient(180deg,#c9a25a,#9a7434);color:#2a1c05}
+  body:not(.in-game) .btn.green{background:linear-gradient(180deg,#3d6650,#2e4f3c);color:#eef6ee}
+  body:not(.in-game) .btn.danger{background:linear-gradient(180deg,#7a343c,#5d262d);color:#f7e8e8}
+  body:not(.in-game) .btn.ghost{background:rgba(36,23,13,.55);border-color:rgba(201,162,90,.55);color:var(--text)}
+  body:not(.in-game) input[type=text]{background:#1d130c;border-color:rgba(201,162,90,.5)}
+  body:not(.in-game) .seg button{background:#1d130c;border-color:rgba(201,162,90,.4)}
+  body:not(.in-game) .seg button.sel{background:rgba(201,162,90,.28);border-color:#c9a25a}
+  body:not(.in-game) .home-logo,body:not(.in-game) .icon-btn{background:rgba(36,23,13,.88);color:#e3c98f}
+  #screenGame .actions .btn.green{background:linear-gradient(180deg,#3d6650,#2e4f3c);color:#eef6ee}
+  #screenGame .actions .btn.danger{background:linear-gradient(180deg,#7a343c,#5d262d);color:#f7e8e8}
+  .settings-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;
+    background:none;border:none;color:var(--text);font-size:22px;font-weight:700;
+    cursor:pointer;padding:6px 2px;min-height:52px}
+  .settings-arrow{color:#c9a25a;font-size:20px}
+  .pencil-btn{background:none;border:none;font-size:20px;cursor:pointer;padding:6px;flex:none}
 </style>
 </head>
 <body>
@@ -487,10 +536,6 @@
     <div class="panel">
       <h2>玩家（<span id="seatCount">0</span> 人）</h2>
       <div id="seatList"></div>
-      <div class="rename-row">
-        <input type="text" id="renameInput" maxlength="12" placeholder="改個新暱稱" autocomplete="nickname">
-        <button class="btn" id="renameBtn">✏️ 改名</button>
-      </div>
       <button class="btn ghost" id="readyBtn">我準備好 ✅</button>
     </div>
     <div class="panel hidden" id="lobbyTutPanel">
@@ -498,17 +543,18 @@
       <p class="muted" style="text-align:center">房主剔咗教學：唔識玩嘅撳入去打一次教學（自己部機打，唔影響間房），識玩嘅唔使入。打完返嚟撳「我準備好」，全員 ready 房主先開到局。</p>
       <button class="btn green" id="lobbyTutBtn">🎓 入教學關卡</button>
     </div>
-    <div class="panel" id="botsPanel">
-      <h2>🤖 電腦玩家補位</h2>
+    <div class="panel" id="settingsPanel">
+      <button type="button" class="settings-toggle" id="settingsToggle" aria-expanded="false">
+        <span id="settingsTitle">⚙️ 房主設定</span><span class="settings-arrow" id="settingsArrow">▶</span>
+      </button>
+      <div id="settingsBody" class="hidden">
+      <h2 style="margin-top:14px">🤖 電腦玩家補位</h2>
       <p class="muted" id="botsInfo" style="text-align:center">唔夠人？加電腦一齊玩（總人數 2–6）</p>
       <div class="bot-ctrl">
         <button id="botMinusBtn" aria-label="減少電腦">−</button>
         <span class="n" id="botCount">0</span>
         <button id="botPlusBtn" aria-label="增加電腦">＋</button>
       </div>
-    </div>
-    <div class="panel" id="settingsPanel">
-      <h2>⚙️ 房主設定</h2>
       <label>Yaniv 門檻（手牌 ≤ 幾多分可以叫）</label>
       <div class="seg" id="segThreshold">
         <button data-v="5">≤ 5 分</button><button data-v="7">≤ 7 分</button>
@@ -529,6 +575,7 @@
       <div class="seg" id="segMax">
         <button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button>
         <button data-v="5">5</button><button data-v="6">6</button>
+      </div>
       </div>
     </div>
     <button class="btn yellow hidden" id="startBtn">▶️ 開始遊戲</button>
@@ -638,6 +685,7 @@
   var meta = null, seats = {}, pub = null, myHand = [];
   var hostState = null;          // 只有房主持有完整引擎狀態
   var selected = {};             // cardId -> true
+  var handPress = null;          // 撳住出牌狀態
   var qrDoneFor = null;
   var lastEmojiTs = 0, lastActionKey = '', wasMyTurn = false;
   var gameEndLogged = false, busy = false;
@@ -942,6 +990,7 @@
     var key = la ? (la.type + ':' + (la.ts || '') + ':' + pub.round) : '';
     if (key && key !== lastActionKey) {
       if (lastActionKey) { // 初次載入唔播
+        animateOppAction(la);
         if (la.type === 'discard') sfx('discard');
         else if (la.type === 'draw' || la.type === 'turn') sfx('draw');
         else if (la.type === 'yaniv') sfx(la.assaf ? 'assaf' : 'yaniv');
@@ -953,6 +1002,38 @@
     wasMyTurn = mine;
   }
 
+  function flyCard(fromEl, toEl, card, delay) {
+    if (!fromEl || !toEl) return;
+    setTimeout(function () {
+      var a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+      if (!a.width || !b.width) return;
+      var el = card ? cardEl(card, true) : document.createElement('div');
+      if (!card) el.className = 'back fly-back';
+      el.classList.add('fly-card');
+      el.style.left = (a.left + a.width / 2 - 26) + 'px';
+      el.style.top = (a.top + a.height / 2 - 37) + 'px';
+      document.body.appendChild(el);
+      requestAnimationFrame(function () {
+        el.style.transform = 'translate(' + (b.left + b.width / 2 - (a.left + a.width / 2)) + 'px,' +
+          (b.top + b.height / 2 - (a.top + a.height / 2)) + 'px) scale(.9)';
+        el.style.opacity = '.92';
+      });
+      setTimeout(function () { el.remove(); }, 620);
+    }, delay || 0);
+  }
+  function animateOppAction(la) {
+    if (!la || !la.uid || la.uid === uid || displayMode) return;
+    var oppEl = document.querySelector('#opponents .opp[data-uid="' + la.uid + '"]');
+    if (!oppEl) return;
+    var tableEl = $('tableDiscard');
+    if (la.type === 'discard' || la.type === 'turn') {
+      flyCard(oppEl, tableEl, (la.discarded || [])[0] || null, 0);
+    }
+    if (la.type === 'turn') {
+      var fromEl = la.drawSource === 'deck' ? $('deckBtn') : tableEl;
+      flyCard(fromEl, oppEl, null, 480);
+    }
+  }
   function showEmojiPop(fromUid, emoji) {
     var pop = document.createElement('div');
     pop.className = 'emoji-pop';
@@ -1161,18 +1242,23 @@
       .catch(function (e) { toast('更新失敗：' + (e.message || e)); });
   });
 
-  $('renameBtn').addEventListener('click', function () {
-    var name = $('renameInput').value.trim().slice(0, 12);
+  function doRename() {
+    var cur = (seats[uid] && seats[uid].name) || '';
+    var name = prompt('改個新暱稱（最多 12 字）', cur);
+    if (name === null) return;
+    name = name.trim().slice(0, 12);
     if (!name) { toast('打個新暱稱先啦'); return; }
     PG.setNickname(name);
     $('nickname').value = name;
-    // 規則：本人寫自己 seat；渲染全用 textContent，唔怕 XSS
     PG.roomRef(code).child('seats/' + uid).update({ name: name })
-      .then(function () { $('renameInput').value = ''; toast('改名成功：' + name + ' ✏️'); })
+      .then(function () { toast('改名成功：' + name + ' ✏️'); })
       .catch(function (e) { toast('改名失敗：' + (e.message || e)); });
-  });
-  $('renameInput').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') $('renameBtn').click();
+  }
+  $('settingsToggle').addEventListener('click', function () {
+    var body = $('settingsBody');
+    var open = body.classList.toggle('hidden') === false;
+    $('settingsToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('settingsArrow').textContent = open ? '▼' : '▶';
   });
   function setLobbyBots(n) {
     if (!isHost() || (meta && meta.status !== 'lobby')) return;
@@ -1418,6 +1504,13 @@
       nm.className = 'nm';
       nm.textContent = (seat.name || '玩家') + (u === uid ? '（你）' : '');
       row.appendChild(avatarEl(idx)); row.appendChild(dot); row.appendChild(nm);
+      if (u === uid) {
+        var pen = document.createElement('button');
+        pen.type = 'button'; pen.className = 'pencil-btn'; pen.textContent = '✏️';
+        pen.title = '改名'; pen.setAttribute('aria-label', '改名');
+        pen.addEventListener('click', doRename);
+        row.appendChild(pen);
+      }
       if (meta && meta.host === u) {
         var hb = document.createElement('span');
         hb.className = 'badge host'; hb.textContent = '房主';
@@ -1437,7 +1530,7 @@
     renderSeg('segTarget', s.target);
     renderSeg('segTimer', s.timer);
     renderSeg('segMax', s.maxPlayers);
-    $('settingsPanel').querySelector('h2').textContent =
+    $('settingsTitle').textContent =
       isHost() ? '⚙️ 房主設定（開局後鎖定）' : '⚙️ 本局設定（房主揀）';
 
     // 電腦補位顯示（房主可加減，客人睇到數目）
@@ -1513,6 +1606,7 @@
     oppList.forEach(function (p, oi) {
       var pIdx = pub.players.indexOf(p);
       var d = document.createElement('div');
+      d.dataset.uid = p.uid;
       d.className = 'opp' + (pub.turnUid === p.uid && pub.phase === 'playing' ? ' turn' : '') +
         (p.eliminated ? ' eliminated' : '');
       var nm = document.createElement('div');
@@ -1524,10 +1618,10 @@
       metaLine.className = 'meta';
       var sc = document.createElement('span');
       sc.className = 'score';
-      sc.textContent = '累積 ' + p.score + ' 分';
+      sc.textContent = p.score + ' 分';
       var st = document.createElement('span');
       st.textContent = p.eliminated ? '已淘汰' :
-        (pub.turnUid === p.uid && pub.phase === 'playing' ? '▶ 思考中…' : '手牌 ' + p.handCount + ' 張');
+        (pub.turnUid === p.uid && pub.phase === 'playing' ? '諗緊牌' : p.handCount + ' 張');
       metaLine.appendChild(sc); metaLine.appendChild(st);
       var backs = document.createElement('div');
       backs.className = 'backs';
@@ -1555,7 +1649,7 @@
       var selCards = selectedCards();
       var selCheck = L.validateDiscard(selCards);
       label.textContent = selCards.length && selCheck.ok
-        ? '▶ 揀好啦！撳下面綠色「棄牌」確認'
+        ? '▶ 揀好啦！撳住已揀嘅牌，放手就出'
         : selCards.length
           ? '▶ 呢組唔得：要單張／同點數組／同花順'
           : '▶ 輪到你：先揀牌棄牌' +
@@ -1634,13 +1728,68 @@
       var el = cardEl(card, false);
       if (selected[card.id]) el.classList.add('selected');
       if (phase !== 'discard') el.classList.add('dim');
-      el.addEventListener('click', function () {
+      el.dataset.cardId = card.id;
+      el.addEventListener('pointerdown', function (ev) {
         if (phase !== 'discard') return;
+        ev.preventDefault();
+        try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+        var press = { id: card.id, t: Date.now(), was: !!selected[card.id],
+                      holding: false, cancelled: false, el: el };
+        handPress = press;
+        el.classList.add('pressing');
+        press.timer = setTimeout(function () {
+          if (handPress !== press || press.cancelled) return;
+          press.holding = true;
+          if (!selected[card.id]) { selected[card.id] = true; }
+          document.querySelectorAll('#myHand .card').forEach(function (c) {
+            if (selected[c.dataset.cardId]) c.classList.add('selected', 'pressing');
+          });
+          var chk = L.validateDiscard(selectedCards());
+          $('hint').textContent = chk.ok
+            ? '放手就出牌；移開手指就唔出'
+            : '呢組唔得：要單張／同點數組／同花順，移開手指取消';
+        }, 350);
+      });
+      el.addEventListener('pointermove', function (ev) {
+        var press = handPress;
+        if (!press || press.id !== card.id) return;
+        var r = el.getBoundingClientRect();
+        var inside = ev.clientX >= r.left && ev.clientX <= r.right &&
+                     ev.clientY >= r.top && ev.clientY <= r.bottom;
+        if (!inside && !press.cancelled) {
+          press.cancelled = true;
+          clearTimeout(press.timer);
+          document.querySelectorAll('#myHand .card.pressing').forEach(function (c) {
+            c.classList.remove('pressing');
+          });
+          if (press.holding && !press.was) delete selected[card.id];
+          $('hint').textContent = '已取消，唔出牌';
+        }
+      });
+      function endPress(ev) {
+        var press = handPress;
+        if (!press || press.id !== card.id) return;
+        handPress = null;
+        clearTimeout(press.timer);
+        el.classList.remove('pressing');
+        if (press.cancelled || ev.type === 'pointercancel') { render(); return; }
+        if (press.holding) {
+          var cards = selectedCards();
+          if (L.validateDiscard(cards).ok) {
+            selected = {};
+            sendAction('discard', { cardIds: cards.map(function (c) { return c.id; }) });
+          }
+          render();
+          return;
+        }
+        // 輕撳：揀／取消揀（組組合用）
         if (selected[card.id]) delete selected[card.id];
         else selected[card.id] = true;
         sfx('draw');
         render();
-      });
+      }
+      el.addEventListener('pointerup', endPress);
+      el.addEventListener('pointercancel', endPress);
       handBox.appendChild(el);
     });
     applyFan(handBox);
@@ -1676,7 +1825,7 @@
         ? '手牌夠低！可以叫 Yaniv，或者繼續棄牌搏更低。'
         : (cards.length && !check.ok
             ? '呢組唔得：要單張／同點數組／同花順（3 張以上）'
-            : '撳牌揀選：單張、同點數一組、或同花順');
+            : '輕撳揀牌組組合；撳住已揀嘅牌，放手就出，移開手指唔出');
     } else if (phase === 'draw') {
       hint.textContent = '抽牌堆，或者攞上家棄牌嘅頭／尾一張';
     } else if (!me) {
