@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a0606">
 <title>新春射龍門 · 派對牌局</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235e0b0c'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23f0cf7a' stroke-width='2.5'/%3E%3Cellipse cx='32' cy='33' rx='17' ry='19' fill='%23c81d25' stroke='%23f0cf7a' stroke-width='2.5'/%3E%3Crect x='25' y='11' width='14' height='5' rx='2' fill='%23f0cf7a'/%3E%3Crect x='26' y='50' width='12' height='4' rx='1.5' fill='%23f0cf7a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='20' font-weight='900' fill='%23ffeaa9' font-family='serif'%3E%E9%BE%8D%3C/text%3E%3C/svg%3E">
 <style>
 /* ===== 基礎 ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -712,6 +713,248 @@ body{zoom:var(--zoom,1)}
   #view-end .panel{max-width:720px;margin:0 auto 12px}
 }
 
+/* ===================== 2026 第一身新春酒樓錦緞牌桌 ===================== */
+.fp-stage{
+  position:relative;overflow:hidden;border-radius:20px;
+  padding:14px 12px 16px;margin:0 0 12px;
+  background:
+    radial-gradient(95% 75% at 50% 8%,rgba(255,212,112,.22) 0%,rgba(255,212,112,0) 58%),
+    radial-gradient(120% 85% at 50% 108%,#1a0304 0%,#4e0a0e 52%,#6a1016 100%);
+  border:2px solid rgba(240,207,122,.46);
+  box-shadow:
+    inset 0 0 0 4px rgba(42,6,7,.65),
+    inset 0 0 0 5px rgba(240,207,122,.22),
+    inset 0 24px 48px rgba(0,0,0,.45),
+    0 14px 36px rgba(0,0,0,.5);
+  transition:background .45s ease,border-color .45s ease;
+}
+/* 錦緞暗紋 */
+.fp-stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background-image:
+    radial-gradient(circle at 50% 50%,rgba(240,207,122,.35) 1px,transparent 1.5px),
+    repeating-linear-gradient(45deg,rgba(240,207,122,.08) 0 1px,transparent 1px 18px),
+    repeating-linear-gradient(-45deg,rgba(240,207,122,.08) 0 1px,transparent 1px 18px);
+  background-size:24px 24px,24px 24px,24px 24px;
+}
+/* 底部紅木金邊桌沿（2.5D 透視感） */
+.fp-stage::after{
+  content:"";position:absolute;left:-6%;right:-6%;bottom:-14px;height:30px;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;pointer-events:none;
+  background:linear-gradient(180deg,#6e3116 0%,#3d1709 55%,#1f0a03 100%);
+  border-top:2px solid rgba(240,207,122,.62);
+  box-shadow:0 -4px 18px rgba(0,0,0,.55);
+}
+/* 做莊時牌桌平滑切換成翡翠綠絨 */
+body.is-banker .fp-stage{
+  background:
+    radial-gradient(95% 75% at 50% 8%,rgba(140,255,196,.22) 0%,rgba(140,255,196,0) 58%),
+    radial-gradient(120% 85% at 50% 108%,#051b11 0%,#0b4a30 52%,#116744 100%);
+  border-color:rgba(240,207,122,.68);
+}
+/* 頭頂暖光 + 龍門拱飾 */
+.fp-arch{
+  position:absolute;left:50%;top:36px;transform:translateX(-50%);
+  width:min(92%,380px);height:110px;pointer-events:none;opacity:.22;
+}
+/* 兩盞緩慢擺動紅金燈籠 */
+.fp-lantern{
+  position:absolute;top:-4px;width:36px;height:52px;pointer-events:none;z-index:2;
+  transform-origin:50% 0;animation:lanternSway 4.6s ease-in-out infinite;
+  filter:drop-shadow(0 6px 10px rgba(255,130,40,.35));
+}
+.fp-lantern--l{left:8px}
+.fp-lantern--r{right:8px;animation-delay:-2.1s}
+@keyframes lanternSway{
+  0%,100%{transform:rotate(-4deg)}
+  50%{transform:rotate(4deg)}
+}
+/* 金粉光塵 */
+.fp-motes{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;
+}
+.fp-motes i{
+  position:absolute;width:4px;height:4px;border-radius:50%;
+  background:radial-gradient(circle,#fff5c8,#f0cf7a 60%,transparent);
+  opacity:0;animation:moteFloat 7s ease-in-out infinite;
+}
+.fp-motes i:nth-child(1){left:14%;bottom:16%;animation-delay:0s}
+.fp-motes i:nth-child(2){left:34%;bottom:24%;animation-delay:1.8s;width:3px;height:3px}
+.fp-motes i:nth-child(3){left:66%;bottom:20%;animation-delay:3.2s}
+.fp-motes i:nth-child(4){left:84%;bottom:28%;animation-delay:4.9s;width:3px;height:3px}
+@keyframes moteFloat{
+  0%{transform:translateY(10px) scale(.6);opacity:0}
+  25%{opacity:.75}
+  75%{opacity:.55}
+  100%{transform:translateY(-95px) scale(1.1);opacity:0}
+}
+
+/* 對坐玩家圓桌席位列 */
+.fp-seats{
+  position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;
+  gap:5px;margin:0 30px 8px;min-height:24px;
+}
+.fp-seat{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:99px;font-size:11px;line-height:1.25;
+  background:rgba(12,2,3,.52);border:1px solid rgba(240,207,122,.28);
+  color:#f8e7d3;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fp-seat b{font-weight:700;color:#ffeab0}
+.fp-seat.is-banker{
+  background:linear-gradient(180deg,rgba(240,207,122,.32),rgba(199,154,51,.16));
+  border-color:rgba(240,207,122,.72);color:#fff7dc;
+}
+.fp-seat.is-done{border-color:rgba(127,224,168,.55);background:rgba(14,48,30,.55)}
+.fp-seat.is-pass{opacity:.65}
+.fp-seat.is-out{opacity:.38;text-decoration:line-through}
+.fp-seat em{font-style:normal;font-size:10px;color:#7fe0a8;font-weight:700}
+.fp-seat.is-pass em{color:#ffb3a7}
+.fp-seat.is-wait em{color:rgba(255,238,222,.5)}
+
+/* 牌桌內卡片加強立體感（不可對 .card 加 filter，否則會打平 preserve-3d 令翻牌失效） */
+.fp-stage .table{position:relative;z-index:3;margin:6px 0 8px;perspective:900px}
+.fp-stage .post--mid .card .face{
+  box-shadow:0 12px 24px rgba(0,0,0,.58),0 0 0 1px rgba(240,207,122,.22);
+}
+.fp-stage .post--mid .card:not(.is-up) .face--back{
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.28),0 10px 22px rgba(0,0,0,.55),0 0 18px rgba(240,207,122,.32);
+}
+
+/* ===== 咪牌 / 慢掀射門牌 ===== */
+.card.is-squeezing{
+  animation:cardSqueeze .22s ease-in-out infinite alternate;
+}
+.card.is-squeezing .face--back{
+  border-color:#fff2b2;
+  box-shadow:inset 0 0 18px rgba(255,220,120,.55),0 0 28px rgba(255,196,60,.82);
+}
+.card.is-squeezing .face--back::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 20%,rgba(255,244,195,.65) 50%,transparent 80%);
+  animation:squeezeSweep .65s ease-in-out infinite;
+}
+@keyframes cardSqueeze{
+  from{transform:translateY(-2px) rotate(-2.2deg) scale(1.04)}
+  to{transform:translateY(-6px) rotate(2.2deg) scale(1.07)}
+}
+@keyframes squeezeSweep{
+  0%{transform:translateY(100%)}
+  100%{transform:translateY(-100%)}
+}
+.squeeze-tag{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:8;padding:7px 16px;border-radius:99px;pointer-events:none;
+  background:rgba(28,5,6,.92);border:1.5px solid var(--gold);
+  color:#ffeaa9;font-size:13px;font-weight:800;letter-spacing:.14em;
+  box-shadow:0 8px 26px rgba(0,0,0,.65),0 0 24px rgba(240,207,122,.4);
+  white-space:nowrap;animation:pulseLow .55s ease-in-out infinite;
+}
+
+/* ===== 撞柱震動 & 金幣噴射 ===== */
+body.shake-post .shell{animation:postShake .48s cubic-bezier(.36,.07,.19,.97)}
+@keyframes postShake{
+  0%,100%{transform:translate3d(0,0,0)}
+  15%{transform:translate3d(-7px,-2px,0) rotate(-.5deg)}
+  30%{transform:translate3d(7px,2px,0) rotate(.5deg)}
+  45%{transform:translate3d(-6px,1px,0)}
+  60%{transform:translate3d(5px,-1px,0)}
+  75%{transform:translate3d(-3px,0,0)}
+}
+.coin-fx{
+  position:fixed;z-index:95;pointer-events:none;font-size:22px;
+  will-change:transform,opacity;
+  animation:coinBurst var(--dur,1.15s) cubic-bezier(.15,.72,.28,1) forwards;
+}
+@keyframes coinBurst{
+  0%{transform:translate(-50%,-50%) scale(.5) rotate(0deg);opacity:0}
+  15%{opacity:1}
+  80%{opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-140px))) scale(1.15) rotate(var(--rot,360deg));opacity:0}
+}
+
+/* ===== 快捷互動表情列 ===== */
+.emoji-bar{
+  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;
+  margin:0 0 12px;
+}
+.emoji-btn{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:6px 10px;border-radius:99px;cursor:pointer;font-size:12px;font-weight:700;
+  background:rgba(0,0,0,.32);color:#ffe8c7;border:1px solid rgba(240,207,122,.24);
+  transition:transform .1s,background .15s,border-color .15s;
+}
+.emoji-btn:hover{background:rgba(240,207,122,.16);border-color:rgba(240,207,122,.5)}
+.emoji-btn:active{transform:scale(.93)}
+.emoji-pop{
+  position:fixed;left:50%;top:22%;transform:translate(-50%,0);z-index:96;
+  pointer-events:none;display:inline-flex;align-items:center;gap:7px;
+  padding:9px 16px;border-radius:99px;font-size:14px;font-weight:800;
+  background:linear-gradient(180deg,rgba(48,10,12,.96),rgba(24,4,6,.96));
+  border:1.5px solid var(--gold);color:#fff2cc;
+  box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 20px rgba(240,207,122,.28);
+  animation:emojiFloat 2.1s cubic-bezier(.16,.85,.3,1) forwards;
+}
+.emoji-pop i{font-style:normal;font-size:20px}
+.emoji-pop small{font-size:11px;color:var(--gold);font-weight:700}
+@keyframes emojiFloat{
+  0%{opacity:0;transform:translate(-50%,18px) scale(.72)}
+  15%{opacity:1;transform:translate(-50%,0) scale(1.04)}
+  75%{opacity:1;transform:translate(-50%,-18px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-42px) scale(.94)}
+}
+
+/* ===== 教學關卡 ===== */
+.tut-box{max-width:440px!important;text-align:center}
+.tut-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tut-step{
+  font-size:11px;font-weight:800;letter-spacing:.12em;padding:3px 10px;border-radius:99px;
+  background:rgba(240,207,122,.16);border:1px solid rgba(240,207,122,.4);color:var(--gold);
+}
+.tut-x{
+  border:0;background:rgba(255,255,255,.08);color:var(--muted);width:28px;height:28px;
+  border-radius:50%;cursor:pointer;font-size:14px;
+}
+.tut-x:hover{background:rgba(240,207,122,.2);color:var(--gold)}
+.tut-title{font-size:18px;font-weight:900;color:var(--gold);margin:0 0 6px;letter-spacing:.05em}
+.tut-desc{font-size:13px;color:#f5e3d0;line-height:1.65;margin:0 0 12px}
+.tut-stage{padding:12px 10px 14px;margin-bottom:12px}
+.tut-stage .table{margin:2px 0 4px}
+.tut-stage .card{--cw:clamp(60px,18vw,78px)}
+.tut-res{
+  padding:10px 12px;border-radius:11px;font-size:13px;line-height:1.55;margin-bottom:10px;
+  border:1px solid rgba(240,207,122,.35);background:rgba(240,207,122,.12);color:#fff2d6;
+}
+.tut-res.is-bad{border-color:#ff6b6b;background:rgba(193,18,31,.3);color:#ffdede}
+.tut-cards-grid{
+  display:grid;gap:8px;text-align:left;margin-bottom:12px;
+}
+.tut-rule{
+  padding:10px 12px;border-radius:11px;background:rgba(0,0,0,.32);
+  border:1px solid rgba(240,207,122,.22);font-size:12.5px;line-height:1.55;color:#f5e4d2;
+}
+.tut-rule b{color:var(--gold)}
+
+/* ===== 房主斷線恢復條 & 底部回報 ===== */
+.recover-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 13px;border-radius:14px;margin-bottom:12px;
+  background:linear-gradient(180deg,rgba(240,207,122,.2),rgba(240,207,122,.06));
+  border:1px solid rgba(240,207,122,.5);
+}
+.recover-bar__txt{font-size:12.5px;line-height:1.45;color:#ffecc4}
+.recover-bar__txt b{color:var(--gold);letter-spacing:.12em}
+.lobby-foot{
+  display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;
+}
+.lobby-foot .btn{width:auto;padding:9px 14px;font-size:12.5px}
+.fb-area{
+  width:100%;min-height:92px;resize:vertical;padding:10px 12px;border-radius:10px;
+  background:rgba(0,0,0,.42);border:1px solid var(--line);color:var(--ink);
+  font-family:inherit;font-size:13.5px;outline:none;margin-bottom:12px;
+}
+.fb-area:focus{border-color:var(--gold)}
+
 </style>
 </head>
 <body>
@@ -743,6 +986,14 @@ body{padding-top:56px;}
       <div class="seal">🧧</div>
       <h1>新春射龍門</h1>
       <p>一家人 · 網上同玩</p>
+    </div>
+
+    <div class="recover-bar hidden" id="recover-bar">
+      <div class="recover-bar__txt">偵測到未完房間 <b id="recover-code">------</b><br>房主重新整理可直接駁返！</div>
+      <div style="display:flex;gap:6px;flex:0 0 auto">
+        <button class="btn btn--gold btn--sm" id="btn-recover-go" type="button">🔄 駁返</button>
+        <button class="btn btn--ghost btn--sm" id="btn-recover-x" type="button">✕</button>
+      </div>
     </div>
 
     <div class="panel">
@@ -908,6 +1159,7 @@ body{padding-top:56px;}
     </details>
 
     <button class="btn btn--gold btn--lg" id="btn-start">🏮 開始牌局</button>
+    <button class="btn btn--ghost" id="btn-tut" type="button" style="margin-top:9px">🎓 教學關卡（2 分鐘學識射龍門）</button>
 
     <details class="rules">
       <summary>玩法與規則</summary>
@@ -932,6 +1184,10 @@ body{padding-top:56px;}
         <li>輪到你做莊，<b>你嗰部機成個畫面會轉綠色</b>並彈「你做莊」提示（其他人保持紅色）；大屏就永遠顯示「莊家：邊個」。</li>
       </ul>
     </details>
+
+    <div class="lobby-foot">
+      <button class="btn btn--ghost" id="btn-fb-lobby" type="button">💬 回報問題 / 建議</button>
+    </div>
   </section>
 
   <!-- ===================== 畫面三：手機（每人一部） ===================== -->
@@ -962,19 +1218,55 @@ body{padding-top:56px;}
       <span><b id="p-mychips">0</b> 分</span>
     </div>
 
-    <div class="table">
-      <div class="post">
-        <div class="card" id="p-card-l"></div>
-        <span class="post__label">左門柱</span>
+    <div class="fp-stage" id="p-fp-stage">
+      <svg class="fp-lantern fp-lantern--l" viewBox="0 0 40 58" aria-hidden="true">
+        <line x1="20" y1="0" x2="20" y2="9" stroke="#f0cf7a" stroke-width="2"/>
+        <rect x="13" y="8" width="14" height="4" rx="1.5" fill="#f0cf7a"/>
+        <ellipse cx="20" cy="26" rx="14" ry="15" fill="#c81d25" stroke="#f0cf7a" stroke-width="1.6"/>
+        <ellipse cx="20" cy="26" rx="7" ry="14.5" fill="none" stroke="rgba(255,232,160,.45)" stroke-width="1"/>
+        <rect x="14" y="40" width="12" height="4" rx="1.5" fill="#f0cf7a"/>
+        <line x1="20" y1="44" x2="20" y2="55" stroke="#f0cf7a" stroke-width="2"/>
+        <circle cx="20" cy="55" r="2.2" fill="#ffe699"/>
+      </svg>
+      <svg class="fp-lantern fp-lantern--r" viewBox="0 0 40 58" aria-hidden="true">
+        <line x1="20" y1="0" x2="20" y2="9" stroke="#f0cf7a" stroke-width="2"/>
+        <rect x="13" y="8" width="14" height="4" rx="1.5" fill="#f0cf7a"/>
+        <ellipse cx="20" cy="26" rx="14" ry="15" fill="#c81d25" stroke="#f0cf7a" stroke-width="1.6"/>
+        <ellipse cx="20" cy="26" rx="7" ry="14.5" fill="none" stroke="rgba(255,232,160,.45)" stroke-width="1"/>
+        <rect x="14" y="40" width="12" height="4" rx="1.5" fill="#f0cf7a"/>
+        <line x1="20" y1="44" x2="20" y2="55" stroke="#f0cf7a" stroke-width="2"/>
+        <circle cx="20" cy="55" r="2.2" fill="#ffe699"/>
+      </svg>
+      <svg class="fp-arch" viewBox="0 0 380 110" aria-hidden="true">
+        <path d="M18 104 Q190 -8 362 104" fill="none" stroke="#f0cf7a" stroke-width="2.2" stroke-dasharray="6 6"/>
+        <path d="M44 104 Q190 12 336 104" fill="none" stroke="#f0cf7a" stroke-width="1.2"/>
+      </svg>
+      <div class="fp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="fp-seats" id="p-fp-seats"></div>
+      <div class="table">
+        <div class="post">
+          <div class="card" id="p-card-l"></div>
+          <span class="post__label">左門柱</span>
+        </div>
+        <div class="post post--mid">
+          <div class="card" id="p-card-m"></div>
+          <span class="post__label">射門牌</span>
+        </div>
+        <div class="post">
+          <div class="card" id="p-card-r"></div>
+          <span class="post__label">右門柱</span>
+        </div>
       </div>
-      <div class="post post--mid">
-        <div class="card" id="p-card-m"></div>
-        <span class="post__label">射門牌</span>
-      </div>
-      <div class="post">
-        <div class="card" id="p-card-r"></div>
-        <span class="post__label">右門柱</span>
-      </div>
+      <div class="squeeze-tag hidden" id="p-squeeze-tag">🔥 咪牌中…</div>
+    </div>
+
+    <div class="emoji-bar" id="p-emoji-bar">
+      <button class="emoji-btn" type="button" data-em="🧧" data-elabel="利是來">🧧 利是來</button>
+      <button class="emoji-btn" type="button" data-em="🔥" data-elabel="谷爆莊">🔥 谷爆莊</button>
+      <button class="emoji-btn" type="button" data-em="😱" data-elabel="咪撞柱">😱 咪撞柱</button>
+      <button class="emoji-btn" type="button" data-em="😂" data-elabel="多謝晒">😂 多謝晒</button>
+      <button class="emoji-btn" type="button" data-em="🙏" data-elabel="求神拜佛">🙏 求神</button>
+      <button class="emoji-btn" type="button" data-em="💸" data-elabel="借住先">💸 借住先</button>
     </div>
 
     <div class="odds hidden" id="p-odds"></div>
@@ -1238,7 +1530,8 @@ body{padding-top:56px;}
         <span class="switch"><input type="checkbox" id="set-sound" checked><i></i></span>
       </div>
 
-      <button class="btn btn--ghost" id="set-close" style="margin-top:12px">關閉</button>
+      <button class="btn btn--ghost" id="btn-fb-set" type="button" style="margin-top:10px">💬 回報問題 / 建議</button>
+      <button class="btn btn--ghost" id="set-close" style="margin-top:8px">關閉</button>
     </div>
   </div>
 
@@ -1285,19 +1578,55 @@ body{padding-top:56px;}
       <div class="bank__val"><span id="bank-value">0</span><small id="bank-sub">莊本</small></div>
     </div>
 
-    <div class="table">
-      <div class="post">
-        <div class="card" id="card-l"></div>
-        <span class="post__label">左門柱</span>
+    <div class="fp-stage" id="fp-stage">
+      <svg class="fp-lantern fp-lantern--l" viewBox="0 0 40 58" aria-hidden="true">
+        <line x1="20" y1="0" x2="20" y2="9" stroke="#f0cf7a" stroke-width="2"/>
+        <rect x="13" y="8" width="14" height="4" rx="1.5" fill="#f0cf7a"/>
+        <ellipse cx="20" cy="26" rx="14" ry="15" fill="#c81d25" stroke="#f0cf7a" stroke-width="1.6"/>
+        <ellipse cx="20" cy="26" rx="7" ry="14.5" fill="none" stroke="rgba(255,232,160,.45)" stroke-width="1"/>
+        <rect x="14" y="40" width="12" height="4" rx="1.5" fill="#f0cf7a"/>
+        <line x1="20" y1="44" x2="20" y2="55" stroke="#f0cf7a" stroke-width="2"/>
+        <circle cx="20" cy="55" r="2.2" fill="#ffe699"/>
+      </svg>
+      <svg class="fp-lantern fp-lantern--r" viewBox="0 0 40 58" aria-hidden="true">
+        <line x1="20" y1="0" x2="20" y2="9" stroke="#f0cf7a" stroke-width="2"/>
+        <rect x="13" y="8" width="14" height="4" rx="1.5" fill="#f0cf7a"/>
+        <ellipse cx="20" cy="26" rx="14" ry="15" fill="#c81d25" stroke="#f0cf7a" stroke-width="1.6"/>
+        <ellipse cx="20" cy="26" rx="7" ry="14.5" fill="none" stroke="rgba(255,232,160,.45)" stroke-width="1"/>
+        <rect x="14" y="40" width="12" height="4" rx="1.5" fill="#f0cf7a"/>
+        <line x1="20" y1="44" x2="20" y2="55" stroke="#f0cf7a" stroke-width="2"/>
+        <circle cx="20" cy="55" r="2.2" fill="#ffe699"/>
+      </svg>
+      <svg class="fp-arch" viewBox="0 0 380 110" aria-hidden="true">
+        <path d="M18 104 Q190 -8 362 104" fill="none" stroke="#f0cf7a" stroke-width="2.2" stroke-dasharray="6 6"/>
+        <path d="M44 104 Q190 12 336 104" fill="none" stroke="#f0cf7a" stroke-width="1.2"/>
+      </svg>
+      <div class="fp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="fp-seats" id="fp-seats"></div>
+      <div class="table">
+        <div class="post">
+          <div class="card" id="card-l"></div>
+          <span class="post__label">左門柱</span>
+        </div>
+        <div class="post post--mid">
+          <div class="card" id="card-m"></div>
+          <span class="post__label">射門牌</span>
+        </div>
+        <div class="post">
+          <div class="card" id="card-r"></div>
+          <span class="post__label">右門柱</span>
+        </div>
       </div>
-      <div class="post post--mid">
-        <div class="card" id="card-m"></div>
-        <span class="post__label">射門牌</span>
-      </div>
-      <div class="post">
-        <div class="card" id="card-r"></div>
-        <span class="post__label">右門柱</span>
-      </div>
+      <div class="squeeze-tag hidden" id="squeeze-tag">🔥 咪牌中…</div>
+    </div>
+
+    <div class="emoji-bar" id="emoji-bar">
+      <button class="emoji-btn" type="button" data-em="🧧" data-elabel="利是來">🧧 利是來</button>
+      <button class="emoji-btn" type="button" data-em="🔥" data-elabel="谷爆莊">🔥 谷爆莊</button>
+      <button class="emoji-btn" type="button" data-em="😱" data-elabel="咪撞柱">😱 咪撞柱</button>
+      <button class="emoji-btn" type="button" data-em="😂" data-elabel="多謝晒">😂 多謝晒</button>
+      <button class="emoji-btn" type="button" data-em="🙏" data-elabel="求神拜佛">🙏 求神</button>
+      <button class="emoji-btn" type="button" data-em="💸" data-elabel="借住先">💸 借住先</button>
     </div>
 
     <div class="odds hidden" id="odds"></div>
@@ -1458,6 +1787,67 @@ body{padding-top:56px;}
 <div class="toast" id="toast"></div>
 <div class="stamp" id="round-stamp">第 1 局</div>
 
+<!-- 互動教學關卡 -->
+<div class="overlay hidden" id="tut-layer">
+  <div class="overlay__box tut-box">
+    <div class="tut-head">
+      <span class="tut-step" id="tut-step">第 1 / 5 關</span>
+      <button class="tut-x" id="tut-x" type="button" aria-label="關閉教學">✕</button>
+    </div>
+    <h3 class="tut-title" id="tut-title">射入（1 賠 1）</h3>
+    <p class="tut-desc" id="tut-desc"></p>
+    <div class="fp-stage tut-stage" id="tut-stage">
+      <div class="table">
+        <div class="post">
+          <div class="card" id="t-card-l"></div>
+          <span class="post__label">左門柱</span>
+        </div>
+        <div class="post post--mid">
+          <div class="card" id="t-card-m"></div>
+          <span class="post__label">射門牌</span>
+        </div>
+        <div class="post">
+          <div class="card" id="t-card-r"></div>
+          <span class="post__label">右門柱</span>
+        </div>
+      </div>
+      <div class="squeeze-tag hidden" id="t-squeeze-tag">🔥 咪牌中…</div>
+    </div>
+    <div class="tut-cards-grid hidden" id="tut-summary"></div>
+    <div class="tut-res hidden" id="tut-res"></div>
+    <div class="acts acts--pair" id="tut-acts">
+      <button class="btn btn--gold" id="tut-act-a" type="button">🎯 試玩射入</button>
+      <button class="btn btn--ghost" id="tut-act-b" type="button">跳過此關</button>
+    </div>
+    <button class="btn btn--gold hidden" id="tut-next" type="button">➡️ 下一關</button>
+  </div>
+</div>
+
+<!-- 自訂確認視窗（取代原生 confirm） -->
+<div class="overlay hidden" id="confirm-layer">
+  <div class="overlay__box">
+    <h3 id="confirm-title">確認操作</h3>
+    <p id="confirm-body" style="white-space:pre-line"></p>
+    <div class="acts acts--pair">
+      <button class="btn btn--gold" id="confirm-ok" type="button">確定</button>
+      <button class="btn btn--ghost" id="confirm-cancel" type="button">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 回報問題視窗 -->
+<div class="overlay hidden" id="fb-layer">
+  <div class="overlay__box">
+    <h3>💬 回報問題 / 建議</h3>
+    <p>遇到 Bug 或者有新玩法提議？寫低俾我哋跟進：</p>
+    <textarea class="fb-area" id="fb-text" maxlength="500" placeholder="例如：某個情況下按鈕唔夠大、想加新規則…"></textarea>
+    <div class="acts acts--pair">
+      <button class="btn btn--gold" id="fb-send" type="button">📨 送出</button>
+      <button class="btn btn--ghost" id="fb-close" type="button">關閉</button>
+    </div>
+  </div>
+</div>
+
 <script src="common.js"></script>
 <script>
 (function () {
@@ -1473,12 +1863,23 @@ body{padding-top:56px;}
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
   };
-  var OVERLAY_IDS = { 'p-loanlayer': 1, 'set-layer': 1, 'join-gate': 1 };
+  var OVERLAY_IDS = { 'p-loanlayer': 1, 'set-layer': 1, 'join-gate': 1, 'tut-layer': 1, 'confirm-layer': 1, 'fb-layer': 1 };
   /* 彈出對話框時收起「第 N 局」蓋章，免得壓住按鈕 */
   var show = function (id, on) {
     $(id).classList.toggle('hidden', !on);
     if (on && OVERLAY_IDS[id] && $('round-stamp')) $('round-stamp').classList.remove('on');
   };
+
+  /* 自訂確認視窗（取代原生 confirm） */
+  var confirmCb = null;
+  function showConfirm(title, body, okText, onOk) {
+    $('confirm-title').textContent = title || '確認操作';
+    $('confirm-body').textContent = body || '';
+    $('confirm-ok').textContent = okText || '確定';
+    confirmCb = typeof onOk === 'function' ? onOk : null;
+    show('confirm-layer', true);
+    SFX.play('click');
+  }
 
   var toastTimer = null;
   function toast(msg) {
@@ -1519,14 +1920,114 @@ body{padding-top:56px;}
     play: function (name) {
       if (!this.on) return;
       if (name === 'deal') this.tone(660, 0.09, 'triangle', 0.1);
+      else if (name === 'squeeze') {
+        /* 咪牌心跳鼓聲：四下漸強加速 */
+        this.tone(110, 0.11, 'sine', 0.12, 0.02);
+        this.tone(130, 0.11, 'sine', 0.14, 0.28);
+        this.tone(155, 0.10, 'sine', 0.16, 0.52);
+        this.tone(185, 0.12, 'triangle', 0.18, 0.74);
+      }
+      else if (name === 'slam') {
+        this.tone(240, 0.07, 'triangle', 0.15, 0);
+        this.tone(720, 0.1, 'triangle', 0.12, 0.04);
+      }
       else if (name === 'win') { this.tone(523, 0.1, 'triangle', 0.14); this.tone(659, 0.1, 'triangle', 0.14, 0.1); this.tone(784, 0.18, 'triangle', 0.14, 0.2); }
       else if (name === 'lose') { this.tone(300, 0.14, 'sawtooth', 0.08); this.tone(200, 0.2, 'sawtooth', 0.07, 0.13); }
-      else if (name === 'post') { this.tone(120, 0.28, 'square', 0.1); this.tone(90, 0.32, 'square', 0.08, 0.06); }
+      else if (name === 'post') { this.tone(120, 0.28, 'square', 0.12); this.tone(90, 0.34, 'square', 0.1, 0.06); this.tone(68, 0.38, 'sawtooth', 0.08, 0.12); }
       else if (name === 'click') this.tone(880, 0.05, 'sine', 0.06);
+      else if (name === 'emoji') { this.tone(740, 0.08, 'sine', 0.09); this.tone(988, 0.11, 'sine', 0.08, 0.06); }
       else if (name === 'loan') { this.tone(700, 0.08, 'sine', 0.1); this.tone(1040, 0.12, 'sine', 0.08, 0.08); }
       else if (name === 'round') { this.tone(392, 0.1, 'triangle', 0.1); this.tone(523, 0.16, 'triangle', 0.1, 0.1); }
     }
   };
+
+  /* 金幣噴射 / 撞柱震動 / 快捷表情 */
+  function fxCoins(count) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var n = Math.min(18, count || 12);
+    var syms = ['🪙', '🧧', '✨', '💰'];
+    var cx = window.innerWidth * 0.5, cy = window.innerHeight * 0.44;
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement('span');
+      el.className = 'coin-fx';
+      el.textContent = syms[i % syms.length];
+      var dx = Math.round((Math.random() - 0.5) * 260);
+      var dy = Math.round(-70 - Math.random() * 170);
+      var rot = Math.round((Math.random() - 0.5) * 420) + 'deg';
+      var dur = (0.85 + Math.random() * 0.55).toFixed(2) + 's';
+      el.style.left = cx + 'px';
+      el.style.top = cy + 'px';
+      el.style.setProperty('--dx', dx + 'px');
+      el.style.setProperty('--dy', dy + 'px');
+      el.style.setProperty('--rot', rot);
+      el.style.setProperty('--dur', dur);
+      document.body.appendChild(el);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1500); })(el);
+    }
+  }
+
+  function fxPostShake() {
+    document.body.classList.remove('flash-post', 'shake-post');
+    void document.body.offsetWidth;
+    document.body.classList.add('flash-post', 'shake-post');
+    if (navigator.vibrate) { try { navigator.vibrate([120, 50, 140]); } catch (e) {} }
+    setTimeout(function () { document.body.classList.remove('flash-post', 'shake-post'); }, 650);
+  }
+
+  var EMOJI_WHITELIST = {
+    '🧧': '利是來', '🔥': '谷爆莊', '😱': '咪撞柱',
+    '😂': '多謝晒', '🙏': '求神拜佛', '💸': '借住先'
+  };
+  var lastEmojiSentAt = 0;
+  function popEmoji(name, em, label) {
+    var safeEm = EMOJI_WHITELIST[em] ? em : '🧧';
+    var safeLabel = EMOJI_WHITELIST[safeEm] || '';
+    var el = document.createElement('div');
+    el.className = 'emoji-pop';
+    el.innerHTML = '<i>' + safeEm + '</i><span>' + esc(safeLabel) + '</span>' +
+      (name ? '<small>· ' + esc(name) + '</small>' : '');
+    document.body.appendChild(el);
+    SFX.play('emoji');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2150);
+  }
+
+  function sendEmoji(em) {
+    if (!EMOJI_WHITELIST[em]) return;
+    var now = Date.now();
+    if (now - lastEmojiSentAt < 1100) return;
+    lastEmojiSentAt = now;
+    var label = EMOJI_WHITELIST[em];
+    if (NET.on && NET.role === 'player') {
+      phoneSend({ t: 'emoji', em: em });
+      popEmoji(NET.name || '我', em, label);
+      return;
+    }
+    var who = '';
+    if (NET.on && NET.role === 'host') who = NET.name || '房主';
+    else {
+      var cp = (S.order && S.order[S.pos] !== undefined) ? S.players[S.order[S.pos]] : null;
+      who = cp ? cp.name : bankerName();
+    }
+    S.lastEmoji = { k: now + '-' + Math.random().toString(36).slice(2, 6), pid: NET.pid || 'host', name: who, em: em, label: label };
+    popEmoji(who, em, label);
+    if (NET.on && NET.role === 'host') pump(true);
+  }
+
+  function renderFpSeats(elId, items) {
+    var el = $(elId);
+    if (!el) return;
+    el.innerHTML = (items || []).map(function (it) {
+      var cls = 'fp-seat';
+      if (it.isBanker) cls += ' is-banker';
+      else if (it.out) cls += ' is-out';
+      else if (it.passed) cls += ' is-pass';
+      else if (it.done) cls += ' is-done';
+      else cls += ' is-wait';
+      return '<span class="' + cls + '">' +
+        (it.isBanker ? '👑 ' : '') + '<b>' + esc(it.name) + '</b>' +
+        (it.status ? ' <em>' + esc(it.status) + '</em>' : '') + '</span>';
+    }).join('');
+  }
 
   /* 大字：一級級放大／縮細（5 級），用 CSS zoom 令整個介面（字、按鈕、牌）一齊放大 */
   var ZOOM = {
@@ -1865,10 +2366,11 @@ body{padding-top:56px;}
     S.mid = null;
     warnedSide = {};
     clearAuto();
+    if (typeof clearRevealTimers === 'function') clearRevealTimers();
     hideWinPop();
 
-    ['result', 'settle-box', 'stage-bet', 'stage-ready', 'btn-next', 'odds', 'btn-undo', 'rescue-bar', 'banker-ask'].forEach(function (id) {
-      show(id, false);
+    ['result', 'settle-box', 'stage-bet', 'stage-ready', 'btn-next', 'odds', 'btn-undo', 'rescue-bar', 'banker-ask', 'squeeze-tag'].forEach(function (id) {
+      if ($(id)) show(id, false);
     });
     show('panel-bets', true);
 
@@ -1877,6 +2379,7 @@ body{padding-top:56px;}
     hardReset($('card-l'));
     hardReset($('card-r'));
     hardReset($('card-m'));
+    $('card-m').classList.remove('is-squeezing');
 
     var a = S.deck.pop(), b = S.deck.pop();
     S.left = a.v <= b.v ? a : b;
@@ -2770,6 +3273,13 @@ body{padding-top:56px;}
   }
 
   /* ===================== 開牌結算 ===================== */
+  var revealTimers = [];
+  function clearRevealTimers() {
+    while (revealTimers.length) clearTimeout(revealTimers.pop());
+    if ($('card-m')) $('card-m').classList.remove('is-squeezing');
+    if ($('squeeze-tag')) show('squeeze-tag', false);
+  }
+
   function reveal(skipConfirm) {
     if (S.phase !== 'ready' && S.phase !== 'betting') return;
     clearAuto();
@@ -2779,7 +3289,15 @@ body{padding-top:56px;}
       var pend = pendingList();
       if (pend.length) {
         var names = pend.map(function (i) { return S.players[i].name; }).join('、');
-        if (!skipConfirm && !confirm('仲有 ' + pend.length + ' 人未落注：' + names + '\n照樣開牌？（未落注＝本局放棄）')) return;
+        if (!skipConfirm) {
+          showConfirm(
+            '提早開牌確認',
+            '仲有 ' + pend.length + ' 人未落注：' + names + '\n照樣開牌？（未落注＝本局放棄）',
+            '🃏 照樣開牌',
+            function () { reveal(true); }
+          );
+          return;
+        }
         pend.forEach(function (i) {
           S.bets[i] = { amount: 0, side: 'normal', passed: true, note: '未落注' };
         });
@@ -2787,16 +3305,38 @@ body{padding-top:56px;}
       }
     }
 
+    clearRevealTimers();
     S.phase = 'revealing';
+    S.mid = null;
     show('stage-ready', false);
     show('stage-bet', false);
     show('loan-panel', false);
     show('odds', false);
+    pump(true);
 
-    S.mid = S.deck.pop();
-    dealTo($('card-m'), S.mid, 0);
-    SFX.play('deal');
-    setTimeout(settle, 700);
+    /* 咪牌慢掀：心跳鼓聲 + 射門牌發光搖動 1.05 秒，再猛翻開牌 */
+    var cm = $('card-m');
+    var stag = $('squeeze-tag');
+    if (cm) cm.classList.add('is-squeezing');
+    if (stag) { stag.textContent = '🔥 咪牌中…'; show('squeeze-tag', true); }
+    SFX.play('squeeze');
+
+    revealTimers.push(setTimeout(function () {
+      if (S.phase !== 'revealing') return;
+      if (stag) stag.textContent = '🥁 開牌！';
+    }, 680));
+
+    revealTimers.push(setTimeout(function () {
+      if (S.phase !== 'revealing') return;
+      if (cm) cm.classList.remove('is-squeezing');
+      if (stag) show('squeeze-tag', false);
+      S.mid = S.deck.pop();
+      dealTo($('card-m'), S.mid, 0);
+      SFX.play('slam');
+      revealTimers.push(setTimeout(function () {
+        if (S.phase === 'revealing') settle();
+      }, 640));
+    }, 1050));
   }
 
   function settle() {
@@ -2890,7 +3430,7 @@ body{padding-top:56px;}
   function renderSettle(rows, bankerDelta) {
     var r = $('result');
     S.lastDelta = bankerDelta;
-    var up = bankerDelta >= 0;
+    var up = bankerDelta > 0;
     r.className = 'result ' + (bankerDelta === 0 ? 'result--flat' : (up ? 'result--bank' : 'result--lose'));
     r.innerHTML = '莊家 <strong>' + esc(bankerName()) + '</strong> 本局 ' +
       (up ? '收 <strong>+' + fmt(Math.abs(bankerDelta)) + '</strong>'
@@ -2904,7 +3444,7 @@ body{padding-top:56px;}
       return '<div class="srow2">' +
         '<span class="srow2__name">' + esc(x.name) +
         (x.bet ? '<small>' + x.bet + ' 分</small>' : '') + '</span>' +
-        '<span class="tag tag--' + x.kind + '">' + x.tag + '</span>' +
+        '<span class="tag tag--' + x.kind + '">' + esc(x.tag) + '</span>' +
         '<span class="srow2__delta ' + cls + '">' + (x.delta > 0 ? '+' : '') + x.delta + '</span>' +
         '</div>';
     }).join('');
@@ -2921,8 +3461,10 @@ body{padding-top:56px;}
       }, 40 + i * 105);
     });
     if (rows.some(function (x) { return x.kind === 'post'; })) {
-      document.body.classList.add('flash-post');
-      setTimeout(function () { document.body.classList.remove('flash-post'); }, 620);
+      fxPostShake();
+    }
+    if (rows.some(function (x) { return x.kind === 'win'; }) || bankerDelta > 0) {
+      fxCoins(14);
     }
 
     $('settle-note').textContent = rows.length + ' 位閒家';
@@ -3286,6 +3828,22 @@ body{padding-top:56px;}
       else show('loan-bar', false);
     }
 
+    /* 更新 2.5D 牌桌上方嘅對坐席位列 */
+    renderFpSeats('fp-seats', S.players.map(function (pl, i) {
+      var isB = !S.banker.house && i === S.banker.idx;
+      var x = S.bets ? S.bets[i] : null;
+      var status = '';
+      if (isB) status = '莊家';
+      else if (pl.out) status = '出局';
+      else if (x) status = x.passed ? (x.note || '放棄') : (sideLabel(x.side) + ' ' + x.amount);
+      else if (S.phase === 'betting') status = '思考中…';
+      return {
+        name: pl.name, isBanker: isB, out: !!pl.out,
+        done: !!x && !x.passed, passed: !!(x && x.passed),
+        status: status
+      };
+    }));
+
     pump();
     syncBankerLook();
   }
@@ -3308,10 +3866,13 @@ body{padding-top:56px;}
   /* ===================== 結算頁 ===================== */
   function endGame() {
     if (!S.config) return;
+    var playedRounds = (S.phase === 'revealed') ? S.round : Math.max(0, S.round - 1);
     S.phase = 'end';
     stopClock();
     clearAuto();
     clearAsk();
+    clearRevealTimers();
+    try { localStorage.removeItem('slm_host_room'); } catch (e) {}
     show('rescue-bar', false);
     document.body.classList.remove('is-banker');
     show('view-game', false);
@@ -3335,13 +3896,13 @@ body{padding-top:56px;}
     }).join('');
 
     $('ranking-sub').textContent =
-      '共 ' + Math.max(0, S.round - 1) + ' 局 · 底注 ' + S.config.ante + ' · 初始 ' + S.config.initial;
+      '共 ' + playedRounds + ' 局 · 底注 ' + S.config.ante + ' · 初始 ' + S.config.initial;
 
     pump(true);
     if (NET.on && NET.role === 'host' && !NET.loggedEnd) {
       NET.loggedEnd = true;
       try { NET.room.child('meta/status').set('ended'); } catch (e) {}
-      pgLog('game_end', { players: S.players.length, rounds: Math.max(0, S.round - 1) });
+      pgLog('game_end', { players: S.players.length, rounds: playedRounds });
     }
   }
 
@@ -3437,7 +3998,9 @@ body{padding-top:56px;}
       }).then(function () {
         try { room.child('seats/' + NET.uid).onDisconnect().update({ on: false, online: false }); } catch (e) {}
         NET.on = true; NET.role = 'host'; NET.code = code; NET.pid = NET.uid; NET.bound = false;
-        NET.kicked = {}; NET.loggedEnd = false;
+        NET.kicked = {}; NET.loggedEnd = false; NET.lastPriv = '';
+        try { localStorage.setItem('slm_host_room', JSON.stringify({ code: code, ts: Date.now(), name: name })); } catch (e) {}
+        show('recover-bar', false);
         $('net-badge').textContent = '房主 · 已開房';
         show('net-idle', false);
         show('net-live', true);
@@ -3583,7 +4146,7 @@ body{padding-top:56px;}
         last: (S.ask.pos >= S.ask.seq.length - 1),
         secs: ASK_SECS
       } : null,
-      left: S.left, right: S.right, mid: S.mid,
+      left: S.left, right: S.right, mid: (S.phase === 'revealing' ? null : S.mid),
       gap: S.left ? (S.right.v - S.left.v) : 0,
       odds: (S.config && S.config.showOdds && S.left) ? ($('odds').textContent || '') : '',
       players: players,
@@ -3621,6 +4184,7 @@ body{padding-top:56px;}
       } : null,
       loanResult: S.loanNews || null,
       news: S.news || null,
+      lastEmoji: S.lastEmoji || null,
       early: !!(S.config && S.config.earlyDiscount),
       botOn: !!(S.config && S.config.botAssist),
       forceBet: !!(S.config && S.config.forceBet),
@@ -3644,6 +4208,147 @@ body{padding-top:56px;}
     return JSON.stringify(c);
   }
 
+  function saveHostPrivate() {
+    if (!NET.on || NET.role !== 'host' || !NET.room || !S.config) return;
+    if (S.phase === 'lobby' || S.phase === 'end' || S.phase === 'revealing') return;
+    try {
+      var cfgCopy = {};
+      for (var ck in S.config) {
+        if (Object.prototype.hasOwnProperty.call(S.config, ck)) {
+          cfgCopy[ck] = (ck === 'houseBank' && !isFinite(S.config[ck])) ? 'Infinity' : S.config[ck];
+        }
+      }
+      var payload = {
+        v: 1, ts: Date.now(),
+        phase: S.phase, round: S.round,
+        banker: S.banker,
+        houseBank: isFinite(S.houseBank) ? S.houseBank : 'Infinity',
+        config: cfgCopy,
+        players: S.players,
+        deck: S.deck,
+        order: S.order,
+        pos: S.pos,
+        bets: S.bets || {},
+        results: S.results || [],
+        left: S.left || null,
+        right: S.right || null,
+        mid: S.mid || null,
+        ask: S.ask || null,
+        log: (S.log || []).slice(0, 30),
+        lastDelta: S.lastDelta || 0,
+        loanReq: loanReq || null,
+        kicked: NET.kicked || {}
+      };
+      var pj = JSON.stringify(payload);
+      if (pj === NET.lastPriv) return;
+      NET.lastPriv = pj;
+      NET.room.child('hostPrivate').set(JSON.parse(pj));
+    } catch (e) {}
+  }
+
+  function toArr(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      return Object.keys(v).sort(function (a, b) { return (+a) - (+b); }).map(function (k) { return v[k]; });
+    }
+    return [];
+  }
+
+  function normalizeHostState(raw) {
+    if (!raw || !raw.config) return false;
+    var cfg = raw.config;
+    if (cfg.houseBank === 'Infinity') cfg.houseBank = Infinity;
+    S.config = cfg;
+    S.players = toArr(raw.players).map(function (p) {
+      return {
+        pid: p.pid || '', name: String(p.name || '玩家'), bot: !!p.bot,
+        chips: Number(p.chips) || 0, shots: Number(p.shots) || 0,
+        hits: Number(p.hits) || 0, banked: Number(p.banked) || 0,
+        loan: p.loan || null, out: !!p.out,
+        rescue: !!p.rescue, rescueUsed: !!p.rescueUsed
+      };
+    });
+    S.deck = toArr(raw.deck);
+    S.banker = raw.banker || { house: false, idx: 0 };
+    S.houseBank = raw.houseBank === 'Infinity' ? Infinity : (Number(raw.houseBank) || 0);
+    S.order = toArr(raw.order).map(function (x) { return Number(x); });
+    S.pos = Number(raw.pos) || 0;
+    S.bets = (raw.bets && typeof raw.bets === 'object') ? raw.bets : {};
+    S.results = toArr(raw.results);
+    S.left = raw.left || null;
+    S.right = raw.right || null;
+    S.mid = raw.mid || null;
+    S.phase = raw.phase || 'betting';
+    S.round = Number(raw.round) || 1;
+    S.log = toArr(raw.log);
+    S.lastDelta = Number(raw.lastDelta) || 0;
+    if (raw.ask) {
+      S.ask = { seq: toArr(raw.ask.seq).map(Number), pos: Number(raw.ask.pos) || 0, tried: toArr(raw.ask.tried) };
+    } else S.ask = null;
+    loanReq = raw.loanReq || null;
+    NET.kicked = (raw.kicked && typeof raw.kicked === 'object') ? raw.kicked : {};
+    return true;
+  }
+
+  function recoverHostRoom(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (code.length !== 6) return;
+    withSDK(function () {
+      var room = roomRef(code);
+      Promise.all([room.child('meta').once('value'), room.child('hostPrivate').once('value')]).then(function (snaps) {
+        var meta = snaps[0].val();
+        var priv = snaps[1].val();
+        if (!meta || meta.host !== NET.uid) {
+          toast('無法恢復房間：你唔係房主或房間已過期');
+          try { localStorage.removeItem('slm_host_room'); } catch (e) {}
+          show('recover-bar', false);
+          return;
+        }
+        NET.room = room;
+        NET.hostPid = NET.uid; NET.hostUid = NET.uid;
+        NET.on = true; NET.role = 'host'; NET.code = code; NET.pid = NET.uid; NET.bound = false;
+        NET.name = meta.hostName || ($('net-name').value || '').trim() || '房主';
+        NET.last = ''; NET.lastPriv = '';
+        room.child('seats/' + NET.uid).update(seatExtra());
+        try { room.child('seats/' + NET.uid).onDisconnect().update({ on: false, online: false }); } catch (e) {}
+        show('recover-bar', false);
+        show('join-gate', false);
+
+        if (priv && normalizeHostState(priv) && S.phase !== 'lobby' && S.phase !== 'end') {
+          show('view-lobby', false);
+          show('view-end', false);
+          show('view-game', true);
+          hardReset($('card-l')); hardReset($('card-r')); hardReset($('card-m'));
+          if (S.left) dealTo($('card-l'), S.left, 20);
+          if (S.right) dealTo($('card-r'), S.right, 60);
+          if (S.mid && S.phase === 'revealed') dealTo($('card-m'), S.mid, 100);
+          bindHost();
+          startPump();
+          renderLog();
+          renderOdds();
+          if (S.phase === 'banker') paintAsk();
+          else if (S.phase === 'betting') { show('panel-bets', true); renderBetList(); renderHostBet(); startClock(); }
+          else if (S.phase === 'ready') { show('panel-bets', true); show('stage-ready', true); renderBetList(); }
+          else if (S.phase === 'revealed') { renderSettle(S.results || [], S.lastDelta || 0); show('btn-next', true); show('settle-box', true); }
+          updateUI();
+          pump(true);
+          toast('🔄 已恢復房間 ' + code + '（第 ' + S.round + ' 局）');
+        } else {
+          $('net-badge').textContent = '房主 · 已駁返';
+          show('net-idle', false);
+          show('net-live', true);
+          var addRow = document.querySelector('#view-lobby .add-row');
+          if (addRow) addRow.style.display = 'none';
+          $('room-code').textContent = code;
+          makeQR(joinURL(code));
+          bindHost();
+          startPump();
+          toast('🔄 已駁返大廳房間 ' + code);
+        }
+      }).catch(function () { toast('恢復房間失敗，請檢查網絡'); });
+    });
+  }
+
   function pump(force) {
     if (!NET.on || NET.role !== 'host' || !NET.room || !S.config) return;
     var st;
@@ -3652,6 +4357,7 @@ body{padding-top:56px;}
     if (!force && js === NET.last) return;
     NET.last = js;
     NET.room.child('public').set(st);
+    saveHostPrivate();
   }
 
   /* 每 600ms 檢查一次狀態指紋，有變就推送（避免漏掉某處忘記廣播） */
@@ -3859,6 +4565,19 @@ body{padding-top:56px;}
       if (!S.players[pi] || !S.players[pi].loan) return;
       repayLoanOf(pi, parseInt(a.amt, 10) || 0, !!a.full);
       pump(true);
+      return;
+    }
+
+    if (a.t === 'emoji') {
+      var em = EMOJI_WHITELIST[a.em] ? a.em : '';
+      if (!em) return;
+      var lb = EMOJI_WHITELIST[em];
+      S.lastEmoji = {
+        k: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        pid: a.pid, name: S.players[pi].name, em: em, label: lb
+      };
+      popEmoji(S.players[pi].name, em, lb);
+      pump(true);
     }
   }
 
@@ -3877,7 +4596,7 @@ body{padding-top:56px;}
       var meta = snaps[0].val();
       if (!meta) { toast('搵唔到呢間房（' + code + '）'); return null; }
       if (meta.game && meta.game !== 'game1') { toast('呢個房號唔係射龍門房間'); return null; }
-      if (meta.host === NET.uid) { toast('你係呢間房嘅房主，唔使再入房'); return null; }
+      if (meta.host === NET.uid) { recoverHostRoom(code); return null; }
       return PG.joinRoom(code, name, 'game1').then(function (meta2) {
         var pid = NET.uid;
         NET.on = true; NET.role = 'player'; NET.code = code; NET.pid = pid; NET.name = name;
@@ -3963,7 +4682,7 @@ body{padding-top:56px;}
       return '<div class="srow2 in">' +
         '<span class="srow2__name">' + esc(x.name) +
         (x.bet ? '<small>' + x.bet + ' 分</small>' : '') + '</span>' +
-        '<span class="tag tag--' + x.kind + '">' + x.tag + '</span>' +
+        '<span class="tag tag--' + x.kind + '">' + esc(x.tag) + '</span>' +
         '<span class="srow2__delta ' + cls + '">' + (x.delta > 0 ? '+' : '') + x.delta + '</span>' +
         '</div>';
     }).join('');
@@ -4018,6 +4737,38 @@ body{padding-top:56px;}
     phoneCard('p-card-l', st.left);
     phoneCard('p-card-r', st.right);
     phoneCard('p-card-m', st.mid);
+
+    /* 咪牌慢掀同步到手機 */
+    var isSqueezing = (st.phase === 'revealing' && !st.mid);
+    if ($('p-card-m')) $('p-card-m').classList.toggle('is-squeezing', isSqueezing);
+    if ($('p-squeeze-tag')) show('p-squeeze-tag', isSqueezing);
+    if (isSqueezing && NET.sqRound !== st.round) {
+      NET.sqRound = st.round;
+      SFX.play('squeeze');
+    }
+
+    /* 手機版對坐玩家席位列 */
+    renderFpSeats('p-fp-seats', (st.players || []).map(function (p) {
+      var stTxt = '';
+      if (p.isBanker) stTxt = '莊家';
+      else if (p.out) stTxt = '出局';
+      else if (p.hasBet) stTxt = p.label;
+      else if (st.phase === 'betting' && p.inOrder) stTxt = '思考中…';
+      return {
+        name: p.name, isBanker: !!p.isBanker, out: !!p.out,
+        done: !!p.hasBet && p.label !== '放棄' && p.label !== '未落注',
+        passed: p.label === '放棄' || p.label === '未落注',
+        status: stTxt
+      };
+    }));
+
+    /* 同步飄出表情 */
+    if (st.lastEmoji && st.lastEmoji.k && st.lastEmoji.k !== NET.lastEmojiK) {
+      NET.lastEmojiK = st.lastEmoji.k;
+      if (st.lastEmoji.pid !== NET.pid) {
+        popEmoji(st.lastEmoji.name, st.lastEmoji.em, st.lastEmoji.label);
+      }
+    }
 
     if (st.odds && st.phase !== 'revealed') { $('p-odds').textContent = st.odds; show('p-odds', true); }
     else show('p-odds', false);
@@ -4107,10 +4858,18 @@ body{padding-top:56px;}
       var myIdx0 = -1;
       (st.players || []).forEach(function (p, i) { if (p.pid === NET.pid) myIdx0 = i; });
       if (myIdx0 >= 0) {
-        var d0 = 0;
-        (st.results || []).forEach(function (x) { if (x.pi === myIdx0) d0 += (x.delta || 0); });
+        var d0 = 0, hitPost = false;
+        (st.results || []).forEach(function (x) {
+          if (x.pi === myIdx0) {
+            d0 += (x.delta || 0);
+            if (x.kind === 'post') hitPost = true;
+          }
+        });
         var mB = !!(me && me.isBanker);
         if (mB) d0 = st.lastDelta || 0;
+        if (d0 > 0) { fxCoins(12); SFX.play('win'); }
+        else if (hitPost) { fxPostShake(); SFX.play('post'); }
+        else if (d0 < 0) SFX.play('lose');
         showPhoneWin(st, d0, mB ? ('莊家 ' + st.bankerName + ' 本局') :
           ('射門牌 ' + (st.mid ? rankOf(st.mid.v) : '?') + ' · 門柱 ' + rankOf(st.left.v) + '–' + rankOf(st.right.v)));
       }
@@ -4561,7 +5320,7 @@ body{padding-top:56px;}
   $('bet-input').addEventListener('focus', function () { this.select(); });
 
   $('btn-quit').addEventListener('click', function () {
-    if (confirm('確定結束牌局並結算排名？')) endGame();
+    showConfirm('結束牌局', '確定結束牌局並結算最終排名？', '🏆 結束並結算', endGame);
   });
   $('btn-again').addEventListener('click', function () {
     show('view-end', false);
@@ -4727,16 +5486,228 @@ body{padding-top:56px;}
     el.value = Math.min(max, (parseInt(el.value, 10) || 0) + (st.ante || 10));
   });
   $('p-leave').addEventListener('click', function () {
-    var doneLeave = function () { location.href = location.pathname; };
-    if (NET.room && NET.pid && NET.pid !== NET.hostPid) {
-      var lv2 = (window.PG && PG.leaveRoom && NET.code) ? PG.leaveRoom(NET.code) : Promise.resolve();
-      lv2.then(function () { try { NET.room.child('seats/' + NET.pid).remove(); } catch (e) {} doneLeave(); }, doneLeave);
-      setTimeout(doneLeave, 800);
-    } else doneLeave();
+    showConfirm('離開房間', '確定要離開目前房間返去大廳？', '離開房間', function () {
+      var doneLeave = function () { location.href = location.pathname; };
+      if (NET.room && NET.pid && NET.pid !== NET.hostPid) {
+        var lv2 = (window.PG && PG.leaveRoom && NET.code) ? PG.leaveRoom(NET.code) : Promise.resolve();
+        lv2.then(function () { try { NET.room.child('seats/' + NET.pid).remove(); } catch (e) {} doneLeave(); }, doneLeave);
+        setTimeout(doneLeave, 800);
+      } else doneLeave();
+    });
+  });
+
+  /* ===================== 自訂確認視窗 / 表情 / 回報 ===================== */
+  $('confirm-ok').addEventListener('click', function () {
+    var fn = confirmCb;
+    confirmCb = null;
+    show('confirm-layer', false);
+    if (fn) fn();
+  });
+  $('confirm-cancel').addEventListener('click', function () {
+    confirmCb = null;
+    show('confirm-layer', false);
+  });
+
+  document.querySelectorAll('.emoji-btn[data-em]').forEach(function (btn) {
+    btn.addEventListener('click', function () { sendEmoji(btn.dataset.em); });
+  });
+
+  function openFeedback() {
+    show('set-layer', false);
+    $('fb-text').value = '';
+    show('fb-layer', true);
+    SFX.play('click');
+    setTimeout(function () { try { $('fb-text').focus(); } catch (e) {} }, 120);
+  }
+  $('btn-fb-lobby').addEventListener('click', openFeedback);
+  $('btn-fb-set').addEventListener('click', openFeedback);
+  $('fb-close').addEventListener('click', function () { show('fb-layer', false); });
+  $('fb-send').addEventListener('click', function () {
+    var txt = ($('fb-text').value || '').trim();
+    if (!txt) { toast('請先寫低你想回報嘅內容'); return; }
+    var done = function () {
+      show('fb-layer', false);
+      toast('多謝你嘅回報！已記錄 🧧');
+    };
+    if (window.PG && PG.ready) {
+      PG.ready().then(function (r) {
+        var db = (r && r.db) || (PG.db && PG.db());
+        if (!db) { done(); return; }
+        return db.ref('feedback').push({
+          game: 'game1',
+          msg: txt.slice(0, 500),
+          room: NET.code || '',
+          ts: Date.now(),
+          ua: (navigator.userAgent || '').slice(0, 140)
+        }).then(done, done);
+      }, done);
+    } else {
+      done();
+    }
+  });
+
+  /* 房主斷線恢復條 */
+  var savedHostCode = '';
+  $('btn-recover-go').addEventListener('click', function () {
+    if (savedHostCode) recoverHostRoom(savedHostCode);
+  });
+  $('btn-recover-x').addEventListener('click', function () {
+    savedHostCode = '';
+    try { localStorage.removeItem('slm_host_room'); } catch (e) {}
+    show('recover-bar', false);
+  });
+
+  /* ===================== 互動 5 關教學（完全離線） ===================== */
+  var TUT_STEPS = [
+    {
+      title: '第 1 關：射入（兩柱之間 1 賠 1）',
+      desc: '左門柱係 4♥，右門柱係 J♠，中間空間好闊！揀「🎯 射入 50 分」，只要射門牌點數介乎 5 至 10 之間就贏 1 倍！',
+      l: { v: 4, suit: '♥', red: true },
+      r: { v: 11, suit: '♠', red: false },
+      m: { v: 8, suit: '♦', red: true },
+      btnA: '🎯 射入 50 分（1 賠 1）',
+      resOk: true,
+      res: '🎉 開出 8♦！8 介乎 4 同 J 之間，射入成功贏 +50 分！'
+    },
+    {
+      title: '第 2 關：撞柱危險（要賠雙倍！）',
+      desc: '門柱係 5♣ 同 9♥。如果射入唔好彩開出「同門柱一樣點數」，就係傳說中嘅撞柱！試下睇下點樣計：',
+      l: { v: 5, suit: '♣', red: false },
+      r: { v: 9, suit: '♥', red: true },
+      m: { v: 9, suit: '♠', red: false },
+      btnA: '🎯 試下射入 50 分',
+      resOk: false,
+      isPost: true,
+      res: '💥 開出 9♠，撞正右門柱！射入撞柱要賠雙倍（−100 分；房主仲可以開三倍罰則）！'
+    },
+    {
+      title: '第 3 關：射出（浮動高賠率！）',
+      desc: '今局門柱極闊：2♠ 同 K♥！射入容易但只賠 1 倍；如果你想博高回報，可以揀「↔️ 射出」——系統按剩餘牌即時精算賠率（呢局高達 1 賠 3.5）！',
+      l: { v: 2, suit: '♠', red: false },
+      r: { v: 13, suit: '♥', red: true },
+      m: { v: 1, suit: '♦', red: true },
+      btnA: '↔️ 射出 50 分（1 賠 3.5）',
+      resOk: true,
+      res: '🎉 開出 A♦（1 點）落在兩柱之外！射出大中贏 +175 分！而且射出就算撞柱都只輸 1 倍，唔加倍罰！'
+    },
+    {
+      title: '第 4 關：同點門柱（猜大 / 猜小）',
+      desc: '左、右門柱同時開出 7♦ 同 7♣！兩柱同點時，系統會自動切換成「⬆️ 猜大 / ⬇️ 猜小」，開出同點（7）同樣計撞柱。',
+      l: { v: 7, suit: '♦', red: true },
+      r: { v: 7, suit: '♣', red: false },
+      m: { v: 12, suit: '♥', red: true },
+      btnA: '⬆️ 猜大（大過 7）',
+      resOk: true,
+      res: '🎉 開出 Q♥（12 點）大過 7！猜中贏 1 倍！順帶一提：如果兩柱相連（如 8 同 9），系統會自動重抽右門柱，唔會白白作廢。'
+    },
+    {
+      title: '第 5 關：莊家綠桌、谷爆莊 & 借貸翻身',
+      desc: '最後記住呢 3 個新春射龍門招牌特色，即刻變高手：',
+      summary: [
+        '👑 <b>輪流做莊・翡翠綠桌</b>：輪到你做莊嗰局，只有你部機成個畫面會轉成翡翠綠，一眼分得出誰做莊；唔想做仲可以「傳下家」。',
+        '🔥 <b>全押谷爆莊</b>：每注上限係你自己手頭本金，夠膽可以一注谷爆莊家！',
+        '💰 <b>破產借貸翻身</b>：唔好彩輸清 0 分？隨時可以向朋友或者莊家借錢翻身，由債主決定息口，提早還清仲可以減息！'
+      ]
+    }
+  ];
+
+  var TUT = { idx: 0, busy: false, timers: [] };
+  function tutClear() {
+    while (TUT.timers.length) clearTimeout(TUT.timers.pop());
+    TUT.busy = false;
+    if ($('t-card-m')) $('t-card-m').classList.remove('is-squeezing');
+    if ($('t-squeeze-tag')) show('t-squeeze-tag', false);
+  }
+  function tutRender() {
+    tutClear();
+    var st = TUT_STEPS[TUT.idx];
+    $('tut-step').textContent = '第 ' + (TUT.idx + 1) + ' / ' + TUT_STEPS.length + ' 關';
+    $('tut-title').textContent = st.title;
+    $('tut-desc').textContent = st.desc;
+    show('tut-res', false);
+
+    if (st.summary) {
+      show('tut-stage', false);
+      show('tut-acts', false);
+      $('tut-summary').innerHTML = st.summary.map(function (h) {
+        return '<div class="tut-rule">' + h + '</div>';
+      }).join('');
+      show('tut-summary', true);
+      $('tut-next').textContent = '🏮 學識晒！返大廳開局';
+      show('tut-next', true);
+      return;
+    }
+
+    show('tut-summary', false);
+    show('tut-stage', true);
+    show('tut-acts', true);
+    show('tut-next', false);
+    $('tut-act-a').textContent = st.btnA;
+    $('tut-act-a').disabled = false;
+    $('tut-act-b').textContent = TUT.idx < TUT_STEPS.length - 1 ? '跳過此關' : '完成';
+
+    hardReset($('t-card-l'));
+    hardReset($('t-card-r'));
+    hardReset($('t-card-m'));
+    dealTo($('t-card-l'), st.l, 40);
+    dealTo($('t-card-r'), st.r, 120);
+  }
+
+  function tutPlayAction() {
+    if (TUT.busy) return;
+    var st = TUT_STEPS[TUT.idx];
+    if (!st || st.summary) return;
+    TUT.busy = true;
+    $('tut-act-a').disabled = true;
+    $('t-card-m').classList.add('is-squeezing');
+    $('t-squeeze-tag').textContent = '🔥 咪牌中…';
+    show('t-squeeze-tag', true);
+    SFX.play('squeeze');
+
+    TUT.timers.push(setTimeout(function () {
+      $('t-card-m').classList.remove('is-squeezing');
+      show('t-squeeze-tag', false);
+      dealTo($('t-card-m'), st.m, 0);
+      SFX.play('slam');
+    }, 820));
+
+    TUT.timers.push(setTimeout(function () {
+      TUT.busy = false;
+      var resEl = $('tut-res');
+      resEl.textContent = st.res;
+      resEl.classList.toggle('is-bad', !st.resOk);
+      show('tut-res', true);
+      show('tut-acts', false);
+      $('tut-next').textContent = (TUT.idx < TUT_STEPS.length - 1) ? '➡️ 下一關' : '🏮 完成教學';
+      show('tut-next', true);
+      if (st.resOk) { SFX.play('win'); fxCoins(10); }
+      else if (st.isPost) { SFX.play('post'); fxPostShake(); }
+    }, 1260));
+  }
+
+  $('btn-tut').addEventListener('click', function () {
+    TUT.idx = 0;
+    show('tut-layer', true);
+    tutRender();
+    SFX.play('click');
+  });
+  $('tut-x').addEventListener('click', function () { tutClear(); show('tut-layer', false); });
+  $('tut-act-a').addEventListener('click', tutPlayAction);
+  $('tut-act-b').addEventListener('click', function () {
+    if (TUT.idx < TUT_STEPS.length - 1) { TUT.idx++; tutRender(); SFX.play('click'); }
+    else { tutClear(); show('tut-layer', false); }
+  });
+  $('tut-next').addEventListener('click', function () {
+    if (TUT.idx < TUT_STEPS.length - 1) { TUT.idx++; tutRender(); SFX.play('click'); }
+    else { tutClear(); show('tut-layer', false); toast('🎓 教學完成！可以按「開始牌局」啦'); }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (!$('confirm-layer').classList.contains('hidden')) return;
+    if (!$('tut-layer').classList.contains('hidden')) return;
+    if (!$('fb-layer').classList.contains('hidden')) return;
     if (e.target.tagName === 'INPUT' && e.target.id === 'new-player') return;
     if (e.target.tagName === 'INPUT' && e.target.id === 'loan-amount') {
       e.preventDefault();
@@ -4778,6 +5749,16 @@ body{padding-top:56px;}
     savedName = String(savedName).trim().slice(0, 12);
     if (savedName) { $('net-name').value = savedName; $('join-name').value = savedName; }
     if (n) { $('join-name').value = n; $('net-name').value = n; }
+
+    /* 檢查 4 小時內房主未完房間，提供一鍵駁返 */
+    try {
+      var hr = JSON.parse(localStorage.getItem('slm_host_room') || 'null');
+      if (hr && hr.code && (Date.now() - (hr.ts || 0)) < 4 * 3600 * 1000 && !q) {
+        savedHostCode = String(hr.code).toUpperCase().slice(0, 6);
+        $('recover-code').textContent = savedHostCode;
+        show('recover-bar', true);
+      }
+    } catch (e) {}
 
     if (q.length === 6) {
       NET.pendingCode = q;
