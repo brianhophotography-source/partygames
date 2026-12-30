@@ -476,6 +476,36 @@
   #screenGame .righthand{position:absolute;right:-10px;bottom:0;width:clamp(138px,38vw,196px);
     z-index:43;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
   @media (min-aspect-ratio:1/1){#screenGame .righthand{width:clamp(160px,26dvh,230px);right:2vw}}
+
+  /* 版面重排配合背景＋防誤出＋Yaniv 長開 */
+  body.in-game header{padding:0}
+  body.in-game header h1{font-size:17px}
+  body.in-game .unit{display:none}
+  #screenGame .opponents{margin-top:8px;min-height:40px}
+  #screenGame .turn-banner{height:42px;font-size:17px;padding:4px 12px;margin-top:4px}
+  #screenGame .last-action{height:38px;font-size:15px;padding:3px 10px;margin-top:4px}
+  #screenGame .panel{padding:2px 8px 0}
+  #screenGame .table{min-height:0;margin:2px 0 0;gap:18px}
+  #screenGame .table .card{width:54px}
+  #screenGame .deck-card{width:54px}
+  #screenGame .table .cap{font-size:13px;margin-top:3px}
+  #screenGame .my-info{min-height:0;font-size:15px;gap:10px;margin-top:4px;flex-wrap:nowrap;white-space:nowrap}
+  #screenGame .my-info .hand-total{font-size:19px}
+  #screenGame .actions,#screenGame .draw-bar{height:54px;margin-top:4px}
+  #screenGame .actions .btn,#screenGame .draw-bar .btn{min-height:54px;font-size:18px}
+  #screenGame .draw-bar{display:none}
+  #screenGame .draw-bar.show{display:grid}
+  #screenGame .actions.hide{display:none}
+  #screenGame .hint{height:22px;font-size:14px}
+  #screenGame .hand{height:26dvh;margin-top:0}
+  #screenGame .hand .card{bottom:6.5dvh}
+  #screenGame .righthand{bottom:4.5dvh;z-index:41}
+  #screenGame .hand .card.selected,#screenGame .hand .card.pressing{z-index:42!important}
+  #screenGame .hand .card.armed{transform:translateX(calc(var(--tx,0px) - 16px)) translateY(calc(var(--ty,0px) - 74px)) rotate(var(--rot,0deg)) rotateX(10deg) scale(1.05);
+    outline:5px solid #7fae8b;outline-offset:2px;z-index:44!important}
+  .fly-card{z-index:35}
+  #yanivBtn:not(:disabled){opacity:1;filter:none}
+  #discardBtn.confirming{background:linear-gradient(180deg,#a63d40,#7a2b30)!important;color:#fff}
 </style>
 </head>
 <body>
@@ -518,7 +548,7 @@
         （單張／同點數一組／同花順 3 張以上，A 只可作最小，Joker 可補順），
         再抽一張——抽牌堆，或者攞上家棄牌嘅頭／尾一張。</p>
         <p>自己回合開始時手牌總分夠低（門檻由房主揀 ≤5 或 ≤7），可以叫「Yaniv!」攤牌：
-        成功你 0 分，其他人計手牌分；但如果有人手牌低過或等於你，就係 Assaf——
+        成功你 0 分，其他人計手牌分；高過門檻照叫就係叫錯，你手牌＋30 罰分、其他人照計；如果有人手牌低過或等於你，就係 Assaf——
         你手牌分＋30，Assaf 嗰位 0 分。</p>
         <p>分數累積，超過目標分（100／200）淘汰，剩最後一人贏。
         累積分恰好去到 100 或 200 會減半，係翻身機會！</p>
@@ -1067,7 +1097,7 @@
         animateOppAction(la);
         if (la.type === 'discard') sfx('discard');
         else if (la.type === 'draw' || la.type === 'turn') sfx('draw');
-        else if (la.type === 'yaniv') sfx(la.assaf ? 'assaf' : 'yaniv');
+        else if (la.type === 'yaniv') sfx(la.assaf || la.miscall ? 'assaf' : 'yaniv');
       }
       lastActionKey = key;
     }
@@ -1458,17 +1488,33 @@
   function selectedCards() {
     return myHand.filter(function (c) { return selected[c.id]; });
   }
+  var discardArm = null; // 棄牌掣兩段確認防誤撳
   $('discardBtn').addEventListener('click', function () {
     var cards = selectedCards();
     if (!L.validateDiscard(cards).ok) return;
+    var sig = cards.map(function (c) { return c.id; }).join(',');
+    if (discardArm !== sig) {
+      discardArm = sig;
+      var btn = $('discardBtn');
+      btn.classList.add('confirming');
+      btn.textContent = '確定棄 ' + cards.length + ' 張？再撳出牌';
+      setTimeout(function () { if (discardArm === sig) { discardArm = null; render(); } }, 3500);
+      return;
+    }
+    discardArm = null;
     selected = {};
     $('discardBtn').disabled = true;
+    $('discardBtn').classList.remove('confirming');
     sendAction('discard', { cardIds: cards.map(function (c) { return c.id; }) });
     render();
   });
   $('yanivBtn').addEventListener('click', function () {
     var total = L.handValue(myHand);
-    if (!confirm('你手牌 ' + total + ' 分，確定叫 Yaniv 攤牌？\n（有人低過或等於你就會 Assaf，＋30 分）')) return;
+    var thr = (pub && pub.settings && pub.settings.threshold) || 7;
+    var warn = total > thr
+      ? '⚠️ 你手牌 ' + total + ' 分，高過門檻 ≤' + thr + '——而家叫係叫錯，即時結算，你手牌＋30 罰分，其他人照計手牌。真係叫？'
+      : '你手牌 ' + total + ' 分，確定叫 Yaniv 攤牌？\n（有人低過或等於你就會 Assaf，＋30 分）';
+    if (!confirm(warn)) return;
     sendAction('yaniv', {});
   });
   function draw(source) { sendAction('draw', { source: source }); }
@@ -1665,7 +1711,7 @@
         : '攞咗上家棄牌嘅' + (la.drawSource === 'tableHead' ? '頭' : '尾') + '一張 ' + cardText(la.takenCard);
       return who + ' 棄咗 ' + disc + '，' + drawPart;
     }
-    if (la.type === 'yaniv') return who + ' 叫 Yaniv！';
+    if (la.type === 'yaniv') return who + (la.miscall ? ' 叫錯 Yaniv！' : ' 叫 Yaniv！');
     return '';
   }
 
@@ -1724,18 +1770,19 @@
     if (myTurnPhase() !== 'discard') return;
     ev.preventDefault();
     var press = { id: el.dataset.cardId, el: el, t: Date.now(), holding: false,
-                  outside: false, baseSelected: Object.assign({}, selected) };
+                  outside: false, startY: ev.clientY, armed: false,
+                  baseSelected: Object.assign({}, selected) };
     handPress = press;
     $('myHand').classList.add('dragging');
     try { el.setPointerCapture(ev.pointerId); } catch (e) {}
     el.classList.add('pressing');
-    press.timer = setTimeout(function () {
-      if (handPress !== press) return;
-      press.holding = true;
-      updatePressVisual(press);
-    }, 350);
     function move(e2) {
       if (handPress !== press) return;
+      // 防誤出：向上拖過 56px 先 armed，放手先出；拖返落嚟即解除
+      var wasArmed = press.armed;
+      press.armed = (press.startY - e2.clientY) > 56;
+      if (press.armed !== wasArmed) updatePressVisual(press);
+      if (press.armed) { press.outside = false; return; }
       var under = cardUnderFinger(e2.clientX, e2.clientY);
       if (!under) {
         press.outside = true;
@@ -1761,10 +1808,9 @@
       if (handPress !== press) return;
       handPress = null;
       $('myHand').classList.remove('dragging');
-      clearTimeout(press.timer);
-      document.querySelectorAll('#myHand .card.pressing').forEach(function (c) { c.classList.remove('pressing'); });
-      if (press.outside || e2.type === 'pointercancel') { render(); return; }
-      if (press.holding) {
+      document.querySelectorAll('#myHand .card.pressing, #myHand .card.armed').forEach(function (c) { c.classList.remove('pressing'); c.classList.remove('armed'); });
+      if (e2.type === 'pointercancel' || (press.outside && !press.armed)) { render(); return; }
+      if (press.armed) {
         // 放手喺邊張出邊張：已揀組合包含呢張就出成組，唔係就出呢張單張
         var cards = selectedCards();
         if (!selected[press.id] || !L.validateDiscard(cards).ok) {
@@ -1790,11 +1836,16 @@
   function updatePressVisual(press) {
     document.querySelectorAll('#myHand .card').forEach(function (c) {
       var isCurrent = c.dataset.cardId === press.id;
-      c.classList.toggle('pressing', isCurrent);
-      if (press.holding) {
+      c.classList.toggle('pressing', isCurrent && !press.armed);
+      c.classList.toggle('armed', !!press.armed && (isCurrent || !!selected[c.dataset.cardId]));
+      if (press.armed) {
         c.classList.toggle('selected', !!selected[c.dataset.cardId] || isCurrent);
       }
     });
+    var hint = $('hint');
+    if (hint) hint.textContent = press.armed
+      ? '放手就出牌；拖返落嚟就唔出'
+      : '向上拖牌放手先出牌，唔拖就只係揀牌';
   }
 
   function renderGame() {
@@ -1852,7 +1903,7 @@
       var selCards = selectedCards();
       var selCheck = L.validateDiscard(selCards);
       label.textContent = selCards.length && selCheck.ok
-        ? '▶ 揀好啦！'
+        ? '▶ 揀好啦！向上拖牌放手出，或者撳棄牌掣確認'
         : selCards.length
           ? '▶ 呢組唔得：要單張／同點數組／同花順'
           : '▶ 輪到你：先揀牌棄牌' +
@@ -1931,13 +1982,17 @@
     var check = L.validateDiscard(cards);
     var discardBtn = $('discardBtn');
     discardBtn.disabled = !(phase === 'discard' && check.ok);
-    discardBtn.textContent = cards.length
-      ? '棄 ' + cards.length + ' 張（' + check.reason + '）' : '棄牌';
-    $('yanivBtn').disabled = !(phase === 'discard' && total <= s.threshold && myHand.length);
+    if (discardArm && discardArm !== cards.map(function (c) { return c.id; }).join(',')) discardArm = null;
+    discardBtn.classList.toggle('confirming', !!discardArm);
+    discardBtn.textContent = discardArm
+      ? '確定棄 ' + cards.length + ' 張？再撳出牌'
+      : cards.length ? '棄 ' + cards.length + ' 張（' + check.reason + '）' : '棄牌';
+    $('yanivBtn').disabled = !(phase === 'discard' && myHand.length); // 長開：>門檻叫錯罰分，玩家自決
     $('yanivBtn').textContent = '🎉 Yaniv!（≤' + s.threshold + '）';
 
     var drawBar = $('drawBar');
     drawBar.classList.toggle('show', phase === 'draw');
+    document.querySelector('#screenGame .actions').classList.toggle('hide', phase === 'draw');
     $('drawHeadBtn').disabled = !table.length;
     $('drawTailBtn').disabled = !table.length;
     $('drawHeadBtn').textContent = table.length ? '攞頭 ' + cardText(table[0]) : '攞頭一張';
@@ -1991,12 +2046,14 @@
     $('nbCoverTitle').textContent = gameEnd ? '🏆 最終成績' : '📓 第 ' + pub.round + ' 局成績';
     $('nbCoverSub').textContent = gameEnd && pub.winners
       ? '冠軍：' + pub.winners.map(nameOf).join('、')
-      : (reveal.assaf ? '💥 ASSAF！撳吓打開' : '🎉 Yaniv！撳吓打開');
+      : (reveal.miscall ? '😬 叫錯 Yaniv！撳吓打開' : reveal.assaf ? '💥 ASSAF！撳吓打開' : '🎉 Yaniv！撳吓打開');
     setTimeout(function () { if (revealKey === key) nb.classList.add('open'); }, 900);
     $('revealTitle').textContent = gameEnd ? '🏆 完局！' :
-      (reveal.assaf ? '💥 ASSAF！' : '🎉 Yaniv 成功！');
+      (reveal.miscall ? '😬 叫錯 Yaniv！' : reveal.assaf ? '💥 ASSAF！' : '🎉 Yaniv 成功！');
     var sub = nameOf(reveal.callerUid) + ' 叫 Yaniv（手牌 ' + reveal.callerValue + ' 分）';
-    if (reveal.assaf) {
+    if (reveal.miscall) {
+      sub += '，高過門檻——叫錯！叫牌者手牌 +30 罰分，其他人照計手牌';
+    } else if (reveal.assaf) {
       sub += '，但 ' + (reveal.assafUids || []).map(nameOf).join('、') +
         ' 手牌低過或等於佢——Assaf！叫牌者 +30';
     }
@@ -2016,7 +2073,7 @@
       var rIdx = (pub.players || []).findIndex(function (pp) { return pp.uid === r.uid; });
       nm.appendChild(avatarEl(rIdx < 0 ? 0 : rIdx));
       nm.appendChild(document.createTextNode(nameOf(r.uid) + (r.uid === uid ? '（你）' : '')));
-      if (r.uid === reveal.callerUid) nm.appendChild(tag('叫 Yaniv', 'caller'));
+      if (r.uid === reveal.callerUid) nm.appendChild(tag(reveal.miscall ? '叫錯 Yaniv' : '叫 Yaniv', 'caller'));
       if ((reveal.assafUids || []).indexOf(r.uid) !== -1) nm.appendChild(tag('ASSAF!', 'assaf'));
       if (r.halved) nm.appendChild(tag('恰好 ' + (r.scoreAfter * 2) + ' 減半！', 'halved'));
       if (r.eliminated) nm.appendChild(tag('淘汰', 'out'));
@@ -2074,7 +2131,7 @@
       { text: '③ 棄完抽一張：抽牌堆，或者攞上家棄牌頭／尾。頭嗰張 2♥ 好細，撳「攞頭一張」。',
         hand: [K,Q,t3], table: [h2,c9], opp: '🤖 電腦阿雪：手牌 5 張',
         expect: { type: 'draw', source: 'tableHead' } },
-      { text: '④ 手牌夠細（≤7 分）就撳 Yaniv 結束呢局！你而家 5 分，撳「🎉 Yaniv!」。',
+      { text: '④ 手牌夠細（≤7 分）就撳 Yaniv 結束呢局！高過門檻照叫會叫錯罰＋30。你而家 5 分，撳「🎉 Yaniv!」。',
         hand: [A,t2,J1,d2], table: [tc(6,'D')], opp: '🤖 電腦阿雪：手牌 5 張',
         expect: { type: 'yaniv' } },
       { text: '⑤ 成功！你 0 分。但小心 Assaf：有人同你一樣細或更細，你就罰分。今次你 6 分，阿雪得返 2 張牌，試吓撳 Yaniv。',
@@ -2380,8 +2437,8 @@
 
     // Yaniv / Assaf 特效字（結算公開後先顯示）
     if (pub.phase !== 'playing' && pub.reveal) {
-      effect.textContent = pub.reveal.assaf ? '💥 ASSAF！' : '🎉 YANIV！';
-      effect.className = 'disp-effect' + (pub.reveal.assaf ? ' assaf' : '');
+      effect.textContent = pub.reveal.miscall ? '😬 叫錯 YANIV！' : pub.reveal.assaf ? '💥 ASSAF！' : '🎉 YANIV！';
+      effect.className = 'disp-effect' + (pub.reveal.assaf || pub.reveal.miscall ? ' assaf' : '');
     }
 
     // 玩家圍坐名單（只有張數，冇手牌內容）
@@ -2431,7 +2488,7 @@
       var reveal = pub.reveal;
       var sub = document.createElement('div');
       sub.style.cssText = 'text-align:center;font-size:clamp(24px,2.6vw,40px);font-weight:700;margin:8px 0';
-      sub.textContent = nameOf(reveal.callerUid) + ' 叫 Yaniv（手牌 ' + reveal.callerValue + ' 分）' +
+      sub.textContent = nameOf(reveal.callerUid) + (reveal.miscall ? ' 叫錯 Yaniv' : ' 叫 Yaniv') + '（手牌 ' + reveal.callerValue + ' 分）' +
         (reveal.assaf
           ? '，但 ' + (reveal.assafUids || []).map(nameOf).join('、') + ' 低過或等於佢——Assaf！叫牌者 +30'
           : '，成功！');
@@ -2443,7 +2500,7 @@
         head.className = 'head';
         var nm = document.createElement('span');
         nm.textContent = nameOf(r.uid);
-        if (r.uid === reveal.callerUid) nm.appendChild(tag('叫 Yaniv', 'caller'));
+        if (r.uid === reveal.callerUid) nm.appendChild(tag(reveal.miscall ? '叫錯 Yaniv' : '叫 Yaniv', 'caller'));
         if ((reveal.assafUids || []).indexOf(r.uid) !== -1) nm.appendChild(tag('ASSAF!', 'assaf'));
         if (r.halved) nm.appendChild(tag('恰好 ' + (r.scoreAfter * 2) + ' 減半！', 'halved'));
         if (r.eliminated) nm.appendChild(tag('淘汰', 'out'));

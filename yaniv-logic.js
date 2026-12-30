@@ -171,6 +171,7 @@
    * players: [{uid, hand, score, eliminated}]；callerUid 叫 Yaniv 者。
    * 成功：叫牌者 0 分，其他人計手牌。
    * Assaf（有人手牌 <= 叫牌者）：叫牌者手牌+30，Assaf 者 0 分，其餘計手牌。
+   * 叫錯（手牌 > 門檻，input.threshold）：叫牌者手牌+30，其他人全部計手牌（無 Assaf 0 分）。
    * 累積恰好 100 或 200 時減半（50 / 100）；累積 > target 淘汰。
    * 回傳 { assaf, assafUids, callerValue, results:[{uid, handValue, points,
    *         scoreBefore, scoreAfter, halved, eliminated}], winners|null }
@@ -182,7 +183,9 @@
     var caller = actives.find(function (p) { return p.uid === input.callerUid; });
     if (!caller) throw new Error('叫牌者不在局中');
     var callerValue = handValue(caller.hand);
-    var assafUids = actives
+    var threshold = input.threshold == null ? Infinity : (input.threshold === 5 ? 5 : 7);
+    var miscall = callerValue > threshold;
+    var assafUids = miscall ? [] : actives
       .filter(function (p) { return p.uid !== caller.uid && handValue(p.hand) <= callerValue; })
       .map(function (p) { return p.uid; });
     var assaf = assafUids.length > 0;
@@ -190,7 +193,7 @@
     var results = actives.map(function (p) {
       var hv = handValue(p.hand);
       var points;
-      if (p.uid === caller.uid) points = assaf ? hv + 30 : 0;
+      if (p.uid === caller.uid) points = (assaf || miscall) ? hv + 30 : 0;
       else if (assafUids.indexOf(p.uid) !== -1) points = 0;
       else points = hv;
       var scoreAfter = (p.score || 0) + points;
@@ -215,7 +218,7 @@
       winners = results.filter(function (r) { return r.scoreAfter === min; })
         .map(function (r) { return r.uid; });
     }
-    return { assaf: assaf, assafUids: assafUids, callerValue: callerValue, results: results, winners: winners };
+    return { assaf: assaf, assafUids: assafUids, miscall: miscall, callerValue: callerValue, results: results, winners: winners };
   }
 
   /* 牌堆耗盡：棄牌堆（不含枱面 tableDiscard / pendingDiscard）重洗成新牌堆。 */
@@ -279,12 +282,10 @@
   }
 
   function doYaniv(state, player, ts) {
-    var value = handValue(player.hand);
-    if (value > state.settings.threshold) {
-      return '手牌 ' + value + ' 分，未夠門檻 ≤' + state.settings.threshold;
-    }
+    // Yaniv 長開：手牌 > 門檻照叫得，叫錯罰手牌+30（scoreRound 處理）
     var scored = scoreRound({
-      players: state.players, callerUid: player.uid, target: state.settings.target
+      players: state.players, callerUid: player.uid, target: state.settings.target,
+      threshold: state.settings.threshold
     });
     scored.results.forEach(function (r) {
       var p = playerByUid(state, r.uid);
@@ -294,6 +295,7 @@
     state.reveal = {
       callerUid: player.uid,
       assaf: scored.assaf,
+      miscall: !!scored.miscall,
       assafUids: scored.assafUids,
       callerValue: scored.callerValue,
       hands: {},
@@ -305,7 +307,7 @@
     });
     state.winners = scored.winners;
     state.phase = scored.winners ? 'gameEnd' : 'roundEnd';
-    state.lastAction = { type: 'yaniv', uid: player.uid, assaf: scored.assaf, ts: ts || null };
+    state.lastAction = { type: 'yaniv', uid: player.uid, assaf: scored.assaf, miscall: !!scored.miscall, ts: ts || null };
     return null;
   }
 
