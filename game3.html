@@ -536,6 +536,57 @@
     #screenGame .hand .card{width:clamp(84px,15dvh,120px);margin-left:calc(clamp(84px,15dvh,120px) / -2);bottom:6dvh}
     #screenGame .righthand{width:clamp(180px,30dvh,250px);right:1vw;bottom:4dvh}
   }
+
+  /* 真機修正2：改名彈窗＋通知落絨面唔遮樣＋中間牌放大＋資訊唔重疊 */
+  .rename-overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    background:rgba(8,5,3,.72);padding:20px}
+  .rename-overlay.show{display:flex}
+  .rename-sheet{width:min(420px,94vw);background:linear-gradient(165deg,#2b1c10,#1d130c 60%,#241a10);
+    border:2px solid #c9a25a;border-radius:20px;padding:24px 20px 18px;color:#f5ead6;
+    box-shadow:0 18px 44px rgba(0,0,0,.65);text-align:center}
+  .rename-sheet h2{margin:0 0 6px;font-size:26px;color:#e3c98f}
+  .rename-sheet p{margin:0 0 16px;color:#cbb894}
+
+  .rename-sheet input{width:100%;box-sizing:border-box;font-size:24px;text-align:center;padding:14px 12px;
+    border-radius:14px;border:2px solid rgba(201,162,90,.65);background:#140d08;color:#fff8ea;outline:none}
+  .rename-sheet input:focus{border-color:#e3c98f}
+  .rename-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .rename-btns .btn{margin:0;min-height:60px;font-size:21px}
+  /* 通知移到牌桌下面（絨面區），唔遮對面玩家面 */
+  #screenGame .panel .turn-banner{order:2}
+  #screenGame .panel .last-action{order:3}
+  #screenGame .my-info{order:4}
+  #screenGame .actions{order:5}
+  #screenGame .draw-bar{order:6}
+  #screenGame .hint{order:7}
+  #screenGame .hand{order:8}
+  #screenGame .turn-banner{width:min(560px,94vw);height:36px;font-size:16px;margin:6px auto 0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #screenGame .last-action{width:min(560px,94vw);height:32px;font-size:14px;margin:4px auto 0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 中間牌放大、並排唔重疊 */
+  #screenGame .table{margin-top:12dvh;gap:16px;flex-wrap:nowrap;align-items:flex-start}
+  #screenGame .deck-card{width:72px}
+  #screenGame .discard-row{gap:8px;min-height:101px;flex-wrap:nowrap}
+  #screenGame .discard-row .card{width:var(--discard-w,72px)}
+  #screenGame .discard-row .card .corner{font-size:17px}
+  #screenGame .discard-row .card .big .rank{font-size:34px}
+  #screenGame .discard-row .card .big .suit{font-size:28px}
+  #screenGame .table .cap{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+  .end-tag{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:3;
+    background:#2e4f3c;color:#eef6ee;border:1px solid #7fae8b;border-radius:999px;
+    font-size:12px;font-weight:800;padding:1px 9px;line-height:1.35;white-space:nowrap}
+  /* 資訊一行排清唔重疊 */
+  #screenGame .my-info{flex-wrap:nowrap;justify-content:center;gap:12px;margin-top:8px;
+    max-width:96vw;overflow:hidden}
+  #screenGame .my-info #myName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:26vw}
+  #screenGame .my-info .hand-total{white-space:nowrap}
+  #screenGame .my-info .muted{white-space:nowrap}
+  @media (min-aspect-ratio:1/1){
+    #screenGame .table{margin-top:2px}
+    #screenGame .deck-card{width:84px}
+    #screenGame .discard-row .card{width:var(--discard-w,84px)}
+  }
 </style>
 </head>
 <body>
@@ -706,8 +757,6 @@
   <!-- 遊戲 -->
   <section id="screenGame" class="hidden">
     <div class="opponents" id="opponents"></div>
-    <div class="turn-banner wait" id="turnBanner">等緊…</div>
-    <div class="last-action" id="lastActionLine"></div>
     <div class="panel" style="padding:14px 10px">
       <div class="table">
         <div class="pile">
@@ -719,6 +768,8 @@
           <div class="cap" id="tableCap">上家棄牌</div>
         </div>
       </div>
+      <div class="turn-banner wait" id="turnBanner">等緊…</div>
+      <div class="last-action" id="lastActionLine"></div>
       <div class="my-info">
         <div style="font-size:20px;font-weight:700" id="myName"></div>
         <div class="hand-total" id="handTotal">手牌 <span class="num">0</span> 分</div>
@@ -776,6 +827,19 @@
     </div>
     <button class="solo-link" id="dispExitBtn" style="font-size:20px;margin-top:18px">✕ 退出大螢幕模式</button>
   </section>
+</div>
+
+<!-- 改名彈窗 -->
+<div class="rename-overlay" id="renameOverlay" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+  <div class="rename-sheet">
+    <h2 id="renameTitle">✏️ 改個新暱稱</h2>
+    <p>最多 12 字，其他玩家會即時見到</p>
+    <input type="text" id="renameInput" maxlength="12" autocomplete="off">
+    <div class="rename-btns">
+      <button class="btn ghost" id="renameCancelBtn" type="button">取消</button>
+      <button class="btn green" id="renameOkBtn" type="button">確定</button>
+    </div>
+  </div>
 </div>
 
 <!-- 結算 -->
@@ -1378,16 +1442,31 @@
 
   function doRename() {
     var cur = (seats[uid] && seats[uid].name) || '';
-    var name = prompt('改個新暱稱（最多 12 字）', cur);
-    if (name === null) return;
-    name = name.trim().slice(0, 12);
-    if (!name) { toast('打個新暱稱先啦'); return; }
+    var input = $('renameInput');
+    input.value = cur;
+    $('renameOverlay').classList.add('show');
+    setTimeout(function () { input.focus(); input.select(); }, 60);
+  }
+  function closeRename() { $('renameOverlay').classList.remove('show'); }
+  function submitRename() {
+    var name = $('renameInput').value.trim().slice(0, 12);
+    if (!name) { toast('打個新暱稱先啦'); $('renameInput').focus(); return; }
+    closeRename();
     PG.setNickname(name);
     $('nickname').value = name;
     PG.roomRef(code).child('seats/' + uid).update({ name: name })
       .then(function () { toast('改名成功：' + name + ' ✏️'); })
       .catch(function (e) { toast('改名失敗：' + (e.message || e)); });
   }
+  $('renameOkBtn').addEventListener('click', submitRename);
+  $('renameCancelBtn').addEventListener('click', closeRename);
+  $('renameOverlay').addEventListener('click', function (e) {
+    if (e.target === $('renameOverlay')) closeRename();
+  });
+  $('renameInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') submitRename();
+    if (e.key === 'Escape') closeRename();
+  });
   $('settingsToggle').addEventListener('click', function () {
     var body = $('settingsBody');
     var open = body.classList.toggle('hidden') === false;
@@ -1963,6 +2042,8 @@
     var td = $('tableDiscard');
     td.textContent = '';
     var table = pub.tableDiscard || [];
+    td.style.setProperty('--discard-w',
+      (table.length ? Math.max(28, Math.min(72, Math.floor((286 - (table.length - 1) * 8) / table.length))) : 72) + 'px');
     if (!table.length) {
       var none = document.createElement('div');
       none.className = 'muted';
@@ -1981,15 +2062,17 @@
           draw(isHead ? 'tableHead' : 'tableTail');
         });
       }
+      if (table.length > 1 && (isHead || isTail)) {
+        var tag = document.createElement('span');
+        tag.className = 'end-tag';
+        tag.textContent = isHead ? '頭' : '尾';
+        el.appendChild(tag);
+      }
       td.appendChild(el);
     });
     $('tableCap').textContent = table.length
-      ? (nameOf(pub.lastDiscardBy) + ' 嘅棄牌' + (phase === 'draw' ? '（綠框可攞頭／尾）' : ''))
+      ? (nameOf(pub.lastDiscardBy) + ' 嘅棄牌')
       : '上家棄牌';
-    if (pub.pendingDiscard && pub.pendingDiscard.length && pub.turnUid !== uid) {
-      $('tableCap').textContent += ' · ' + nameOf(pub.turnUid) + ' 剛棄 ' +
-        pub.pendingDiscard.map(cardText).join(' ');
-    }
 
     // 自己
     $('myName').textContent = myName() + (isHost() ? ' 👑' : '') +
