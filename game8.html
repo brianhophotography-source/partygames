@@ -1101,7 +1101,7 @@
   /* ---------- 狀態 ---------- */
   var uid = '', code = '', meta = null, seats = {}, pub = null, myHand = [], hostState = null;
   var quickGame = false, displayMode = false;
-  var actionsBound = false, qrDrawnFor = '', dispQrFor = '', lastTurn = '', revealKey = '', selCards = [];
+  var actionsBound = false, qrDrawnFor = '', dispQrFor = '', lastTurn = '', revealKey = '', revealSuppressed = false, selCards = [];
   var botTimer = null, revealTimers = [], seenEmojiTs = 0, seenNodTs = 0, emojiCooldown = 0;
 
   function isHost() { return quickGame || !!(meta && meta.host && meta.host === uid); }
@@ -1204,6 +1204,8 @@
     if (act.type === 'start') {
       var ps = allSeats().map(function (s) { return { uid: s.uid, name: s.name, bot: s.bot }; });
       if (ps.length < 2) { toast('最少要 2 個人（或加電腦）'); return; }
+      markCurrentRevealSeen();
+      revealSuppressed = false;
       hostState = L.createGame(ps, { devilMode: devilModeOn(), maxPlayers: 6 });
       L.startRound(hostState, ps[0].uid);
       selCards = [];
@@ -1219,7 +1221,7 @@
       clearBotTimer();
       hostState = null;
       selCards = [];
-      revealKey = '';
+      suppressReveal();
       closeModal();
       if (quickGame) {
         pub = null; myHand = []; render();
@@ -1390,6 +1392,20 @@
   function clearRevealTimers() {
     revealTimers.forEach(function (t) { clearTimeout(t); });
     revealTimers = [];
+  }
+  /* 揭曉只喺 reveal/gameEnd 階段觸發；返大廳後抑制舊 reveal，直到新局 playing 先解除 */
+  function revealPhaseActive() {
+    return !!(pub && pub.reveal && (pub.phase === 'reveal' || pub.phase === 'gameEnd'));
+  }
+  function markCurrentRevealSeen() {
+    if (pub && pub.reveal) revealKey = String(pub.reveal.ts || 0) + ':' + (pub.round || 0);
+  }
+  function suppressReveal() {
+    revealSuppressed = true;
+    markCurrentRevealSeen();
+    clearRevealTimers();
+    vibrate(0);
+    if (!$('modal').classList.contains('hidden') && $('modal').dataset.kind === 'reveal') closeModal();
   }
   function showModal(titleHtml, bodyHtml, footHtml, kind) {
     $('mTitle').innerHTML = titleHtml;
@@ -1637,12 +1653,13 @@
   /* ---------- 渲染 ---------- */
   function render() {
     if (displayMode) { renderDisplay(); return; }
-    if (pub && pub.phase && pub.phase !== 'lobby') {
+    if (pub && pub.phase && pub.phase !== 'lobby' && (quickGame || !meta || meta.status !== 'lobby')) {
       document.body.classList.add('in-game');
       $('v-lobby').classList.add('hidden');
       $('v-game').classList.remove('hidden');
       renderGame();
     } else {
+      suppressReveal();
       document.body.classList.remove('in-game');
       $('v-game').classList.add('hidden');
       if (!$('v-entry').classList.contains('hidden')) return;
@@ -1894,11 +1911,11 @@
       (hostOff ? '<div style="color:var(--amber2);font-weight:700">⏳ 房主暫時離線，牌局暫停，等房主返嚟…</div>' : '') +
       logs.map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
 
-    if (pub.phase === 'playing' && !$('modal').classList.contains('hidden') && $('modal').dataset.kind === 'reveal') {
-      closeModal();
-      revealKey = '';
+    if (pub.phase === 'playing') {
+      revealSuppressed = false;
+      if (!$('modal').classList.contains('hidden') && $('modal').dataset.kind === 'reveal') closeModal();
     }
-    if (pub.reveal && pub.phase !== 'playing') showReveal();
+    if (revealPhaseActive() && !revealSuppressed) showReveal();
     if (pub.turn === me && lastTurn !== me && pub.phase === 'playing') {
       sfx('turn');
       vibrate([100, 50, 100]);
@@ -1995,6 +2012,7 @@
 
   /* ---------- 第一身古董左輪對決（三拍＋閃光白煙＋手動扣扳機） ---------- */
   function showReveal() {
+    if (!revealPhaseActive() || revealSuppressed) return;
     var rv = pub.reveal || {};
     var key = String(rv.ts || 0) + ':' + (pub.round || 0);
     if (revealKey === key) return;
@@ -2111,7 +2129,7 @@
       if (nb) {
         nb.onclick = function () {
           closeModal();
-          revealKey = '';
+          markCurrentRevealSeen();
           send({ type: 'next' });
         };
       }
@@ -2176,12 +2194,13 @@
   /* ---------- 大螢幕顯示渲染 ---------- */
   function renderDisplay() {
     $('dispCode').textContent = code || '------';
-    var inGame = !!(pub && pub.phase && pub.phase !== 'lobby');
+    var inGame = !!(pub && pub.phase && pub.phase !== 'lobby' && (!meta || meta.status !== 'lobby'));
     $('dispLobby').classList.toggle('hidden', inGame);
     $('dispGame').classList.toggle('hidden', !inGame);
     $('dispRankBox').classList.toggle('hidden', !inGame);
 
     if (!inGame) {
+      suppressReveal();
       if (code && dispQrFor !== code) {
         dispQrFor = code;
         try { PG.renderQR($('dispQr'), PG.shareUrl('game8.html', code)); } catch (e) {}
@@ -2207,11 +2226,11 @@
     renderSeatedOpponents($('dispPlayers'), $('dispCamera'), $('dispLamp'), P, T.length ? T[T.length - 1] : null);
     renderTablePile($('dispTable'), T);
 
-    if (pub.phase === 'playing' && !$('modal').classList.contains('hidden') && $('modal').dataset.kind === 'reveal') {
-      closeModal();
-      revealKey = '';
+    if (pub.phase === 'playing') {
+      revealSuppressed = false;
+      if (!$('modal').classList.contains('hidden') && $('modal').dataset.kind === 'reveal') closeModal();
     }
-    if (pub.reveal && pub.phase !== 'playing') showReveal();
+    if (revealPhaseActive() && !revealSuppressed) showReveal();
   }
 
   /* ---------- 提提佢（Nudge） ---------- */
@@ -2472,7 +2491,7 @@
       e.preventDefault();
       e.stopPropagation();
       closeModal();
-      revealKey = '';
+      markCurrentRevealSeen();
     }
     setTimeout(function () { if (tut.on) tutAdvance(); }, 60);
   }, true);
