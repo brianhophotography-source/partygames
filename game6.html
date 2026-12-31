@@ -3,165 +3,277 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UNIT-06 · 排隊食叉燒</title>
+<title>排隊食叉燒 · 6 nimmt! 燒臘檔</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2333120b'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23ffb02e' stroke-width='2.5'/%3E%3Crect x='13' y='13' width='38' height='38' rx='8' fill='%23fff2d9' stroke='%23d93b26' stroke-width='2.5'/%3E%3Ctext x='32' y='37' font-size='22' font-weight='900' text-anchor='middle' fill='%23b52212'%3E55%3C/text%3E%3Ctext x='32' y='48' font-size='9' font-weight='800' text-anchor='middle' fill='%238c3d0c'%3E%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85%3C/text%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#04070f; --panel:rgba(10,28,48,.88); --panel2:rgba(7,21,39,.92);
-    --cyan:#00d8ff; --cyan2:#5ff2ff; --green:#2ee6a8; --yellow:#ffd23f;
-    --red:#ff4d63; --bbq:#ff5a3c; --honey:#ffb02e;
-    --text:#e9f6ff; --muted:#9fc3dd; --border:rgba(0,216,255,.35);
+    --bg:#160806; --panel:rgba(44,18,12,.92); --panel2:rgba(30,11,8,.95);
+    --cyan:#ffb02e; --cyan2:#ffe296; --green:#39db97; --yellow:#ffd23f;
+    --red:#ee4238; --bbq:#e64528; --honey:#ffb02e;
+    --text:#fff7ea; --muted:#d9bba4; --border:rgba(255,176,46,.38);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:radial-gradient(120% 90% at 50% 0%, #0a2b4a 0%, #07182c 45%, var(--bg) 100%);
+    background:
+      radial-gradient(115% 65% at 50% -6%, #591c10 0%, #33100a 44%, #1f0a07 78%, var(--bg) 100%);
     color:var(--text); min-height:100dvh;
     font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
     font-size:18px; line-height:1.45;
   }
-  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 14px 40px}
-  /* 燒味檔招牌燈帶 */
-  .lights{display:flex;justify-content:center;gap:6px;padding-top:8px;overflow:hidden}
+  .wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 44px}
+  body.tv-mode .wrap{max-width:1360px;padding:0 24px 32px}
+  /* 燒味檔霓虹招牌燈帶 */
+  .lights{display:flex;justify-content:center;gap:8px;padding:8px 0 4px;overflow:hidden}
   .lights i{width:12px;height:12px;border-radius:50%;display:block;flex:none;
-    animation:glow 1.6s ease-in-out infinite alternate}
-  .lights i:nth-child(3n+1){background:var(--bbq);box-shadow:0 0 10px var(--bbq)}
-  .lights i:nth-child(3n+2){background:var(--honey);box-shadow:0 0 10px var(--honey);animation-delay:.5s}
-  .lights i:nth-child(3n){background:var(--yellow);box-shadow:0 0 10px var(--yellow);animation-delay:1s}
-  @keyframes glow{from{opacity:.45}to{opacity:1}}
-  header{display:flex;align-items:center;gap:10px;padding:10px 0 4px}
+    animation:glow 1.5s ease-in-out infinite alternate}
+  .lights i:nth-child(3n+1){background:var(--bbq);box-shadow:0 0 12px var(--bbq)}
+  .lights i:nth-child(3n+2){background:var(--honey);box-shadow:0 0 12px var(--honey);animation-delay:.45s}
+  .lights i:nth-child(3n){background:var(--yellow);box-shadow:0 0 12px var(--yellow);animation-delay:.9s}
+  @keyframes glow{from{opacity:.42;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
+  header{display:flex;align-items:center;gap:8px;padding:8px 0 4px}
   header .titles{flex:1;min-width:0}
-  .unit{color:var(--cyan);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;font-size:13px}
-  h1{margin:0;font-size:30px;letter-spacing:.04em}
-  h1 .accent{color:var(--honey)}
-  .icon-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);
-    border-radius:12px;min-width:52px;min-height:52px;font-size:22px;cursor:pointer}
+  .unit{color:var(--honey);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;font-size:12px;font-weight:700}
+  h1{margin:0;font-size:29px;letter-spacing:.04em;color:#fff6e3;
+     text-shadow:0 0 12px rgba(230,69,40,.75),0 3px 10px rgba(0,0,0,.5)}
+  h1 .accent{color:var(--yellow);text-shadow:0 0 12px rgba(255,210,63,.7)}
+  .icon-btn{background:var(--panel);border:1.5px solid var(--border);color:var(--text);
+    border-radius:12px;min-width:46px;min-height:46px;font-size:20px;cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.38)}
+  .icon-btn:active{transform:scale(.95)}
   .banner{display:none;margin:10px 0;padding:12px 14px;border-radius:12px;font-size:17px;
-    background:rgba(255,77,99,.16);border:1px solid var(--red);color:#ffd7dc}
+    background:rgba(238,66,56,.22);border:1.5px solid var(--red);color:#ffe0dc}
   .banner.show{display:block}
-  .banner.info{background:rgba(0,216,255,.12);border-color:var(--border);color:var(--text)}
-  .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;
-    padding:18px 16px;margin:14px 0;box-shadow:0 0 24px rgba(0,216,255,.08)}
-  .panel h2{margin:0 0 12px;font-size:22px}
-  label{display:block;color:var(--muted);font-size:16px;margin:12px 0 6px}
-  input[type=text]{width:100%;font-size:22px;padding:14px;border-radius:12px;
-    border:2px solid var(--border);background:#03101c;color:var(--text);outline:none}
-  input[type=text]:focus{border-color:var(--cyan)}
+  .banner.info{background:rgba(255,176,46,.16);border-color:var(--border);color:var(--text)}
+  .panel{
+    background:linear-gradient(180deg,rgba(52,22,15,.94),rgba(31,12,8,.96));
+    border:1.5px solid var(--border);border-radius:18px;
+    padding:16px 15px;margin:13px 0;
+    box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,220,155,.12);
+  }
+  .panel h2{margin:0 0 10px;font-size:21px;color:#ffe49c}
+  label{display:block;color:var(--muted);font-size:15.5px;margin:11px 0 6px}
+  input[type=text]{width:100%;font-size:21px;padding:13px;border-radius:12px;
+    border:2px solid var(--border);background:#170705;color:var(--text);outline:none}
+  input[type=text]:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,176,46,.2)}
   input.code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
-  .btn{display:block;width:100%;min-height:60px;margin:12px 0;border:none;border-radius:14px;
-    font-size:22px;font-weight:700;cursor:pointer;padding:12px 16px;
-    background:linear-gradient(180deg,var(--cyan2),var(--cyan));color:#02222e}
-  .btn:active{transform:scale(.985)}
-  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-  .btn.yellow{background:linear-gradient(180deg,#ffe27a,var(--yellow));color:#3a2a00}
-  .btn.green{background:linear-gradient(180deg,#7dffce,var(--green));color:#02301f}
-  .btn.bbq{background:linear-gradient(180deg,#ff9a5c,var(--bbq));color:#fff}
-  .btn.ghost{background:transparent;border:2px solid var(--border);color:var(--text)}
-  .btn.small{min-height:52px;font-size:18px;margin:8px 0}
-  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:18px 0 4px}
+  .btn{display:block;width:100%;min-height:56px;margin:10px 0;border:none;border-radius:14px;
+    font-size:20px;font-weight:800;cursor:pointer;padding:11px 16px;
+    background:linear-gradient(180deg,#ffea96,var(--yellow));color:#3d1d02;
+    box-shadow:0 4px 0 #99630c,0 8px 18px rgba(0,0,0,.35)}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #99630c}
+  .btn:disabled{opacity:.36;cursor:not-allowed;transform:none}
+  .btn.yellow{background:linear-gradient(180deg,#ffea96,var(--yellow));color:#3d1d02}
+  .btn.green{background:linear-gradient(180deg,#7ff2c1,var(--green));color:#043322;box-shadow:0 4px 0 #187a52,0 8px 18px rgba(0,0,0,.32)}
+  .btn.bbq{background:linear-gradient(180deg,#ff8c52,var(--bbq));color:#fff;box-shadow:0 4px 0 #8a1d0c,0 8px 18px rgba(0,0,0,.35)}
+  .btn.ghost{background:rgba(20,7,5,.48);border:1.5px solid var(--border);color:#ffe9c2;box-shadow:none}
+  .btn.small{min-height:48px;font-size:17px;margin:8px 0}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:16px 0 4px}
   .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--border)}
-  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:52px;font-weight:800;
+  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:50px;font-weight:800;
     letter-spacing:.18em;text-align:center;color:var(--yellow);margin:4px 0}
   .qr{display:flex;justify-content:center;margin:10px 0}
   .qr img,.qr canvas,.qr table{background:#fff;padding:8px;border-radius:12px}
-  .seat{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);
-    border-radius:14px;margin:8px 0;background:var(--panel2);font-size:20px}
-  .seat .dot{width:14px;height:14px;border-radius:50%;background:#5a7186;flex:none}
+  .seat{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--border);
+    border-radius:14px;margin:8px 0;background:var(--panel2);font-size:19px}
+  .seat .dot{width:13px;height:13px;border-radius:50%;background:#6e4b40;flex:none}
   .seat .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
   .seat .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .badge{font-size:14px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
-  .badge.host{color:#3a2a00;background:var(--yellow);border-color:var(--yellow);font-weight:700}
-  .badge.ready{color:#02301f;background:var(--green);border-color:var(--green);font-weight:700}
-  .muted{color:var(--muted);font-size:16px}
-  details.rules{margin-top:14px;color:var(--text);font-size:19px;line-height:1.6}
-  details.rules summary{cursor:pointer;color:var(--honey);font-size:20px;font-weight:700;padding:8px 0}
+  .badge{font-size:13.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
+  .badge.host{color:#3d1d02;background:var(--yellow);border-color:var(--yellow);font-weight:700}
+  .badge.ready{color:#043322;background:var(--green);border-color:var(--green);font-weight:700}
+  .muted{color:var(--muted);font-size:15px}
+  details.rules{margin-top:12px;color:var(--text);font-size:17px;line-height:1.58}
+  details.rules summary{cursor:pointer;color:var(--honey);font-size:18.5px;font-weight:700;padding:8px 0}
   details.rules b{color:var(--yellow)}
-  /* 遊戲畫面 */
-  .turn-banner{text-align:center;font-size:22px;font-weight:800;padding:12px;border-radius:14px;
-    background:rgba(255,210,63,.14);border:1px solid var(--yellow);color:var(--yellow);margin:10px 0}
+
+  /* ===== 燒臘檔四條排隊舞台 ===== */
+  .bbq-stage{
+    position:relative;overflow:hidden;border-radius:20px;padding:16px 10px 12px;margin:12px 0;
+    background:
+      radial-gradient(95% 55% at 50% 0%,rgba(255,180,60,.16),transparent 62%),
+      linear-gradient(180deg,#3d1710 0%,#260d08 55%,#1a0805 100%);
+    border:2px solid rgba(255,176,46,.52);
+    box-shadow:inset 0 0 0 3px rgba(130,36,18,.42),0 14px 32px rgba(0,0,0,.5);
+  }
+  .bbq-awning{
+    position:absolute;left:0;right:0;top:0;height:11px;pointer-events:none;opacity:.9;
+    background:repeating-linear-gradient(90deg,#c92c1d 0 18px,#fff0d1 18px 36px);
+    border-bottom:2px solid #ffb02e;
+  }
+  .turn-banner{text-align:center;font-size:21px;font-weight:800;padding:11px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,210,63,.22),rgba(190,70,25,.2));
+    border:1.5px solid var(--yellow);color:#fff2bd;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
   .turn-banner.wait{background:var(--panel2);border-color:var(--border);color:var(--muted);font-weight:600}
-  .turn-banner.alert{background:rgba(255,90,60,.18);border-color:var(--bbq);color:#ffc4b3}
+  .turn-banner.alert{background:rgba(230,69,40,.28);border-color:var(--bbq);color:#ffd2c4}
+
   /* 罰分榜 */
-  .score-row{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border);
-    border-radius:12px;margin:6px 0;background:var(--panel2);font-size:17px}
-  .score-row.me{border-color:var(--yellow)}
-  .score-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-  .score-row .st{color:var(--muted);font-size:15px;flex:none}
-  .score-row .st.done{color:var(--green);font-weight:700}
-  .score-row .st.waiting{color:var(--honey);font-weight:700}
-  .score-row .pts{font-size:22px;font-weight:800;color:var(--honey);flex:none;min-width:74px;text-align:right}
-  .score-row .pts small{font-size:13px;color:var(--muted);font-weight:600}
-  /* 四條隊 */
-  .rows{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-  .rowcol{border:2px solid var(--border);border-radius:14px;padding:8px 5px;background:var(--panel2);
-    display:flex;flex-direction:column;gap:5px;min-height:190px}
-  .rowcol.danger{border-color:var(--bbq);box-shadow:0 0 14px rgba(255,90,60,.4)}
-  .rowcol.pickable{cursor:pointer;border-color:var(--green);box-shadow:0 0 16px rgba(46,230,168,.45)}
-  .rowcol .rhead{text-align:center;font-size:15px;font-weight:800;color:var(--cyan2)}
-  .rowcol .rfoot{text-align:center;font-size:14px;color:var(--muted);margin-top:auto}
-  .rowcol .rfoot b{color:var(--honey);font-size:17px}
-  .rowcol .eat-hint{text-align:center;font-size:15px;font-weight:800;color:var(--green)}
-  /* 數字牌 */
-  .qcard{background:linear-gradient(165deg,#fff8ec,#ffe9c9);color:#2a1a08;border-radius:9px;
-    border:2px solid #e8c98f;text-align:center;padding:3px 1px;user-select:none;
-    box-shadow:0 2px 6px rgba(0,0,0,.45);position:relative}
-  .qcard .num{font-size:21px;font-weight:900;line-height:1.15}
-  .qcard .pts{font-size:12px;font-weight:800;color:#b03a1e;line-height:1.1}
-  .qcard.tail{border-color:var(--honey);background:linear-gradient(165deg,#fff3d6,#ffd98a)}
-  .qcard.tail .num{font-size:32px}
-  .qcard.tail .pts{font-size:14px}
-  .qcard.p7{background:linear-gradient(165deg,#ffd9d0,#ffab91);border-color:var(--bbq)}
-  .qcard.p5{background:linear-gradient(165deg,#ffe3c2,#ffc98a)}
+  .score-row{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--border);
+    border-radius:12px;margin:6px 0;background:rgba(22,8,6,.68);font-size:16.5px}
+  .score-row.me{border-color:var(--yellow);background:rgba(255,176,46,.12)}
+  .score-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+  .score-row .st{color:var(--muted);font-size:14px;flex:none}
+  .score-row .st.done{color:var(--green);font-weight:800}
+  .score-row .st.waiting{color:var(--honey);font-weight:800}
+  .score-row .pts{font-size:21px;font-weight:900;color:var(--honey);flex:none;min-width:68px;text-align:right}
+  .score-row .pts small{font-size:12.5px;color:var(--muted);font-weight:600}
+
+  /* 四條隊（每隊 5 格 + 第6張爆隊危險格） */
+  .rows{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 4px}
+  .rowcol{border:2px solid rgba(255,176,46,.34);border-radius:14px;padding:7px 5px;
+    background:rgba(22,8,6,.76);display:flex;flex-direction:column;gap:5px;min-height:220px;
+    transition:border-color .15s,box-shadow .15s,transform .15s}
+  .rowcol.danger{border-color:var(--bbq);background:rgba(120,20,12,.38);
+    box-shadow:0 0 18px rgba(230,69,40,.5)}
+  .rowcol.aim-target{border-color:var(--yellow);box-shadow:0 0 18px rgba(255,210,63,.55);transform:translateY(-2px)}
+  .rowcol.pickable{cursor:pointer;border-color:var(--green);box-shadow:0 0 18px rgba(57,219,151,.55)}
+  .rowcol .rhead{text-align:center;font-size:13.5px;font-weight:900;color:#ffe49c;line-height:1.2}
+  .rowcol.danger .rhead{color:#ff9d8c}
+  .rowcol .rfoot{text-align:center;font-size:13px;color:var(--muted);margin-top:auto;padding-top:3px}
+  .rowcol .rfoot b{color:var(--yellow);font-size:16px}
+  .rowcol .eat-hint{text-align:center;font-size:13.5px;font-weight:900;color:var(--green);
+    background:rgba(57,219,151,.14);border-radius:8px;padding:2px 4px}
+  .slot-empty{border:1.5px dashed rgba(255,176,46,.22);border-radius:8px;height:24px;
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(255,220,175,.38);font-weight:700}
+  .slot-sixth{border:1.5px dashed rgba(230,69,40,.72);border-radius:8px;padding:3px 2px;
+    text-align:center;font-size:11px;font-weight:900;color:#ff9a8a;background:rgba(230,69,40,.14)}
+  .rowcol.danger .slot-sixth{border-style:solid;background:rgba(230,69,40,.34);color:#fff0ec;
+    animation:sixthPulse 1s ease-in-out infinite alternate}
+  @keyframes sixthPulse{from{box-shadow:0 0 4px rgba(230,69,40,.4)}to{box-shadow:0 0 14px rgba(255,90,60,.95)}}
+
+  /* 6 nimmt! 經典分級數字叉燒牌 */
+  .qcard{background:linear-gradient(165deg,#fff9ee,#f7e4be);color:#2b1507;border-radius:10px;
+    border:2px solid #d9b478;text-align:center;padding:4px 2px;user-select:none;
+    box-shadow:0 3px 7px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);position:relative}
+  .qcard .num{font-size:21px;font-weight:900;line-height:1.1;letter-spacing:-.02em}
+  .qcard .pts{font-size:11.5px;font-weight:900;color:#a82d14;line-height:1.15}
+  .qcard .pips{font-size:9px;letter-spacing:-1px;line-height:1;color:#c93518;margin-top:1px}
+  .qcard.p2{background:linear-gradient(165deg,#fff4db,#f7d89c);border-color:#d4973b}
+  .qcard.p3{background:linear-gradient(165deg,#ffecc2,#f7c36a);border-color:#cf7d1b}
+  .qcard.p5{background:linear-gradient(165deg,#ffdcc2,#f79d63);border-color:#d9501e}
+  .qcard.p7{background:linear-gradient(165deg,#ffc9bf,#f06d59);border-color:#b8190d;color:#2e0502}
+  .qcard.p7 .pts,.qcard.p7 .pips{color:#5e0600}
+  .qcard.tail{border-color:var(--yellow);box-shadow:0 0 10px rgba(255,210,63,.42)}
+  .qcard.tail .num{font-size:30px}
+  .qcard.tail .pts{font-size:13px}
   .qcard .tail-tag{position:absolute;top:-9px;right:-3px;background:var(--bbq);color:#fff;
-    font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+    font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 6px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .qcard .risk-tag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:10px;font-weight:900;border-radius:999px;padding:1px 6px;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+  .qcard .risk-tag.boom{background:#d92518;color:#fff}
+  .qcard .risk-tag.low{background:#b86b00;color:#fff7d6}
+
   /* 結算紀錄 */
-  .log-list{font-size:17px;line-height:1.55}
+  .log-list{font-size:16px;line-height:1.52}
   .log-list .revealed{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-  .chip{background:#03101c;border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:16px}
-  .chip b{color:var(--yellow);font-size:18px}
-  .log-entry{padding:7px 10px;border-left:4px solid var(--cyan);margin:6px 0;background:rgba(0,216,255,.06);
+  .chip{background:#180705;border:1px solid var(--border);border-radius:999px;padding:3px 11px;font-size:15px}
+  .chip b{color:var(--yellow);font-size:17px}
+  .log-entry{padding:7px 10px;border-left:4px solid var(--honey);margin:6px 0;background:rgba(255,176,46,.08);
     border-radius:0 10px 10px 0}
-  .log-entry.eat{border-left-color:var(--bbq);background:rgba(255,90,60,.1)}
+  .log-entry.eat{border-left-color:var(--bbq);background:rgba(230,69,40,.18);color:#ffe4db;font-weight:700}
   .log-entry.anim{animation:slidein .45s ease both}
   @keyframes slidein{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
   /* 手牌 */
-  .my-info{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:19px}
-  .my-info .score{color:var(--honey);font-weight:800;font-size:24px}
-  .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:16px 0 6px}
-  .hand .qcard{cursor:pointer;padding:10px 2px 8px;transition:transform .12s;font-family:inherit}
-  .hand .qcard .num{font-size:34px}
-  .hand .qcard .pts{font-size:14px}
-  .hand .qcard.selected{transform:translateY(-14px);outline:4px solid var(--yellow);outline-offset:1px}
-  .hand .qcard:disabled{cursor:default;opacity:.75}
-  .hint{text-align:center;color:var(--muted);min-height:26px;font-size:17px;margin-top:8px}
-  .host-bar{border:1px dashed var(--honey);border-radius:14px;padding:10px 12px;margin:12px 0}
-  .host-bar .cap{color:var(--honey);font-weight:800;font-size:16px}
-  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
-  .emoji-bar button{font-size:30px;width:58px;height:58px;border-radius:16px;cursor:pointer;
-    background:var(--panel);border:1px solid var(--border)}
-  .emoji-pop{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:60;
+  .my-info{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}
+  .my-info .score{color:var(--yellow);font-weight:900;font-size:24px}
+  .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:18px 0 6px}
+  .hand .qcard{cursor:pointer;padding:10px 2px 7px;transition:transform .12s;font-family:inherit}
+  .hand .qcard .num{font-size:31px}
+  .hand .qcard .pts{font-size:13px}
+  .hand .qcard.selected{transform:translateY(-13px) scale(1.03);outline:4px solid var(--yellow);outline-offset:1px;z-index:2}
+  .hand .qcard:disabled{cursor:default;opacity:.72}
+  .hint{text-align:center;color:#ffe4b8;min-height:24px;font-size:16px;margin-top:8px;font-weight:600}
+  .host-bar{border:1.5px dashed var(--honey);border-radius:14px;padding:10px 12px;margin:12px 0;background:rgba(26,9,6,.68)}
+  .host-bar .cap{color:var(--honey);font-weight:800;font-size:15.5px}
+  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+  .emoji-bar button{font-size:28px;width:54px;height:54px;border-radius:16px;cursor:pointer;
+    background:var(--panel);border:1.5px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  .emoji-bar button:active{transform:scale(.92)}
+  .emoji-pop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:80;
     background:var(--panel2);border:2px solid var(--yellow);border-radius:20px;
-    padding:16px 26px;font-size:26px;text-align:center;pointer-events:none;
-    animation:pop 2.2s ease forwards}
-  .emoji-pop .big-emoji{font-size:64px;display:block}
+    padding:14px 24px;font-size:24px;text-align:center;pointer-events:none;
+    box-shadow:0 16px 40px rgba(0,0,0,.65);animation:pop 2.2s ease forwards}
+  .emoji-pop .big-emoji{font-size:58px;display:block}
   @keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}
     15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}
     25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
-  .overlay{position:fixed;inset:0;background:rgba(2,6,14,.86);z-index:50;overflow-y:auto;
-    display:none;padding:22px 14px 40px}
-  .overlay.show{display:block}
-  .overlay .sheet{max-width:600px;margin:0 auto;background:var(--panel2);
-    border:2px solid var(--honey);border-radius:20px;padding:20px 16px}
-  .overlay h2{text-align:center;font-size:30px;margin:4px 0 8px}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;
-    background:#0b2137;border:1px solid var(--cyan);color:var(--text);border-radius:14px;
-    padding:13px 20px;font-size:18px;max-width:92vw;text-align:center;display:none}
+
+  /* ===== 爆隊食叉燒高潮特效 ===== */
+  #fx-eat-flash{
+    position:fixed;inset:0;z-index:72;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 42%,rgba(255,190,70,.35),rgba(230,55,30,.58) 58%,rgba(22,6,4,.74));
+  }
+  #fx-eat-flash.on{animation:eatFlash .75s ease-out forwards}
+  @keyframes eatFlash{0%{opacity:0}18%{opacity:1}50%{opacity:.4}100%{opacity:0}}
+  #eatBanner{
+    position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.8);z-index:82;
+    pointer-events:none;opacity:0;padding:12px 24px;border-radius:18px;
+    background:linear-gradient(180deg,#d9301c,#8a1508);border:2.5px solid var(--yellow);
+    color:#fff7dc;font-size:26px;font-weight:900;letter-spacing:.04em;white-space:nowrap;
+    box-shadow:0 16px 44px rgba(0,0,0,.72);
+  }
+  #eatBanner.on{animation:eatPop 1.65s ease forwards}
+  @keyframes eatPop{
+    0%{opacity:0;transform:translate(-50%,-35%) scale(.7)}
+    16%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+    28%{transform:translate(-50%,-50%) scale(1)}
+    78%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}
+  }
+  body.shake-fx .wrap{animation:shopShake .48s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shopShake{
+    0%,100%{transform:translate3d(0,0,0)}
+    20%{transform:translate3d(-7px,-2px,0)}
+    40%{transform:translate3d(7px,2px,0)}
+    60%{transform:translate3d(-5px,1px,0)}
+    80%{transform:translate3d(4px,-1px,0)}
+  }
+  .fx-part{
+    position:fixed;z-index:85;pointer-events:none;font-size:24px;
+    animation:partBurst var(--dur,1.05s) cubic-bezier(.15,.72,.28,1) forwards;
+  }
+  @keyframes partBurst{
+    0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
+    18%{opacity:1}
+    80%{opacity:1}
+    100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-130px))) scale(1.15) rotate(var(--rot,300deg));opacity:0}
+  }
+
+  /* ===== 大螢幕電視模式（Read-Only TV Display） ===== */
+  .tv-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 12px}
+  .tv-pill{background:rgba(255,176,46,.18);border:1.5px solid var(--yellow);border-radius:99px;
+    padding:6px 16px;font-size:18px;font-weight:800;color:#ffe9a6}
+  .tv-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+  @media (max-width:900px){.tv-grid{grid-template-columns:1fr}}
+  body.tv-mode .rows{gap:14px}
+  body.tv-mode .rowcol{min-height:360px;padding:12px 10px}
+  body.tv-mode .rowcol .rhead{font-size:20px}
+  body.tv-mode .qcard .num{font-size:32px}
+  body.tv-mode .qcard.tail .num{font-size:46px}
+
+  /* 自訂彈窗＆結算 */
+  .overlay{position:fixed;inset:0;background:rgba(14,5,4,.88);z-index:60;overflow-y:auto;
+    display:none;padding:22px 14px 40px;align-items:center;justify-content:center}
+  .overlay.show{display:flex}
+  .overlay .sheet{width:100%;max-width:560px;margin:auto;background:linear-gradient(180deg,#3d1810,#210b07);
+    border:2px solid var(--honey);border-radius:20px;padding:20px 16px;box-shadow:0 22px 54px rgba(0,0,0,.72)}
+  .overlay h2{text-align:center;font-size:28px;margin:4px 0 8px;color:#ffe49c}
+  .cfm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .cfm-btns .btn{margin:0;min-height:52px;font-size:18px}
+  .fb-area{width:100%;min-height:96px;resize:vertical;padding:11px 12px;border-radius:12px;
+    background:#170705;border:1.5px solid var(--border);color:var(--text);font-family:inherit;font-size:16px;outline:none}
+  .fb-area:focus{border-color:var(--yellow)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;
+    background:#33130c;border:1.5px solid var(--yellow);color:#fff3d1;border-radius:14px;
+    padding:12px 20px;font-size:17px;max-width:92vw;text-align:center;display:none;box-shadow:0 10px 26px rgba(0,0,0,.55)}
   .toast.show{display:block}
   .hidden{display:none!important}
   @media (max-width:420px){
-    .room-code{font-size:42px}
-    .hand .qcard .num{font-size:28px}
-    .qcard.tail .num{font-size:27px}
-    .score-row .pts{min-width:62px;font-size:19px}
+    .room-code{font-size:40px}
+    .hand .qcard .num{font-size:25px}
+    .qcard.tail .num{font-size:24px}
+    .score-row .pts{min-width:58px;font-size:18px}
   }
   /* 返回派對遊戲選單 */
   .pgbar{display:flex;align-items:center;height:34px;margin:4px 0 0}
@@ -169,25 +281,25 @@
     font-size:12px;letter-spacing:.16em;font-weight:800;text-decoration:none;color:var(--text);
     background:var(--panel);border:1px solid var(--border)}
   .pgbar a:active{transform:scale(.97)}
-  .pgbar i{font-style:normal;font-size:12px;color:var(--cyan)}
+  .pgbar i{font-style:normal;font-size:12px;color:var(--yellow)}
   .pgbar em{font-style:normal;font-weight:600;letter-spacing:.12em;color:var(--muted)}
   @media (max-width:430px){.pgbar em{display:none}}
   .seg{display:flex;gap:8px;margin:6px 0 2px}
-  .seg button{flex:1;min-height:54px;font-size:19px;border-radius:12px;cursor:pointer;
-    background:#03101c;color:var(--muted);border:2px solid var(--border)}
-  .seg button.sel{background:rgba(0,216,255,.22);color:var(--text);border-color:var(--cyan);font-weight:700}
+  .seg button{flex:1;min-height:50px;font-size:18px;border-radius:12px;cursor:pointer;
+    background:#170705;color:var(--muted);border:2px solid var(--border)}
+  .seg button.sel{background:rgba(255,176,46,.24);color:#fff6dc;border-color:var(--yellow);font-weight:800}
   .rename-row{display:flex;gap:8px;margin-top:10px}
   .rename-row input{flex:1;min-width:0}
-  .rename-row .btn{width:auto;margin:0;min-height:56px;font-size:19px;padding:8px 18px}
+  .rename-row .btn{width:auto;margin:0;min-height:54px;font-size:18px;padding:8px 16px}
   .bot-ctrl{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0}
-  .bot-ctrl button{width:58px;height:58px;font-size:28px;border-radius:14px;cursor:pointer;
-    background:#03101c;color:var(--text);border:2px solid var(--border)}
+  .bot-ctrl button{width:54px;height:54px;font-size:26px;border-radius:14px;cursor:pointer;
+    background:#170705;color:var(--text);border:2px solid var(--border)}
   .bot-ctrl button:disabled{opacity:.35}
   .bot-ctrl .n{font-size:30px;font-weight:800;min-width:44px;text-align:center;color:var(--yellow)}
-  .badge.bot{color:#02222e;background:var(--cyan2);border-color:var(--cyan2);font-weight:700}
-  .tut-guide{background:rgba(255,210,63,.13);border:2px solid var(--yellow);border-radius:16px;
-    padding:16px;margin:14px 0;font-size:20px;line-height:1.55}
-  .tut-guide .step{color:var(--yellow);font-weight:800;font-size:15px;letter-spacing:.15em}
+  .badge.bot{color:#3d1d02;background:var(--cyan2);border-color:var(--cyan2);font-weight:700}
+  .tut-guide{background:linear-gradient(180deg,rgba(255,176,46,.22),rgba(180,50,20,.22));
+    border:2px solid var(--yellow);border-radius:16px;padding:15px;margin:12px 0;font-size:18.5px;line-height:1.55}
+  .tut-guide .step{color:var(--yellow);font-weight:800;font-size:14px;letter-spacing:.15em}
   .tut-glow{outline:4px solid var(--green)!important;outline-offset:3px;
     animation:tutPulse 1s ease-in-out infinite alternate}
   @keyframes tutPulse{from{box-shadow:0 0 4px var(--green)}to{box-shadow:0 0 22px var(--green)}}
@@ -199,9 +311,11 @@
   <div class="pgbar"><a id="homeBtn" href="index.html" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a></div>
   <header>
     <div class="titles">
-      <div class="unit">UNIT-06</div>
+      <div class="unit">UNIT-06 · 6 NIMMT!</div>
       <h1>排隊<span class="accent">食叉燒</span> 🍖</h1>
     </div>
+    <button class="icon-btn hidden" id="tvBtn" title="大螢幕電視模式" aria-label="大螢幕電視模式">📺</button>
+    <button class="icon-btn" id="fbBtn" title="回報問題" aria-label="回報問題">💬</button>
     <button class="icon-btn" id="soundBtn" title="音效開關" aria-label="音效開關">🔊</button>
     <button class="icon-btn hidden" id="leaveBtn" title="離開房間" aria-label="離開房間">🚪</button>
   </header>
@@ -220,7 +334,7 @@
       <input type="text" id="joinCode" class="code-input" maxlength="6" placeholder="ABC123"
              autocapitalize="characters" autocomplete="off">
       <button class="btn" id="joinBtn">入房</button>
-      <p class="muted">2–10 人，各自用自己手機玩。唔使註冊，入房即玩。食得最少叉燒嘅人贏！</p>
+      <p class="muted">2–10 人，各自用自己手機玩（亦支援客廳電視大螢幕同步觀看）。唔使註冊，入房即玩。食得最少叉燒嘅人贏！</p>
     </div>
     <div class="panel">
       <h2>🎓 第一次玩？</h2>
@@ -254,7 +368,10 @@
   <!-- 教學關卡（離線固定劇本） -->
   <section id="screenTutorial" class="hidden">
     <div class="tut-guide"><div class="step" id="tutStep"></div><div id="tutText"></div></div>
-    <div class="rows" id="tutRows"></div>
+    <div class="bbq-stage">
+      <div class="bbq-awning" aria-hidden="true"></div>
+      <div class="rows" id="tutRows"></div>
+    </div>
     <div class="panel hidden" id="tutLogPanel" style="padding:14px">
       <div class="log-list" id="tutLog"></div>
     </div>
@@ -279,6 +396,7 @@
       <div class="room-code" id="roomCodeText">------</div>
       <div class="qr" id="qrBox"></div>
       <button class="btn" id="shareBtn">📤 分享連結畀朋友</button>
+      <button class="btn ghost small" id="roomTvBtn">📺 大螢幕電視模式（唯讀投影用）</button>
       <p class="muted" style="text-align:center">朋友掃 QR 或撳連結就可以入房（2–10 人）</p>
     </div>
     <div class="panel">
@@ -317,21 +435,24 @@
   <section id="screenGame" class="hidden">
     <div class="turn-banner wait" id="turnBanner">等緊…</div>
 
-    <div class="panel" style="padding:14px 12px">
-      <h2 style="font-size:19px">🍖 累計叉燒榜（少食為妙）</h2>
+    <div class="panel" style="padding:12px">
+      <h2 style="font-size:18px;margin-bottom:6px">🍖 累計叉燒榜（少食為妙 · ≥66 完場）</h2>
       <div id="scoreList"></div>
     </div>
 
-    <div class="rows" id="rowsBox"></div>
+    <div class="bbq-stage">
+      <div class="bbq-awning" aria-hidden="true"></div>
+      <div class="rows" id="rowsBox"></div>
+    </div>
 
-    <div class="panel hidden" id="logPanel" style="padding:14px 14px">
-      <h2 style="font-size:19px" id="logTitle">結算紀錄</h2>
+    <div class="panel hidden" id="logPanel" style="padding:13px 14px">
+      <h2 style="font-size:18.5px" id="logTitle">結算紀錄</h2>
       <div class="log-list" id="logList"></div>
     </div>
 
     <div class="panel" style="padding:14px 12px">
       <div class="my-info">
-        <span id="myName" style="font-weight:700"></span>
+        <span id="myName" style="font-weight:800"></span>
         <span>累計 <span class="score" id="myScore">0</span> 件</span>
         <span class="muted" id="roundInfo"></span>
       </div>
@@ -358,6 +479,38 @@
       </details>
     </div>
   </section>
+
+  <!-- 📺 大螢幕電視模式（Read-Only，純監聽零寫入） -->
+  <section id="screenDisplay" class="hidden">
+    <div class="tv-bar">
+      <div class="tv-pill" id="tvRoomBadge">📺 房號 ------</div>
+      <div class="tv-pill" id="tvRoundBadge">等緊開波…</div>
+    </div>
+    <div class="turn-banner" id="tvTurnBanner">等緊房間同步…</div>
+    <div class="tv-grid">
+      <div>
+        <div class="bbq-stage">
+          <div class="bbq-awning" aria-hidden="true"></div>
+          <div class="rows" id="tvRowsBox"></div>
+        </div>
+        <div class="panel hidden" id="tvLogPanel" style="padding:14px 16px">
+          <h2 id="tvLogTitle">🧾 結算紀錄</h2>
+          <div class="log-list" id="tvLogList"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>🍖 累計叉燒榜</h2>
+          <div id="tvScoreList"></div>
+        </div>
+        <div class="panel" id="tvJoinPanel" style="text-align:center">
+          <h2>📱 掃碼加入房間</h2>
+          <div class="qr" id="tvQrBox"></div>
+          <p class="muted">純大螢幕觀看模式（唯讀 · 唔佔座位）</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- 一局／全場結算 -->
@@ -371,6 +524,49 @@
     <button class="btn ghost hidden" id="backLobbyBtn">返大廳</button>
     <button class="btn ghost" id="closeOverlayBtn">睇返枱面 👀</button>
     <p class="muted" id="endWait" style="text-align:center"></p>
+  </div>
+</div>
+
+<!-- 爆隊食叉燒高潮特效層 -->
+<div id="fx-eat-flash" aria-hidden="true"></div>
+<div id="eatBanner" aria-hidden="true"></div>
+
+<!-- 電視大螢幕連結彈窗 -->
+<div class="overlay" id="tvOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:460px;text-align:center">
+    <h2>📺 客廳大螢幕電視模式</h2>
+    <p class="muted" style="margin:4px 0 10px">用電腦／iPad／電視瀏覽器打開以下連結，就可以全場一齊睇四條排隊叉燒（純唯讀、唔會佔座位或洩漏手牌）：</p>
+    <input type="text" id="tvUrlInput" readonly style="font-size:14.5px;padding:10px;text-align:center">
+    <div class="cfm-btns">
+      <button class="btn ghost" id="tvCloseBtn" type="button">關閉</button>
+      <button class="btn yellow" id="tvCopyBtn" type="button">複製連結 📋</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自訂確認／連結彈窗（取代原生 confirm / prompt） -->
+<div class="overlay" id="cfmOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:440px">
+    <h2 id="cfmTitle">確認動作</h2>
+    <p id="cfmBody" style="text-align:center;font-size:17px;color:var(--muted);margin:6px 0 12px;line-height:1.55;white-space:pre-line"></p>
+    <input type="text" id="cfmInput" class="hidden" readonly style="font-size:15px;padding:10px;text-align:center">
+    <div class="cfm-btns">
+      <button class="btn ghost" id="cfmCancel" type="button">取消</button>
+      <button class="btn yellow" id="cfmOk" type="button">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 問題回報彈窗 -->
+<div class="overlay" id="fbOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:460px">
+    <h2>💬 回報問題或建議</h2>
+    <p class="muted" style="text-align:center;margin:0 0 10px">發現 Bug 或有玩法意見？直接留言畀我哋改進！</p>
+    <textarea id="fbText" class="fb-area" maxlength="500" placeholder="例如：想睇清楚啲第 6 張提示、手機手牌大小建議…"></textarea>
+    <div class="cfm-btns">
+      <button class="btn ghost" id="fbCancel" type="button">關閉</button>
+      <button class="btn green" id="fbSend" type="button">送出回報</button>
+    </div>
   </div>
 </div>
 
@@ -514,22 +710,164 @@
   });
   renderSoundBtn();
 
-  /* ---------- 牌面 ---------- */
+  /* ---------- 自訂確認彈窗 / 回報 / 電視大螢幕連結彈窗（零原生 confirm / prompt） ---------- */
+  var displayMode = false, displayCode = null, tvQrDoneFor = null;
+  var cfmHandler = null;
+  function closeConfirm() {
+    $('cfmOverlay').classList.remove('show');
+    cfmHandler = null;
+  }
+  function showConfirm(title, body, okText, onOk) {
+    $('cfmTitle').textContent = title || '確認動作';
+    $('cfmBody').textContent = body || '';
+    $('cfmInput').classList.add('hidden');
+    $('cfmCancel').classList.remove('hidden');
+    $('cfmOk').textContent = okText || '確定';
+    cfmHandler = onOk || null;
+    $('cfmOverlay').classList.add('show');
+  }
+  function showLinkModal(url) {
+    $('cfmTitle').textContent = '📤 複製房間連結';
+    $('cfmBody').textContent = '長按或者全選下面條連結發畀朋友即可入房：';
+    var inp = $('cfmInput');
+    inp.value = url;
+    inp.classList.remove('hidden');
+    $('cfmCancel').classList.add('hidden');
+    $('cfmOk').textContent = '複製並關閉';
+    cfmHandler = function () {
+      try { inp.select(); document.execCommand('copy'); toast('連結已複製 📋'); } catch (e) {}
+    };
+    $('cfmOverlay').classList.add('show');
+    setTimeout(function () { try { inp.select(); } catch (e) {} }, 60);
+  }
+  $('cfmCancel').addEventListener('click', closeConfirm);
+  $('cfmOk').addEventListener('click', function () {
+    var fn = cfmHandler;
+    closeConfirm();
+    if (fn) fn();
+  });
+  $('cfmOverlay').addEventListener('click', function (e) {
+    if (e.target === $('cfmOverlay')) closeConfirm();
+  });
+
+  $('fbBtn').addEventListener('click', function () {
+    $('fbText').value = '';
+    $('fbOverlay').classList.add('show');
+    setTimeout(function () { try { $('fbText').focus(); } catch (e) {} }, 60);
+  });
+  $('fbCancel').addEventListener('click', function () { $('fbOverlay').classList.remove('show'); });
+  $('fbOverlay').addEventListener('click', function (e) {
+    if (e.target === $('fbOverlay')) $('fbOverlay').classList.remove('show');
+  });
+  $('fbSend').addEventListener('click', function () {
+    var msg = $('fbText').value.trim().slice(0, 500);
+    if (!msg) { toast('寫低少少意見先啦 ✍️'); return; }
+    $('fbOverlay').classList.remove('show');
+    try {
+      if (window.PG && PG.db) {
+        PG.db().ref('feedback').push({
+          game: GAME, msg: msg, nick: myName(), code: code || '',
+          ts: Date.now(), ua: navigator.userAgent.slice(0, 120)
+        }).then(function () { toast('多謝回報！我哋收到啦 💬'); })
+          .catch(function () { toast('已記低意見，離線模式下未能上傳'); });
+      } else {
+        toast('多謝你嘅建議！（離線模式）');
+      }
+    } catch (e) { toast('多謝你嘅建議！'); }
+  });
+
+  function openTvModal() {
+    if (!code) { toast('開咗連線房先可以用大螢幕電視模式 📺'); return; }
+    var base = location.origin + location.pathname;
+    var url = base + '?display=' + encodeURIComponent(code);
+    $('tvUrlInput').value = url;
+    $('tvOverlay').classList.add('show');
+    setTimeout(function () { try { $('tvUrlInput').select(); } catch (e) {} }, 60);
+  }
+  $('tvBtn').addEventListener('click', openTvModal);
+  $('roomTvBtn').addEventListener('click', openTvModal);
+  $('tvCloseBtn').addEventListener('click', function () { $('tvOverlay').classList.remove('show'); });
+  $('tvOverlay').addEventListener('click', function (e) {
+    if (e.target === $('tvOverlay')) $('tvOverlay').classList.remove('show');
+  });
+  $('tvCopyBtn').addEventListener('click', function () {
+    var url = $('tvUrlInput').value;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () {
+        toast('電視模式連結已複製 📺');
+        $('tvOverlay').classList.remove('show');
+      }).catch(function () {
+        try { $('tvUrlInput').select(); document.execCommand('copy'); toast('連結已複製 📺'); } catch (e) {}
+      });
+    } else {
+      try { $('tvUrlInput').select(); document.execCommand('copy'); toast('連結已複製 📺'); } catch (e) {}
+      $('tvOverlay').classList.remove('show');
+    }
+  });
+
+  /* ---------- 爆隊食叉燒高潮特效 ---------- */
+  function burstParts(icons, count, yPct) {
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'fx-part';
+      el.textContent = icons[i % icons.length];
+      el.style.left = (15 + Math.random() * 70) + '%';
+      el.style.top = ((yPct || 44) + (Math.random() * 18 - 9)) + '%';
+      el.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 210) + 'px');
+      el.style.setProperty('--dy', Math.round(-75 - Math.random() * 120) + 'px');
+      el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 520) + 'deg');
+      el.style.setProperty('--dur', (0.85 + Math.random() * 0.48).toFixed(2) + 's');
+      document.body.appendChild(el);
+      (function (node) { setTimeout(function () { node.remove(); }, 1450); })(el);
+    }
+  }
+  function triggerEatFx(points, label) {
+    var fl = $('fx-eat-flash');
+    fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+    setTimeout(function () { fl.classList.remove('on'); }, 800);
+    document.body.classList.remove('shake-fx');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake-fx');
+    setTimeout(function () { document.body.classList.remove('shake-fx'); }, 520);
+    var bn = $('eatBanner');
+    bn.textContent = label || ('🍖 爆隊食晒！+' + points + ' 件叉燒');
+    bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on');
+    setTimeout(function () { bn.classList.remove('on'); }, 1700);
+    burstParts(['🍖', '🔥', '💥', '😱'], Math.min(16, 7 + (points || 1)), 42);
+  }
+  function triggerWinFx() {
+    burstParts(['🏆', '🍖', '🎉', '✨'], 18, 46);
+  }
+
+  /* ---------- 牌面（6 nimmt! 分級叉燒點數＋風險提示） ---------- */
   function cardEl(card, opts) {
     opts = opts || {};
     var pts = L.cardPoints(card);
+    var tierCls = pts === 7 ? ' p7' : pts === 5 ? ' p5' : pts === 3 ? ' p3' : pts === 2 ? ' p2' : '';
     var d = document.createElement(opts.button ? 'button' : 'div');
     if (opts.button) d.type = 'button';
-    d.className = 'qcard' + (opts.tail ? ' tail' : '') +
-      (pts === 7 ? ' p7' : pts === 5 ? ' p5' : '') +
+    d.className = 'qcard' + (opts.tail ? ' tail' : '') + tierCls +
       (opts.selected ? ' selected' : '');
     d.title = card + ' 號 · ' + pts + ' 件叉燒';
     d.setAttribute('aria-label', card + ' 號，' + pts + ' 件叉燒');
+    if (opts.risk === 'boom') {
+      var rb = document.createElement('span');
+      rb.className = 'risk-tag boom'; rb.textContent = '⚠️爆隊';
+      d.appendChild(rb);
+    } else if (opts.risk === 'low') {
+      var rl = document.createElement('span');
+      rl.className = 'risk-tag low'; rl.textContent = '🔻最細';
+      d.appendChild(rl);
+    }
     var num = document.createElement('div');
     num.className = 'num'; num.textContent = card;
     var p = document.createElement('div');
     p.className = 'pts'; p.textContent = '🍖×' + pts;
-    d.appendChild(num); d.appendChild(p);
+    var pips = document.createElement('div');
+    pips.className = 'pips';
+    pips.setAttribute('aria-hidden', 'true');
+    pips.textContent = Array(pts + 1).join('●');
+    d.appendChild(num); d.appendChild(p); d.appendChild(pips);
     if (opts.tail) {
       var tag = document.createElement('span');
       tag.className = 'tail-tag'; tag.textContent = '隊尾';
@@ -579,10 +917,16 @@
   /* 左上角返首頁：所有畫面都有；遊戲中先確認，連線中離開房間 */
   $('homeBtn').addEventListener('click', function (e) {
     e.preventDefault();
-    var inGame = solo || !!(pub && meta && meta.status !== 'lobby');
-    if (inGame && !confirm('牌局進行中，確定返遊戲目錄？（會離開呢局）')) return;
-    if (code && !solo && window.PG) { try { PG.leaveRoom(code); } catch (err) {} }
-    location.href = 'index.html';
+    var inGame = solo || !!tut || !!(pub && meta && meta.status !== 'lobby');
+    var goHome = function () {
+      if (code && !solo && !displayMode && window.PG) { try { PG.leaveRoom(code); } catch (err) {} }
+      location.href = 'index.html';
+    };
+    if (inGame && !displayMode) {
+      showConfirm('返遊戲目錄？', '牌局進行中，確定離開呢局返遊戲選單？', '確定離開', goHome);
+      return;
+    }
+    goHome();
   });
   $('segSoloBots').addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('button') : null;
@@ -647,11 +991,15 @@
   }
 
   $('leaveBtn').addEventListener('click', function () {
-    if (solo) { if (confirm('離開單機牌局？')) exitSolo(); return; }
-    if (!confirm('離開呢間房？')) return;
-    var done = function () { location.href = 'game6.html'; };
-    try { Promise.resolve(PG.leaveRoom(code)).then(done, done); }
-    catch (e) { done(); }
+    if (solo) {
+      showConfirm('離開單機牌局？', '進度唔會保留，確定返首頁？', '離開', exitSolo);
+      return;
+    }
+    showConfirm('離開呢間房？', '確定離開目前房間？', '離開房間', function () {
+      var done = function () { location.href = 'game6.html'; };
+      try { Promise.resolve(PG.leaveRoom(code)).then(done, done); }
+      catch (e) { done(); }
+    });
   });
 
   /* ---------- 入房後：訂閱資料 ---------- */
@@ -714,14 +1062,24 @@
     var key = res ? (res.id + ':' + res.entries.length) : '';
     if (key && key !== lastResolutionKey) {
       if (lastResolutionKey || res.entries.length) {
-        var ate = res.entries.some(function (e) { return e.eatenPoints > 0; });
-        sfx(ate ? 'eat' : 'place');
+        var eatEntries = res.entries.filter(function (e) { return e.eatenPoints > 0; });
+        if (eatEntries.length) {
+          var lastEat = eatEntries[eatEntries.length - 1];
+          sfx('eat');
+          var who = nameOf(lastEat.uid) + (lastEat.uid === uid ? '（你）' : '');
+          triggerEatFx(lastEat.eatenPoints, '🍖 ' + who + ' 食晒第 ' + (lastEat.row + 1) + ' 隊！+' + lastEat.eatenPoints + ' 件');
+        } else {
+          sfx('place');
+        }
       }
       lastResolutionKey = key;
     }
     var phaseKey = pub.phase + ':' + pub.round;
     if (phaseKey !== lastPhaseKey) {
-      if (lastPhaseKey && pub.phase === 'gameEnd') sfx('win');
+      if (lastPhaseKey && pub.phase === 'gameEnd') {
+        sfx('win');
+        triggerWinFx();
+      }
       lastPhaseKey = phaseKey;
       overlayDismissedKey = '';
     }
@@ -881,7 +1239,10 @@
   /* 送出自己嘅動作：房主直接行同一驗證函數，客人經 actions */
   function sendAction(type, payload) {
     if (solo) {
-      if (type === 'emoji') { toast('單機模式，電腦收到你嘅 ' + payload.emoji); return; }
+      if (type === 'emoji') {
+        if (EMOJIS.indexOf(payload.emoji) !== -1) showEmojiPop(uid, payload.emoji);
+        return;
+      }
       var a = { type: type, uid: uid };
       if (payload && payload.card !== undefined) a.card = payload.card;
       if (payload && payload.row !== undefined) a.row = payload.row;
@@ -908,9 +1269,10 @@
       navigator.share({ title: '排隊食叉燒', text: '入嚟一齊排隊食叉燒！房號 ' + code, url: url })
         .catch(function () {});
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); });
+      navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); })
+        .catch(function () { showLinkModal(url); });
     } else {
-      prompt('複製呢條連結畀朋友：', url);
+      showLinkModal(url);
     }
   });
 
@@ -1031,8 +1393,9 @@
   });
   $('endGameBtn').addEventListener('click', function () {
     if (!isHost()) return;
-    if (!confirm('提早結束全場？以而家累計叉燒最少者勝。')) return;
-    applyAsHost({ type: 'endGame' });
+    showConfirm('⏹ 提早結束全場？', '確定提早結算全場？會以而家累計叉燒最少嘅玩家勝出。', '提早結算', function () {
+      applyAsHost({ type: 'endGame' });
+    });
   });
 
   /* ---------- 遊戲控制 ---------- */
@@ -1057,12 +1420,27 @@
 
   /* ---------- 渲染 ---------- */
   function render() {
-    if (tut) return; /* 教學畫面獨立渲染 */
+    if (displayMode) {
+      $('screenEntry').classList.add('hidden');
+      $('screenRoom').classList.add('hidden');
+      $('screenGame').classList.add('hidden');
+      $('screenTutorial').classList.add('hidden');
+      $('screenDisplay').classList.remove('hidden');
+      $('tvBtn').classList.add('hidden');
+      renderDisplay();
+      return;
+    }
+    $('screenDisplay').classList.add('hidden');
+    if (tut) {
+      $('tvBtn').classList.add('hidden');
+      return; /* 教學畫面獨立渲染 */
+    }
     if (solo) {
       $('screenEntry').classList.add('hidden');
       $('screenRoom').classList.add('hidden');
       $('screenTutorial').classList.add('hidden');
       $('screenGame').classList.remove('hidden');
+      $('tvBtn').classList.add('hidden');
       banner('');
       renderGame();
       return;
@@ -1072,9 +1450,11 @@
       $('screenRoom').classList.add('hidden');
       $('screenGame').classList.add('hidden');
       $('screenTutorial').classList.add('hidden');
+      $('tvBtn').classList.add('hidden');
       return;
     }
     $('screenTutorial').classList.add('hidden');
+    $('tvBtn').classList.remove('hidden');
     var inGame = !!(pub && meta && meta.status !== 'lobby');
     $('screenEntry').classList.add('hidden');
     $('screenRoom').classList.toggle('hidden', inGame);
@@ -1212,63 +1592,85 @@
       });
   }
 
-  function renderRows() {
-    var box = $('rowsBox');
+  function renderRowsInto(box, rows, opts) {
+    opts = opts || {};
     box.textContent = '';
-    var iAmChooser = pub.phase === 'playing' && pub.turnPhase === 'chooseRow' &&
-      pub.awaiting && pub.awaiting.uid === uid;
-    pub.rows.forEach(function (row, i) {
+    var aimRow = (opts.aimRow !== undefined) ? opts.aimRow : -1;
+    var rowPointsArr = opts.rowPoints || [];
+    (rows || []).forEach(function (row, i) {
       var col = document.createElement('div');
-      col.className = 'rowcol' + (row.length >= 5 ? ' danger' : '') +
-        (iAmChooser ? ' pickable' : '');
+      var isDanger = row.length >= 5;
+      var isAim = aimRow === i && !opts.pickable;
+      col.className = 'rowcol' + (isDanger ? ' danger' : '') +
+        (isAim ? ' aim-target' : '') +
+        (opts.pickable ? ' pickable' : '') +
+        (opts.glowRows && opts.glowRows.indexOf(i) !== -1 ? ' tut-glow' : '');
+      col.dataset.row = i;
       var head = document.createElement('div');
       head.className = 'rhead';
-      head.textContent = '第 ' + (i + 1) + ' 隊' + (row.length >= 5 ? ' ⚠️差一張爆' : '');
+      head.textContent = '第 ' + (i + 1) + ' 隊' + (isDanger ? ' 🔥差1爆' : '');
       col.appendChild(head);
       row.forEach(function (card, idx) {
         col.appendChild(cardEl(card, { tail: idx === row.length - 1 }));
       });
+      // 顯示剩餘排隊空位（直到第 5 格），以及經典 6 nimmt! 第 6 張爆隊危險格
+      for (var s = row.length; s < 5; s++) {
+        var em = document.createElement('div');
+        em.className = 'slot-empty';
+        em.textContent = '第 ' + (s + 1) + ' 位';
+        col.appendChild(em);
+      }
+      var sixth = document.createElement('div');
+      sixth.className = 'slot-sixth';
+      sixth.textContent = isDanger ? '💥 第6張即食！' : '⚠️ 第6張爆隊';
+      col.appendChild(sixth);
+      var pts = (rowPointsArr[i] !== undefined) ? rowPointsArr[i] : L.rowPoints(row);
       var foot = document.createElement('div');
       foot.className = 'rfoot';
       foot.appendChild(document.createTextNode('共 '));
       var b = document.createElement('b');
-      b.textContent = (pub.rowPoints[i] !== undefined ? pub.rowPoints[i] : L.rowPoints(row)) + ' 件';
+      b.textContent = pts + ' 件';
       foot.appendChild(b);
-      foot.appendChild(document.createTextNode(' · ' + row.length + '/5 張'));
+      foot.appendChild(document.createTextNode(' · ' + row.length + '/5'));
       col.appendChild(foot);
-      if (iAmChooser) {
+      if (opts.pickable && opts.onPick) {
         var hint = document.createElement('div');
         hint.className = 'eat-hint';
         hint.textContent = '👆 撳嚟食呢隊';
         col.appendChild(hint);
         col.setAttribute('role', 'button');
         col.setAttribute('aria-label', '食第 ' + (i + 1) + ' 隊');
-        col.addEventListener('click', function () {
-          if (!confirm('食第 ' + (i + 1) + ' 隊？要食 ' +
-              (pub.rowPoints[i] !== undefined ? pub.rowPoints[i] : L.rowPoints(row)) + ' 件叉燒。')) return;
-          sfx('eat');
-          sendAction('chooseRow', { row: i });
-        });
+        col.addEventListener('click', function () { opts.onPick(i, pts); });
       }
       box.appendChild(col);
     });
   }
 
-  function renderLog() {
-    var panel = $('logPanel');
-    var res = pub.lastResolution;
-    if (!res) { panel.classList.add('hidden'); logCacheKey = ''; return; }
-    panel.classList.remove('hidden');
-    var cacheKey = res.id + ':' + res.entries.length + ':' +
-      (pub.awaiting ? pub.awaiting.uid : '');
-    if (cacheKey === logCacheKey) return;
-    var prevShown = (logShownId === res.id) ? logShownCount : 0;
-    logCacheKey = cacheKey;
-    logShownId = res.id;
-    logShownCount = res.entries.length;
+  function renderRows() {
+    var iAmChooser = pub.phase === 'playing' && pub.turnPhase === 'chooseRow' &&
+      pub.awaiting && pub.awaiting.uid === uid;
+    var aimRow = (selectedCard !== null && pub.phase === 'playing' && pub.turnPhase === 'choosing')
+      ? L.bestRow(pub.rows, selectedCard) : -1;
+    renderRowsInto($('rowsBox'), pub.rows, {
+      rowPoints: pub.rowPoints,
+      aimRow: aimRow,
+      pickable: iAmChooser,
+      onPick: function (rowIdx, pts) {
+        showConfirm(
+          '🍖 揀食第 ' + (rowIdx + 1) + ' 隊？',
+          '確定食晒第 ' + (rowIdx + 1) + ' 隊？要食 ' + pts + ' 件叉燒，你張牌會做新隊頭。',
+          '確定食呢隊',
+          function () { sfx('eat'); sendAction('chooseRow', { row: rowIdx }); }
+        );
+      }
+    });
+  }
 
-    $('logTitle').textContent = '🧾 第 ' + res.round + ' 局 · 第 ' + res.turn + ' 回合結算';
-    var list = $('logList');
+  function renderLogInto(panel, titleEl, list, res, opts) {
+    opts = opts || {};
+    if (!res) { panel.classList.add('hidden'); return; }
+    panel.classList.remove('hidden');
+    titleEl.textContent = '🧾 第 ' + res.round + ' 局 · 第 ' + res.turn + ' 回合結算';
     list.textContent = '';
     var revealed = document.createElement('div');
     revealed.className = 'revealed';
@@ -1283,12 +1685,13 @@
     });
     list.appendChild(revealed);
 
+    var prevShown = opts.prevShown || 0;
     res.entries.forEach(function (e, idx) {
       var div = document.createElement('div');
       div.className = 'log-entry' + (e.eatenPoints > 0 ? ' eat' : '') +
-        (idx >= prevShown ? ' anim' : '');
-      if (idx >= prevShown) div.style.animationDelay = ((idx - prevShown) * 0.35) + 's';
-      var who = nameOf(e.uid) + (e.uid === uid ? '（你）' : '');
+        (opts.animate && idx >= prevShown ? ' anim' : '');
+      if (opts.animate && idx >= prevShown) div.style.animationDelay = ((idx - prevShown) * 0.35) + 's';
+      var who = nameOf(e.uid) + (!displayMode && e.uid === uid ? '（你）' : '');
       if (e.type === 'place') {
         div.textContent = who + ' 出 ' + e.card + ' → 入第 ' + (e.row + 1) + ' 隊尾，安全 ✅';
       } else if (e.type === 'sixth') {
@@ -1311,6 +1714,20 @@
     }
   }
 
+  function renderLog() {
+    var panel = $('logPanel');
+    var res = pub.lastResolution;
+    if (!res) { panel.classList.add('hidden'); logCacheKey = ''; return; }
+    var cacheKey = res.id + ':' + res.entries.length + ':' +
+      (pub.awaiting ? pub.awaiting.uid : '');
+    if (cacheKey === logCacheKey) return;
+    var prevShown = (logShownId === res.id) ? logShownCount : 0;
+    logCacheKey = cacheKey;
+    logShownId = res.id;
+    logShownCount = res.entries.length;
+    renderLogInto(panel, $('logTitle'), $('logList'), res, { animate: true, prevShown: prevShown });
+  }
+
   function renderHostTools() {
     var bar = $('hostBar');
     var show = isHost() && pub.phase === 'playing';
@@ -1322,14 +1739,15 @@
         !(pub.players.filter(function (x) {
           return x.uid === pub.awaiting.uid && x.isBot;
         })[0])) {
+      var awaitUid = pub.awaiting.uid;
       var fb = document.createElement('button');
       fb.type = 'button';
       fb.className = 'btn yellow small';
-      fb.textContent = '👑 幫 ' + nameOf(pub.awaiting.uid) + ' 揀罰分最少嗰隊（防卡死）';
+      fb.textContent = '👑 幫 ' + nameOf(awaitUid) + ' 揀罰分最少嗰隊（防卡死）';
       fb.addEventListener('click', function () {
-        if (confirm('幫 ' + nameOf(pub.awaiting.uid) + ' 揀罰分最少嗰隊？')) {
+        showConfirm('👑 代為揀隊？', '幫 ' + nameOf(awaitUid) + ' 揀罰分最少嗰隊？', '確定代揀', function () {
           applyAsHost({ type: 'forceChooseRow' });
-        }
+        });
       });
       tools.appendChild(fb);
     }
@@ -1338,14 +1756,15 @@
         if (p.isBot || solo) return; /* 電腦由房主自動驅動，唔使代出 */
         var offline = !(seats[p.uid] && seats[p.uid].online);
         if (!p.submitted && offline && p.uid !== uid) {
+          var targetUid = p.uid;
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'btn ghost small';
-          b.textContent = '👑 ' + nameOf(p.uid) + ' 離線未出，幫佢出最細一張';
+          b.textContent = '👑 ' + nameOf(targetUid) + ' 離線未出，幫佢出最細一張';
           b.addEventListener('click', function () {
-            if (confirm('幫離線嘅 ' + nameOf(p.uid) + ' 出最細一張牌？')) {
-              applyAsHost({ type: 'forcePlay', uid: p.uid });
-            }
+            showConfirm('👑 代為出牌？', '幫離線嘅 ' + nameOf(targetUid) + ' 出最細一張牌？', '確定代出', function () {
+              applyAsHost({ type: 'forcePlay', uid: targetUid });
+            });
           });
           tools.appendChild(b);
         }
@@ -1401,7 +1820,13 @@
     var handBox = $('myHand');
     handBox.textContent = '';
     L.sortHand(myHand).forEach(function (card) {
-      var el = cardEl(card, { button: true, selected: selectedCard === card });
+      var risk = null;
+      if (pub.phase === 'playing' && pub.rows && pub.rows.length === 4) {
+        var targetR = L.bestRow(pub.rows, card);
+        if (targetR === -1) risk = 'low';
+        else if (pub.rows[targetR] && pub.rows[targetR].length >= 5) risk = 'boom';
+      }
+      var el = cardEl(card, { button: true, selected: selectedCard === card, risk: risk });
       el.disabled = !canPlay;
       el.addEventListener('click', function () {
         if (!canPlay) return;
@@ -1545,9 +1970,12 @@
     if (!tut) return;
     tut.idx = Math.min(tut.idx + 1, tut.steps.length - 1);
     tut.selected = null;
-    sfx('place');
+    var nextStep = tut.steps[tut.idx];
+    if (nextStep.expect.type === 'finish') { sfx('win'); triggerWinFx(); }
+    else if (nextStep.log && /食晒/.test(nextStep.log)) { sfx('eat'); triggerEatFx(6, '💥 阿珍做第 6 張，食晒 6 件叉燒！'); }
+    else sfx('place');
     renderTut();
-    window.scrollTo(0, 0);
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
   function renderTut() {
     if (!tut) return;
@@ -1555,47 +1983,23 @@
     $('tutStep').textContent = '🎓 教學關卡 · ' + (tut.idx + 1) + ' / ' + tut.steps.length;
     $('tutText').textContent = step.text;
     $('tutOpp').textContent = step.opp || '';
-    var box = $('tutRows');
-    box.textContent = '';
-    step.rows.forEach(function (row, i) {
-      var col = document.createElement('div');
-      var pickable = step.expect.type === 'row';
-      col.className = 'rowcol' + (row.length >= 5 ? ' danger' : '') +
-        (pickable ? ' pickable' : '') +
-        (pickable && step.expect.rows.indexOf(i) !== -1 ? ' tut-glow' : '');
-      col.dataset.row = i;
-      var head = document.createElement('div');
-      head.className = 'rhead';
-      head.textContent = '第 ' + (i + 1) + ' 隊' + (row.length >= 5 ? ' ⚠️差一張爆' : '');
-      col.appendChild(head);
-      row.forEach(function (card, idx) {
-        col.appendChild(cardEl(card, { tail: idx === row.length - 1 }));
-      });
-      var foot = document.createElement('div');
-      foot.className = 'rfoot';
-      foot.appendChild(document.createTextNode('共 '));
-      var b = document.createElement('b');
-      b.textContent = L.rowPoints(row) + ' 件';
-      foot.appendChild(b);
-      foot.appendChild(document.createTextNode(' · ' + row.length + '/5 張'));
-      col.appendChild(foot);
-      if (pickable) {
-        var hint = document.createElement('div');
-        hint.className = 'eat-hint';
-        hint.textContent = '👆 撳嚟食呢隊';
-        col.appendChild(hint);
-        col.setAttribute('role', 'button');
-        col.addEventListener('click', function () {
-          if (!tut || tut.steps[tut.idx].expect.type !== 'row') return;
-          if (tut.steps[tut.idx].expect.rows.indexOf(i) === -1) {
-            tutWrong('嗰隊件數多啲呀，揀綠色高亮、最少件數嗰隊 👆');
-            return;
-          }
-          sfx('eat');
-          tutAdvance();
-        });
+    var pickable = step.expect.type === 'row';
+    var aimRow = (tut.selected !== null && step.expect.type === 'play')
+      ? L.bestRow(step.rows, tut.selected) : -1;
+    renderRowsInto($('tutRows'), step.rows, {
+      aimRow: aimRow,
+      pickable: pickable,
+      glowRows: pickable ? step.expect.rows : null,
+      onPick: function (rowIdx, pts) {
+        if (!tut || tut.steps[tut.idx].expect.type !== 'row') return;
+        if (tut.steps[tut.idx].expect.rows.indexOf(rowIdx) === -1) {
+          tutWrong('嗰隊件數多啲呀，揀綠色高亮、最少件數嗰隊 👆');
+          return;
+        }
+        sfx('eat');
+        triggerEatFx(pts, '🍖 食咗第 ' + (rowIdx + 1) + ' 隊！+' + pts + ' 件叉燒');
+        tutAdvance();
       }
-      box.appendChild(col);
     });
     var logPanel = $('tutLogPanel');
     if (step.log) {
@@ -1603,7 +2007,7 @@
       var log = $('tutLog');
       log.textContent = '';
       var div = document.createElement('div');
-      div.className = 'log-entry';
+      div.className = 'log-entry' + (/食晒|細過/.test(step.log) ? ' eat' : '');
       div.textContent = step.log;
       log.appendChild(div);
     } else {
@@ -1612,7 +2016,13 @@
     var handBox = $('tutHand');
     handBox.textContent = '';
     step.hand.forEach(function (card) {
-      var el = cardEl(card, { button: true, selected: tut.selected === card });
+      var risk = null;
+      if (step.rows && step.rows.length === 4) {
+        var tr = L.bestRow(step.rows, card);
+        if (tr === -1) risk = 'low';
+        else if (step.rows[tr] && step.rows[tr].length >= 5) risk = 'boom';
+      }
+      var el = cardEl(card, { button: true, selected: tut.selected === card, risk: risk });
       el.dataset.card = card;
       if (step.expect.type === 'play' && step.expect.card === card &&
           tut.selected !== card) {
@@ -1674,10 +2084,109 @@
     $('nickname').focus();
   });
 
+  /* ---------- 📺 大螢幕電視模式（100% 唯讀，零 Firebase 寫入） ---------- */
+  function enterDisplayMode(roomCode) {
+    displayMode = true;
+    displayCode = String(roomCode || '').trim().toUpperCase();
+    code = displayCode;
+    document.body.classList.add('tv-mode');
+    $('leaveBtn').classList.add('hidden');
+    $('tvBtn').classList.add('hidden');
+    render();
+    if (!window.PG || !PG.roomRef) {
+      banner('📺 電視模式（離線預覽）：連唔到房間伺服器，連返線後會自動同步房號 ' + displayCode + '。', true);
+      return;
+    }
+    var ref = PG.roomRef(displayCode);
+    ref.child('meta').on('value', function (snap) {
+      meta = snap.val();
+      if (!meta) banner('📺 搵唔到房號 ' + displayCode + '，請檢查房號是否正確。');
+      else banner('');
+      render();
+    });
+    ref.child('seats').on('value', function (snap) {
+      seats = snap.val() || {};
+      render();
+    });
+    ref.child('public').on('value', function (snap) {
+      pub = normalizePub(snap.val());
+      onPublicUpdate();
+      render();
+    });
+  }
+
+  function renderDisplay() {
+    $('tvRoomBadge').textContent = '📺 房號 ' + (displayCode || '------');
+    if (tvQrDoneFor !== displayCode && displayCode && window.PG && PG.renderQR) {
+      tvQrDoneFor = displayCode;
+      var qbox = $('tvQrBox');
+      qbox.textContent = '';
+      try {
+        Promise.resolve(PG.renderQR(qbox, PG.shareUrl('game6.html', displayCode)))
+          .catch(function () { qbox.textContent = ''; });
+      } catch (e) { qbox.textContent = ''; }
+    }
+    var tb = $('tvTurnBanner');
+    var rb = $('tvRoundBadge');
+    if (!pub || !meta || meta.status === 'lobby') {
+      var uids = onlineSeatUids();
+      var botsN = lobbyBots();
+      rb.textContent = '大廳等人中（' + (uids.length + botsN) + ' 人）';
+      tb.textContent = '📱 請用手機掃描右邊 QR Code 或輸入房號「' + displayCode + '」入房！';
+      tb.className = 'turn-banner';
+      renderRowsInto($('tvRowsBox'), [[], [], [], []], {});
+      $('tvLogPanel').classList.add('hidden');
+      var sl = $('tvScoreList');
+      sl.textContent = '';
+      uids.forEach(function (u) {
+        var row = document.createElement('div');
+        row.className = 'score-row';
+        row.textContent = '🟢 ' + ((seats[u] && seats[u].name) || '玩家') +
+          (seats[u] && seats[u].ready ? ' ✅ 已準備' : ' ⏳ 未準備');
+        sl.appendChild(row);
+      });
+      botPlayers(botsN).forEach(function (bp) {
+        var row = document.createElement('div');
+        row.className = 'score-row';
+        row.textContent = bp.name + ' ✅ 已準備';
+        sl.appendChild(row);
+      });
+      return;
+    }
+    rb.textContent = '第 ' + pub.round + ' 局 · 第 ' + pub.turn + '/10 回合';
+    var notSub = pub.players.filter(function (p) { return !p.submitted; });
+    if (pub.phase === 'gameEnd') {
+      tb.textContent = '🏆 全場完結！勝者：' + (pub.winners || []).map(nameOf).join('、');
+      tb.className = 'turn-banner';
+    } else if (pub.phase === 'roundEnd') {
+      tb.textContent = '🍖 第 ' + pub.round + ' 局打完！等房主開下一局…';
+      tb.className = 'turn-banner wait';
+    } else if (pub.turnPhase === 'chooseRow' && pub.awaiting) {
+      tb.textContent = '😱 ' + nameOf(pub.awaiting.uid) + ' 張 ' + pub.awaiting.card + ' 細過晒隊尾，揀緊食邊隊！';
+      tb.className = 'turn-banner alert';
+    } else {
+      tb.textContent = '▶ 暗出階段：已出 ' + (pub.players.length - notSub.length) + ' / ' +
+        pub.players.length + ' 人' + (notSub.length ? '（等緊 ' + notSub.map(function (p) { return nameOf(p.uid); }).join('、') + '）' : '');
+      tb.className = 'turn-banner';
+    }
+    renderRowsInto($('tvRowsBox'), pub.rows, { rowPoints: pub.rowPoints });
+    renderScoreList($('tvScoreList'), pub.players);
+    renderLogInto($('tvLogPanel'), $('tvLogTitle'), $('tvLogList'), pub.lastResolution, { animate: false });
+  }
+
   /* ---------- 啟動 ---------- */
   function init() {
     if (!L) {
       banner('載入唔到遊戲檔案，請重新整理頁面。');
+      return;
+    }
+    var params = null;
+    try { params = new URLSearchParams(location.search); } catch (e) {}
+    var disp = params && params.get('display');
+    if (disp && disp.trim().length === 6) {
+      if (!window.PG) { enterDisplayMode(disp); return; }
+      PG.ready().then(function () { enterDisplayMode(disp); })
+        .catch(function () { enterDisplayMode(disp); });
       return;
     }
     if (!window.PG) {
