@@ -3,157 +3,237 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UNIT-05 · 茶餐廳風雲</title>
+<title>茶餐廳風雲 · COUP 政變局</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c2a22'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23f5c443' stroke-width='2.5'/%3E%3Cpath d='M16 24 H42 V38 A13 13 0 0 1 16 38 Z' fill='%23f7ecd5' stroke='%238c4e18' stroke-width='2.5'/%3E%3Cpath d='M42 27 H47 A5 5 0 0 1 47 37 H42' fill='none' stroke='%23f7ecd5' stroke-width='3'/%3E%3Cpath d='M18 28 H40 V36 A11 11 0 0 1 18 36 Z' fill='%23c47832'/%3E%3Ccircle cx='47' cy='47' r='10' fill='%23f5c443' stroke='%23784a00' stroke-width='2'/%3E%3Ctext x='47' y='51' font-size='12' font-weight='900' text-anchor='middle' fill='%234a2c00'%3E%24%3C/text%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#04070f; --panel:rgba(10,28,48,.88); --panel2:rgba(7,21,39,.92);
-    --cyan:#00d8ff; --cyan2:#5ff2ff; --green:#2ee6a8; --yellow:#ffd23f;
-    --red:#ff4d63; --text:#e9f6ff; --muted:#9fc3dd; --border:rgba(0,216,255,.35);
-    --pink:#ff5da2; --tea:#c98a4b; --tea2:#8a5a2b;
+    --bg:#071512; --panel:rgba(16,38,32,.92); --panel2:rgba(10,25,21,.95);
+    --cyan:#f5c443; --cyan2:#ffe594; --green:#32d996; --yellow:#f5c443;
+    --red:#ee4b5e; --text:#fdf6e7; --muted:#b8cbbd; --border:rgba(245,196,67,.36);
+    --pink:#ff5896; --tea:#c98443; --tea2:#7b491c; --jade:#164a3b;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:radial-gradient(120% 90% at 50% 0%, #0a2b4a 0%, #07182c 45%, var(--bg) 100%);
+    background:
+      radial-gradient(110% 65% at 50% -5%, #16493b 0%, #0d2b23 45%, #081915 78%, var(--bg) 100%);
     color:var(--text); min-height:100dvh;
     font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
     font-size:18px; line-height:1.45;
   }
-  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 14px 40px}
-  /* 茶餐廳地磚格仔條 */
-  .tiles{display:flex;justify-content:center;overflow:hidden;padding-top:2px}
-  .tiles i{width:26px;height:14px;display:block;flex:none}
-  .tiles i:nth-child(odd){background:#e8f4ff}
-  .tiles i:nth-child(even){background:#123a63}
-  header{display:flex;align-items:center;gap:10px;padding:10px 0 4px}
+  .wrap{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:0 14px 44px}
+  /* 懷舊港式茶餐廳綠白紙皮石格仔條 */
+  .tiles{display:flex;justify-content:center;overflow:hidden;padding-top:2px;border-bottom:2px solid rgba(245,196,67,.45)}
+  .tiles i{width:24px;height:13px;display:block;flex:none}
+  .tiles i:nth-child(odd){background:#f2ead6}
+  .tiles i:nth-child(even){background:#135440}
+  header{display:flex;align-items:center;gap:8px;padding:10px 0 4px}
   header .titles{flex:1;min-width:0}
-  .unit{color:var(--cyan);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;font-size:13px}
-  h1{margin:0;font-size:32px;letter-spacing:.06em;color:#fff;
-     text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 34px rgba(255,93,162,.6)}
-  h1 .accent{color:var(--yellow);text-shadow:0 0 6px var(--yellow),0 0 18px rgba(255,210,63,.7)}
-  .icon-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);
-    border-radius:12px;min-width:52px;min-height:52px;font-size:22px;cursor:pointer}
+  .unit{color:var(--yellow);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;font-size:12px;font-weight:700}
+  h1{margin:0;font-size:30px;letter-spacing:.06em;color:#fff7e8;
+     text-shadow:0 0 6px var(--pink),0 0 18px rgba(255,88,150,.75),0 3px 10px rgba(0,0,0,.5)}
+  h1 .accent{color:var(--yellow);text-shadow:0 0 8px rgba(245,196,67,.8),0 0 20px rgba(245,196,67,.45)}
+  .icon-btn{background:var(--panel);border:1.5px solid var(--border);color:var(--text);
+    border-radius:12px;min-width:46px;min-height:46px;font-size:20px;cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  .icon-btn:active{transform:scale(.95)}
   .banner{display:none;margin:10px 0;padding:12px 14px;border-radius:12px;font-size:17px;
-    background:rgba(255,77,99,.16);border:1px solid var(--red);color:#ffd7dc}
+    background:rgba(238,75,94,.2);border:1.5px solid var(--red);color:#ffdbe0}
   .banner.show{display:block}
-  .banner.info{background:rgba(0,216,255,.12);border-color:var(--border);color:var(--text)}
-  .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;
-    padding:18px 16px;margin:14px 0;box-shadow:0 0 24px rgba(0,216,255,.08)}
-  .panel h2{margin:0 0 12px;font-size:22px}
-  label{display:block;color:var(--muted);font-size:16px;margin:12px 0 6px}
-  input[type=text]{width:100%;font-size:22px;padding:14px;border-radius:12px;
-    border:2px solid var(--border);background:#03101c;color:var(--text);outline:none}
-  input[type=text]:focus{border-color:var(--cyan)}
+  .banner.info{background:rgba(245,196,67,.16);border-color:var(--border);color:var(--text)}
+  .panel{
+    background:linear-gradient(180deg,rgba(20,46,39,.94),rgba(11,28,23,.96));
+    border:1.5px solid var(--border);border-radius:18px;
+    padding:16px 15px;margin:13px 0;
+    box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,235,175,.12);
+  }
+  .panel h2{margin:0 0 10px;font-size:21px;color:#ffe6a1}
+  label{display:block;color:var(--muted);font-size:15.5px;margin:11px 0 6px}
+  input[type=text]{width:100%;font-size:21px;padding:13px;border-radius:12px;
+    border:2px solid var(--border);background:#081612;color:var(--text);outline:none}
+  input[type=text]:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(245,196,67,.2)}
   input.code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
-  .btn{display:block;width:100%;min-height:60px;margin:12px 0;border:none;border-radius:14px;
-    font-size:22px;font-weight:700;cursor:pointer;padding:12px 16px;
-    background:linear-gradient(180deg,var(--cyan2),var(--cyan));color:#02222e}
-  .btn:active{transform:scale(.985)}
-  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-  .btn.yellow{background:linear-gradient(180deg,#ffe27a,var(--yellow));color:#3a2a00}
-  .btn.green{background:linear-gradient(180deg,#7dffce,var(--green));color:#02301f}
-  .btn.pink{background:linear-gradient(180deg,#ff9ec4,var(--pink));color:#3a0018}
-  .btn.tea{background:linear-gradient(180deg,#e0aa6e,var(--tea));color:#2e1a05}
-  .btn.ghost{background:transparent;border:2px solid var(--border);color:var(--text)}
-  .btn.danger{background:linear-gradient(180deg,#ff8296,var(--red));color:#fff}
-  .btn .sub{display:block;font-size:15px;font-weight:600;opacity:.85;margin-top:2px}
-  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:18px 0 4px}
+  .btn{display:block;width:100%;min-height:56px;margin:10px 0;border:none;border-radius:14px;
+    font-size:20px;font-weight:800;cursor:pointer;padding:11px 16px;
+    background:linear-gradient(180deg,#ffea96,var(--yellow));color:#382203;
+    box-shadow:0 4px 0 #966a0e,0 8px 18px rgba(0,0,0,.35)}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #966a0e}
+  .btn:disabled{opacity:.36;cursor:not-allowed;transform:none}
+  .btn.yellow{background:linear-gradient(180deg,#ffea96,var(--yellow));color:#382203}
+  .btn.green{background:linear-gradient(180deg,#7ff2c1,var(--green));color:#043322;box-shadow:0 4px 0 #187a52,0 8px 18px rgba(0,0,0,.32)}
+  .btn.pink{background:linear-gradient(180deg,#ff9bc1,var(--pink));color:#3d0019;box-shadow:0 4px 0 #991c4e,0 8px 18px rgba(0,0,0,.32)}
+  .btn.tea{background:linear-gradient(180deg,#e0a564,#b86f2d);color:#2a1403;box-shadow:0 4px 0 #6b3b0f,0 8px 16px rgba(0,0,0,.32)}
+  .btn.ghost{background:rgba(8,22,18,.48);border:1.5px solid var(--border);color:#ffecc0;box-shadow:none}
+  .btn.danger{background:linear-gradient(180deg,#ff7f8f,var(--red));color:#fff;box-shadow:0 4px 0 #941928,0 8px 18px rgba(0,0,0,.35)}
+  .btn .sub{display:block;font-size:14px;font-weight:600;opacity:.88;margin-top:2px}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:16px 0 4px}
   .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--border)}
-  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:52px;font-weight:800;
+  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:50px;font-weight:800;
     letter-spacing:.18em;text-align:center;color:var(--yellow);margin:4px 0}
   .qr{display:flex;justify-content:center;margin:10px 0}
   .qr img,.qr canvas,.qr table{background:#fff;padding:8px;border-radius:12px}
-  .seat{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);
-    border-radius:14px;margin:8px 0;background:var(--panel2);font-size:20px}
-  .seat .dot{width:14px;height:14px;border-radius:50%;background:#5a7186;flex:none}
+  .seat{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--border);
+    border-radius:14px;margin:8px 0;background:var(--panel2);font-size:19px}
+  .seat .dot{width:13px;height:13px;border-radius:50%;background:#567369;flex:none}
   .seat .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
   .seat .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .badge{font-size:14px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
-  .badge.host{color:#3a2a00;background:var(--yellow);border-color:var(--yellow);font-weight:700}
-  .badge.ready{color:#02301f;background:var(--green);border-color:var(--green);font-weight:700}
-  .badge.wait{color:#3a0018;background:var(--pink);border-color:var(--pink);font-weight:700}
+  .badge{font-size:13.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
+  .badge.host{color:#382203;background:var(--yellow);border-color:var(--yellow);font-weight:700}
+  .badge.ready{color:#043322;background:var(--green);border-color:var(--green);font-weight:700}
+  .badge.wait{color:#3d0019;background:var(--pink);border-color:var(--pink);font-weight:800}
+  .badge.coup-warn{color:#fff;background:var(--red);border-color:#ff9ba7;font-weight:800;font-size:12px;margin-left:4px}
   .seg{display:flex;gap:8px;margin:6px 0 2px}
-  .seg button{flex:1;min-height:54px;font-size:19px;border-radius:12px;cursor:pointer;
-    background:#03101c;color:var(--muted);border:2px solid var(--border)}
-  .seg button.sel{background:rgba(0,216,255,.22);color:var(--text);border-color:var(--cyan);font-weight:700}
+  .seg button{flex:1;min-height:50px;font-size:18px;border-radius:12px;cursor:pointer;
+    background:#081612;color:var(--muted);border:2px solid var(--border)}
+  .seg button.sel{background:rgba(245,196,67,.22);color:#fff6dc;border-color:var(--yellow);font-weight:800}
   .seg button:disabled{opacity:.55;cursor:default}
-  .muted{color:var(--muted);font-size:16px}
-  details.rules{margin-top:14px;color:var(--muted);font-size:17px}
-  details.rules summary{cursor:pointer;color:var(--cyan2);font-size:19px;padding:8px 0;font-weight:700}
-  .role-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:18px;color:var(--text)}
-  .role-table th,.role-table td{border:1px solid var(--border);padding:10px 8px;text-align:left;vertical-align:top}
-  .role-table th{background:rgba(201,138,75,.25);color:var(--yellow)}
-  .role-table td.rn{font-weight:800;font-size:20px;white-space:nowrap}
-  /* 遊戲畫面 */
-  .opponents{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-  .opp{background:var(--panel);border:2px solid var(--border);border-radius:16px;padding:10px 12px;position:relative}
-  .opp.turn{border-color:var(--yellow);box-shadow:0 0 16px rgba(255,210,63,.35)}
-  .opp.eliminated{opacity:.45}
-  .opp .nm{font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .opp .coins{font-size:26px;font-weight:800;color:var(--yellow)}
-  .opp .meta{color:var(--muted);font-size:15px}
+  .muted{color:var(--muted);font-size:15px}
+  details.rules{margin-top:12px;color:var(--muted);font-size:16.5px}
+  details.rules summary{cursor:pointer;color:var(--yellow);font-size:18.5px;padding:8px 0;font-weight:700}
+  .role-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15.5px;color:var(--text)}
+  .role-table th,.role-table td{border:1px solid var(--border);padding:8px 7px;text-align:left;vertical-align:middle}
+  .role-table th{background:rgba(201,132,67,.28);color:var(--yellow)}
+  .role-table td.rn{font-weight:800;font-size:17px;white-space:nowrap}
+
+  /* ===== 港式茶餐廳卡位牌桌舞台 ===== */
+  .booth-stage{
+    position:relative;overflow:hidden;border-radius:20px;padding:18px 12px 14px;
+    background:
+      radial-gradient(90% 55% at 50% 0%,rgba(255,215,115,.16),transparent 62%),
+      linear-gradient(180deg,#3d2312 0%,#29170b 52%,#1b0f07 100%);
+    border:2px solid rgba(245,196,67,.5);
+    box-shadow:inset 0 0 0 3px rgba(15,44,35,.65),0 14px 32px rgba(0,0,0,.5);
+  }
+  .booth-trim{
+    position:absolute;left:0;right:0;top:0;height:10px;pointer-events:none;opacity:.85;
+    background:repeating-linear-gradient(90deg,#f2ead6 0 14px,#155943 14px 28px);
+    border-bottom:2px solid #966a0e;
+  }
+  .opponents{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
+  .opp{background:linear-gradient(180deg,rgba(24,52,44,.94),rgba(13,31,26,.96));
+    border:2px solid var(--border);border-radius:16px;padding:10px 11px;position:relative;
+    box-shadow:0 6px 16px rgba(0,0,0,.38)}
+  .opp.turn{border-color:var(--yellow);box-shadow:0 0 18px rgba(245,196,67,.45)}
+  .opp.eliminated{opacity:.45;filter:grayscale(.6)}
+  .opp .nm{font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6e0}
+  .opp .coins{font-size:23px;font-weight:900;color:var(--yellow);display:flex;align-items:center;gap:4px;margin-top:2px}
+  .opp .meta{color:var(--muted);font-size:13.5px}
   .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;min-height:28px}
-  .chip{font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;
-    background:rgba(255,77,99,.18);border:1px solid var(--red);color:#ffd7dc}
-  .chip.back{background:repeating-linear-gradient(45deg,#0a2b4a 0 4px,#16406e 4px 8px);
-    border-color:var(--cyan);color:var(--cyan2)}
-  .broadcast{text-align:center;padding:16px 12px;border-radius:16px;margin:12px 0;
-    background:rgba(255,93,162,.12);border:2px solid var(--pink);
-    box-shadow:0 0 18px rgba(255,93,162,.25)}
-  .broadcast .claim{font-size:26px;font-weight:800;line-height:1.35}
-  .broadcast .stage{font-size:19px;color:var(--yellow);font-weight:700;margin-top:6px}
-  .broadcast .waiting{font-size:17px;color:var(--muted);margin-top:4px}
-  .broadcast.calm{background:var(--panel2);border-color:var(--border);box-shadow:none}
+  .chip{font-size:13.5px;font-weight:800;padding:2px 9px;border-radius:8px;
+    background:rgba(238,75,94,.22);border:1.5px solid var(--red);color:#ffd7dc}
+  .chip.back{background:repeating-linear-gradient(135deg,#194d3c 0 5px,#10362a 5px 10px);
+    border-color:var(--yellow);color:#ffe8a3}
+  .broadcast{text-align:center;padding:14px 12px;border-radius:16px;margin:10px 0;
+    background:linear-gradient(180deg,rgba(255,88,150,.22),rgba(120,18,56,.26));
+    border:2px solid var(--pink);box-shadow:0 0 22px rgba(255,88,150,.32)}
+  .broadcast .claim{font-size:24px;font-weight:900;line-height:1.35;color:#fff6e8}
+  .broadcast .stage{font-size:17.5px;color:var(--yellow);font-weight:800;margin-top:5px}
+  .broadcast .waiting{font-size:15.5px;color:#ffdbe8;margin-top:4px}
+  .broadcast.calm{background:linear-gradient(180deg,rgba(20,46,39,.9),rgba(11,28,23,.95));
+    border-color:var(--border);box-shadow:none}
+  .broadcast.calm .waiting{color:var(--muted)}
   .my-info{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-  .my-coins{font-size:24px;font-weight:800}
-  .my-coins .num{color:var(--yellow);font-size:44px}
-  .id-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-  .id-card{border-radius:16px;padding:14px 10px;text-align:center;min-height:118px;
-    background:linear-gradient(160deg,#3a2410,#241505);border:2px solid var(--tea);
-    color:#ffe9d2;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-  .id-card .emoji{font-size:40px;display:block}
-  .id-card .rn{font-size:26px;font-weight:800}
-  .id-card .rd{font-size:14px;color:#e8c9a3;margin-top:2px}
-  .id-card.revealed{background:var(--panel2);border-color:var(--red);opacity:.75}
+  .my-coins{font-size:21px;font-weight:800;color:#ffe6a1}
+  .my-coins .num{color:var(--yellow);font-size:38px;text-shadow:0 2px 10px rgba(245,196,67,.4)}
+  .stage-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+  .mini-cheat-btn{background:rgba(245,196,67,.16);border:1.5px solid var(--border);color:#ffe7a0;
+    border-radius:99px;padding:4px 12px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .mini-cheat-btn:active{transform:scale(.96)}
+
+  /* ===== Coup 角色 SVG 身份牌 ===== */
+  .id-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .id-card{position:relative;border-radius:16px;padding:10px 8px 11px;text-align:center;min-height:146px;
+    background:linear-gradient(165deg,#3e2410,#221206);border:2px solid var(--tea);
+    color:#fff4e2;box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,190,.18);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:transform .14s}
+  .id-card.role-boss{background:linear-gradient(165deg,#5b4009,#2c1d04);border-color:#f5c443}
+  .id-card.role-thug{background:linear-gradient(165deg,#5c1623,#2b0810);border-color:#ff5b70}
+  .id-card.role-clerk{background:linear-gradient(165deg,#123d59,#081d2c);border-color:#53c6ff}
+  .id-card.role-courier{background:linear-gradient(165deg,#124f38,#08271b);border-color:#3ce2a2}
+  .id-card.role-auntie{background:linear-gradient(165deg,#4f1d4d,#250b24);border-color:#e87cff}
+  .id-card .role-art{width:68px;height:64px;display:block;margin:0 auto 2px}
+  .id-card .rn{font-size:21px;font-weight:900;letter-spacing:.04em}
+  .id-card .rsub{font-size:11px;font-weight:800;letter-spacing:.12em;opacity:.78;text-transform:uppercase}
+  .id-card .rd{font-size:12.5px;color:#f3dfc2;margin-top:3px;line-height:1.25}
+  .id-card.revealed{background:linear-gradient(165deg,#2a1619,#150a0c);border-color:var(--red);opacity:.72;filter:grayscale(.45)}
+  .id-card.revealed::after{content:"已公開";position:absolute;top:8px;right:8px;
+    background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:6px;
+    transform:rotate(6deg);box-shadow:0 2px 6px rgba(0,0,0,.45)}
   button.id-card{cursor:pointer;font-family:inherit;width:100%}
   button.id-card.pickable{outline:3px solid var(--green);outline-offset:2px}
-  button.id-card.selected{outline:4px solid var(--yellow);outline-offset:2px;transform:translateY(-4px)}
+  button.id-card.pickable:hover{transform:translateY(-3px)}
+  button.id-card.selected{outline:4px solid var(--yellow);outline-offset:2px;transform:translateY(-5px)}
+
   .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-  .actions .btn{margin:0;min-height:72px;font-size:21px}
-  .action-list .btn{margin:10px 0;text-align:left}
-  .hint{text-align:center;color:var(--muted);min-height:26px;font-size:17px;margin-top:8px}
-  .log{margin-top:14px;font-size:16px;color:var(--muted)}
-  .log div{padding:5px 2px;border-bottom:1px dashed rgba(0,216,255,.15)}
-  .log div:last-child{color:var(--text);font-weight:700}
-  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
-  .emoji-bar button{font-size:30px;width:58px;height:58px;border-radius:16px;cursor:pointer;
-    background:var(--panel);border:1px solid var(--border)}
-  .emoji-pop{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:60;
+  .actions .btn{margin:0;min-height:68px;font-size:19.5px}
+  .action-list .btn{margin:9px 0;text-align:left}
+  .hint{text-align:center;color:#ffe7b5;min-height:24px;font-size:16px;margin-top:8px;font-weight:600}
+  .log{margin-top:10px;font-size:15.5px;color:var(--muted)}
+  .log div{padding:5px 2px;border-bottom:1px dashed rgba(245,196,67,.16)}
+  .log div:last-child{color:#fff7e3;font-weight:800}
+  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+  .emoji-bar button{font-size:28px;width:54px;height:54px;border-radius:16px;cursor:pointer;
+    background:var(--panel);border:1.5px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .emoji-bar button:active{transform:scale(.92)}
+  .emoji-pop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:80;
     background:var(--panel2);border:2px solid var(--yellow);border-radius:20px;
-    padding:16px 26px;font-size:26px;text-align:center;pointer-events:none;
-    animation:pop 2.2s ease forwards}
-  .emoji-pop .big-emoji{font-size:64px;display:block}
+    padding:14px 24px;font-size:24px;text-align:center;pointer-events:none;
+    box-shadow:0 16px 40px rgba(0,0,0,.65);animation:pop 2.2s ease forwards}
+  .emoji-pop .big-emoji{font-size:58px;display:block}
   @keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}
     15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}
     25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
-  .overlay{position:fixed;inset:0;background:rgba(2,6,14,.86);z-index:50;overflow-y:auto;
-    display:none;padding:22px 14px 40px}
-  .overlay.show{display:block}
-  .overlay .sheet{max-width:600px;margin:0 auto;background:var(--panel2);
-    border:2px solid var(--yellow);border-radius:20px;padding:20px 16px}
-  .overlay h2{text-align:center;font-size:32px;margin:4px 0 8px}
+
+  /* ===== Coup 質疑／趕人／暗殺戲劇特效 ===== */
+  #fx-spotlight{
+    position:fixed;inset:0;z-index:72;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 35%,rgba(255,210,80,.42),rgba(238,55,95,.55) 55%,rgba(15,4,10,.72));
+  }
+  #fx-spotlight.on{animation:coupFlash .65s ease-out forwards}
+  @keyframes coupFlash{0%{opacity:0}18%{opacity:1}45%{opacity:.35}100%{opacity:0}}
+  body.shake-fx .wrap{animation:boothShake .46s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes boothShake{
+    0%,100%{transform:translate3d(0,0,0)}
+    20%{transform:translate3d(-7px,-2px,0)}
+    40%{transform:translate3d(7px,2px,0)}
+    60%{transform:translate3d(-5px,1px,0)}
+    80%{transform:translate3d(4px,-1px,0)}
+  }
+  .fx-part{
+    position:fixed;z-index:85;pointer-events:none;font-size:24px;
+    animation:partBurst var(--dur,1.05s) cubic-bezier(.15,.72,.28,1) forwards;
+  }
+  @keyframes partBurst{
+    0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
+    18%{opacity:1}
+    80%{opacity:1}
+    100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-130px))) scale(1.15) rotate(var(--rot,300deg));opacity:0}
+  }
+
+  /* 自訂彈窗＆結算＆相剋速查表 */
+  .overlay{position:fixed;inset:0;background:rgba(5,12,10,.86);z-index:60;overflow-y:auto;
+    display:none;padding:22px 14px 40px;align-items:center;justify-content:center}
+  .overlay.show{display:flex}
+  .overlay .sheet{width:100%;max-width:560px;margin:auto;background:linear-gradient(180deg,#16362d,#0b1e19);
+    border:2px solid var(--yellow);border-radius:20px;padding:20px 16px;box-shadow:0 22px 54px rgba(0,0,0,.72)}
+  .overlay h2{text-align:center;font-size:28px;margin:4px 0 8px;color:#ffe7a0}
   .end-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
     border:1px solid var(--border);border-radius:14px;padding:12px;margin:10px 0;
-    background:var(--panel);font-size:19px}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;
-    background:#0b2137;border:1px solid var(--cyan);color:var(--text);border-radius:14px;
-    padding:13px 20px;font-size:18px;max-width:92vw;text-align:center;display:none}
+    background:rgba(8,22,18,.6);font-size:18px}
+  .cfm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .cfm-btns .btn{margin:0;min-height:52px;font-size:18px}
+  .fb-area{width:100%;min-height:96px;resize:vertical;padding:11px 12px;border-radius:12px;
+    background:#071411;border:1.5px solid var(--border);color:var(--text);font-family:inherit;font-size:16px;outline:none}
+  .fb-area:focus{border-color:var(--yellow)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;
+    background:#132e26;border:1.5px solid var(--yellow);color:#fff4d4;border-radius:14px;
+    padding:12px 20px;font-size:17px;max-width:92vw;text-align:center;display:none;box-shadow:0 10px 26px rgba(0,0,0,.55)}
   .toast.show{display:block}
   .hidden{display:none!important}
   @media (max-width:420px){
-    h1{font-size:27px}
-    .room-code{font-size:42px}
-    .broadcast .claim{font-size:23px}
+    h1{font-size:25px}
+    .room-code{font-size:40px}
+    .broadcast .claim{font-size:21px}
     .actions{grid-template-columns:1fr 1fr}
   }
   /* 返回派對遊戲選單 */
@@ -162,33 +242,35 @@
     font-size:12px;letter-spacing:.16em;font-weight:800;text-decoration:none;color:var(--text);
     background:var(--panel);border:1px solid var(--border)}
   .pgbar a:active{transform:scale(.97)}
-  .pgbar i{font-style:normal;font-size:12px;color:var(--cyan)}
+  .pgbar i{font-style:normal;font-size:12px;color:var(--yellow)}
   .pgbar em{font-style:normal;font-weight:600;letter-spacing:.12em;color:var(--muted)}
   @media (max-width:430px){.pgbar em{display:none}}
   .rename-row{display:flex;gap:8px;margin-top:10px}
   .rename-row input{flex:1}
-  .rename-row .btn{width:auto;margin:0;min-height:56px;font-size:19px;padding:8px 18px}
+  .rename-row .btn{width:auto;margin:0;min-height:54px;font-size:18px;padding:8px 16px}
   .bot-ctrl{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0}
-  .bot-ctrl button{width:58px;height:58px;font-size:28px;border-radius:14px;cursor:pointer;
-    background:#03101c;color:var(--text);border:2px solid var(--border)}
+  .bot-ctrl button{width:54px;height:54px;font-size:26px;border-radius:14px;cursor:pointer;
+    background:#081612;color:var(--text);border:2px solid var(--border)}
   .bot-ctrl button:disabled{opacity:.35}
   .bot-ctrl .n{font-size:30px;font-weight:800;min-width:44px;text-align:center;color:var(--yellow)}
-  .tut-guide{background:rgba(255,210,63,.13);border:2px solid var(--yellow);border-radius:16px;
-    padding:16px;margin:14px 0;font-size:20px;line-height:1.55}
-  .tut-guide .step{color:var(--yellow);font-weight:800;font-size:15px;letter-spacing:.15em}
+  .tut-guide{background:linear-gradient(180deg,rgba(245,196,67,.2),rgba(123,73,28,.22));
+    border:2px solid var(--yellow);border-radius:16px;padding:15px;margin:12px 0;font-size:18.5px;line-height:1.55}
+  .tut-guide .step{color:var(--yellow);font-weight:800;font-size:14px;letter-spacing:.15em}
   .tut-glow{outline:4px solid var(--green)!important;outline-offset:3px;animation:tutPulse 1s ease-in-out infinite alternate}
   @keyframes tutPulse{from{box-shadow:0 0 4px var(--green)}to{box-shadow:0 0 22px var(--green)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="pgbar"><a href="index.html" id="homeBtn" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a></div>
   <header>
     <div class="titles">
-      <div class="unit">UNIT-05</div>
+      <div class="unit">UNIT-05 · COUP</div>
       <h1>茶餐廳<span class="accent">風雲</span></h1>
     </div>
+    <button class="icon-btn" id="cheatBtn" title="角色相剋表" aria-label="角色相剋表">📋</button>
+    <button class="icon-btn" id="fbBtn" title="回報問題" aria-label="回報問題">💬</button>
     <button class="icon-btn" id="soundBtn" title="音效開關" aria-label="音效開關">🔊</button>
     <button class="icon-btn hidden" id="leaveBtn" title="離開房間" aria-label="離開房間">🚪</button>
   </header>
@@ -230,13 +312,14 @@
   <!-- 教學 -->
   <section id="screenTutorial" class="hidden">
     <div class="tut-guide"><div class="step" id="tutStep"></div><div id="tutText"></div></div>
-    <div class="panel" style="padding:14px 12px">
-      <div class="muted" id="tutOpp" style="text-align:center;font-size:18px"></div>
+    <div class="panel booth-stage">
+      <div class="booth-trim" aria-hidden="true"></div>
+      <div class="muted" id="tutOpp" style="text-align:center;font-size:17px;color:#f5dfc0"></div>
       <div class="broadcast calm" id="tutBroadcast">
         <div class="claim" id="tutClaim"></div>
       </div>
       <div class="my-info">
-        <div style="font-size:20px;font-weight:700">你</div>
+        <div style="font-size:20px;font-weight:800">你</div>
         <div class="my-coins">🪙 <span class="num" id="tutCoins">0</span> 籌碼</div>
       </div>
       <div class="muted">你嘅秘密身份（只有你睇到）</div>
@@ -302,12 +385,16 @@
       <div class="stage" id="stageText"></div>
       <div class="waiting" id="waitingText"></div>
     </div>
-    <div class="panel" style="padding:14px 12px">
+    <div class="panel booth-stage">
+      <div class="booth-trim" aria-hidden="true"></div>
       <div class="my-info">
-        <div style="font-size:20px;font-weight:700" id="myName"></div>
+        <div style="font-size:20px;font-weight:800" id="myName"></div>
         <div class="my-coins">🪙 <span class="num" id="myCoins">0</span> 籌碼</div>
       </div>
-      <div class="muted" id="myIdLabel">你嘅秘密身份（只有你睇到）</div>
+      <div class="stage-bar">
+        <div class="muted" id="myIdLabel">你嘅秘密身份（只有你睇到）</div>
+        <button type="button" class="mini-cheat-btn" id="inlineCheatBtn">📋 相剋＆記牌表</button>
+      </div>
       <div class="id-cards" id="myIdentities"></div>
       <div id="actionArea"></div>
       <div class="hint" id="hint"></div>
@@ -333,6 +420,45 @@
     <button class="btn yellow hidden" id="restartBtn">再嚟一場 🔁</button>
     <button class="btn ghost hidden" id="backLobbyBtn">返大廳</button>
     <p class="muted" id="endWait" style="text-align:center"></p>
+  </div>
+</div>
+
+<!-- 戲劇聚光燈特效 -->
+<div id="fx-spotlight" aria-hidden="true"></div>
+
+<!-- Coup 角色相剋速查表＆公開已出牌記牌器 -->
+<div class="overlay" id="cheatOverlay" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h2>📋 Coup 角色相剋表</h2>
+    <p class="muted" style="text-align:center;margin:0 0 8px">每種角色全場得 <b>3 張</b>（共 15 張）· 吹牛被質疑穿即失一身份</p>
+    <div id="cheatTableWrap"></div>
+    <button class="btn yellow" id="cheatCloseBtn" type="button" style="margin-top:12px">收埋相剋表</button>
+  </div>
+</div>
+
+<!-- 自訂確認／連結彈窗（取代原生 confirm / prompt） -->
+<div class="overlay" id="cfmOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:440px">
+    <h2 id="cfmTitle">確認動作</h2>
+    <p id="cfmBody" style="text-align:center;font-size:17px;color:var(--muted);margin:6px 0 12px;line-height:1.55;white-space:pre-line"></p>
+    <input type="text" id="cfmInput" class="hidden" readonly style="font-size:15px;padding:10px;text-align:center">
+    <div class="cfm-btns">
+      <button class="btn ghost" id="cfmCancel" type="button">取消</button>
+      <button class="btn yellow" id="cfmOk" type="button">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 問題回報彈窗 -->
+<div class="overlay" id="fbOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:460px">
+    <h2>💬 回報問題或建議</h2>
+    <p class="muted" style="text-align:center;margin:0 0 10px">發現 Bug 或有玩法意見？直接留言畀我哋改進！</p>
+    <textarea id="fbText" class="fb-area" maxlength="500" placeholder="例如：質疑視窗想再明顯啲、角色介紹可以點改…"></textarea>
+    <div class="cfm-btns">
+      <button class="btn ghost" id="fbCancel" type="button">關閉</button>
+      <button class="btn green" id="fbSend" type="button">送出回報</button>
+    </div>
   </div>
 </div>
 
@@ -457,6 +583,216 @@
   });
   renderSoundBtn();
 
+  /* ---------- 自訂確認彈窗 / 回報 / Coup 角色相剋表（零原生 confirm / prompt） ---------- */
+  var cfmHandler = null;
+  function closeConfirm() {
+    $('cfmOverlay').classList.remove('show');
+    cfmHandler = null;
+  }
+  function showConfirm(title, body, okText, onOk) {
+    $('cfmTitle').textContent = title || '確認動作';
+    $('cfmBody').textContent = body || '';
+    $('cfmInput').classList.add('hidden');
+    $('cfmCancel').classList.remove('hidden');
+    $('cfmOk').textContent = okText || '確定';
+    cfmHandler = onOk || null;
+    $('cfmOverlay').classList.add('show');
+  }
+  function showLinkModal(url) {
+    $('cfmTitle').textContent = '📤 複製房間連結';
+    $('cfmBody').textContent = '長按或者全選下面條連結發畀朋友即可入房：';
+    var inp = $('cfmInput');
+    inp.value = url;
+    inp.classList.remove('hidden');
+    $('cfmCancel').classList.add('hidden');
+    $('cfmOk').textContent = '複製並關閉';
+    cfmHandler = function () {
+      try { inp.select(); document.execCommand('copy'); toast('連結已複製 📋'); } catch (e) {}
+    };
+    $('cfmOverlay').classList.add('show');
+    setTimeout(function () { try { inp.select(); } catch (e) {} }, 60);
+  }
+  $('cfmCancel').addEventListener('click', closeConfirm);
+  $('cfmOk').addEventListener('click', function () {
+    var fn = cfmHandler;
+    closeConfirm();
+    if (fn) fn();
+  });
+  $('cfmOverlay').addEventListener('click', function (e) {
+    if (e.target === $('cfmOverlay')) closeConfirm();
+  });
+
+  $('fbBtn').addEventListener('click', function () {
+    $('fbText').value = '';
+    $('fbOverlay').classList.add('show');
+    setTimeout(function () { try { $('fbText').focus(); } catch (e) {} }, 60);
+  });
+  $('fbCancel').addEventListener('click', function () { $('fbOverlay').classList.remove('show'); });
+  $('fbOverlay').addEventListener('click', function (e) {
+    if (e.target === $('fbOverlay')) $('fbOverlay').classList.remove('show');
+  });
+  $('fbSend').addEventListener('click', function () {
+    var msg = $('fbText').value.trim().slice(0, 500);
+    if (!msg) { toast('寫低少少意見先啦 ✍️'); return; }
+    $('fbOverlay').classList.remove('show');
+    try {
+      if (window.PG && PG.db) {
+        PG.db().ref('feedback').push({
+          game: GAME, msg: msg, nick: myName(), code: code || '',
+          ts: Date.now(), ua: navigator.userAgent.slice(0, 120)
+        }).then(function () { toast('多謝回報！我哋收到啦 💬'); })
+          .catch(function () { toast('已記低意見，離線模式下未能上傳'); });
+      } else {
+        toast('多謝你嘅建議！（離線模式）');
+      }
+    } catch (e) { toast('多謝你嘅建議！'); }
+  });
+
+  var ROLE_META = {
+    boss:    { en: 'DUKE',       act: '收數 +3🪙',       blk: '擋街坊資助' },
+    thug:    { en: 'ASSASSIN',   act: '付3🪙 暗殺',     blk: '—' },
+    clerk:   { en: 'CAPTAIN',    act: '偷人 2🪙',       blk: '擋偷竊' },
+    courier: { en: 'AMBASSADOR', act: '抽 2 牌換牌',    blk: '擋偷竊' },
+    auntie:  { en: 'CONTESSA',   act: '—',              blk: '擋暗殺' }
+  };
+
+  function openCheatSheet() {
+    var revCount = { boss: 0, thug: 0, clerk: 0, courier: 0, auntie: 0 };
+    if (pub && pub.players) {
+      pub.players.forEach(function (p) {
+        (p.revealed || []).forEach(function (r) {
+          if (revCount[r] !== undefined) revCount[r]++;
+        });
+      });
+    }
+    var rows = L.ROLE_IDS.map(function (id) {
+      var r = L.ROLES[id], m = ROLE_META[id];
+      var left = Math.max(0, 3 - revCount[id]);
+      var track = pub ? ('<br><span style="font-size:12px;color:' +
+        (left === 0 ? '#ff8b99' : '#ffe494') + '">未公開 ' + left + '/3</span>') : '';
+      return '<tr><td class="rn">' + r.emoji + ' ' + r.name + track + '</td>' +
+        '<td>' + m.act + '</td><td>' + m.blk + '</td></tr>';
+    }).join('');
+    $('cheatTableWrap').innerHTML =
+      '<table class="role-table"><tr><th>角色</th><th>主動能力</th><th>可擋招式</th></tr>' +
+      rows + '</table>' +
+      '<div style="font-size:14.5px;color:#e7d7b8;margin-top:8px;line-height:1.5">' +
+      '🍵 <b>通用行動</b>：攞 1🪙（無敵）｜街坊資助 +2🪙（老闆可擋）｜付 7🪙 <b>趕人</b>（無敵，<b>≥10🪙 必須趕人</b>）' +
+      '</div>';
+    $('cheatOverlay').classList.add('show');
+  }
+  $('cheatBtn').addEventListener('click', openCheatSheet);
+  $('inlineCheatBtn').addEventListener('click', openCheatSheet);
+  $('cheatCloseBtn').addEventListener('click', function () { $('cheatOverlay').classList.remove('show'); });
+  $('cheatOverlay').addEventListener('click', function (e) {
+    if (e.target === $('cheatOverlay')) $('cheatOverlay').classList.remove('show');
+  });
+
+  /* ---------- Coup 質疑／趕人／暗殺戲劇特效 ---------- */
+  function burstParts(icons, count, yPct) {
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'fx-part';
+      el.textContent = icons[i % icons.length];
+      el.style.left = (16 + Math.random() * 68) + '%';
+      el.style.top = ((yPct || 44) + (Math.random() * 18 - 9)) + '%';
+      el.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 200) + 'px');
+      el.style.setProperty('--dy', Math.round(-75 - Math.random() * 115) + 'px');
+      el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 520) + 'deg');
+      el.style.setProperty('--dur', (0.85 + Math.random() * 0.45).toFixed(2) + 's');
+      document.body.appendChild(el);
+      (function (node) { setTimeout(function () { node.remove(); }, 1400); })(el);
+    }
+  }
+  function shakeBooth() {
+    document.body.classList.remove('shake-fx');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake-fx');
+    setTimeout(function () { document.body.classList.remove('shake-fx'); }, 500);
+  }
+  function flashSpotlight() {
+    var sp = $('fx-spotlight');
+    sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on');
+    setTimeout(function () { sp.classList.remove('on'); }, 700);
+  }
+  function triggerCoupFx(kind) {
+    if (kind === 'challenge') {
+      flashSpotlight(); shakeBooth();
+      burstParts(['🤨', '⚡', '💥'], 9, 40);
+    } else if (kind === 'lose') {
+      flashSpotlight(); shakeBooth();
+      burstParts(['💥', '💀', '🃏'], 10, 44);
+    } else if (kind === 'block') {
+      burstParts(['🛡️', '👜', '✨'], 8, 42);
+    } else if (kind === 'coin') {
+      burstParts(['🪙', '✨', '🍵'], 7, 48);
+    } else if (kind === 'win') {
+      burstParts(['🏆', '🍵', '🪙', '🎉', '✨'], 18, 46);
+    }
+  }
+
+  /* ---------- 五大茶餐廳 Coup 角色 SVG 向量插畫 ---------- */
+  function roleArtSVG(role) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 80 74');
+    svg.setAttribute('class', 'role-art');
+    svg.setAttribute('aria-hidden', 'true');
+    var out = '';
+    if (role === 'boss') {
+      // 老闆（Duke）：金皇冠＋絲襪奶茶壺＋$3 徽章
+      out += '<circle cx="40" cy="40" r="30" fill="#7a560b" opacity=".45"/>';
+      out += '<polygon points="22,25 27,12 40,20 53,12 58,25" fill="#f5c443" stroke="#784b00" stroke-width="2" stroke-linejoin="round"/>';
+      out += '<rect x="22" y="25" width="36" height="6" rx="2" fill="#ffe484" stroke="#784b00" stroke-width="1.6"/>';
+      out += '<path d="M23 36 H51 V51 A14 14 0 0 1 23 51 Z" fill="#f8ecd2" stroke="#7a4512" stroke-width="2.2"/>';
+      out += '<path d="M51 39 H58 A6 6 0 0 1 58 51 H51" fill="none" stroke="#f8ecd2" stroke-width="3.2"/>';
+      out += '<path d="M25 41 H49 V50 A12 12 0 0 1 25 50 Z" fill="#c7782e"/>';
+      out += '<circle cx="58" cy="57" r="10.5" fill="#f5c443" stroke="#6b4200" stroke-width="2"/>';
+      out += '<text x="58" y="61" font-size="12" font-weight="900" text-anchor="middle" fill="#422600">+3</text>';
+    } else if (role === 'thug') {
+      // 打手（Assassin）：紅金拳套＋閃光準星
+      out += '<circle cx="40" cy="39" r="30" fill="#7a1527" opacity=".45"/>';
+      out += '<circle cx="40" cy="39" r="22" fill="none" stroke="#ff6e82" stroke-width="1.8" stroke-dasharray="5 4" opacity=".7"/>';
+      out += '<rect x="22" y="23" width="36" height="28" rx="12" fill="#e63950" stroke="#5e0916" stroke-width="2.4"/>';
+      out += '<path d="M22 33 Q14 33 16 42 Q18 48 25 46" fill="#ff5d73" stroke="#5e0916" stroke-width="2.2"/>';
+      out += '<rect x="27" y="50" width="26" height="11" rx="3" fill="#ffe1e6" stroke="#5e0916" stroke-width="2"/>';
+      out += '<line x1="34" y1="53" x2="46" y2="53" stroke="#e63950" stroke-width="2.2"/>';
+      out += '<polygon points="60,12 63,20 71,21 64,26 66,34 60,29 54,34 56,26 49,21 57,20" fill="#ffe375"/>';
+    } else if (role === 'clerk') {
+      // 伙計（Captain）：茶樓托盤＋飛起金幣＋領結
+      out += '<circle cx="40" cy="39" r="30" fill="#10496e" opacity=".45"/>';
+      out += '<ellipse cx="40" cy="48" rx="28" ry="7" fill="#d9e8f5" stroke="#184769" stroke-width="2.2"/>';
+      out += '<ellipse cx="40" cy="46.5" rx="21" ry="3.5" fill="#9bc7e6"/>';
+      out += '<circle cx="30" cy="32" r="9.5" fill="#f5c443" stroke="#754c00" stroke-width="2"/>';
+      out += '<circle cx="49" cy="27" r="9.5" fill="#ffe17d" stroke="#754c00" stroke-width="2"/>';
+      out += '<text x="30" y="36" font-size="11" font-weight="900" text-anchor="middle" fill="#4a2e00">$</text>';
+      out += '<text x="49" y="31" font-size="11" font-weight="900" text-anchor="middle" fill="#4a2e00">$</text>';
+      out += '<polygon points="31,59 40,63 31,67" fill="#ff5896" stroke="#610c2e" stroke-width="1.4"/>';
+      out += '<polygon points="49,59 40,63 49,67" fill="#ff5896" stroke="#610c2e" stroke-width="1.4"/>';
+      out += '<circle cx="40" cy="63" r="3.2" fill="#ffe484"/>';
+    } else if (role === 'courier') {
+      // 外賣員（Ambassador）：外賣電單車頭盔＋雙向換牌箭咀
+      out += '<circle cx="40" cy="39" r="30" fill="#0f5c40" opacity=".45"/>';
+      out += '<path d="M18 42 A22 22 0 0 1 62 42 L60 50 H20 Z" fill="#32d996" stroke="#09452e" stroke-width="2.2"/>';
+      out += '<path d="M40 28 H61 A14 14 0 0 1 61 44 H42 Q37 36 40 28 Z" fill="#c9f7e4" stroke="#09452e" stroke-width="2"/>';
+      out += '<rect x="15" y="54" width="22" height="14" rx="3" fill="#ffe6a1" stroke="#6e4b08" stroke-width="1.8"/>';
+      out += '<rect x="43" y="54" width="22" height="14" rx="3" fill="#f5c443" stroke="#6e4b08" stroke-width="1.8"/>';
+      out += '<path d="M37 59 H44 M41 56 L44 59 L41 62" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+    } else {
+      // 師奶（Contessa）：霸氣名牌手袋＋金盾防暗殺
+      out += '<circle cx="40" cy="39" r="30" fill="#5e1b5c" opacity=".45"/>';
+      out += '<path d="M29 29 A11 11 0 0 1 51 29" fill="none" stroke="#ffd875" stroke-width="3.6" stroke-linecap="round"/>';
+      out += '<rect x="18" y="29" width="44" height="31" rx="7" fill="#d94fb8" stroke="#4f0d40" stroke-width="2.2"/>';
+      out += '<line x1="19" y1="40" x2="61" y2="40" stroke="#ffb3eb" stroke-width="1.6" opacity=".65"/>';
+      out += '<line x1="32" y1="30" x2="32" y2="59" stroke="#ffb3eb" stroke-width="1.4" opacity=".45"/>';
+      out += '<line x1="48" y1="30" x2="48" y2="59" stroke="#ffb3eb" stroke-width="1.4" opacity=".45"/>';
+      out += '<path d="M40 35 L50 39 V47 C50 53 45 57 40 59 C35 57 30 53 30 47 V39 Z" fill="#f5c443" stroke="#6b4200" stroke-width="1.8"/>';
+      out += '<path d="M36 46 L39 49 L45 43" fill="none" stroke="#4a2b00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    svg.innerHTML = out;
+    return svg;
+  }
+
   /* ---------- 規則說明（一分鐘版，五角色大字表） ---------- */
   function rulesHtml() {
     var rows = L.ROLE_IDS.map(function (id) {
@@ -518,9 +854,15 @@
   $('homeBtn').addEventListener('click', function (e) {
     e.preventDefault();
     var inGame = solo || !!tut || !!(pub && meta && meta.status !== 'lobby');
-    if (inGame && !confirm('牌局進行中，確定返遊戲目錄？（會離開呢局）')) return;
-    if (code && !solo && window.PG) { try { PG.leaveRoom(code); } catch (err) {} }
-    location.href = 'index.html';
+    var goHome = function () {
+      if (code && !solo && window.PG) { try { PG.leaveRoom(code); } catch (err) {} }
+      location.href = 'index.html';
+    };
+    if (inGame) {
+      showConfirm('返遊戲目錄？', '牌局進行中，確定離開呢局返遊戲選單？', '確定離開', goHome);
+      return;
+    }
+    goHome();
   });
   $('segSoloBots').addEventListener('click', function (e) {
     var btn = e.target.closest('button');
@@ -563,11 +905,15 @@
   }
 
   $('leaveBtn').addEventListener('click', function () {
-    if (solo) { if (confirm('離開單機牌局？')) exitSolo(); return; }
-    if (!confirm('離開呢間房？')) return;
-    var done = function () { location.href = 'game5.html'; };
-    try { Promise.resolve(PG.leaveRoom(code)).then(done, done); }
-    catch (e) { done(); }
+    if (solo) {
+      showConfirm('離開單機牌局？', '進度唔會保留，確定返首頁？', '離開', exitSolo);
+      return;
+    }
+    showConfirm('離開呢間房？', '確定離開目前房間？', '離開房間', function () {
+      var done = function () { location.href = 'game5.html'; };
+      try { Promise.resolve(PG.leaveRoom(code)).then(done, done); }
+      catch (e) { done(); }
+    });
   });
 
   /* ---------- 入房後：訂閱資料 ---------- */
@@ -635,11 +981,12 @@
       showEmojiPop(pub.lastEmoji.uid, pub.lastEmoji.emoji);
     }
     if (pub.lastEvent && pub.lastEvent !== lastEventSeen) {
-      if (lastEventSeen) { // 初次載入唔播
-        if (/質疑/.test(pub.lastEvent)) sfx('challenge');
-        else if (/失咗|出局/.test(pub.lastEvent)) sfx('lose');
-        else if (/贏/.test(pub.lastEvent)) sfx('win');
-        else if (/籌碼/.test(pub.lastEvent)) sfx('coin');
+      if (lastEventSeen || solo) { // 連線初次載入舊紀錄唔播，單機每次事件都播
+        if (/贏/.test(pub.lastEvent)) { sfx('win'); triggerCoupFx('win'); }
+        else if (/質疑/.test(pub.lastEvent)) { sfx('challenge'); triggerCoupFx('challenge'); }
+        else if (/失咗|出局|趕走|暗殺/.test(pub.lastEvent)) { sfx('lose'); triggerCoupFx('lose'); }
+        else if (/擋招/.test(pub.lastEvent)) { sfx('coin'); triggerCoupFx('block'); }
+        else if (/籌碼/.test(pub.lastEvent)) { sfx('coin'); triggerCoupFx('coin'); }
       }
       lastEventSeen = pub.lastEvent;
     }
@@ -832,7 +1179,10 @@
   function sendAction(type, payload) {
     payload = payload || {};
     if (solo) {
-      if (type === 'emoji') { toast('單機模式，電腦收到你嘅 ' + payload.emoji); return; }
+      if (type === 'emoji') {
+        if (EMOJIS.indexOf(payload.emoji) !== -1) showEmojiPop(uid, payload.emoji);
+        return;
+      }
       var local = { type: type, uid: uid };
       Object.keys(payload).forEach(function (k) { local[k] = payload[k]; });
       applyLocal(local);
@@ -857,9 +1207,10 @@
       navigator.share({ title: '茶餐廳風雲', text: '入嚟一齊玩茶餐廳風雲！房號 ' + code, url: url })
         .catch(function () {});
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); });
+      navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); })
+        .catch(function () { showLinkModal(url); });
     } else {
-      prompt('複製呢條連結畀朋友：', url);
+      showLinkModal(url);
     }
   });
 
@@ -1163,6 +1514,18 @@
       var coins = document.createElement('div');
       coins.className = 'coins';
       coins.textContent = '🪙 ' + p.coins;
+      if (!p.eliminated && p.coins >= 10) {
+        var cw = document.createElement('span');
+        cw.className = 'badge coup-warn';
+        cw.textContent = '必趕人!';
+        coins.appendChild(cw);
+      } else if (!p.eliminated && p.coins >= 7) {
+        var cw2 = document.createElement('span');
+        cw2.className = 'badge coup-warn';
+        cw2.style.background = '#c98443';
+        cw2.textContent = '夠錢趕人';
+        coins.appendChild(cw2);
+      }
       var metaLine = document.createElement('div');
       metaLine.className = 'meta';
       metaLine.textContent = p.eliminated ? '已出局' :
@@ -1238,17 +1601,23 @@
   function identityCardEl(role, opts) {
     opts = opts || {};
     var r = L.ROLES[role] || { emoji: '？', name: role, desc: '' };
+    var rm = ROLE_META[role] || { en: '' };
     var el = document.createElement(opts.button ? 'button' : 'div');
     if (opts.button) el.type = 'button';
-    el.className = 'id-card' + (opts.revealed ? ' revealed' : '') +
+    el.className = 'id-card role-' + role + (opts.revealed ? ' revealed' : '') +
       (opts.pickable ? ' pickable' : '') + (opts.selected ? ' selected' : '');
-    var em = document.createElement('span');
-    em.className = 'emoji'; em.textContent = r.emoji;
+    el.appendChild(roleArtSVG(role));
     var rn = document.createElement('div');
     rn.className = 'rn'; rn.textContent = (opts.revealed ? '✖ ' : '') + r.name;
+    el.appendChild(rn);
+    if (rm.en) {
+      var rs = document.createElement('div');
+      rs.className = 'rsub'; rs.textContent = rm.en;
+      el.appendChild(rs);
+    }
     var rd = document.createElement('div');
     rd.className = 'rd'; rd.textContent = r.desc;
-    el.appendChild(em); el.appendChild(rn); el.appendChild(rd);
+    el.appendChild(rd);
     if (opts.onClick) el.addEventListener('click', opts.onClick);
     return el;
   }
@@ -1279,9 +1648,9 @@
         box.appendChild(identityCardEl(role, {
           button: mustLose, pickable: mustLose,
           onClick: mustLose ? function () {
-            if (confirm('公開「' + L.roleName(role) + '」呢張身份？公開咗就冇咗呢個身份。')) {
+            showConfirm('💥 公開身份？', '確定公開「' + L.roleName(role) + '」呢張身份？公開咗就失去呢個角色能力。', '公開呢張', function () {
               sendAction('chooseLose', { index: idx });
-            }
+            });
           } : null
         }));
       });
@@ -1337,10 +1706,10 @@
       var row = document.createElement('div');
       row.className = 'actions';
       row.appendChild(makeBtn('🤨 質疑！', 'danger', function () {
-        if (confirm('質疑 ' + nameOf(claimerUid) + ' 唔係' + L.roleName(claimRole) +
-            '？\n估錯你會失一身份；估啱對方失一身份。')) {
+        showConfirm('🤨 質疑對方吹牛？', '質疑 ' + nameOf(claimerUid) + ' 唔係' + L.roleName(claimRole) +
+          '？\n估啱對方失一身份；估錯就輪到你失一身份。', '確定質疑！', function () {
           sendAction('challenge', {});
-        }
+        });
       }, nameOf(claimerUid) + ' 唔係' + L.roleName(claimRole) + '？'));
       row.appendChild(makeBtn('👌 唔質疑', 'green', function () {
         sendAction('pass', {});
@@ -1401,7 +1770,9 @@
       }
       if (label) {
         var forceBtn = makeBtn(label, 'ghost', function () {
-          if (confirm(explain)) sendAction('forceAdvance', {});
+          showConfirm('⏩ 房主強制推進', explain, '強制推進', function () {
+            sendAction('forceAdvance', {});
+          });
         });
         forceBtn.style.fontSize = '18px';
         forceBtn.style.minHeight = '52px';
@@ -1423,14 +1794,20 @@
         if (p.uid === uid || p.eliminated) return;
         list.appendChild(makeBtn('🎯 ' + nameOf(p.uid), 'tea', function () {
           var actionId = targetPickAction;
+          var targetUid = p.uid;
           targetPickAction = null;
-          if ((actionId === 'coup' || actionId === 'assassinate') &&
-              !confirm(L.ACTIONS[actionId].name + ' ' + nameOf(p.uid) +
-                '？付 ' + L.ACTIONS[actionId].cost + ' 籌碼，唔退㗎。')) {
+          if (actionId === 'coup' || actionId === 'assassinate') {
+            showConfirm(
+              (actionId === 'coup' ? '💥 確認趕人？' : '🥊 確認打手暗殺？'),
+              L.ACTIONS[actionId].name + ' ' + nameOf(targetUid) +
+                '？會即刻扣除 ' + L.ACTIONS[actionId].cost + ' 籌碼（唔退㗎）。',
+              '確定行動',
+              function () { sendAction('action', { action: actionId, targetUid: targetUid }); }
+            );
             render();
             return;
           }
-          sendAction('action', { action: actionId, targetUid: p.uid });
+          sendAction('action', { action: actionId, targetUid: targetUid });
         }, '🪙 ' + p.coins + ' 籌碼 · 秘密身份 ' + p.identityCount + ' 張'));
       });
       list.appendChild(makeBtn('↩️ 取消，揀過第二招', 'ghost', function () {
@@ -1592,12 +1969,15 @@
     render();
   }
   function tutWrong(msg) { toast(msg || '唔係呢步呀，跟住綠色高亮撳啦 👆'); sfx('error'); }
-  function tutAdvance() {
+  function tutAdvance(fxKind) {
     tut.idx++;
     if (tut.idx >= tut.steps.length) tut.idx = tut.steps.length - 1;
-    sfx('coin');
+    var nextStep = tut.steps[tut.idx];
+    if (nextStep.expect === 'finish') { sfx('win'); triggerCoupFx('win'); }
+    else if (fxKind) { sfx(fxKind === 'block' ? 'coin' : fxKind); triggerCoupFx(fxKind); }
+    else sfx('coin');
     renderTut();
-    window.scrollTo(0, 0);
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
   function renderTut() {
     if (!tut) return;
@@ -1616,7 +1996,7 @@
       var card = identityCardEl(role, {
         button: true, pickable: isTarget,
         onClick: function () {
-          if (isTarget) tutAdvance();
+          if (isTarget) tutAdvance('lose');
           else if (String(step.expect).indexOf('lose:') === 0) {
             tutWrong('唔好公開呢張呀，撳綠色高亮嗰張 👆');
           } else tutWrong();
@@ -1632,8 +2012,12 @@
     choices.textContent = '';
     (step.choices || []).forEach(function (c) {
       var b = makeBtn(c.label, c.cls || '', function () {
-        if (c.id === step.expect) tutAdvance();
-        else tutWrong();
+        if (c.id === step.expect) {
+          var fx = c.id === 'challenge' ? 'challenge'
+            : c.id === 'block' ? 'block'
+            : (c.id === 'coup' || c.id === 'assassinate') ? 'lose' : 'coin';
+          tutAdvance(fx);
+        } else tutWrong();
       }, c.sub);
       b.dataset.choice = c.id;
       if (c.id === step.expect) b.classList.add('tut-glow');
@@ -1656,8 +2040,13 @@
 
   /* ---------- 啟動 ---------- */
   function init() {
-    if (!window.PG || !L) {
+    if (!L) {
       banner('載入唔到遊戲檔案，請重新整理頁面。');
+      return;
+    }
+    if (!window.PG) {
+      banner('連唔到伺服器，開房／入房暫時用唔到；教學同單機照玩得。', true);
+      render();
       return;
     }
     PG.ready().then(function (ctx) {
