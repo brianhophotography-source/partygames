@@ -685,6 +685,17 @@ kbd{
       meta: ['2–5 人', '20–35 分鐘', '引擎構築 · 交易策略'],
       image: 'images/game9.jpg',
       art: 'spiceroad'
+    },
+    {
+      code: 'UNIT-10',
+      sub: 'DRAGON TOOTHBRUSH',
+      title: '幫龍刷牙',
+      desc: '調查員偷睇龍嘅耐性，可以講真話可以吹牛；其他人同時暗出刷牙牌，由細至大逐張刷，累計爆過耐性嗰個俾龍咬扣分。信唔信佢？',
+      url: 'game10.html',
+      accent: '#2fae9b',
+      accent2: '#e8b34b',
+      meta: ['3–5 人', '15–20 分鐘', '吹牛 · 同時出牌'],
+      art: 'dragon'
     }
   ];
 
@@ -1114,8 +1125,33 @@ kbd{
         '<circle cx="765" cy="215" r="46" fill="#f5b83b" stroke="#fff3c4" stroke-width="5"/><text x="765" y="229" font-size="34" font-weight="bold" text-anchor="middle" fill="#5c2d06">+3</text>' +
         '<circle cx="855" cy="260" r="38" fill="#cbd5e1" stroke="#f8fafc" stroke-width="4"/><text x="855" y="272" font-size="28" font-weight="bold" text-anchor="middle" fill="#334155">+1</text>' +
         '<rect width="1000" height="700" fill="url(#vigS)"/>' +
-      '</svg>'
+      '</svg>',
 
+    dragon:
+      '<svg class="art" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="skyD" x1="0" y1="0" x2=".3" y2="1">' +
+            '<stop offset="0" stop-color="#140d06"/><stop offset=".55" stop-color="#2a1a0c"/><stop offset="1" stop-color="#0d0805"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="spotD" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" class="stop-a" stop-opacity=".42"/><stop offset="1" class="stop-a" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="vigD" cx="52%" cy="44%" r="74%">' +
+            '<stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".82"/>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<rect width="1000" height="700" fill="url(#skyD)"/>' +
+        '<ellipse cx="620" cy="380" rx="450" ry="310" fill="url(#spotD)"/>' +
+        '<path d="M330 210 Q620 90 910 210 Q900 430 620 470 Q340 430 330 210 Z" fill="#5c1f14" class="stroke-a" stroke-width="4"/>' +
+        '<g fill="#fff8ec"><path d="M395 215 l34 78 l34 -72 Z"/><path d="M490 192 l34 86 l34 -82 Z"/><path d="M588 184 l34 88 l34 -86 Z"/><path d="M686 192 l34 82 l34 -78 Z"/><path d="M778 214 l32 72 l32 -64 Z"/></g>' +
+        '<g fill="#fff8ec"><path d="M440 438 l30 -62 l30 58 Z"/><path d="M545 456 l30 -64 l30 62 Z"/><path d="M650 456 l30 -62 l30 58 Z"/><path d="M745 438 l28 -54 l28 50 Z"/></g>' +
+        '<ellipse cx="620" cy="385" rx="150" ry="52" fill="#b8543f"/>' +
+        '<g transform="rotate(-10 420 560)"><rect x="350" y="470" width="140" height="190" rx="14" fill="#fff8ec" class="stroke-a2" stroke-width="3"/><text x="420" y="585" font-size="84" font-weight="bold" text-anchor="middle" fill="#3a2a18">2</text></g>' +
+        '<g transform="rotate(3 590 565)"><rect x="520" y="475" width="140" height="190" rx="14" fill="#fff8ec" class="stroke-a2" stroke-width="3"/><text x="590" y="590" font-size="84" font-weight="bold" text-anchor="middle" fill="#3a2a18">5</text></g>' +
+        '<g transform="rotate(13 760 560)"><rect x="690" y="470" width="140" height="190" rx="14" fill="#fff8ec" class="stroke-a2" stroke-width="3"/><text x="760" y="585" font-size="84" font-weight="bold" text-anchor="middle" fill="#a8341d">8</text></g>' +
+        '<text x="620" y="130" font-family="monospace" font-size="34" letter-spacing="5" text-anchor="middle" class="fill-a2">信唔信調查員？</text>' +
+        '<rect width="1000" height="700" fill="url(#vigD)"/>' +
+      '</svg>'
   };
 
   /* ==========================================================
