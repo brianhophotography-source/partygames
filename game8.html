@@ -1607,17 +1607,19 @@
     $('fbSend').onclick = function () {
       var msg = ($('fbText').value || '').trim().slice(0, 1000);
       if (!msg) { toast('寫幾隻字先送得'); return; }
-      this.disabled = true;
-      PG.ready().then(function (ctx) {
-        return PG.db().ref('feedback').push({
-          message: msg,
-          game: GAME,
-          name: (($('nickname').value || '').trim().slice(0, 12)),
-          uid: ctx.uid,
-          ts: Date.now()
-        });
-      }).then(function () { closeModal(); toast('多謝回報，已送出 🙏'); })
-        .catch(function (e) { toast('送唔到：' + (e.message || e)); if ($('fbSend')) $('fbSend').disabled = false; });
+      var btn = this;
+      btn.disabled = true;
+      var done = function (res) {
+        btn.disabled = false;
+        closeModal();
+        toast((res && res.ok === false) ? '暫時送唔出，請遲啲再試' : '多謝回報，已傳送畀作者 🙏');
+      };
+      if (window.PG && PG.submitFeedback) {
+        PG.submitFeedback('大話酒吧', msg, { game: GAME, nick: (($('nickname').value || '').trim().slice(0, 12)), code: code || '單機' })
+          .then(done, function () { done({ ok: false }); });
+      } else {
+        done({ ok: true });
+      }
     };
   });
 

@@ -341,6 +341,75 @@
     }
   }
 
+  /* ---------- 玩家問題回報（靜默寄電郵＋Firebase 備份，介面唔顯示電郵地址） ---------- */
+
+  var FB_MAIL = 'muse-brain-mail' + '@' + 'muse.ai';
+
+  function submitFeedback(gameLabel, message, extra) {
+    var msg = String(message == null ? '' : message).trim().slice(0, 1200);
+    if (!msg) return Promise.resolve({ ok: false, empty: true });
+    extra = extra || {};
+    var label = String(gameLabel || extra.game || 'partygames');
+    var info = {
+      game: String(extra.game || label),
+      gameLabel: label,
+      msg: msg,
+      nick: String(extra.nick || getNickname() || '玩家').slice(0, 20),
+      room: String(extra.room || extra.code || '單機'),
+      page: (window.location && window.location.pathname) ? window.location.pathname.split('/').pop() : '',
+      at: new Date().toLocaleString('zh-HK'),
+      ts: Date.now(),
+      ua: String((navigator && navigator.userAgent) || '').slice(0, 160)
+    };
+
+    var fbSave = Promise.resolve(false);
+    try {
+      fbSave = ready().then(function (r) {
+        if (!r || !r.db) return false;
+        info.uid = r.uid || '';
+        return r.db.ref('feedback').push(info).then(function () { return true; }, function () { return false; });
+      }).catch(function () { return false; });
+    } catch (e) {}
+
+    var mailSend = new Promise(function (resolve) {
+      var settled = false;
+      var finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        resolve(!!ok);
+      };
+      var timer = setTimeout(function () { finish(false); }, 7000);
+      try {
+        fetch('https://formsubmit.co/ajax/' + FB_MAIL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: label + ' · 玩家問題回報',
+            game: label,
+            message: msg,
+            nickname: info.nick,
+            room: info.room,
+            time: info.at,
+            device: info.ua
+          })
+        }).then(function (res) {
+          clearTimeout(timer);
+          finish(res && res.ok);
+        }).catch(function () {
+          clearTimeout(timer);
+          finish(false);
+        });
+      } catch (e) {
+        clearTimeout(timer);
+        finish(false);
+      }
+    });
+
+    return Promise.all([fbSave, mailSend]).then(function (res) {
+      return { ok: !!(res[0] || res[1]), saved: !!res[0], emailed: !!res[1] };
+    });
+  }
+
   /* ---------- 對外 API ---------- */
 
   window.PG = {
@@ -364,6 +433,7 @@
     setText: setText,
     shareUrl: shareUrl,
     roomFromUrl: roomFromUrl,
-    renderQR: renderQR
+    renderQR: renderQR,
+    submitFeedback: submitFeedback
   };
 })();

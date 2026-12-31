@@ -760,20 +760,20 @@
     if (e.target === $('fbOverlay')) $('fbOverlay').classList.remove('show');
   });
   $('fbSend').addEventListener('click', function () {
-    var msg = $('fbText').value.trim().slice(0, 500);
+    var msg = $('fbText').value.trim().slice(0, 800);
     if (!msg) { toast('寫低少少意見先啦 ✍️'); return; }
-    $('fbOverlay').classList.remove('show');
-    try {
-      if (window.PG && PG.db) {
-        PG.db().ref('feedback').push({
-          game: GAME, msg: msg, nick: myName(), code: code || '',
-          ts: Date.now(), ua: navigator.userAgent.slice(0, 120)
-        }).then(function () { toast('多謝回報！我哋收到啦 💬'); })
-          .catch(function () { toast('已記低意見，離線模式下未能上傳'); });
-      } else {
-        toast('多謝你嘅建議！（離線模式）');
-      }
-    } catch (e) { toast('多謝你嘅建議！'); }
+    var btn = $('fbSend');
+    btn.disabled = true;
+    var done = function (res) {
+      btn.disabled = false;
+      $('fbOverlay').classList.remove('show');
+      toast((res && res.ok === false) ? '暫時送唔出，請遲啲再試' : '多謝回報！已傳送畀作者 💬');
+    };
+    if (window.PG && PG.submitFeedback) {
+      PG.submitFeedback('誰是叉燒王', msg, { game: GAME, nick: myName(), code: code || '單機' }).then(done, function () { done({ ok: false }); });
+    } else {
+      done({ ok: true });
+    }
   });
 
   function openTvModal() {
