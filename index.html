@@ -65,10 +65,18 @@ h1,p{margin:0;}
   mask-image:radial-gradient(68% 68% at 50% 62%, #000 18%, transparent 76%);
   animation:gridDrift 9s linear infinite;
 }
+/* 用 transform 漂移（合成層處理），唔再用 background-position 每幀重畫全屏網格 */
 @keyframes gridDrift{
-  from{background-position:0 0,0 0;}
-  to{background-position:0 46px,46px 0;}
+  from{transform:translate3d(0,0,0) perspective(780px) rotateX(26deg) scale(1.12);}
+  to{transform:translate3d(51.5px,46.3px,0) perspective(780px) rotateX(26deg) scale(1.12);}
 }
+/* 拖動／轉盤期間暫停常駐背景動畫，停定自動恢復（外觀不變） */
+body.is-moving .bg__grid,
+body.is-moving .stage__sweep,
+body.is-moving .art,
+body.is-moving .hud__stat i{animation-play-state:paused;}
+/* 拖動期間選中卡即時切換，唔播陰影／背景漸變重畫 */
+body.is-moving .item{transition:none;}
 
 .bg__scan{
   position:absolute;inset:0;
@@ -159,7 +167,13 @@ h1,p{margin:0;}
   clip-path:polygon(19% 0, 100% 0, 100% 100%, 0 100%);
 }
 .stage__art{position:absolute;inset:0;}
-.stage__art svg,.stage__art img{
+/* 雙層 crossfade：新圖喺上層淡入，唔再 innerHTML 即換即解碼 */
+.art-layer{
+  position:absolute;inset:0;opacity:0;pointer-events:none;
+  transition:opacity .45s ease, transform .52s cubic-bezier(.22,1,.36,1);
+}
+.art-layer.is-on{opacity:1;}
+.art-layer svg,.art-layer img{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;display:block;
 }
@@ -264,12 +278,8 @@ h1,p{margin:0;}
   border:1px solid rgba(var(--accent-rgb),.2);
   border-left:2px solid rgba(var(--accent-rgb),.45);
   transform-origin:50% 50%;
-  transform:
-    translate3d(var(--tx,0px), calc(-50% + var(--ty,0px)), var(--tz,0px))
-    rotateX(var(--rx,0deg))
-    skewX(var(--skew))
-    scale(var(--sc,1));
-  will-change:transform,opacity;
+  /* 位置 transform 由 JS 每幀直接寫入（單一 style 寫入），唔再經多個 CSS 變數 */
+  transform:translate3d(0,-50%,0) skewX(var(--skew));
   transition:background .45s, border-color .45s, box-shadow .45s;
 }
 .item>*{transform:skewX(var(--skewn));}
@@ -1173,6 +1183,16 @@ kbd{
   var bootBack  = document.getElementById('bootBack');
 
   var state = { pos: 0, slot: 0, game: 0, artKey: '', booting: false };
+  /* 效能：拖動／轉盤期間只更新平嘢（選中卡、文案），大圖同全頁配色等停定先換 */
+  var moving = false;
+  var dragging = false;        /* 手指拖住先用 debounce；轉盤動畫等完先換 */
+  var shownGame = -1;          /* 而家大圖／配色顯示緊邊款 */
+  var settleTimer = 0;
+  var dragRaf = 0;
+  var artLayers = [];          /* 雙層 crossfade */
+  var artLayerOn = 0;
+  var imgCache = {};           /* src -> {img, ok} 預載預解碼 */
+  var svgCache = {};           /* art key -> 已 parse 嘅節點模板 */
   var items = [];
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* 軌道：固定 8 格，遊戲不足 8 款時以循環填滿 */
@@ -1380,12 +1400,13 @@ kbd{
       var sc = 1 - Math.min(ad, 3) * 0.075;
       var op = 1 - Math.min(ad, 3) * 0.3;
 
-      el.style.setProperty('--ty', (dd * gap).toFixed(1) + 'px');
-      el.style.setProperty('--tz', (-ad * 42).toFixed(0) + 'px');
-      el.style.setProperty('--rx', rx.toFixed(1) + 'deg');
-      el.style.setProperty('--sc', sc.toFixed(3));
+      /* 單一 transform 寫入，代替 4 個 CSS 變數逐個 setProperty */
+      el.style.transform =
+        'translate3d(0,calc(-50% + ' + (dd * gap).toFixed(1) + 'px),' + (-ad * 42).toFixed(0) + 'px)' +
+        ' rotateX(' + rx.toFixed(1) + 'deg) skewX(var(--skew)) scale(' + sc.toFixed(3) + ')';
       el.style.opacity = op.toFixed(2);
-      el.style.zIndex = String(300 - Math.round(ad * 20));
+      var z = 300 - Math.round(ad * 20);
+      if (el._z !== z) { el._z = z; el.style.zIndex = String(z); }
     }
 
     var c = centerSlot();
@@ -1393,6 +1414,29 @@ kbd{
   }
 
   /* 目標位置動畫：放手、按鍵、點卡都用它，一路 ease-out 到底 */
+  function setMoving(on) {
+    if (moving === on) return;
+    moving = on;
+    document.body.classList.toggle('is-moving', on);
+  }
+
+  /* 停定：換大圖＋全頁配色（拖動期間累積嘅最後一款） */
+  function applySettledVisuals() {
+    if (settleTimer) { clearTimeout(settleTimer); settleTimer = 0; }
+    if (shownGame === state.game) return;
+    var game = GAMES[state.game];
+    var changed = shownGame !== -1;
+    shownGame = state.game;
+    applyAccent(game);
+    renderArt(game, changed);
+  }
+
+  /* 拖住唔郁一陣都當停定，唔使等放手先換圖 */
+  function scheduleSettledVisuals() {
+    if (settleTimer) clearTimeout(settleTimer);
+    settleTimer = setTimeout(applySettledVisuals, 160);
+  }
+
   function goTo(target, opts) {
     opts = opts || {};
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -1402,8 +1446,11 @@ kbd{
     if (reduceMotion || Math.abs(delta) < 0.004) {
       state.pos = target;
       applyPos();
+      setMoving(false);
+      applySettledVisuals();
       return;
     }
+    setMoving(true);
 
     var dur = opts.dur || Math.min(560, 220 + Math.abs(delta) * 100);
     var t0 = performance.now();
@@ -1419,6 +1466,8 @@ kbd{
         rafId = 0;
         state.pos = from + delta;
         applyPos();
+        setMoving(false);
+        applySettledVisuals();
       }
     }
     rafId = requestAnimationFrame(step);
@@ -1442,8 +1491,8 @@ kbd{
       el.tabIndex = on ? 0 : -1;
     });
 
-    applyAccent(game);
-    renderArt(game, changedGame);
+    /* 大圖＋配色等停定先換；未郁緊（初始化）就即換 */
+    if (dragging) scheduleSettledVisuals(); else if (!moving) applySettledVisuals();
     descEl.textContent = game.desc;
     tagEl.textContent = game.code + ' // READY';
     idxEl.textContent = String(gi + 1).padStart(2, '0');
@@ -1452,7 +1501,7 @@ kbd{
     if (opts.haptic !== false) haptic(8);
 
     var el2 = items[state.slot];
-    if (!reduceMotion && el2 && el2.animate && opts.flash !== false) {
+    if (!moving && !reduceMotion && el2 && el2.animate && opts.flash !== false) {
       el2.animate(
         [{ filter: 'brightness(1.45)' }, { filter: 'brightness(1)' }],
         { duration: 220, easing: 'ease-out' }
@@ -1466,33 +1515,121 @@ kbd{
     try { navigator.vibrate(ms); } catch (e) {}
   }
 
+  /* 預載＋預解碼所有主視覺圖（idle 時逐張嚟，唔阻塞首屏）；
+     SVG 預覽圖預先 parse 好快取，換圖唔再即 parse／即解碼 */
+  function preloadArt() {
+    var jobs = [];
+    GAMES.forEach(function (game) {
+      if (game.image && !imgCache[game.image]) {
+        var entry = { img: new Image(), ok: false };
+        entry.img.decoding = 'async';
+        try { entry.img.fetchPriority = 'low'; } catch (e) {}
+        entry.img.onload = function () {
+          entry.ok = true;
+          if (entry.img.decode) entry.img.decode().catch(function () {});
+        };
+        entry.img.onerror = function () { entry.ok = false; entry.failed = true; };
+        imgCache[game.image] = entry;
+        jobs.push(function () { entry.img.src = game.image; });
+      }
+      if (game.art && ART[game.art] && !svgCache[game.art]) {
+        jobs.push(function () { svgNode(game.art); });
+      }
+    });
+    var i = 0;
+    function next() {
+      if (i >= jobs.length) return;
+      jobs[i++]();
+      if (window.requestIdleCallback) requestIdleCallback(next, { timeout: 800 });
+      else setTimeout(next, 120);
+    }
+    if (window.requestIdleCallback) requestIdleCallback(next, { timeout: 800 });
+    else setTimeout(next, 300);
+  }
+
+  function svgNode(key) {
+    if (!svgCache[key]) {
+      var t = document.createElement('template');
+      t.innerHTML = ART[key] || '';
+      svgCache[key] = t.content.firstElementChild;
+    }
+    return svgCache[key] ? svgCache[key].cloneNode(true) : null;
+  }
+
+  function artNodeFor(game) {
+    if (game.image) {
+      var entry = imgCache[game.image];
+      if (!entry) {
+        entry = { img: new Image(), ok: false };
+        entry.img.decoding = 'async';
+        entry.img.onload = function () { entry.ok = true; };
+        entry.img.onerror = function () { entry.failed = true; };
+        entry.img.src = game.image;
+        imgCache[game.image] = entry;
+      }
+      if (!entry.failed) {
+        /* clone 用返已解碼 bitmap，唔使重新解碼 */
+        var img = entry.img.cloneNode(false);
+        img.alt = '';
+        img.addEventListener('error', function () {
+          entry.failed = true;
+          if (state.artKey === game.image + '|' + (game.art || '')) {
+            state.artKey = '';
+            stageEl.classList.remove('is-photo');
+            renderArt({ art: game.art }, false);
+            state.artKey = game.image + '|' + (game.art || '');
+          }
+        });
+        return { node: img, photo: true };
+      }
+    }
+    return { node: svgNode(game.art), photo: false };
+  }
+
   function renderArt(game, animate) {
     var key = (game.image || '') + '|' + (game.art || '');
     if (key === state.artKey) return;
     state.artKey = key;
 
-    if (game.image) {
-      stageEl.classList.add('is-photo');
-      artEl.innerHTML = '<img src="' + game.image + '" alt="">';
-      var img = artEl.querySelector('img');
-      if (img) {
-        img.addEventListener('error', function () {
-          stageEl.classList.remove('is-photo');
-          artEl.innerHTML = ART[game.art] || '';
-        });
-      }
-    } else {
-      stageEl.classList.remove('is-photo');
-      artEl.innerHTML = ART[game.art] || '';
+    var firstArt = !artLayers.length;
+    if (firstArt) {
+      artEl.innerHTML = '<div class="art-layer"></div><div class="art-layer"></div>';
+      artLayers = [artEl.children[0], artEl.children[1]];
     }
+    var incoming = artLayers[1 - artLayerOn];
+    var outgoing = artLayers[artLayerOn];
+    var built = artNodeFor(game);
 
-    if (animate && !reduceMotion && artEl.animate) {
-      artEl.getAnimations().forEach(function (a) { a.cancel(); });
-      artEl.animate(
-        [{ opacity: 0.25, transform: 'scale(1.04)' }, { opacity: 1, transform: 'scale(1)' }],
-        { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }
-      );
+    incoming.innerHTML = '';
+    if (built.node) incoming.appendChild(built.node);
+    stageEl.classList.toggle('is-photo', !!built.photo);
+
+    /* 新層喺上、由透明＋微放大淡入（同舊版 520ms 感覺一致）；
+       舊層留喺底，淡入完成先熄，唔閃黑 */
+    incoming.style.zIndex = '2';
+    outgoing.style.zIndex = '1';
+    if (animate && !reduceMotion) {
+      incoming.style.transition = 'none';
+      incoming.style.opacity = '0';
+      incoming.style.transform = 'scale(1.04)';
+      void incoming.offsetWidth; /* 強制 reflow，令下面 transition 生效 */
+      incoming.style.transition = '';
+      incoming.style.opacity = '';
+      incoming.style.transform = '';
     }
+    if (firstArt || reduceMotion) {
+      /* 首屏直接顯示，唔好淡入（同舊版一樣即刻有圖） */
+      incoming.style.transition = 'none';
+      incoming.classList.add('is-on');
+      void incoming.offsetWidth;
+      incoming.style.transition = '';
+    } else {
+      incoming.classList.add('is-on');
+    }
+    artLayerOn = 1 - artLayerOn;
+    setTimeout(function () {
+      if (artLayers[artLayerOn] !== outgoing) outgoing.classList.remove('is-on');
+    }, reduceMotion ? 0 : 480);
   }
 
   /* ==========================================================
@@ -1564,6 +1701,8 @@ kbd{
   menuEl.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { DR.on = false; return; }
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    setMoving(true);
+    dragging = true;
     DR.on = true;
     DR.axis = '';
     DR.moved = 0;
@@ -1600,12 +1739,17 @@ kbd{
     DR.v = DR.v * 0.72 + ((state.pos - prev) / dt) * 0.28;   /* 每毫秒走了幾格 */
     DR.tLast = now;
 
-    applyPos();
+    /* rAF 合併：一幀最多排布一次，touchmove 幾密都唔重複做 */
+    if (!dragRaf) {
+      dragRaf = requestAnimationFrame(function () { dragRaf = 0; applyPos(); });
+    }
   }, { passive: false });
 
   function endDrag() {
-    if (!DR.on) return;
+    dragging = false;
+    if (!DR.on) { setMoving(false); applySettledVisuals(); return; }
     DR.on = false;
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; applyPos(); }
     if (DR.moved > 10) SW.blockUntil = Date.now() + 280;
     var kick = Math.max(-3, Math.min(3, DR.v * 170));
     goTo(Math.round(state.pos + kick), { dur: 320 });
@@ -1681,6 +1825,7 @@ kbd{
   state.pos = 0;
   applyPos();
   selectSlot(0, { sound: false, haptic: false });
+  preloadArt();
   window.addEventListener('load', function () { measureGap(); applyPos(); });
 })();
 </script>
