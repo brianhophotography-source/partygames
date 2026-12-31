@@ -617,13 +617,45 @@
     position:absolute;inset:-3%;z-index:0;
     background-size:cover;background-position:center 34%;
     animation:scenePan 30s ease-in-out infinite alternate;
+    transition:filter 1.4s ease;
   }
   @keyframes scenePan{from{transform:scale(1.02) translateX(-.6%)}to{transform:scale(1.07) translateX(.6%)}}
+  /* 燭光三階段作用喺場景本身：背景降亮轉冷、暖光暈收窄、夜色罩加深（人物喺 veil 之上，唔犧牲可讀性） */
+  .court-stage.night-mid .scene-bg{filter:brightness(.7) saturate(.82)}
+  .court-stage.night-low .scene-bg{filter:brightness(.44) saturate(.64) hue-rotate(-10deg)}
   .scene-veil{
     position:absolute;inset:0;z-index:1;pointer-events:none;
     background:
       linear-gradient(180deg,rgba(16,4,10,.62) 0%,transparent 22%,transparent 52%,rgba(20,5,12,.55) 82%,rgba(14,3,8,.92) 100%);
   }
+  /* 暖色燭光暈：後期收窄變暗，low 閃爍（opacity/transform，唔用 filter 重畫） */
+  .scene-veil::before{
+    content:"";position:absolute;inset:-12% -6%;
+    background:radial-gradient(ellipse 62% 46% at 50% 36%,rgba(255,176,84,.34) 0%,rgba(255,140,60,.14) 46%,transparent 72%);
+    opacity:.85;transform:scale(1);
+    transition:opacity 1.4s ease,transform 1.4s ease;
+  }
+  .court-stage.night-mid .scene-veil::before{opacity:.52;transform:scale(.84);animation:candleGlowMid 2.6s ease-in-out infinite alternate}
+  .court-stage.night-low .scene-veil::before{opacity:.34;transform:scale(.64);animation:candleGlowLow .85s ease-in-out infinite}
+  @keyframes candleGlowMid{from{opacity:.46}to{opacity:.58}}
+  @keyframes candleGlowLow{
+    0%,100%{opacity:.36;transform:scale(.64)}
+    18%{opacity:.2;transform:scale(.6) translateX(-.6%)}
+    34%{opacity:.42;transform:scale(.66)}
+    52%{opacity:.24;transform:scale(.61) translateX(.5%)}
+    71%{opacity:.38;transform:scale(.65)}
+    86%{opacity:.27;transform:scale(.62)}
+  }
+  /* 冷色夜罩：後期加深，四邊先暗，中央人物區保留 */
+  .scene-veil::after{
+    content:"";position:absolute;inset:0;opacity:0;
+    background:
+      radial-gradient(ellipse 88% 72% at 50% 44%,transparent 42%,rgba(10,10,38,.72) 100%),
+      linear-gradient(180deg,rgba(16,14,48,.5) 0%,transparent 34%,transparent 62%,rgba(8,6,30,.62) 100%);
+    transition:opacity 1.4s ease;
+  }
+  .court-stage.night-mid .scene-veil::after{opacity:.58}
+  .court-stage.night-low .scene-veil::after{opacity:.92}
   .scene-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:8px 9px 10px}
   .court-stage .mini-tower{
     background:linear-gradient(180deg,rgba(24,7,16,.78),rgba(40,10,22,.72));
@@ -823,6 +855,7 @@
   .opp-seat.fx-shake .opp-fig{animation:fxShake .5s .4s ease both}
   @keyframes fxShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
   .court-stage.fx-on .scene-bg,
+  .court-stage.fx-on .scene-veil::before,
   .court-stage.fx-on .opp-fig img,
   .court-stage.fx-on .fig-card .fig-img{animation-play-state:paused}
 
@@ -839,7 +872,8 @@
     .phase-banner{font-size:14.5px;padding:4px 13px}
   }
   @media (prefers-reduced-motion:reduce){
-    .scene-bg,.opp-fig img,.fig-card .fig-img{animation:none}
+    .scene-bg,.scene-veil::before,.candle-flame,.opp-fig img,.fig-card .fig-img{animation:none}
+    .scene-bg,.scene-veil::before,.scene-veil::after{transition:none}
   }
 
 
@@ -1312,7 +1346,9 @@ function renderCandle(deckN){
   var hud=$('candleHud');
   hud.className='candle-hud '+stage;
   $('candleTxt').innerHTML=title+'<small>'+sub+'</small>';
-  $('courtStage').className='court-stage night-'+stage;
+  var cs=$('courtStage');
+  cs.classList.remove('night-high','night-mid','night-low');
+  cs.classList.add('night-'+stage);
   $('candleSvg').innerHTML=
     '<rect x="4" y="34" width="12" height="3" rx="1.5" fill="#c7902e"/>'+
     '<rect x="6" y="'+waxY+'" width="8" height="'+waxH+'" rx="2" fill="#f7ebd0" stroke="#a68a5b" stroke-width="1"/>'+
@@ -2468,6 +2504,10 @@ $('myHand').addEventListener('click',function(e){
 
 /* ---------- 神父絲絨簾幕窺探彈窗 ---------- */
 function showPeek(){
+  if(!peek || !peek.k) return;
+  if($('modal').dataset.kind==='peek' && !$('modal').classList.contains('hidden')) return;
+  var ts=peek.ts||0;
+  seenPeekTs=ts; /* 一開即標記：彈窗開住期間再 render 都唔會重開簾幕 */
   var d=CARD[peek.k];
   showModal('📖 神父拉開絲絨簾幕…',
     '<p style="text-align:center;color:#f3dfc2">'+esc(peek.name)+' 暗藏嘅人物竟然係：</p>'+
@@ -2481,7 +2521,7 @@ function showPeek(){
     '<button class="btn" id="peekOk" type="button">拉返埋簾幕（知道）</button>');
   $('modal').dataset.kind='peek';
   $('peekOk').onclick=function(){
-    seenPeekTs=peek.ts||0; closeModal(); $('modal').dataset.kind='';
+    seenPeekTs=ts; closeModal(); $('modal').dataset.kind='';
     if(isHost()&&hostState&&hostState.peeks){ delete hostState.peeks[uid]; hostSync(); }
   };
 }
