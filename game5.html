@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>茶餐廳風雲 · COUP 政變局</title>
+<title>政變茶餐廳 · 冰室吹牛身份局</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c2a22'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23f5c443' stroke-width='2.5'/%3E%3Cpath d='M16 24 H42 V38 A13 13 0 0 1 16 38 Z' fill='%23f7ecd5' stroke='%238c4e18' stroke-width='2.5'/%3E%3Cpath d='M42 27 H47 A5 5 0 0 1 47 37 H42' fill='none' stroke='%23f7ecd5' stroke-width='3'/%3E%3Cpath d='M18 28 H40 V36 A11 11 0 0 1 18 36 Z' fill='%23c47832'/%3E%3Ccircle cx='47' cy='47' r='10' fill='%23f5c443' stroke='%23784a00' stroke-width='2'/%3E%3Ctext x='47' y='51' font-size='12' font-weight='900' text-anchor='middle' fill='%234a2c00'%3E%24%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -266,8 +266,8 @@
   <div class="pgbar"><a href="index.html" id="homeBtn" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a></div>
   <header>
     <div class="titles">
-      <div class="unit">UNIT-05 · COUP</div>
-      <h1>茶餐廳<span class="accent">風雲</span></h1>
+      <div class="unit">UNIT-05 · POWER BLUFF</div>
+      <h1>政變<span class="accent">茶餐廳</span></h1>
     </div>
     <button class="icon-btn" id="cheatBtn" title="角色相剋表" aria-label="角色相剋表">📋</button>
     <button class="icon-btn" id="fbBtn" title="回報問題" aria-label="回報問題">💬</button>
@@ -1204,7 +1204,7 @@
   $('shareBtn').addEventListener('click', function () {
     var url = PG.shareUrl('game5.html', code);
     if (navigator.share) {
-      navigator.share({ title: '茶餐廳風雲', text: '入嚟一齊玩茶餐廳風雲！房號 ' + code, url: url })
+      navigator.share({ title: '政變茶餐廳', text: '入嚟一齊玩政變茶餐廳！房號 ' + code, url: url })
         .catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); })

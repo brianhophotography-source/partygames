@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>排隊食叉燒 · 6 nimmt! 燒臘檔</title>
+<title>誰是叉燒王 · 深夜燒臘檔</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2333120b'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23ffb02e' stroke-width='2.5'/%3E%3Crect x='13' y='13' width='38' height='38' rx='8' fill='%23fff2d9' stroke='%23d93b26' stroke-width='2.5'/%3E%3Ctext x='32' y='37' font-size='22' font-weight='900' text-anchor='middle' fill='%23b52212'%3E55%3C/text%3E%3Ctext x='32' y='48' font-size='9' font-weight='800' text-anchor='middle' fill='%238c3d0c'%3E%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -311,8 +311,8 @@
   <div class="pgbar"><a id="homeBtn" href="index.html" title="返回派對遊戲選單" aria-label="返回派對遊戲選單"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a></div>
   <header>
     <div class="titles">
-      <div class="unit">UNIT-06 · 6 NIMMT!</div>
-      <h1>排隊<span class="accent">食叉燒</span> 🍖</h1>
+      <div class="unit">UNIT-06 · TAKE SIX</div>
+      <h1>誰是<span class="accent">叉燒王</span> 🍖</h1>
     </div>
     <button class="icon-btn hidden" id="tvBtn" title="大螢幕電視模式" aria-label="大螢幕電視模式">📺</button>
     <button class="icon-btn" id="fbBtn" title="回報問題" aria-label="回報問題">💬</button>
@@ -1266,7 +1266,7 @@
   $('shareBtn').addEventListener('click', function () {
     var url = PG.shareUrl('game6.html', code);
     if (navigator.share) {
-      navigator.share({ title: '排隊食叉燒', text: '入嚟一齊排隊食叉燒！房號 ' + code, url: url })
+      navigator.share({ title: '誰是叉燒王', text: '入嚟一齊玩誰是叉燒王！房號 ' + code, url: url })
         .catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(function () { toast('連結已複製 📋'); })
