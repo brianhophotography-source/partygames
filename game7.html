@@ -2,294 +2,742 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>玫瑰情書 · 宮廷火漆推理局</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e0c18'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23f0c76a' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23b51f35' stroke='%23f0c76a' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23ff9aa8' stroke-width='1.2' stroke-dasharray='3 2'/%3E%3Cpath d='M32 42 C24 36 20 31 22 25 C24 21 29 21 32 25 C35 21 40 21 42 25 C44 31 40 36 32 42 Z' fill='%23ffe6a6'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>玫瑰情書 · 西洋宮廷劇場</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233d0e1c'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23e8c067' stroke-width='2.5'/%3E%3Cpath d='M12 20h40v26H12z' fill='%23f5e6c8' stroke='%236e1c2e' stroke-width='2'/%3E%3Cpath d='M12 20l20 15 20-15' fill='none' stroke='%236e1c2e' stroke-width='2'/%3E%3Ccircle cx='32' cy='35' r='6.5' fill='%23b81d38' stroke='%23f0c76a' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#0d0508; --panel:rgba(38,14,24,.93); --panel2:rgba(24,9,16,.95);
-    --gold:#f0c76a; --gold2:#ffe8ac; --red:#c92a42; --red2:#ff6b7d;
-    --text:#faf0e1; --muted:#c8b099; --border:rgba(240,199,106,.38);
+    --bg:#12060b;
+    --velvet:#2d0c18;
+    --velvet2:#471324;
+    --parchment:#f7ecd5;
+    --parchment2:#e6d1a8;
+    --ink:#2e1217;
+    --gold:#e5bc63;
+    --gold2:#fff0be;
+    --gold-deep:#9a7128;
+    --crimson:#b8203c;
+    --crimson2:#df3b57;
+    --royal:#1d3557;
+    --text:#faf0e1;
+    --muted:#cbb59a;
+    --border:rgba(229,188,99,.38);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;min-height:100%}
   body{
     background:
-      radial-gradient(115% 65% at 50% -6%,#52172a 0%,#280b16 44%,#14060b 78%,var(--bg) 100%);
-    color:var(--text);min-height:100dvh;
-    font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
-    font-size:18px;line-height:1.45;
+      radial-gradient(ellipse at 50% 0%, rgba(118,28,54,.44), transparent 55%),
+      radial-gradient(circle at 12% 92%, rgba(229,188,99,.14), transparent 44%),
+      linear-gradient(180deg,#180812 0%,#260c18 46%,#110509 100%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:"PingFang TC","PingFang HK","Noto Serif TC","Microsoft JhengHei",Georgia,serif;
+    font-size:16px;line-height:1.45;
   }
-  .wrap{max-width:680px;margin:0 auto;padding:0 14px 48px}
-  header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0 4px}
+  .wrap{max-width:740px;margin:0 auto;padding:8px 11px 44px;position:relative;z-index:1}
+
+  /* 頂部燙金導航列 */
+  .pgbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .pgbar a{
+    display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;
+    background:linear-gradient(180deg,#3d1323,#210811);border:1.5px solid var(--gold);
+    color:var(--gold2);text-decoration:none;font-size:11.5px;font-weight:900;letter-spacing:.12em;
+    box-shadow:0 2px 8px rgba(0,0,0,.45);
+  }
+  .pgbar a i{font-style:normal;color:var(--gold)}
+  .pgbar a em{font-style:normal;font-weight:600;color:#e5cda0}
+  @media (max-width:430px){.pgbar a em{display:none}}
+
+  header{display:flex;align-items:center;gap:7px;padding:4px 0 8px}
   header .titles{flex:1;min-width:0}
-  .unit{color:var(--gold);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;font-size:12px;font-weight:700;opacity:.9}
-  h1{margin:0;font-size:31px;letter-spacing:.08em;text-shadow:0 3px 12px rgba(0,0,0,.55)}
-  h1 .accent{color:var(--gold2);text-shadow:0 0 12px rgba(240,199,106,.45)}
-  .sub{color:var(--muted);font-size:13.5px;letter-spacing:.18em}
-  .panel{
-    background:linear-gradient(180deg,rgba(44,16,28,.94),rgba(24,9,16,.96));
-    border:1.5px solid var(--border);border-radius:18px;padding:16px;margin:12px 0;
-    box-shadow:0 12px 30px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,232,172,.14);
+  .unit{
+    display:inline-block;padding:1px 9px;border-radius:999px;
+    background:rgba(229,188,99,.14);border:1px solid rgba(229,188,99,.45);color:var(--gold2);
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.15em;font-weight:800;
   }
-  .panel h2{margin:0 0 10px;font-size:21px;color:var(--gold2)}
-  label{display:block;color:var(--muted);font-size:15px;margin:12px 0 6px}
-  input[type=text]{width:100%;font-size:21px;padding:13px;border-radius:12px;border:2px solid var(--border);
-    background:#16080e;color:var(--text);outline:none}
-  input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,199,106,.18)}
-  input.code-input{text-transform:uppercase;letter-spacing:.34em;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
-  .btn{display:block;width:100%;min-height:56px;margin:10px 0;border:none;border-radius:14px;font-size:20px;
-    font-weight:800;cursor:pointer;padding:11px 16px;
-    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#381e00;
-    box-shadow:0 4px 0 #8f6315,0 8px 18px rgba(0,0,0,.38)}
-  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8f6315}
-  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
-  .btn.red{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;box-shadow:0 4px 0 #7a1222}
-  .btn.ghost{background:rgba(18,7,12,.5);border:1.5px solid var(--border);color:var(--gold2);box-shadow:none}
-  .btn.small{min-height:44px;font-size:16px;margin:6px 0}
-  .divider{display:flex;align-items:center;gap:10px;color:var(--muted);margin:14px 0 2px;font-size:15px}
-  .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--border)}
-  .muted{color:var(--muted);font-size:15px}
-  .hidden{display:none!important}
-  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:46px;font-weight:800;letter-spacing:.16em;
-    text-align:center;color:var(--gold2);margin:2px 0 6px}
-  .qr{display:flex;justify-content:center;margin:8px 0}
-  .qr img{background:#fff;padding:8px;border-radius:12px;width:200px}
-  .seat{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;
-    margin:7px 0;background:var(--panel2);font-size:19px}
-  .seat .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .badge{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);flex:none}
-  .badge.host{background:var(--gold);color:#381e00;border-color:var(--gold);font-weight:800}
-  .badge.bot{background:rgba(240,199,106,.18);color:var(--gold2)}
+  h1{margin:2px 0 0;font-size:25px;letter-spacing:.08em;color:#fff6e2;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+  h1 .accent{color:var(--gold)}
+  .icon-btn{
+    min-width:40px;min-height:40px;border-radius:12px;cursor:pointer;font-size:17px;
+    background:linear-gradient(180deg,#3d1323,#210811);border:1.5px solid var(--gold);color:var(--gold2);
+    box-shadow:0 3px 8px rgba(0,0,0,.45);transition:transform .1s;font-family:inherit;
+  }
+  .icon-btn:active{transform:translateY(2px)}
 
-  /* ===== 宮廷絲絨＆火漆印牌桌舞台 ===== */
-  .court-stage{
-    position:relative;overflow:hidden;border-radius:20px;padding:14px 12px 14px;margin:10px 0;
+  /* ===== 🏰 高塔公主等候 × 樓下城堡入宮（Entry & Lobby 共用核心故事舞台） ===== */
+  .palace-shell{
+    border-radius:22px;overflow:hidden;border:2.5px solid var(--gold-deep);
+    box-shadow:inset 0 0 0 1.5px rgba(255,240,190,.35),0 18px 44px rgba(0,0,0,.68);
+    background:linear-gradient(180deg,#1a1026 0%,#2b101d 42%,#240c16 100%);
+    margin:6px 0 12px;
+  }
+  .tower-scene{
+    position:relative;min-height:208px;padding:12px 14px 14px;overflow:hidden;
     background:
-      radial-gradient(95% 60% at 50% 0%,rgba(255,216,120,.15),transparent 62%),
-      linear-gradient(180deg,#4a1324 0%,#2d0a16 55%,#1b060d 100%);
-    border:2px solid rgba(240,199,106,.52);
-    box-shadow:inset 0 0 0 3px rgba(120,24,48,.5),0 16px 36px rgba(0,0,0,.55);
+      radial-gradient(circle at 50% 34%, rgba(255,214,122,.22), transparent 56%),
+      linear-gradient(180deg,#12152b 0%,#241634 45%,#3d172a 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    border-bottom:2px solid var(--gold-deep);
   }
-  .court-filigree{
-    position:absolute;left:0;right:0;top:0;height:6px;pointer-events:none;
-    background:repeating-linear-gradient(90deg,#f0c76a 0 12px,#7d1a30 12px 24px);
-    opacity:.75;
+  .tower-bg-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .petal{
+    position:absolute;top:-12px;font-size:13px;pointer-events:none;z-index:2;opacity:.82;
+    animation:petalFall var(--d,7s) linear infinite;animation-delay:var(--dl,0s);
   }
-  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 6px;
-    font-size:15.5px;color:var(--gold2);font-weight:700}
-  .deck-pill{background:rgba(16,5,10,.6);border:1px solid var(--border);border-radius:99px;padding:3px 12px;font-size:14.5px}
-  .opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin:8px 0}
-  .opp{background:linear-gradient(180deg,rgba(40,14,24,.94),rgba(22,8,14,.96));
-    border:2px solid var(--border);border-radius:15px;padding:9px 11px;position:relative;
-    box-shadow:0 6px 16px rgba(0,0,0,.4)}
-  .opp.turn{border-color:var(--gold2);box-shadow:0 0 18px rgba(240,199,106,.48)}
-  .opp.protected{border-color:#7ce2ff;box-shadow:0 0 14px rgba(124,226,255,.32)}
-  .opp.out{opacity:.46;filter:grayscale(.55)}
-  .opp .nm{font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff4df}
-  .opp .meta{display:flex;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin-top:2px}
-  .opp .tok,.tok{color:var(--red2);font-weight:800}
-  .seals{display:inline-flex;gap:2px;align-items:center;letter-spacing:-1px}
-  .backs{display:flex;gap:4px;margin-top:6px;min-height:30px;flex-wrap:wrap}
-  .back{width:22px;height:30px;border-radius:5px;border:1.5px solid var(--gold);position:relative;
-    background:linear-gradient(145deg,#78182e,#3b0a17);box-shadow:0 2px 5px rgba(0,0,0,.5)}
-  .back::after{content:"🌹";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px}
-  .discs{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-  .chip{font-size:12px;padding:2px 7px;border-radius:7px;background:rgba(240,199,106,.14);
-    border:1px solid rgba(240,199,106,.32);color:#ffefc9;font-weight:700}
-  .chip.big{font-size:14px}
-  .burnrow{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0 8px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+  @keyframes petalFall{
+    0%{transform:translate(0,-10px) rotate(0deg);opacity:0}
+    12%{opacity:.85}
+    88%{opacity:.75}
+    100%{transform:translate(var(--x,24px),215px) rotate(260deg);opacity:0}
+  }
+  .tower-arch-wrap{
+    position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
+  }
+  .tower-balcony{
+    position:relative;width:118px;height:132px;border-radius:60px 60px 8px 8px;
+    padding:5px;
+    background:linear-gradient(180deg,#d8b163,#8a6220);
+    box-shadow:0 0 28px rgba(255,209,115,.36),0 8px 20px rgba(0,0,0,.6);
+  }
+  .tower-balcony-in{
+    position:relative;width:100%;height:100%;border-radius:56px 56px 5px 5px;overflow:hidden;
+    border:2px solid #2b1019;background:#2a121b;
+  }
+  .tower-balcony-in img,.tower-balcony-in svg{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block}
+  .balustrade{
+    width:154px;height:14px;margin-top:-6px;position:relative;z-index:3;
+    border-radius:4px;border:1.5px solid #e5bc63;
+    background:repeating-linear-gradient(90deg,#4a2830 0 8px,#8c6648 8px 14px);
+    box-shadow:0 4px 10px rgba(0,0,0,.65);
+  }
+  .tower-ribbon{
+    position:relative;z-index:3;margin-top:8px;padding:4px 14px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(45,12,24,.94),rgba(24,6,13,.96));
+    border:1.5px solid var(--gold);color:var(--gold2);
+    font-size:13px;font-weight:800;letter-spacing:.04em;text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.5);
+  }
+  .tower-candle-l,.tower-candle-r{
+    position:absolute;bottom:48px;z-index:2;font-size:20px;filter:drop-shadow(0 0 10px #ffb84d);
+    animation:candleSway 2.4s ease-in-out infinite alternate;
+  }
+  .tower-candle-l{left:calc(50% - 92px)}
+  .tower-candle-r{right:calc(50% - 92px);animation-delay:.7s}
+  @keyframes candleSway{0%{transform:scale(.96) translateY(0);opacity:.86}100%{transform:scale(1.06) translateY(-2px);opacity:1}}
 
-  /* ===== 記牌推理表（純公開棄牌統計，零洩漏秘密手牌） ===== */
-  .deduct-bar{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 10px;
-    padding:8px;border-radius:14px;background:rgba(16,5,10,.62);border:1px solid var(--border);
+  /* 樓下城堡石門入宮區 */
+  .castle-gate{
+    position:relative;padding:15px 15px 16px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(229,188,99,.1), transparent 55%),
+      linear-gradient(180deg,#2d121d 0%,#1d0a12 100%);
   }
-  .dpill{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 7px;border-radius:9px;
-    background:rgba(240,199,106,.1);border:1px solid rgba(240,199,106,.24);font-size:12.5px;color:#fff2d6;font-weight:700}
-  .dpill .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dpill .dc{color:var(--gold2);font-weight:900;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
-  .dpill.zero{opacity:.38;text-decoration:line-through;border-color:rgba(255,255,255,.12)}
-  @media (max-width:420px){.deduct-bar{grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}.dpill{padding:3px 5px;font-size:11.5px}}
+  .gate-crest{
+    display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;
+    color:var(--gold2);font-size:15px;font-weight:900;letter-spacing:.1em;
+  }
+  .gate-crest::before,.gate-crest::after{
+    content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
 
-  /* ===== 我嘅手牌（古典宮廷羊皮紙 SVG 插畫牌） ===== */
-  #meBox{margin:6px 0 0}
-  #meTitle{font-size:17px;color:var(--gold2);margin-bottom:8px;font-weight:800;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
-  .hand{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .card{position:relative;border-radius:16px;padding:9px 10px 10px;
-    background:linear-gradient(170deg,#fff8e8,#ebd5ac);
-    color:#36171d;border:3px solid #c99d4f;min-height:192px;cursor:pointer;text-align:center;
-    box-shadow:0 6px 16px rgba(0,0,0,.52),inset 0 0 0 1px rgba(255,255,255,.65);
+  label{display:block;font-size:13.5px;color:var(--muted);margin:8px 0 4px;font-weight:800}
+  input[type=text]{
+    width:100%;font-size:17.5px;font-weight:700;padding:10px 13px;border-radius:12px;
+    background:#17070d;color:#fff6e5;border:1.5px solid var(--border);outline:none;font-family:inherit;
+  }
+  input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(229,188,99,.22)}
+  input.code-input{text-transform:uppercase;letter-spacing:.26em;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900}
+
+  .btn{
+    display:block;width:100%;min-height:46px;margin:8px 0;padding:9px 14px;border-radius:13px;
+    font-size:16.5px;font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:.04em;
+    border:1.5px solid #f7dc92;
+    background:linear-gradient(180deg,#f5d27b 0%,#c7902e 100%);color:#2a1004;
+    box-shadow:inset 0 1px 0 rgba(255,250,230,.75),0 4px 0 #5b370d,0 8px 18px rgba(0,0,0,.4);
+    transition:transform .1s,box-shadow .1s;
+  }
+  .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #5b370d}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  .btn.crimson{
+    background:linear-gradient(180deg,#d93654 0%,#8d162c 100%);color:#fff4e6;border-color:#f0a8b5;
+    box-shadow:inset 0 1px 0 rgba(255,212,220,.35),0 4px 0 #470814,0 8px 18px rgba(0,0,0,.45);
+  }
+  .btn.royal{
+    background:linear-gradient(180deg,#305a8c 0%,#1a3354 100%);color:var(--gold2);border-color:var(--gold);
+    box-shadow:inset 0 1px 0 rgba(255,240,190,.3),0 4px 0 #0d1a2c;
+  }
+  .btn.ghost{
+    background:rgba(255,245,225,.07);color:var(--text);border:1.5px solid var(--border);
+    box-shadow:0 2px 6px rgba(0,0,0,.28);
+  }
+  .btn.small{min-height:38px;font-size:14.5px;margin:4px 0;padding:6px 11px}
+
+  .join-inline{display:flex;gap:8px;align-items:stretch;margin:6px 0}
+  .join-inline input{flex:1;min-width:0}
+  .join-inline .btn{width:auto;margin:0;min-width:94px;min-height:44px;font-size:15.5px}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;font-weight:800;margin:10px 0 4px}
+  .divider::before,.divider::after{content:"";flex:1;border-top:1px dashed rgba(229,188,99,.32)}
+
+  .solo-fold{margin-top:9px;padding:8px 11px;border-radius:13px;background:rgba(229,188,99,.07);border:1.5px dashed rgba(229,188,99,.35)}
+  .solo-fold summary{cursor:pointer;font-weight:900;color:var(--gold2);font-size:14.5px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+  .solo-fold summary::-webkit-details-marker{display:none}
+  .solo-fold summary::after{content:"▸";transition:transform .2s}
+  .solo-fold[open] summary::after{transform:rotate(90deg)}
+  .seg{display:flex;gap:5px;margin-top:7px}
+  .seg button{
+    flex:1;min-height:36px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:900;
+    background:rgba(255,245,225,.08);color:var(--muted);border:1.5px solid rgba(229,188,99,.3);
+  }
+  .seg button.sel{background:linear-gradient(180deg,#f5d27b,#c7902e);color:#2a1004;border-color:#fff0be}
+  details.rules{margin-top:9px;color:var(--muted);font-size:14px}
+  details.rules summary{cursor:pointer;color:var(--gold2);font-size:14.5px;font-weight:900;padding:4px 0}
+  details.rules p{margin:5px 0}
+  details.rules b{color:#fff6e2}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* ===== 🏰 房間大廳（固定 6 格巴洛克貴族席位，增減人 0px 唔移位！） ===== */
+  .room-top-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    padding:8px 12px;border-radius:13px;margin-bottom:10px;
+    background:linear-gradient(180deg,#3d1323,#210811);border:1.5px solid var(--gold);
+  }
+  .room-code-wrap{display:flex;align-items:baseline;gap:7px}
+  .room-code-lbl{font-size:12px;color:var(--muted);font-weight:800}
+  .room-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:900;letter-spacing:.16em;color:var(--gold2);line-height:1}
+  .room-top-btns{display:flex;gap:6px}
+  .room-mini-btn{
+    padding:5px 10px;border-radius:9px;border:1.5px solid var(--gold);background:rgba(229,188,99,.16);
+    color:var(--gold2);font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;
+  }
+
+  .court-lobby-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+  .c-slot{
+    position:relative;height:112px;border-radius:13px;padding:5px 4px 5px;
     display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-    transition:transform .13s ease,box-shadow .13s ease}
-  .card:hover{transform:translateY(-2px)}
-  .card:active{transform:scale(.98)}
-  .card .ctop{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900}
-  .card .rk-badge{width:26px;height:26px;border-radius:50%;background:#8f1e32;color:#ffeab5;
-    display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;
-    border:1.5px solid #f0c76a;box-shadow:0 2px 5px rgba(0,0,0,.3)}
-  .card .cp-badge{font-size:11px;color:#7a4f25;background:rgba(138,90,42,.15);padding:1px 7px;border-radius:99px}
-  .card .court-art{width:64px;height:58px;display:block;margin:2px auto}
-  .card .big{font-size:21px;font-weight:900;line-height:1.15;color:#2e0f17}
-  .card .en{font-size:10px;font-weight:800;letter-spacing:.14em;color:#8a5a2a;text-transform:uppercase}
-  .card .tx{font-size:12.5px;line-height:1.3;color:#4f3122;margin-top:3px;text-align:left;width:100%}
-  .card .warn-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;
-    background:#c92a42;color:#fff;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;
-    border:1px solid #ffd596;box-shadow:0 3px 8px rgba(0,0,0,.45)}
-  .card.k-S{background:linear-gradient(170deg,#fff0f4,#f5c2d1);border-color:#c92a42}
-  .card.k-C{background:linear-gradient(170deg,#fbf0ff,#e4c4f0);border-color:#8b3fa3}
-  .card.k-K{background:linear-gradient(170deg,#fff8dd,#f2d179);border-color:#b87e0c}
-  .card.k-H{background:linear-gradient(170deg,#f0fbff,#c2e6f5);border-color:#2b7fa3}
-  .card.sel{outline:4px solid var(--gold2);transform:translateY(-6px);box-shadow:0 0 0 5px rgba(240,199,106,.32),0 10px 24px rgba(0,0,0,.6)}
-  .card.dim{opacity:.58}
-  #actRow{margin-top:10px}
-  .rowtitle{font-size:15px;color:#ffe6b5;margin:8px 0 6px;font-weight:700}
-  .chips{display:flex;gap:7px;flex-wrap:wrap}
-  .pick{min-height:46px;padding:7px 13px;border-radius:12px;font-size:16px;cursor:pointer;font-family:inherit;
-    background:#260d18;border:2px solid var(--border);color:var(--text);font-weight:700}
-  .pick.on{background:var(--gold);color:#381e00;border-color:var(--gold2);font-weight:900}
-  .pick.g{flex:1 1 88px;text-align:center;font-size:14.5px;padding:7px 6px}
-  .log{margin:10px 0 0;padding:10px 12px;background:rgba(16,5,10,.55);border:1px solid rgba(240,199,106,.2);border-radius:14px;font-size:14.5px;color:var(--muted)}
-  .log div{margin:3px 0;padding:2px 0;border-bottom:1px dashed rgba(240,199,106,.12)}
-  .log div:first-child{color:#fff3d6;font-weight:700}
-
-  /* 宮廷互動 Emoji 列＆氣泡 */
-  .emoji-bar{display:flex;gap:8px;justify-content:center;margin:12px 0 2px;flex-wrap:wrap}
-  .emoji-bar button{font-size:26px;width:52px;height:52px;border-radius:15px;cursor:pointer;
-    background:var(--panel);border:1.5px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,.38)}
-  .emoji-bar button:active{transform:scale(.92)}
-  .emoji-pop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:88;
-    background:var(--panel2);border:2px solid var(--gold);border-radius:20px;
-    padding:14px 24px;font-size:22px;text-align:center;pointer-events:none;
-    box-shadow:0 16px 40px rgba(0,0,0,.68);animation:epop 2.2s ease forwards}
-  .emoji-pop .big-emoji{font-size:56px;display:block}
-  @keyframes epop{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}
-    15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}
-    25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
-
-  /* 火漆印破局＆勝利高潮特效 */
-  #fx-seal{
-    position:fixed;inset:0;z-index:72;pointer-events:none;opacity:0;
-    background:radial-gradient(circle at 50% 38%,rgba(255,215,120,.32),rgba(201,42,66,.58) 56%,rgba(14,4,8,.74));
+    background:linear-gradient(180deg,#3a1524,#210a13);border:1.5px solid var(--gold-deep);
+    box-shadow:0 4px 10px rgba(0,0,0,.42);overflow:hidden;
   }
-  #fx-seal.on{animation:sealFlash .68s ease-out forwards}
-  @keyframes sealFlash{0%{opacity:0}18%{opacity:1}48%{opacity:.35}100%{opacity:0}}
-  body.shake-fx .wrap{animation:courtShake .46s cubic-bezier(.36,.07,.19,.97)}
-  @keyframes courtShake{
+  .c-slot.is-me{border-color:var(--gold2);background:linear-gradient(180deg,#521b30,#2a0d18);box-shadow:0 0 12px rgba(229,188,99,.32)}
+  .c-slot.is-bot{border-color:#5a85b8;background:linear-gradient(180deg,#1e314d,#131e30);cursor:pointer}
+  .c-slot.empty{background:rgba(255,245,225,.04);border:1.5px dashed rgba(229,188,99,.35);box-shadow:none;justify-content:center;gap:4px;color:var(--muted)}
+  .c-slot.empty.clickable{cursor:pointer}
+  .c-slot.empty.clickable:hover{background:rgba(229,188,99,.12);border-color:var(--gold);color:var(--gold2)}
+  .c-slot .slot-badge{position:absolute;top:4px;right:5px;font-size:11px;line-height:1;z-index:2}
+  .c-slot .slot-av{width:56px;height:62px;border-radius:30px 30px 6px 6px;overflow:hidden;border:1.5px solid var(--gold);background:#1b0a11;flex:none}
+  .c-slot .slot-av img,.c-slot .slot-av svg{width:100%;height:100%;object-fit:cover;display:block}
+  .c-slot .slot-nm{width:100%;text-align:center;font-size:11px;font-weight:900;color:#fff6e2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c-slot .slot-sub{font-size:9.5px;color:#ff9aa6;font-weight:800;line-height:1}
+
+  .lobby-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+  .lobby-actions .btn{margin:0;min-height:46px;font-size:15.5px}
+  .rename-row{display:flex;gap:7px;margin-top:8px}
+  .rename-row input{flex:1;font-size:15px;padding:8px 10px}
+  .rename-row .btn{width:auto;margin:0;min-height:40px;font-size:14px;padding:6px 12px}
+
+  /* ===== 🎭 主宮廷圓廳劇場（#v-game） ===== */
+  .court-stage{
+    position:relative;border-radius:20px;padding:10px 9px 12px;margin:4px 0 10px;
+    border:2px solid var(--gold-deep);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(229,188,99,.14), transparent 58%),
+      linear-gradient(180deg,#2d0f1d 0%,#1f0913 55%,#15060c 100%);
+    box-shadow:inset 0 0 0 1.5px rgba(255,240,190,.2),0 18px 40px rgba(0,0,0,.62);
+    transition:background .6s ease;
+  }
+  .court-stage.night-mid{
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(214,154,72,.12), transparent 55%),
+      linear-gradient(180deg,#220f24 0%,#170815 55%,#0e040c 100%);
+  }
+  .court-stage.night-low{
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(196,68,52,.18), transparent 55%),
+      linear-gradient(180deg,#14132b 0%,#180818 55%,#0a0309 100%);
+  }
+
+  /* 頂部迷你高塔公主 ＋ 燭火氣氛計（徹底隱藏剩餘牌數！） */
+  .mini-tower{
+    display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:14px;margin-bottom:7px;
+    background:linear-gradient(180deg,rgba(18,16,38,.88),rgba(46,14,28,.9));
+    border:1.5px solid var(--gold-deep);
+    box-shadow:inset 0 0 18px rgba(229,188,99,.12);
+  }
+  .princess-anchor{
+    position:relative;width:48px;height:54px;flex:none;border-radius:26px 26px 6px 6px;overflow:hidden;
+    border:2px solid var(--gold);background:#28101a;
+    box-shadow:0 0 14px rgba(229,188,99,.32);transition:transform .3s,box-shadow .3s;
+  }
+  .princess-anchor img,.princess-anchor svg{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block}
+  .princess-anchor.tower-blush{
+    transform:scale(1.16);box-shadow:0 0 28px rgba(255,214,112,.95),0 0 46px rgba(223,59,87,.8);
+  }
+  .tower-meta{flex:1;min-width:0}
+  .tower-round{font-size:13px;font-weight:900;color:var(--gold2);letter-spacing:.04em}
+  .drama-line{
+    font-size:12px;color:#f3dfc2;margin-top:2px;font-weight:700;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  /* 🕯️ 宮廷燭火氣氛器（無任何數字！） */
+  .candle-hud{
+    flex:none;display:flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:12px;
+    background:rgba(12,4,8,.65);border:1px solid rgba(229,188,99,.42);
+  }
+  .candle-svg{width:20px;height:36px;flex:none;overflow:visible}
+  .candle-flame{transform-origin:10px 10px;animation:flameDance 1.1s ease-in-out infinite alternate}
+  .candle-hud.low .candle-flame{animation-duration:.42s}
+  @keyframes flameDance{
+    0%{transform:scale(.92,1) rotate(-3deg);opacity:.88}
+    100%{transform:scale(1.08,1.12) rotate(3deg);opacity:1}
+  }
+  .candle-txt{font-size:11px;font-weight:900;color:var(--gold2);line-height:1.2;text-align:right}
+  .candle-txt small{display:block;font-size:9.5px;color:var(--muted);font-weight:700}
+  .candle-hud.low{border-color:#ff7b66;box-shadow:0 0 12px rgba(255,112,84,.35)}
+  .candle-hud.low .candle-txt{color:#ffb4a2}
+
+  .burnrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 7px;font-size:12px;color:var(--muted)}
+  .burnrow:empty{display:none}
+
+  /* ===== 🎭 對手座位：出牌即時翻轉化身西洋角色模樣！ ===== */
+  .opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:7px;margin-bottom:8px}
+  .opp-seat{
+    position:relative;border-radius:15px;padding:7px 7px 6px;
+    background:linear-gradient(180deg,#391322 0%,#200912 100%);
+    border:1.5px solid rgba(229,188,99,.38);
+    box-shadow:0 5px 14px rgba(0,0,0,.44);
+    transition:transform .16s,border-color .2s,box-shadow .2s;
+  }
+  .opp-seat.turn{border-color:var(--gold2);box-shadow:0 0 0 1.5px rgba(255,240,190,.4),0 0 20px rgba(229,188,99,.42)}
+  .opp-seat.selectable{cursor:pointer;border-color:#7cfc9a;box-shadow:0 0 16px rgba(124,252,154,.45)}
+  .opp-seat.selectable:hover{transform:translateY(-2px)}
+  .opp-seat.selected{border-color:#ffd77a;outline:2.5px solid #ffd77a;outline-offset:1px}
+  .opp-seat.protected{border-color:#88d6ff;box-shadow:0 0 18px rgba(136,214,255,.45)}
+  .opp-seat.out{opacity:.52;filter:saturate(.38)}
+
+  .seat-main{display:flex;gap:8px;align-items:center}
+  .persona-frame{
+    position:relative;width:58px;height:68px;flex:none;
+    border-radius:30px 30px 7px 7px;overflow:hidden;
+    border:2px solid var(--gold);background:#1a0810;
+    box-shadow:inset 0 0 12px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.45);
+  }
+  .persona-frame img,.persona-frame svg{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block}
+  .persona-frame.morph-in{animation:personaMorph .58s cubic-bezier(.2,.85,.3,1)}
+  @keyframes personaMorph{
+    0%{transform:perspective(300px) rotateY(90deg) scale(.86);filter:brightness(1.7)}
+    55%{transform:perspective(300px) rotateY(-10deg) scale(1.06);filter:brightness(1.25)}
+    100%{transform:perspective(300px) rotateY(0deg) scale(1);filter:none}
+  }
+  .persona-frame .role-pill{
+    position:absolute;left:2px;right:2px;bottom:2px;text-align:center;
+    font-size:9.5px;font-weight:900;color:var(--gold2);padding:1px 2px;border-radius:5px;
+    background:rgba(18,5,11,.88);border:1px solid rgba(229,188,99,.5);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .persona-frame .shield-halo{
+    position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 14px rgba(136,214,255,.9);
+    background:radial-gradient(circle at 50% 45%, rgba(164,228,255,.24), transparent 70%);
+    animation:shieldGlow 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes shieldGlow{from{opacity:.55}to{opacity:1}}
+  .persona-frame .out-stamp{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(20,4,8,.62);color:#ff9aa6;font-size:11px;font-weight:900;
+    text-shadow:0 1px 4px #000;
+  }
+
+  .seat-info{flex:1;min-width:0}
+  .seat-nm{font-size:13.5px;font-weight:900;color:#fff6e2;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seat-status{font-size:11px;font-weight:800;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .seat-status .prot-tag{color:#9ee0ff}
+  .seat-status .turn-tag{color:var(--gold2)}
+  .tok{color:var(--gold2);font-weight:900;font-size:11.5px;white-space:nowrap}
+
+  /* 過往出過嘅角色迷你印章（方便手動推理，無計數作弊表） */
+  .past-seals{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;padding-top:4px;border-top:1px solid rgba(229,188,99,.16)}
+  .past-seals:empty{display:none}
+  .seal-chip{
+    display:inline-flex;align-items:center;gap:2px;padding:1px 5px;border-radius:999px;
+    background:rgba(247,236,213,.1);border:1px solid rgba(229,188,99,.32);
+    color:#eddcc0;font-size:10px;font-weight:800;
+  }
+
+  /* ===== 自己區域（含自己出牌化身肖像 ＋ 巴洛克手牌肖像卡） ===== */
+  #meBox{
+    border-top:1px solid rgba(229,188,99,.25);padding-top:8px;margin-top:2px;
+  }
+  .me-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .me-head .persona-frame{width:46px;height:54px}
+  .me-meta{flex:1;min-width:0}
+  .me-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .me-nm{font-size:14.5px;font-weight:900;color:#fff6e2}
+  .turn-badge{
+    padding:2px 10px;border-radius:999px;font-size:12px;font-weight:900;
+    background:linear-gradient(180deg,#f5d27b,#c7902e);color:#2a1004;border:1px solid #fff0be;
+  }
+  .turn-badge.wait{background:rgba(255,245,225,.08);color:var(--muted);border-color:rgba(229,188,99,.25)}
+
+  /* 巴洛克人物手牌（西洋古典肖像卡） */
+  .hand{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:4px 0 8px}
+  .card{
+    position:relative;border-radius:15px;padding:7px 7px 8px;cursor:pointer;
+    background:linear-gradient(180deg,#fcf3de 0%,#ebd5a7 100%);
+    border:2.5px solid #966a22;color:var(--ink);
+    box-shadow:inset 0 0 0 1.5px rgba(255,250,235,.8),0 6px 16px rgba(0,0,0,.5);
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    transition:transform .14s,box-shadow .16s;
+  }
+  .card:hover:not(.dim){transform:translateY(-3px)}
+  .card.sel{
+    transform:translateY(-6px);border-color:#ffd77a;
+    outline:3px solid #ffd77a;outline-offset:1px;
+    box-shadow:0 12px 24px rgba(0,0,0,.62),0 0 22px rgba(255,215,122,.5);
+  }
+  .card.dim{opacity:.58;cursor:default}
+  .card .ctop{width:100%;display:flex;justify-content:space-between;align-items:center}
+  .card .rk-badge{
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#471324,#210811);border:1.8px solid var(--gold);
+    color:var(--gold2);font-size:14px;font-weight:900;
+  }
+  .card .en-badge{
+    font-size:9.5px;font-weight:900;letter-spacing:.12em;color:#784a22;
+    background:rgba(150,106,34,.14);padding:1px 6px;border-radius:999px;
+  }
+  .card .card-arch{
+    width:86px;height:94px;border-radius:46px 46px 8px 8px;overflow:hidden;
+    border:2px solid #9a7128;background:#28101a;
+    box-shadow:inset 0 0 12px rgba(0,0,0,.45),0 3px 8px rgba(46,18,23,.28);
+  }
+  .card .card-arch img,.card .card-arch svg{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block}
+  .card .big{font-size:17px;font-weight:900;color:#2e1217;line-height:1.1}
+  .card .tx{font-size:11.5px;line-height:1.32;color:#5a3324;text-align:center;font-weight:700}
+  .card .warn-tag{
+    position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;
+    padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:900;
+    background:linear-gradient(180deg,#d93654,#8d162c);color:#fff;border:1.5px solid #ffd77a;
+    box-shadow:0 3px 8px rgba(0,0,0,.45);
+  }
+
+  /* 操作選擇條 */
+  #actRow{margin-top:4px}
+  .rowtitle{font-size:13px;color:var(--gold2);font-weight:900;margin:6px 0 4px;text-align:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+  .pick{
+    padding:6px 11px;border-radius:11px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:900;
+    background:rgba(255,245,225,.08);color:#fff4e2;border:1.5px solid rgba(229,188,99,.4);
+  }
+  .pick.on{background:linear-gradient(180deg,#f5d27b,#c7902e);color:#2a1004;border-color:#fff0be}
+
+  /* 快捷表情與歷史編年史 */
+  .emoji-bar{display:flex;gap:5px;justify-content:center;margin:8px 0 6px;flex-wrap:wrap}
+  .emoji-bar button{
+    width:40px;height:40px;font-size:19px;border-radius:11px;cursor:pointer;
+    background:linear-gradient(180deg,#3a1322,#210811);border:1.5px solid var(--border);
+    box-shadow:0 3px 8px rgba(0,0,0,.4);
+  }
+  .emoji-bar button:active{transform:translateY(2px)}
+  .log{
+    border-radius:14px;padding:8px 11px;background:rgba(16,5,10,.72);
+    border:1px solid rgba(229,188,99,.24);font-size:12.5px;color:#dec9ab;
+    max-height:112px;overflow-y:auto;
+  }
+  .log div{padding:2px 0;border-bottom:1px solid rgba(229,188,99,.08)}
+  .log div:first-child{color:var(--gold2);font-weight:800}
+
+  /* ===== ✨ 戲劇動畫特效層（男爵決鬥、神父絲絨簾幕、火漆碎裂、飛情書） ===== */
+  #fx-seal{
+    position:fixed;inset:0;z-index:75;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 45%, rgba(217,54,84,.48), rgba(71,8,20,.65) 68%, transparent 100%);
+  }
+  #fx-seal.on{animation:sealFlash .72s ease-out}
+  @keyframes sealFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+  body.shake-fx{animation:shake .45s ease}
+  @keyframes shake{
     0%,100%{transform:translate3d(0,0,0)}
-    20%{transform:translate3d(-7px,-2px,0)}
-    40%{transform:translate3d(7px,2px,0)}
-    60%{transform:translate3d(-5px,1px,0)}
-    80%{transform:translate3d(4px,-1px,0)}
+    20%{transform:translate3d(-6px,-2px,0)}
+    45%{transform:translate3d(6px,2px,0)}
+    70%{transform:translate3d(-4px,1px,0)}
   }
   .fx-part{
-    position:fixed;z-index:86;pointer-events:none;font-size:24px;
+    position:fixed;z-index:74;pointer-events:none;font-size:23px;
     animation:partBurst var(--dur,1.05s) cubic-bezier(.15,.72,.28,1) forwards;
   }
   @keyframes partBurst{
     0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
-    18%{opacity:1}
-    80%{opacity:1}
+    18%{opacity:1}80%{opacity:1}
     100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-130px))) scale(1.15) rotate(var(--rot,300deg));opacity:0}
   }
+  .fly-letter{
+    position:fixed;z-index:96;pointer-events:none;font-size:30px;
+    filter:drop-shadow(0 0 12px rgba(255,214,112,.95));
+  }
+  .emoji-pop{
+    position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:88;
+    background:linear-gradient(180deg,#3d1323,#1d0710);border:2px solid var(--gold);border-radius:18px;
+    color:var(--gold2);font-weight:900;padding:11px 20px;font-size:18px;text-align:center;pointer-events:none;
+    box-shadow:0 16px 38px rgba(0,0,0,.65);animation:epop 2.1s ease forwards;
+  }
+  .emoji-pop .big-emoji{font-size:48px;display:block}
+  @keyframes epop{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 
-  /* 彈窗 */
-  #modal{position:fixed;inset:0;z-index:80;background:rgba(8,3,6,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+  /* 男爵雙人對峙演出 */
+  #duelBanner{
+    position:fixed;inset:0;z-index:78;display:none;align-items:center;justify-content:center;
+    background:rgba(12,3,8,.68);backdrop-filter:blur(3px);padding:16px;pointer-events:none;
+  }
+  #duelBanner.show{display:flex;animation:fadeIn .2s ease}
+  .duel-card{
+    width:100%;max-width:390px;border-radius:20px;padding:16px 14px;text-align:center;
+    background:linear-gradient(180deg,#3a1120,#1a060e);border:2px solid var(--gold);
+    box-shadow:0 20px 54px rgba(0,0,0,.78);
+  }
+  .duel-title{font-size:15px;font-weight:900;color:var(--gold2);letter-spacing:.1em;margin-bottom:10px}
+  .duel-vs{display:flex;align-items:center;justify-content:center;gap:14px}
+  .duel-side{display:flex;flex-direction:column;align-items:center;gap:5px;width:110px}
+  .duel-side .d-arch{
+    width:82px;height:94px;border-radius:44px 44px 8px 8px;overflow:hidden;
+    border:2.5px solid var(--gold);background:#1b0810;
+  }
+  .duel-side .d-arch img,.duel-side .d-arch svg{width:100%;height:100%;object-fit:cover;display:block}
+  .duel-side.loser .d-arch{filter:grayscale(.85) brightness(.6);border-color:#d93654;transform:rotate(-6deg)}
+  .duel-side.winner .d-arch{box-shadow:0 0 22px rgba(255,214,112,.85);transform:scale(1.06)}
+  .duel-mid{font-size:30px;filter:drop-shadow(0 0 10px rgba(255,214,112,.6))}
+  .duel-sub{margin-top:10px;font-size:14px;font-weight:900;color:#ffe6b5}
+
+  /* 神父絲絨簾幕窺探 */
+  .curtain-stage{
+    position:relative;width:146px;height:166px;margin:10px auto;border-radius:74px 74px 12px 12px;
+    overflow:hidden;border:3px solid var(--gold);background:#250c16;
+    box-shadow:0 10px 28px rgba(0,0,0,.65);
+  }
+  .curtain-stage img,.curtain-stage svg{width:100%;height:100%;object-fit:cover;display:block}
+  .curtain-l,.curtain-r{
+    position:absolute;top:0;bottom:0;width:52%;z-index:3;
+    background:repeating-linear-gradient(90deg,#6e1128 0 10px,#4b0a1b 10px 18px);
+    border-color:var(--gold);
+  }
+  .curtain-l{left:0;border-right:2px solid var(--gold);animation:openL 1.05s cubic-bezier(.22,.8,.25,1) forwards}
+  .curtain-r{right:0;border-left:2px solid var(--gold);animation:openR 1.05s cubic-bezier(.22,.8,.25,1) forwards}
+  @keyframes openL{0%{transform:translateX(0)}100%{transform:translateX(-94%)}}
+  @keyframes openR{0%{transform:translateX(0)}100%{transform:translateX(94%)}}
+
+  /* 彈窗 & 終局公主拆信門簾 */
+  #modal{
+    position:fixed;inset:0;z-index:80;background:rgba(10,3,7,.82);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;
+  }
   #modal.hidden{display:none}
-  #mcard{width:100%;max-width:440px;background:linear-gradient(180deg,#331220,#190810);border:2px solid var(--gold);
-    border-radius:20px;padding:18px 16px;box-shadow:0 22px 54px rgba(0,0,0,.8)}
-  #mcard h3{margin:0 0 8px;font-size:23px;color:var(--gold2);text-align:center}
-  #mcard p{margin:6px 0;font-size:17px}
+  #mcard{
+    width:100%;max-width:440px;background:linear-gradient(180deg,#341120,#19070f);
+    border:2px solid var(--gold);border-radius:20px;padding:18px 16px;
+    box-shadow:inset 0 0 0 1px rgba(255,240,190,.28),0 22px 54px rgba(0,0,0,.82);
+  }
+  #mcard h3{margin:0 0 8px;font-size:21px;color:var(--gold2);text-align:center}
+  #mcard p{margin:6px 0;font-size:15.5px}
   .cfm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-  .cfm-btns .btn{margin:0;min-height:50px;font-size:18px}
-  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:95;
-    background:rgba(32,11,20,.96);border:1.5px solid var(--gold);color:#fff4dc;padding:11px 18px;border-radius:14px;
-    font-size:17px;max-width:88vw;opacity:0;pointer-events:none;transition:all .22s ease;box-shadow:0 10px 26px rgba(0,0,0,.55)}
-  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  details.rules{margin-top:12px;color:var(--muted);font-size:15.5px}
-  details.rules summary{cursor:pointer;color:var(--gold2);font-size:17px;padding:6px 0;font-weight:700}
-  details.rules b{color:var(--text)}
+  .cfm-btns .btn{margin:0;min-height:46px;font-size:16px}
+  .qr{display:flex;justify-content:center;margin:10px 0}
+  .qr img,.qr canvas,.qr table{background:#fff;padding:8px;border-radius:12px;border:2px solid var(--gold)}
 
-  .tutbox{background:linear-gradient(180deg,rgba(240,199,106,.24),rgba(130,30,52,.22));border:2px solid var(--gold);border-radius:16px;padding:14px;margin:10px 0}
-  .tutbox .tutstep{color:var(--gold2);font-weight:800;font-size:15px;letter-spacing:.08em}
-  .tutbox .tuttext{font-size:19px;line-height:1.55;margin:6px 0}
-  .tutbox .tutrow{display:flex;gap:8px;flex-wrap:wrap}
-  .tutbox .tutrow .btn{flex:1;min-width:140px}
-  .tut-hl{outline:4px solid #7CFC9A!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(124,252,154,.35),0 0 24px rgba(124,252,154,.8)!important;animation:tutpulse 1s ease-in-out infinite}
-  @keyframes tutpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .gate-btn{
+    display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;
+    background:transparent;border:none;cursor:pointer;font-family:inherit;color:var(--text);padding:6px 4px;
+  }
+  .gate-princess{
+    width:152px;height:168px;border-radius:78px 78px 12px 12px;overflow:hidden;
+    border:3px solid var(--gold);box-shadow:0 0 32px rgba(229,188,99,.55),0 12px 26px rgba(0,0,0,.6);
+    animation:gateFloat 1.3s ease-in-out infinite alternate;
+  }
+  .gate-princess img,.gate-princess svg{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block}
+  @keyframes gateFloat{from{transform:scale(.97) translateY(0)}to{transform:scale(1.03) translateY(-4px)}}
+  .gate-seal{
+    margin-top:-16px;position:relative;z-index:2;padding:5px 16px;border-radius:999px;
+    background:linear-gradient(180deg,#d93654,#8d162c);border:2px solid var(--gold2);
+    color:#fff;font-size:14px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.55);
+  }
+
+  .tutbox{
+    background:linear-gradient(180deg,rgba(229,188,99,.22),rgba(130,28,52,.28));
+    border:2px solid var(--gold);border-radius:15px;padding:12px 13px;margin:6px 0 9px;
+  }
+  .tutbox .tutstep{color:var(--gold2);font-weight:900;font-size:13px;letter-spacing:.08em}
+  .tutbox .tuttext{font-size:15.5px;line-height:1.5;margin:5px 0;color:#fff7e8}
+  .tutbox .tutrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .tutbox .tutrow .btn{flex:1;min-width:128px;margin:0}
+  .tut-hl{outline:3.5px solid #7CFC9A!important;outline-offset:2px;box-shadow:0 0 22px rgba(124,252,154,.85)!important;animation:tutpulse 1s ease-in-out infinite}
+  @keyframes tutpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);z-index:95;
+    background:rgba(32,11,20,.96);border:1.5px solid var(--gold);color:#fff4dc;padding:10px 18px;border-radius:14px;
+    font-size:15px;font-weight:800;max-width:90vw;text-align:center;opacity:0;pointer-events:none;
+    transition:all .22s ease;box-shadow:0 10px 26px rgba(0,0,0,.55);overflow-wrap:anywhere;word-break:break-word;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none!important}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  @media (max-width:440px){
+    h1{font-size:21px}
+    .tower-scene{min-height:186px;padding:10px 10px 12px}
+    .tower-balcony{width:104px;height:116px}
+    .court-lobby-grid{grid-template-columns:repeat(3,1fr)}
+    .c-slot{height:102px}
+    .c-slot .slot-av{width:48px;height:54px}
+    .opps{grid-template-columns:repeat(2,1fr);gap:6px}
+    .persona-frame{width:48px;height:56px}
+    .card .card-arch{width:74px;height:80px}
+    .card .big{font-size:15.5px}
+    .card .tx{font-size:11px}
+    .emoji-bar button{width:37px;height:37px;font-size:18px}
+    .room-code{font-size:21px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="pgbar">
+    <a id="homeBtn" href="index.html"><i>◆</i>PARTY GAMES<em>／ 返回選單</em></a>
+  </div>
   <header>
     <div class="titles">
       <div class="unit">UNIT-07 · ROYAL LETTER</div>
       <h1>🌹 玫瑰<span class="accent">情書</span></h1>
-      <div class="sub">宮廷火漆情書推理局</div>
     </div>
-    <a class="btn ghost small" id="homeBtn" href="index.html" style="width:auto;min-height:46px;margin:0;text-decoration:none;display:flex;align-items:center">／返回選單</a>
-    <button class="btn ghost small" id="fbBtn" style="width:auto;min-height:46px;margin:0">💬 回報</button>
-    <button class="btn ghost small" id="soundBtn" style="width:54px;min-height:46px;margin:0">🔊</button>
+    <button class="icon-btn" id="fbBtn" type="button" title="回報問題" aria-label="回報問題">💬</button>
+    <button class="icon-btn" id="soundBtn" type="button" title="音效開關" aria-label="音效開關">🔊</button>
+    <button class="icon-btn hidden" id="leaveHeaderBtn" type="button" title="離開宮廷" aria-label="離開宮廷">🚪</button>
   </header>
 
+  <!-- 入口：高塔公主等候 × 樓下城堡石門入宮（簡化入口；教學移入大廳由房主開啟） -->
   <section id="v-entry">
-    <div class="panel">
-      <h2>💌 進入宮廷</h2>
-      <label>你的名字</label>
-      <input id="nickname" type="text" maxlength="12" placeholder="例：阿明">
-      <button class="btn" id="createBtn">開新房間</button>
-      <div class="divider"><span>或者</span></div>
-      <label>房號（6 位）</label>
-      <input id="joinCode" class="code-input" type="text" maxlength="6" placeholder="ABCDEF">
-      <button class="btn ghost" id="joinBtn">入房</button>
-      <button class="btn ghost" id="soloBtn">🤖 離線單機（同電腦玩，唔需要網絡）</button>
-      <button class="btn red" id="tutorialBtn">🎓 教學關卡（三幕跟住做，幾分鐘學識）</button>
-      <details class="rules">
-        <summary>玩法（30 秒睇完）</summary>
-        <p><b>目標：</b>贏到指定火漆情書（2 人 7 封、3 人 5 封、4 人 4 封、5–6 人 3 封）。</p>
-        <p><b>每回合：</b>抽一張 → 手上兩張 → 打一張出去。牌上寫咩就做咩。</p>
-        <p><b>16 張牌：</b>護衛×5、神父×2、男爵×2、侍女×2、王子×2、國王、伯爵夫人、公主。</p>
-        <p><b>人多自動擴充：</b>5 人或以上會用兩副牌（32 張），照樣每人一張手牌。</p>
-        <p><b>一局完：</b>最後生還，或者牌堆抽完時手牌最大嗰個贏一封情書 🌹。</p>
-        <p>出局條件：打出公主、被護衛猜中、男爵比大小輸。</p>
-      </details>
+    <div class="palace-shell">
+      <div class="tower-scene" id="entryTower">
+        <div class="tower-candle-l" aria-hidden="true">🕯️</div>
+        <div class="tower-candle-r" aria-hidden="true">🕯️</div>
+        <div class="tower-arch-wrap">
+          <div class="tower-balcony">
+            <div class="tower-balcony-in" id="entryPrincessBox"></div>
+          </div>
+          <div class="balustrade" aria-hidden="true"></div>
+          <div class="tower-ribbon">「高塔上的公主，正靜候一封真心情書…」</div>
+        </div>
+      </div>
+
+      <div class="castle-gate">
+        <div class="gate-crest">🏰 城堡大門 · 啟程入宮</div>
+        <label for="nickname">你嘅貴族封號</label>
+        <input id="nickname" type="text" maxlength="12" placeholder="例：阿明公爵" autocomplete="nickname">
+        <button class="btn crimson" id="createBtn" type="button">🏰 開啟新宮廷（做房主）</button>
+        <div class="divider">或者輸入 6 位入宮密令</div>
+        <div class="join-inline">
+          <input id="joinCode" class="code-input" type="text" maxlength="6" placeholder="ABCDEF" autocapitalize="characters" autocomplete="off" aria-label="6 位房號">
+          <button class="btn" id="joinBtn" type="button">入宮</button>
+        </div>
+
+        <details class="solo-fold">
+          <summary>🤖 獨自進宮試探？（離線單機對電腦）</summary>
+          <div class="seg" id="segSoloBots">
+            <button type="button" data-v="1">1 電腦</button>
+            <button type="button" data-v="2" class="sel">2 電腦</button>
+            <button type="button" data-v="3">3 電腦</button>
+            <button type="button" data-v="4">4 電腦</button>
+            <button type="button" data-v="5">5 電腦</button>
+          </div>
+          <button class="btn royal small" id="soloBtn" type="button" style="margin-top:8px">🤖 開始單機宮廷局</button>
+        </details>
+
+        <details class="rules">
+          <summary>📖 宮廷法則（30 秒睇完）</summary>
+          <p><b>目標：</b>贏得指定火漆情書（2 人 7 封、3 人 5 封、4 人 4 封、5–6 人 3 封）。</p>
+          <p><b>化身演繹：</b>每回合抽 1 張、派 1 位宮廷人物登場，你嘅頭像就會即時化身成嗰位人物！</p>
+          <p><b>8 位人物（1→8）：</b>護衛（猜人出局）、神父（拉簾偷睇）、男爵（對峙比大細）、侍女（金盾護體）、王子（迫棄再抽）、國王（交換手牌）、伯爵夫人（配國王／王子必出）、公主（打出即出局）。</p>
+          <p><b>暗夜懸念：</b>剩餘牌數唔公開，留意頂部宮廷燭火——最後生還或者燭盡時手牌最大者，即刻送情書上高塔 🌹！</p>
+          <p>💡 開房後，房主可喺大廳一鍵開啟 <b>🎓 宮廷教學</b> 帶大家熱身。</p>
+        </details>
+      </div>
     </div>
   </section>
 
+  <!-- 房間大廳：上面繼續見高塔公主，下面固定 6 格貴族庭院席位（0px 唔向下移） -->
   <section id="v-lobby" class="hidden">
-    <div class="panel">
-      <h2 id="lobbyTitle">大廳</h2>
-      <div class="room-code" id="roomCode">------</div>
-      <div class="qr" id="qrBox"></div>
-      <div class="muted" id="lobbyHint" style="text-align:center">家人掃上面 QR 即入房</div>
-      <div id="seats" style="margin-top:10px"></div>
-      <div class="muted" id="tokenNote" style="margin-top:8px"></div>
-      <button class="btn" id="botBtn">＋ 電腦玩家</button>
-      <button class="btn red" id="startBtn">🌹 開始宮廷局</button>
-      <button class="btn ghost" id="renameBtn">✏️ 改你嘅名</button>
-      <button class="btn ghost" id="leaveBtn">離開房間</button>
-      <details class="rules">
-        <summary>點玩（房主睇）</summary>
-        <p>1. 家人掃 QR，或者喺首頁輸房號入房。</p>
-        <p>2. 唔夠人可撳「＋ 電腦玩家」補位（最多 6 個位）。</p>
-        <p>3. 夠 2 個人就可以開始；5 人或以上自動用兩副牌。</p>
-      </details>
+    <div class="palace-shell">
+      <div class="tower-scene" id="lobbyTower" style="min-height:178px">
+        <div class="tower-candle-l" aria-hidden="true">🕯️</div>
+        <div class="tower-candle-r" aria-hidden="true">🕯️</div>
+        <div class="tower-arch-wrap">
+          <div class="tower-balcony" style="width:102px;height:114px">
+            <div class="tower-balcony-in" id="lobbyPrincessBox"></div>
+          </div>
+          <div class="balustrade" style="width:136px" aria-hidden="true"></div>
+          <div class="tower-ribbon" id="tokenNote">高塔公主等候中…</div>
+        </div>
+      </div>
+
+      <div class="castle-gate">
+        <div class="room-top-bar">
+          <div class="room-code-wrap">
+            <span class="room-code-lbl">入宮密令</span>
+            <span class="room-code" id="roomCode">------</span>
+          </div>
+          <div class="room-top-btns">
+            <button class="room-mini-btn" id="qrToggleBtn" type="button">📱 QR</button>
+            <button class="room-mini-btn" id="shareBtn" type="button">📤 分享</button>
+          </div>
+        </div>
+
+        <div class="court-lobby-grid" id="seats"></div>
+
+        <div class="lobby-actions" id="hostActions">
+          <button class="btn crimson" id="startBtn" type="button">🌹 啟幕宮廷局</button>
+          <button class="btn royal" id="tutorialBtn" type="button">🎓 開啟教學</button>
+        </div>
+        <p class="muted" id="lobbyHint" style="text-align:center;margin:6px 0 4px"></p>
+
+        <div class="rename-row">
+          <input type="text" id="renameInput" maxlength="12" placeholder="想改貴族封號？輸入新名字" autocomplete="nickname">
+          <button class="btn ghost" id="renameBtn" type="button">✏️ 改名</button>
+        </div>
+        <button class="btn ghost small" id="leaveBtn" type="button" style="margin-top:8px">🚪 離開宮廷返首頁</button>
+      </div>
     </div>
   </section>
 
+  <!-- 實戰宮廷圓廳劇場 -->
   <section id="v-game" class="hidden">
     <div id="tutBox" class="tutbox hidden"></div>
-    <div class="court-stage">
-      <div class="court-filigree" aria-hidden="true"></div>
-      <div class="topbar">
-        <div id="roundInfo">第 1 局</div>
-        <div class="deck-pill" id="deckInfo">牌堆 0</div>
+    <div class="court-stage" id="courtStage">
+      <!-- 高塔公主（飛情書目標） ＋ 宮廷燭火氣氛器（無剩餘數字！） -->
+      <div class="mini-tower">
+        <div class="princess-anchor" id="princessTowerAnchor" title="高塔上的公主正等待情書"></div>
+        <div class="tower-meta">
+          <div class="tower-round" id="roundInfo">🌹 第 1 局</div>
+          <div class="drama-line" id="dramaLine">夜宴初啟，求愛者各懷鬼胎…</div>
+        </div>
+        <div class="candle-hud" id="candleHud" title="燭火映照夜宴進度">
+          <svg class="candle-svg" id="candleSvg" viewBox="0 0 20 38" aria-hidden="true"></svg>
+          <div class="candle-txt" id="candleTxt">燭火正盛<small>夜宴初啟</small></div>
+        </div>
       </div>
+
       <div class="burnrow" id="burnRow"></div>
       <div class="opps" id="opps"></div>
-      <div class="deduct-bar" id="deductBar" aria-label="公開記牌推理表"></div>
+
       <div id="meBox">
-        <div id="meTitle">我嘅手牌</div>
+        <div class="me-head">
+          <div class="persona-frame" id="mePortrait"></div>
+          <div class="me-meta">
+            <div class="me-title-row">
+              <span class="me-nm" id="meName">我</span>
+              <span class="turn-badge wait" id="meTurnBadge">靜候…</span>
+            </div>
+            <div class="seat-status" id="meMeta"></div>
+            <div class="past-seals" id="mePastSeals"></div>
+          </div>
+        </div>
         <div class="hand" id="myHand"></div>
         <div id="actRow"></div>
       </div>
@@ -300,6 +748,7 @@
 </div>
 
 <div id="fx-seal" aria-hidden="true"></div>
+<div id="duelBanner" aria-hidden="true"></div>
 
 <div id="modal" class="hidden" role="dialog" aria-modal="true"><div id="mcard">
   <h3 id="mTitle"></h3>
@@ -321,10 +770,10 @@ function toast(msg,ms){
   var t=$('toast'); t.textContent=String(msg||'');
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){ t.classList.remove('show'); }, ms||2400);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); }, ms||2600);
 }
 
-/* ---------- 音效（極簡，唔會嘈住長輩） ---------- */
+/* ---------- 音效 ---------- */
 var AC=null, soundOn=true;
 try{ soundOn=localStorage.getItem('pg_sound')!=='0'; }catch(e){}
 function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
@@ -332,6 +781,7 @@ function beep(freq,dur,type,vol){
   if(!soundOn) return;
   try{
     if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
     var o=AC.createOscillator(), g=AC.createGain();
     o.type=type||'sine'; o.frequency.value=freq;
     g.gain.value=vol==null?0.06:vol;
@@ -340,108 +790,222 @@ function beep(freq,dur,type,vol){
   }catch(e){}
 }
 function sfx(kind){
-  if(kind==='tap') beep(520,.05,'square',.04);
-  else if(kind==='play') beep(380,.09,'triangle',.07);
-  else if(kind==='bad') beep(180,.18,'sawtooth',.07);
-  else if(kind==='good'){ beep(660,.09,'sine',.07); setTimeout(function(){beep(880,.12,'sine',.06);},90); }
-  else if(kind==='turn') beep(760,.1,'sine',.05);
+  if(kind==='tap') beep(520,.05,'triangle',.045);
+  else if(kind==='play'){ beep(410,.08,'triangle',.07); setTimeout(function(){beep(560,.09,'sine',.05);},60); }
+  else if(kind==='bad') beep(175,.2,'sawtooth',.075);
+  else if(kind==='good'){ beep(587,.09,'sine',.07); setTimeout(function(){beep(740,.1,'sine',.07);},80); setTimeout(function(){beep(880,.14,'sine',.06);},170); }
+  else if(kind==='turn') beep(760,.1,'sine',.055);
 }
 
 /* ---------- 卡牌定義 ---------- */
 var K_ORDER=['G','P','B','H','R','K','C','S'];
 var CARD={
-  G:{r:1,n:'護衛',en:'GUARD',e:'🛡',copy:5,target:1,guess:1,txt:'猜一個對手手牌（唔可以猜護衛），中咗佢出局'},
-  P:{r:2,n:'神父',en:'PRIEST',e:'📖',copy:2,target:1,txt:'靜靜睇一個對手嘅手牌'},
-  B:{r:3,n:'男爵',en:'BARON',e:'⚖️',copy:2,target:1,txt:'同一個對手比大細，細嗰個出局（同點數無事）'},
-  H:{r:4,n:'侍女',en:'HANDMAID',e:'🛡️',copy:2,txt:'到下一回合前，冇人可以指你'},
-  R:{r:5,n:'王子',en:'PRINCE',e:'👑',copy:2,target:1,self:1,txt:'指定一人棄牌再抽（可指自己）；棄到公主即出局'},
-  K:{r:6,n:'國王',en:'KING',e:'🤝',copy:1,target:1,txt:'同一個對手交換手牌'},
-  C:{r:7,n:'伯爵夫人',en:'COUNTESS',e:'💃',copy:1,txt:'手上有國王或王子，一定要打呢張'},
-  S:{r:8,n:'公主',en:'PRINCESS',e:'🌹',copy:1,txt:'打出去（或被迫棄掉）即刻出局'}
+  G:{r:1,n:'護衛',en:'GUARD',e:'⚔️',copy:5,target:1,guess:1,txt:'指認一位對手手牌（不可猜護衛），猜中即退場'},
+  P:{r:2,n:'神父',en:'PRIEST',e:'📖',copy:2,target:1,txt:'拉開絲絨簾幕，靜靜窺探一位對手嘅手牌'},
+  B:{r:3,n:'男爵',en:'BARON',e:'⚖️',copy:2,target:1,txt:'與對手暗中對峙比大細，較小者退場（同點無事）'},
+  H:{r:4,n:'侍女',en:'HANDMAID',e:'🛡️',copy:2,txt:'金盾護體，至下回合前任何人都唔可以指認你'},
+  R:{r:5,n:'王子',en:'PRINCE',e:'👑',copy:2,target:1,self:1,txt:'命一人棄牌重抽（可指自己）；棄到公主即退場'},
+  K:{r:6,n:'國王',en:'KING',e:'🤝',copy:1,target:1,txt:'與一位對手私下交換手牌'},
+  C:{r:7,n:'伯爵夫人',en:'COUNTESS',e:'💃',copy:1,txt:'手上同時有國王或王子時，必須派佢登場'},
+  S:{r:8,n:'公主',en:'PRINCESS',e:'🌹',copy:1,txt:'絕不可派出（或被迫棄掉），否則即時退場'}
 };
-var RANK_KEY={1:'G',2:'P',3:'B',4:'H',5:'R',6:'K',7:'C',8:'S'};
-var COURT_EMOJIS=['🌹','🕵️','😱','🛡️','😂','👑'];
+var RANK_KEY={};
+K_ORDER.forEach(function(k){ RANK_KEY[CARD[k].r]=k; });
+var COURT_EMOJIS=['🌹','💌','👑','🛡️','😱','🤔','😂','💀'];
 
-/* ---------- 8 位宮廷角色 SVG 向量徽章插畫 ---------- */
-function courtArtSVG(k){
-  var out='';
-  if(k==='G'){
-    // 1 護衛 Guard：皇家鋼盾＋交叉長戟
-    out='<circle cx="40" cy="36" r="28" fill="#1b3a59" opacity=".18"/>'+
-      '<line x1="16" y1="58" x2="64" y2="14" stroke="#6c4c28" stroke-width="3.2" stroke-linecap="round"/>'+
-      '<line x1="64" y1="58" x2="16" y2="14" stroke="#6c4c28" stroke-width="3.2" stroke-linecap="round"/>'+
-      '<polygon points="62,12 68,20 58,20" fill="#b8c9d9" stroke="#30485e" stroke-width="1.4"/>'+
-      '<polygon points="18,12 12,20 22,20" fill="#b8c9d9" stroke="#30485e" stroke-width="1.4"/>'+
-      '<path d="M40 16 L56 22 V38 C56 49 48 56 40 60 C32 56 24 49 24 38 V22 Z" fill="#2c5882" stroke="#b8892c" stroke-width="2.4"/>'+
-      '<path d="M40 22 V54 M28 34 H52" stroke="#f0c76a" stroke-width="2.6"/>';
-  }else if(k==='P'){
-    // 2 神父 Priest：金邊聖典＋洞察之眼
-    out='<circle cx="40" cy="36" r="28" fill="#4b2f6e" opacity=".16"/>'+
-      '<path d="M16 22 Q28 18 40 25 Q52 18 64 22 V54 Q52 49 40 56 Q28 49 16 54 Z" fill="#fff7e2" stroke="#784b18" stroke-width="2.2"/>'+
-      '<line x1="40" y1="25" x2="40" y2="56" stroke="#b8892c" stroke-width="2"/>'+
-      '<path d="M23 36 Q40 22 57 36 Q40 50 23 36 Z" fill="#f0c76a" stroke="#5e2438" stroke-width="2"/>'+
-      '<circle cx="40" cy="36" r="6" fill="#4a1d5c"/><circle cx="41.5" cy="34.5" r="2" fill="#fff"/>';
-  }else if(k==='B'){
-    // 3 男爵 Baron：宮廷黃金天秤（比大細）
-    out='<circle cx="40" cy="36" r="28" fill="#18593a" opacity=".16"/>'+
-      '<line x1="40" y1="14" x2="40" y2="58" stroke="#8c5c12" stroke-width="3.2" stroke-linecap="round"/>'+
-      '<rect x="28" y="55" width="24" height="5" rx="2" fill="#c9932c" stroke="#633c06" stroke-width="1.5"/>'+
-      '<line x1="18" y1="24" x2="62" y2="24" stroke="#c9932c" stroke-width="3" stroke-linecap="round"/>'+
-      '<circle cx="40" cy="18" r="4.5" fill="#f0c76a" stroke="#633c06" stroke-width="1.6"/>'+
-      '<path d="M18 24 L11 40 H25 Z M62 24 L55 40 H69 Z" fill="none" stroke="#8c5c12" stroke-width="1.6"/>'+
-      '<path d="M10 40 A8 6 0 0 0 26 40 Z M54 40 A8 6 0 0 0 70 40 Z" fill="#f0c76a" stroke="#633c06" stroke-width="1.6"/>';
-  }else if(k==='H'){
-    // 4 侍女 Handmaid：聖光庇護盾＋星芒
-    out='<circle cx="40" cy="36" r="28" fill="#2382ab" opacity=".18"/>'+
-      '<circle cx="40" cy="36" r="22" fill="none" stroke="#3aa7d6" stroke-width="2" stroke-dasharray="5 3"/>'+
-      '<path d="M40 15 L56 23 V38 C56 49 48 56 40 60 C32 56 24 49 24 38 V23 Z" fill="#e6f7ff" stroke="#22779e" stroke-width="2.4"/>'+
-      '<path d="M40 24 L43 32 L51 35 L43 38 L40 46 L37 38 L29 35 L37 32 Z" fill="#f0c76a" stroke="#8f5c00" stroke-width="1.2"/>';
-  }else if(k==='R'){
-    // 5 王子 Prince：紫金王冠＋宮廷火漆卷軸
-    out='<circle cx="40" cy="36" r="28" fill="#5e2378" opacity=".18"/>'+
-      '<polygon points="20,30 25,14 40,24 55,14 60,30" fill="#f0c76a" stroke="#6b3e04" stroke-width="2" stroke-linejoin="round"/>'+
-      '<rect x="20" y="30" width="40" height="7" rx="2" fill="#7c309e" stroke="#45125c" stroke-width="1.6"/>'+
-      '<rect x="22" y="42" width="36" height="17" rx="3" fill="#fff6df" stroke="#8a5a2a" stroke-width="1.8"/>'+
-      '<circle cx="40" cy="50" r="5" fill="#c92a42" stroke="#f0c76a" stroke-width="1.4"/>';
-  }else if(k==='K'){
-    // 6 國王 King：帝皇大冠＋雙向交換箭咀
-    out='<circle cx="40" cy="36" r="28" fill="#b87e0c" opacity=".2"/>'+
-      '<polygon points="16,36 20,16 32,26 40,12 48,26 60,16 64,36" fill="#f5c443" stroke="#6e4200" stroke-width="2.2" stroke-linejoin="round"/>'+
-      '<rect x="16" y="36" width="48" height="8" rx="3" fill="#b51f35" stroke="#6e4200" stroke-width="1.8"/>'+
-      '<circle cx="28" cy="40" r="2.2" fill="#ffe89e"/><circle cx="40" cy="40" r="2.5" fill="#ffe89e"/><circle cx="52" cy="40" r="2.2" fill="#ffe89e"/>'+
-      '<path d="M22 54 H58 M52 49 L58 54 L52 59 M28 49 L22 54 L28 59" fill="none" stroke="#6e4200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
-  }else if(k==='C'){
-    // 7 伯爵夫人 Countess：華麗貴族摺扇＋珍珠冠
-    out='<circle cx="40" cy="36" r="28" fill="#8b3fa3" opacity=".18"/>'+
-      '<path d="M40 54 L14 34 A32 32 0 0 1 66 34 Z" fill="#a8448a" stroke="#4d123c" stroke-width="2"/>'+
-      '<path d="M40 54 L23 26 M40 54 L33 22 M40 54 L47 22 M40 54 L57 26" stroke="#f0c76a" stroke-width="1.4" opacity=".85"/>'+
-      '<circle cx="40" cy="54" r="5" fill="#f0c76a" stroke="#6b3e04" stroke-width="1.6"/>'+
-      '<circle cx="30" cy="18" r="2.5" fill="#fff"/><circle cx="40" cy="14" r="3" fill="#fff"/><circle cx="50" cy="18" r="2.5" fill="#fff"/>';
-  }else{
-    // 8 公主 Princess：璀璨深紅宮廷玫瑰＋金星
-    out='<circle cx="40" cy="36" r="28" fill="#c92a42" opacity=".2"/>'+
-      '<path d="M40 56 V66 M40 60 Q31 57 28 62 M40 61 Q49 58 52 63" fill="none" stroke="#2d7a42" stroke-width="2.6" stroke-linecap="round"/>'+
-      '<circle cx="40" cy="35" r="18" fill="#c92a42" stroke="#6e0e1e" stroke-width="2.2"/>'+
-      '<circle cx="35" cy="32" r="11" fill="#e6435c" opacity=".85"/>'+
-      '<circle cx="44" cy="37" r="9.5" fill="#b01a32" opacity=".8"/>'+
-      '<path d="M34 34 Q40 27 46 34 Q43 41 37 40 Q33 38 36 33 Q40 31 42 35" fill="none" stroke="#ffe5ee" stroke-width="2" stroke-linecap="round"/>'+
-      '<polygon points="60,12 62,18 68,20 62,22 60,28 58,22 52,20 58,18" fill="#f5c443"/>';
+/* ---------- 油畫插槽（r8 公主已使用真油畫，其餘角色待額度重置無縫換入！） ---------- */
+var G7_OIL={
+  S:'images/g7/r8.webp'
+  /* G:'images/g7/r1.webp', P:'images/g7/r2.webp', B:'images/g7/r3.webp',
+     H:'images/g7/r4.webp', R:'images/g7/r5.webp', K:'images/g7/r6.webp',
+     C:'images/g7/r7.webp', SUITOR:'images/g7/suitor.webp' */
+};
+
+/* ---------- 西洋巴洛克古典貴族半身肖像（油畫換入前即具完整歐洲宮廷肖像感） ---------- */
+function royalPortraitHTML(key){
+  if(G7_OIL[key]){
+    return '<img src="'+G7_OIL[key]+'" alt="" loading="lazy" decoding="async">';
   }
-  return '<svg class="court-art" viewBox="0 0 80 70" aria-hidden="true">'+out+'</svg>';
+  var bg='#24101b', acc='#e5bc63', robe='#5e172a', inner='';
+  if(key==='SUITOR'){
+    bg='#19152b'; robe='#2b1f42';
+    inner=
+      '<path d="M18 118 Q26 78 50 76 Q74 78 82 118 Z" fill="#2b1f42" stroke="#d9b25f" stroke-width="2"/>'+
+      '<path d="M38 78 L50 96 L62 78" fill="#5e172a"/>'+
+      '<ellipse cx="50" cy="48" rx="19" ry="22" fill="#e9c8a4" stroke="#4a2818" stroke-width="1.6"/>'+
+      '<path d="M27 42 Q26 16 50 15 Q74 16 73 42 Q62 28 50 30 Q38 28 27 42 Z" fill="#1b1429"/>'+
+      '<path d="M31 44 Q41 37 50 44 Q59 37 69 44 Q68 55 58 53 Q50 51 50 50 Q50 51 42 53 Q32 55 31 44 Z" fill="#f0ca6e" stroke="#6b4a10" stroke-width="1.5"/>'+
+      '<ellipse cx="42" cy="46" rx="4.2" ry="2.2" fill="#1b0d14"/><ellipse cx="58" cy="46" rx="4.2" ry="2.2" fill="#1b0d14"/>'+
+      '<path d="M44 60 Q50 63 56 60" fill="none" stroke="#6b3a2e" stroke-width="1.7" stroke-linecap="round"/>';
+  }else if(key==='G'){
+    // 1 護衛：紅羽鋼盔＋鎖子甲＋長戟
+    bg='#2b141a';
+    inner=
+      '<path d="M76 16 L81 28 L73 36 L73 116" fill="none" stroke="#d8dfe8" stroke-width="3"/>'+
+      '<path d="M74 20 L86 27 L74 36 Z" fill="#c9d3e0" stroke="#4d5766" stroke-width="1.4"/>'+
+      '<path d="M16 118 Q24 76 50 74 Q76 76 84 118 Z" fill="#5e6a7a" stroke="#d5dde8" stroke-width="2"/>'+
+      '<path d="M34 77 L50 100 L66 77" fill="#9c1e34" stroke="#e5bc63" stroke-width="1.6"/>'+
+      '<ellipse cx="50" cy="52" rx="17" ry="19" fill="#ecc9a5"/>'+
+      '<path d="M52 10 Q72 8 74 24 Q64 20 52 24 Z" fill="#c8233c"/>'+
+      '<path d="M29 48 Q30 19 50 18 Q70 19 71 48 L67 44 L50 38 L33 44 Z" fill="#aeb8c4" stroke="#36404d" stroke-width="1.8"/>'+
+      '<line x1="50" y1="18" x2="50" y2="54" stroke="#4c5868" stroke-width="2.2"/>'+
+      '<circle cx="42" cy="49" r="2.2" fill="#23120c"/><circle cx="58" cy="49" r="2.2" fill="#23120c"/>'+
+      '<path d="M43 59 Q50 57 57 59" fill="none" stroke="#5c3322" stroke-width="1.8" stroke-linecap="round"/>';
+  }else if(key==='P'){
+    // 2 神父：紅衣教士冠＋金繡聖書
+    bg='#1c1730';
+    inner=
+      '<path d="M16 118 Q24 76 50 74 Q76 76 84 118 Z" fill="#4f162b" stroke="#e5bc63" stroke-width="2"/>'+
+      '<path d="M43 75 L43 116 M57 75 L57 116" stroke="#e5bc63" stroke-width="3.5"/>'+
+      '<ellipse cx="50" cy="50" rx="17" ry="20" fill="#f0d0ad" stroke="#5e3a28" stroke-width="1.4"/>'+
+      '<path d="M32 36 L38 22 L62 22 L68 36 Z" fill="#8e1b35" stroke="#e5bc63" stroke-width="1.6"/>'+
+      '<path d="M35 60 Q50 75 65 60 Q60 70 50 72 Q40 70 35 60 Z" fill="#d8cfc4"/>'+
+      '<circle cx="43" cy="48" r="2.2" fill="#23120c"/><circle cx="57" cy="48" r="2.2" fill="#23120c"/>'+
+      '<rect x="62" y="78" width="22" height="28" rx="3" fill="#7d192e" stroke="#f0c76a" stroke-width="1.8"/>'+
+      '<path d="M73 84 V100 M68 90 H78" stroke="#f0c76a" stroke-width="2"/>';
+  }else if(key==='B'){
+    // 3 男爵：深墨綠天鵝絨貴族袍＋金紋白領＋天秤
+    bg='#142622';
+    inner=
+      '<path d="M15 118 Q24 76 50 74 Q76 76 85 118 Z" fill="#1e4638" stroke="#e5bc63" stroke-width="2"/>'+
+      '<path d="M34 76 Q50 86 66 76 L60 88 Q50 93 40 88 Z" fill="#f8efe0" stroke="#c2a46c" stroke-width="1.4"/>'+
+      '<ellipse cx="50" cy="48" rx="18" ry="20" fill="#edd0ae"/>'+
+      '<path d="M26 36 Q50 14 74 36 Q62 28 50 29 Q38 28 26 36 Z" fill="#2a1610"/>'+
+      '<path d="M32 34 Q50 12 68 34 L63 22 Q50 16 37 22 Z" fill="#59182a" stroke="#e5bc63" stroke-width="1.5"/>'+
+      '<path d="M39 55 Q45 52 50 55 Q55 52 61 55" fill="none" stroke="#3d2214" stroke-width="2.6" stroke-linecap="round"/>'+
+      '<circle cx="43" cy="47" r="2.2" fill="#23120c"/><circle cx="57" cy="47" r="2.2" fill="#23120c"/>'+
+      '<path d="M68 86 H88 M78 78 V106" stroke="#f0c76a" stroke-width="2"/><path d="M64 96 Q68 102 72 96 Z M84 96 Q88 102 92 96 Z" fill="#f0c76a"/>';
+  }else if(key==='H'){
+    // 4 侍女：蕾絲白頭巾＋藍金宮廷裙＋金色聖盾
+    bg='#15263d';
+    inner=
+      '<circle cx="50" cy="52" r="36" fill="rgba(136,214,255,.16)"/>'+
+      '<path d="M18 118 Q26 78 50 76 Q74 78 82 118 Z" fill="#2a527a" stroke="#e5bc63" stroke-width="2"/>'+
+      '<path d="M36 78 Q50 96 64 78" fill="#f8efe0"/>'+
+      '<path d="M26 44 Q28 18 50 17 Q72 18 74 44 L70 60 Q50 54 30 60 Z" fill="#f9f2e3" stroke="#d4b375" stroke-width="1.8"/>'+
+      '<ellipse cx="50" cy="48" rx="16.5" ry="19" fill="#f6d8ba"/>'+
+      '<path d="M34 40 Q42 30 50 34 Q58 30 66 40 Q60 28 50 28 Q40 28 34 40 Z" fill="#6b3e24"/>'+
+      '<circle cx="43.5" cy="48" r="2.1" fill="#23120c"/><circle cx="56.5" cy="48" r="2.1" fill="#23120c"/>'+
+      '<path d="M45 57 Q50 61 55 57" fill="none" stroke="#9e4c4c" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<path d="M74 78 L86 82 V95 C86 102 80 107 74 110 C68 107 62 102 62 95 V82 Z" fill="#f2ca68" stroke="#6b440c" stroke-width="1.8"/>';
+  }else if(key==='R'){
+    // 5 王子：金髮金冠＋寶藍金繡披風
+    bg='#1c1638';
+    inner=
+      '<path d="M14 118 Q24 76 50 74 Q76 76 86 118 Z" fill="#1e3c72" stroke="#f0c76a" stroke-width="2.2"/>'+
+      '<path d="M34 75 L50 106 L66 75" fill="#7d1935" stroke="#f0c76a" stroke-width="1.6"/>'+
+      '<path d="M29 48 Q28 24 50 22 Q72 24 71 48 Q66 36 50 35 Q34 36 29 48 Z" fill="#c78b36"/>'+
+      '<ellipse cx="50" cy="50" rx="17" ry="19" fill="#f5d5b5"/>'+
+      '<path d="M32 34 L36 18 L44 26 L50 14 L56 26 L64 18 L68 34 Z" fill="#f5cf6b" stroke="#7a510c" stroke-width="1.6"/>'+
+      '<circle cx="50" cy="25" r="2.6" fill="#d92b4b"/>'+
+      '<circle cx="43.5" cy="50" r="2.1" fill="#23120c"/><circle cx="56.5" cy="50" r="2.1" fill="#23120c"/>'+
+      '<path d="M44 59 Q50 62 56 59" fill="none" stroke="#804334" stroke-width="1.8" stroke-linecap="round"/>';
+  }else if(key==='K'){
+    // 6 國王：帝王高冠＋猩紅貂皮御袍＋威嚴白鬍
+    bg='#360d18';
+    inner=
+      '<path d="M12 118 Q22 74 50 72 Q78 74 88 118 Z" fill="#8f142b" stroke="#f5cf6b" stroke-width="2.4"/>'+
+      '<path d="M24 77 Q50 90 76 77 L72 90 Q50 100 28 90 Z" fill="#f7f1e3" stroke="#b89b62" stroke-width="1.6"/>'+
+      '<circle cx="36" cy="85" r="1.7" fill="#23120c"/><circle cx="50" cy="89" r="1.7" fill="#23120c"/><circle cx="64" cy="85" r="1.7" fill="#23120c"/>'+
+      '<ellipse cx="50" cy="49" rx="18" ry="20" fill="#f0cca6"/>'+
+      '<path d="M32 54 Q50 78 68 54 Q64 70 50 73 Q36 70 32 54 Z" fill="#dcd4c8" stroke="#8c7f70" stroke-width="1.2"/>'+
+      '<path d="M30 33 L32 14 L42 24 L50 10 L58 24 L68 14 L70 33 Z" fill="#f5cf6b" stroke="#7a510c" stroke-width="1.8"/>'+
+      '<circle cx="50" cy="24" r="3" fill="#c81d38"/><circle cx="39" cy="27" r="2.2" fill="#2462a8"/><circle cx="61" cy="27" r="2.2" fill="#2462a8"/>'+
+      '<circle cx="43" cy="47" r="2.2" fill="#23120c"/><circle cx="57" cy="47" r="2.2" fill="#23120c"/>';
+  }else if(key==='C'){
+    // 7 伯爵夫人：華麗紫金羽帽＋珍珠項鏈＋宮廷扇
+    bg='#2b1033';
+    inner=
+      '<path d="M16 118 Q26 78 50 76 Q74 78 84 118 Z" fill="#5b1c69" stroke="#f0c76a" stroke-width="2"/>'+
+      '<path d="M36 82 Q50 92 64 82" fill="none" stroke="#fff8eb" stroke-width="2.6" stroke-dasharray="2 4" stroke-linecap="round"/>'+
+      '<path d="M56 12 Q84 6 82 28 Q70 20 56 26 Z" fill="#f5e6c8" stroke="#c2a15e" stroke-width="1.2"/>'+
+      '<ellipse cx="50" cy="27" rx="24" ry="8" fill="#461352" stroke="#f0c76a" stroke-width="1.6"/>'+
+      '<ellipse cx="50" cy="50" rx="16.5" ry="19" fill="#f7d9be"/>'+
+      '<path d="M33 44 Q38 30 50 32 Q62 30 67 44 Q62 35 50 35 Q38 35 33 44 Z" fill="#3a1c14"/>'+
+      '<circle cx="43.5" cy="49" r="2.1" fill="#23120c"/><circle cx="56.5" cy="49" r="2.1" fill="#23120c"/>'+
+      '<path d="M45 58 Q50 61 55 58" fill="none" stroke="#b82442" stroke-width="2" stroke-linecap="round"/>'+
+      '<path d="M62 110 L76 84 A24 24 0 0 1 92 104 Z" fill="#f5d27b" stroke="#7a4c10" stroke-width="1.5"/>';
+  }else{
+    bg='#3d0f20';
+    inner='<circle cx="50" cy="54" r="24" fill="#c92a42"/>';
+  }
+  return '<svg viewBox="0 0 100 116" aria-hidden="true">'+
+    '<defs><radialGradient id="rg_'+key+'" cx="50%" cy="34%" r="65%"><stop offset="0%" stop-color="#fff0be" stop-opacity=".22"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>'+
+    '<rect width="100" height="116" fill="'+bg+'"/>'+
+    '<rect width="100" height="116" fill="url(#rg_'+key+')"/>'+
+    '<path d="M8 112 V42 A42 40 0 0 1 92 42 V112" fill="none" stroke="'+acc+'" stroke-width="1.8" stroke-opacity=".55"/>'+
+    inner+'</svg>';
 }
 
-/* ---------- 宮廷火漆印破局＆勝利特效 + Emoji 氣泡 ---------- */
+/* ---------- 城堡高塔靜態背景與飄落玫瑰花瓣 ---------- */
+function decorateTower(el){
+  if(!el) return;
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','tower-bg-svg');
+  svg.setAttribute('viewBox','0 0 420 210');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  svg.setAttribute('aria-hidden','true');
+  svg.innerHTML=
+    '<g fill="#fff0be" opacity=".55"><circle cx="42" cy="26" r="1.4"/><circle cx="96" cy="40" r="1.1"/><circle cx="328" cy="28" r="1.5"/><circle cx="378" cy="52" r="1.1"/><circle cx="152" cy="18" r="1.2"/><circle cx="268" cy="22" r="1.3"/></g>'+
+    '<circle cx="355" cy="44" r="18" fill="#fff2c2" opacity=".16"/><circle cx="355" cy="44" r="12" fill="#fff2c2" opacity=".78"/>'+
+    '<path d="M0,210 V120 L26,95 L52,120 V142 H88 V70 L108,34 L128,70 V142 H292 V70 L312,34 L332,70 V142 H368 V120 L394,95 L420,120 V210 Z" fill="#180814" opacity=".82"/>'+
+    '<path d="M138,210 V54 L210,12 L282,54 V210 Z" fill="#2a1120" stroke="#9a7128" stroke-width="1.5" opacity=".9"/>'+
+    '<rect x="103" y="88" width="10" height="16" rx="5" fill="#ffd275" opacity=".68"/>'+
+    '<rect x="307" y="88" width="10" height="16" rx="5" fill="#ffd275" opacity=".68"/>';
+  el.insertBefore(svg, el.firstChild);
+  [12,28,72,86].forEach(function(leftPct,i){
+    var pt=document.createElement('span');
+    pt.className='petal';
+    pt.textContent='🌹';
+    pt.style.left=leftPct+'%';
+    pt.style.setProperty('--d',(6.5+i*1.4)+'s');
+    pt.style.setProperty('--dl',(i*1.6)+'s');
+    pt.style.setProperty('--x',(i%2?26:-22)+'px');
+    el.appendChild(pt);
+  });
+}
+decorateTower($('entryTower'));
+decorateTower($('lobbyTower'));
+$('entryPrincessBox').innerHTML=royalPortraitHTML('S');
+$('lobbyPrincessBox').innerHTML=royalPortraitHTML('S');
+$('princessTowerAnchor').innerHTML=royalPortraitHTML('S');
+
+/* ---------- 🕯️ 宮廷燭火渲染（絕不透露剩餘數字！） ---------- */
+function renderCandle(deckN){
+  var stage='high', title='燭火正盛', sub='夜宴初啟', waxH=22, waxY=14, flameY=7;
+  if(deckN<=2){ stage='low'; title='殘燭將盡'; sub='拂曉將至'; waxH=8; waxY=28; flameY=21; }
+  else if(deckN<=5){ stage='mid'; title='燭影搖曳'; sub='夜色漸深'; waxH=15; waxY=21; flameY=14; }
+  var hud=$('candleHud');
+  hud.className='candle-hud '+stage;
+  $('candleTxt').innerHTML=title+'<small>'+sub+'</small>';
+  $('courtStage').className='court-stage night-'+stage;
+  $('candleSvg').innerHTML=
+    '<rect x="4" y="34" width="12" height="3" rx="1.5" fill="#c7902e"/>'+
+    '<rect x="6" y="'+waxY+'" width="8" height="'+waxH+'" rx="2" fill="#f7ebd0" stroke="#a68a5b" stroke-width="1"/>'+
+    '<line x1="10" y1="'+waxY+'" x2="10" y2="'+(waxY-3)+'" stroke="#3a1e10" stroke-width="1.2"/>'+
+    '<g class="candle-flame" style="transform-origin:10px '+(flameY+4)+'px">'+
+      '<ellipse cx="10" cy="'+(flameY+2)+'" rx="6" ry="7" fill="#ffb84d" opacity=".28"/>'+
+      '<path d="M10 '+(flameY-5)+' Q14 '+(flameY+2)+' 10 '+(flameY+5)+' Q6 '+(flameY+2)+' 10 '+(flameY-5)+' Z" fill="'+(stage==='low'?'#ff7043':'#ffd25a')+'"/>'+
+      '<path d="M10 '+(flameY-1)+' Q12 '+(flameY+2)+' 10 '+(flameY+4)+' Q8 '+(flameY+2)+' 10 '+(flameY-1)+' Z" fill="#fff9d6"/>'+
+    '</g>';
+}
+
+/* ---------- 戲劇特效（火漆碎裂、飛情書上高塔、男爵雙人對峙、國王換信） ---------- */
+var reduceMotion=false;
+try{ reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
 function burstParts(icons,count,yPct){
+  if(reduceMotion) return;
   for(var i=0;i<count;i++){
     var el=document.createElement('div');
     el.className='fx-part';
     el.textContent=icons[i%icons.length];
-    el.style.left=(15+Math.random()*70)+'%';
-    el.style.top=((yPct||44)+(Math.random()*18-9))+'%';
-    el.style.setProperty('--dx',Math.round((Math.random()-0.5)*210)+'px');
+    el.style.left=(16+Math.random()*68)+'%';
+    el.style.top=((yPct||44)+(Math.random()*16-8))+'%';
+    el.style.setProperty('--dx',Math.round((Math.random()-0.5)*200)+'px');
     el.style.setProperty('--dy',Math.round(-75-Math.random()*120)+'px');
-    el.style.setProperty('--rot',Math.round((Math.random()-0.5)*520)+'deg');
-    el.style.setProperty('--dur',(0.85+Math.random()*0.48).toFixed(2)+'s');
+    el.style.setProperty('--rot',Math.round((Math.random()-0.5)*480)+'deg');
+    el.style.setProperty('--dur',(0.85+Math.random()*0.45).toFixed(2)+'s');
     document.body.appendChild(el);
     (function(node){ setTimeout(function(){ node.remove(); },1450); })(el);
   }
@@ -450,62 +1014,132 @@ function triggerCourtFx(kind){
   if(kind==='elim'){
     var fl=$('fx-seal');
     fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
-    setTimeout(function(){ fl.classList.remove('on'); },720);
-    document.body.classList.remove('shake-fx');
-    void document.body.offsetWidth;
-    document.body.classList.add('shake-fx');
-    setTimeout(function(){ document.body.classList.remove('shake-fx'); },500);
-    burstParts(['💀','💔','⚔️','🩸'],10,42);
+    setTimeout(function(){ fl.classList.remove('on'); },740);
+    if(!reduceMotion){
+      document.body.classList.remove('shake-fx'); void document.body.offsetWidth;
+      document.body.classList.add('shake-fx');
+      setTimeout(function(){ document.body.classList.remove('shake-fx'); },480);
+    }
+    burstParts(['💀','💔','⚔️','🥀'],10,42);
   }else if(kind==='win'){
-    burstParts(['🌹','👑','🏆','💌','✨'],18,44);
+    burstParts(['🌹','💌','👑','✨'],18,30);
   }else if(kind==='shield'){
     burstParts(['🛡️','✨'],7,48);
   }else if(kind==='swap'){
-    burstParts(['👑','🤝','✨'],8,46);
+    burstParts(['👑','💌','✨'],8,46);
   }
 }
+
+function seatRectFor(targetUid){
+  var el=null;
+  if(targetUid===uid) el=$('mePortrait');
+  else el=document.querySelector('.opp-seat[data-uid="'+targetUid+'"] .persona-frame');
+  if(!el) return {x:window.innerWidth/2,y:window.innerHeight*0.62};
+  var r=el.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2};
+}
+
+function flyLetterToTower(winnerUid){
+  var tower=$('princessTowerAnchor');
+  if(!tower) return;
+  if(reduceMotion || !document.body.animate){
+    tower.classList.add('tower-blush');
+    setTimeout(function(){ tower.classList.remove('tower-blush'); },1200);
+    return;
+  }
+  var from=seatRectFor(winnerUid);
+  var tr=tower.getBoundingClientRect();
+  var to={x:tr.left+tr.width/2,y:tr.top+tr.height/2};
+  var env=document.createElement('div');
+  env.className='fly-letter';
+  env.textContent='💌';
+  env.style.left=(from.x-15)+'px';
+  env.style.top=(from.y-15)+'px';
+  document.body.appendChild(env);
+  var dx=to.x-from.x, dy=to.y-from.y;
+  var anim=env.animate([
+    {transform:'translate(0,0) scale(.6) rotate(-18deg)',opacity:0},
+    {transform:'translate('+(dx*0.45)+'px,'+(dy*0.45-64)+'px) scale(1.35) rotate(12deg)',opacity:1,offset:0.5},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.9) rotate(0deg)',opacity:1}
+  ],{duration:820,easing:'cubic-bezier(.25,.75,.35,1)',fill:'both'});
+  anim.onfinish=function(){
+    env.remove();
+    tower.classList.add('tower-blush');
+    burstParts(['🌹','💌','✨'],14,16);
+    setTimeout(function(){ tower.classList.remove('tower-blush'); },1200);
+  };
+  setTimeout(function(){ if(env.parentNode) env.remove(); },1500);
+}
+
+var duelTimer=null;
+function showBaronDuel(ev){
+  var box=$('duelBanner');
+  if(!box || !ev) return;
+  var aCls=ev.baronLoser===ev.actorUid?'loser':(ev.baronLoser?'winner':'');
+  var bCls=ev.baronLoser===ev.targetUid?'loser':(ev.baronLoser?'winner':'');
+  var resText=ev.baronLoser
+    ? (esc(ev.baronLoser===ev.actorUid?ev.actorName:ev.targetName)+' 氣勢不敵，火漆碎裂退場！')
+    : '雙方旗鼓相當，相安無事！';
+  box.innerHTML=
+    '<div class="duel-card">'+
+      '<div class="duel-title">⚖️ 男爵宮廷暗中對峙</div>'+
+      '<div class="duel-vs">'+
+        '<div class="duel-side '+aCls+'"><div class="d-arch">'+royalPortraitHTML('B')+'</div><div style="font-size:13px;font-weight:900">'+esc(ev.actorName)+'</div></div>'+
+        '<div class="duel-mid">⚖️</div>'+
+        '<div class="duel-side '+bCls+'"><div class="d-arch">'+royalPortraitHTML(ev.targetRole||'SUITOR')+'</div><div style="font-size:13px;font-weight:900">'+esc(ev.targetName)+'</div></div>'+
+      '</div>'+
+      '<div class="duel-sub">'+resText+'</div>'+
+    '</div>';
+  box.classList.add('show');
+  clearTimeout(duelTimer);
+  duelTimer=setTimeout(function(){ box.classList.remove('show'); },1550);
+}
+
 function showEmojiPop(whoName,emoji){
   var pop=document.createElement('div');
   pop.className='emoji-pop';
-  var big=document.createElement('span');
-  big.className='big-emoji';
-  big.textContent=emoji;
-  var who=document.createElement('span');
-  who.textContent=whoName||'貴族';
+  var big=document.createElement('span'); big.className='big-emoji'; big.textContent=emoji;
+  var who=document.createElement('span'); who.textContent=whoName||'貴族';
   pop.appendChild(big); pop.appendChild(who);
   document.body.appendChild(pop);
   sfx('tap');
-  setTimeout(function(){ pop.remove(); },2300);
+  setTimeout(function(){ pop.remove(); },2200);
 }
-var lastEmojiTs=0, lastLogHead='';
-function onPub(){
-  if(!pub) return;
-  if(pub.lastEmoji && pub.lastEmoji.ts && pub.lastEmoji.ts>lastEmojiTs){
-    lastEmojiTs=pub.lastEmoji.ts;
-    showEmojiPop(pub.lastEmoji.name||'貴族', pub.lastEmoji.emoji);
-  }
-  var head=(pub.log && pub.log[0])||'';
-  if(head && head!==lastLogHead){
-    if(lastLogHead || quickGame){
-      if(/贏咗/.test(head)){ sfx('good'); triggerCourtFx('win'); }
-      else if(/出局|猜中/.test(head)){ sfx('bad'); triggerCourtFx('elim'); }
-      else if(/侍女/.test(head)){ triggerCourtFx('shield'); }
-      else if(/交換手牌/.test(head)){ triggerCourtFx('swap'); }
-    }
-    lastLogHead=head;
-  }
+
+/* ---------- 自訂確認／連結彈窗（零原生 confirm / prompt） ---------- */
+function showModal(title,bodyHTML,footHTML){
+  $('mTitle').innerHTML=title;
+  $('mBody').innerHTML=bodyHTML;
+  $('mFoot').innerHTML=footHTML||'';
+  $('modal').classList.remove('hidden');
 }
+function closeModal(){ $('modal').classList.add('hidden'); }
+$('modal').addEventListener('click',function(e){
+  var k=$('modal').dataset.kind||'';
+  if(e.target===$('modal') && (k==='cfm'||k==='qr'||k==='fb'||k==='link')){ closeModal(); $('modal').dataset.kind=''; }
+});
 function showConfirm(title,bodyText,okText,onOk){
   showModal(esc(title||'確認動作'),
     '<p style="text-align:center;color:var(--muted);line-height:1.55">'+esc(bodyText||'')+'</p>',
     '<div class="cfm-btns"><button class="btn ghost" id="cfmCancel" type="button">取消</button>'+
-    '<button class="btn" id="cfmOk" type="button">'+esc(okText||'確定')+'</button></div>');
+    '<button class="btn crimson" id="cfmOk" type="button">'+esc(okText||'確定')+'</button></div>');
   $('modal').dataset.kind='cfm';
   $('cfmCancel').onclick=function(){ closeModal(); $('modal').dataset.kind=''; };
   $('cfmOk').onclick=function(){ closeModal(); $('modal').dataset.kind=''; if(onOk) onOk(); };
 }
+function showLinkModal(url){
+  showModal('📤 分享入宮密令',
+    '<p class="muted" style="text-align:center">複製下面連結發畀朋友即可入宮：</p>'+
+    '<input type="text" id="linkInp" readonly value="'+esc(url)+'" style="font-size:14px;text-align:center">',
+    '<button class="btn" id="linkCopyBtn" type="button">複製並關閉</button>');
+  $('modal').dataset.kind='link';
+  $('linkCopyBtn').onclick=function(){
+    try{ $('linkInp').select(); document.execCommand('copy'); toast('連結已複製 📋'); }catch(e){}
+    closeModal(); $('modal').dataset.kind='';
+  };
+}
 
-/* ---------- 引擎（純函數） ---------- */
+/* ---------- 引擎（完整保留原版多人規則＋新增戲劇事件 metadata） ---------- */
 function buildDeck(copies){
   var d=[],i,j,n,k;
   for(i=0;i<copies;i++){
@@ -520,17 +1154,14 @@ function shuffle(a){
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   return a;
 }
-function findP(st,uid){
-  for(var i=0;i<st.players.length;i++) if(st.players[i].uid===uid) return st.players[i];
+function findP(st,u){
+  for(var i=0;i<st.players.length;i++) if(st.players[i].uid===u) return st.players[i];
   return null;
 }
 function aliveList(st){ return st.players.filter(function(p){ return p.alive; }); }
-function pushLog(st,txt){
-  st.log.unshift(txt);
-  if(st.log.length>10) st.log.length=10;
-}
-function drawFor(st,uid){
-  var p=findP(st,uid);
+function pushLog(st,txt){ st.log.unshift(txt); if(st.log.length>12) st.log.length=12; }
+function drawFor(st,u){
+  var p=findP(st,u);
   if(p && p.hand.length<2 && st.deck.length) p.hand.push(st.deck.pop());
 }
 function targetTokens(n){
@@ -540,38 +1171,36 @@ function targetTokens(n){
   return 3;
 }
 function newGame(players){
-  var st={
-    phase:'playing', round:0, turn:'', deck:[], burn:[], log:[], result:null, winner:'', target:targetTokens(players.length),
+  return {
+    phase:'playing', round:0, turn:'', deck:[], burn:[], log:[], result:null, winner:'',
+    lastEvent:null, lastWinFx:null, target:targetTokens(players.length),
     players:players.map(function(p){
       return { uid:p.uid, name:p.name, bot:!!p.bot, tokens:0, alive:true, protect:false, hand:[], disc:[] };
     })
   };
-  return st;
 }
 function startRound(st,firstUid){
   st.round++;
   st.phase='playing'; st.result=null; st.winner=''; st.burn=[]; st.burnUp=[]; st.log=[]; st.endLogged=false;
+  st.lastEvent=null;
   st.players.forEach(function(p){ p.hand=[]; p.disc=[]; p.alive=true; p.protect=false; });
   st.peeks={};
   st.deck=shuffle(buildDeck(st.players.length>=5?2:1));
   st.players.forEach(function(p){ if(st.deck.length) p.hand.push(st.deck.pop()); });
-  /* 暗牌唔公開；2 人局另翻 3 張明牌俾大家推理 */
   if(st.deck.length) st.burn.push(st.deck.pop());
   if(st.players.length===2){ for(var i=0;i<3;i++){ if(st.deck.length) st.burnUp.push(st.deck.pop()); } }
   var first=firstUid || st.players[0].uid;
   st.turn=first;
   drawFor(st,first);
   var fp=findP(st,first);
-  pushLog(st,'🎴 第 '+st.round+' 局開始 · '+fp.name+' 先手');
+  pushLog(st,'🏰 第 '+st.round+' 局啟幕 · '+fp.name+' 率先進殿');
 }
-
 function eliminate(st,p,why){
   p.alive=false;
   p.disc=p.disc.concat(p.hand);
   p.hand=[];
-  pushLog(st,'💀 '+p.name+' 出局（'+why+'）');
+  pushLog(st,'💔 '+p.name+' 退場（'+why+'）');
 }
-
 function endRound(st,winnerUid,reason){
   if(st.phase!=='playing') return;
   var winners=winnerUid?[winnerUid]:[];
@@ -589,18 +1218,18 @@ function endRound(st,winnerUid,reason){
     winner:winners[0]||'', winners:winners, reason:reason||'',
     reveal:st.players.map(function(p){ return {uid:p.uid,name:p.name,k:(p.hand[0]?p.hand[0].k:''),alive:p.alive,tokens:p.tokens}; })
   };
+  st.lastWinFx={ts:Date.now(), winnerUid:winners[0]||'', round:st.round};
   st.phase='roundEnd';
-  winners.forEach(function(u){ pushLog(st,'🏅 '+nameOf(st,u)+' 贏咗呢局 +1 分'); });
+  winners.forEach(function(u){ pushLog(st,'💌 '+nameOf(st,u)+' 成功送出火漆情書上高塔 +1 🌹'); });
   var champ=winners.filter(function(u){ var w=findP(st,u); return w&&w.tokens>=st.target; });
   if(champ.length){
     st.phase='gameEnd'; st.winner=champ[0];
-    pushLog(st,'👑 '+nameOf(st,champ[0])+' 贏咗成場！');
+    pushLog(st,'👑 '+nameOf(st,champ[0])+' 贏得高塔公主芳心！');
   }
 }
-
-function nextAliveUid(st,uid){
+function nextAliveUid(st,u){
   var idx=-1,i;
-  for(i=0;i<st.players.length;i++) if(st.players[i].uid===uid){ idx=i; break; }
+  for(i=0;i<st.players.length;i++) if(st.players[i].uid===u){ idx=i; break; }
   if(idx<0) return '';
   for(i=1;i<=st.players.length;i++){
     var p=st.players[(idx+i)%st.players.length];
@@ -608,118 +1237,109 @@ function nextAliveUid(st,uid){
   }
   return '';
 }
-
 function endTurn(st){
   if(st.phase!=='playing') return;
   var alive=aliveList(st);
   if(alive.length<=1){ endRound(st,alive.length?alive[0].uid:'','最後生還'); return; }
-  if(st.deck.length===0){ endRound(st,'','牌堆抽完，手牌最大者贏'); return; }
+  if(st.deck.length===0){ endRound(st,'','殘燭已盡，手牌最大者送出情書'); return; }
   var nx=nextAliveUid(st,st.turn);
   if(!nx){ endRound(st,'',''); return; }
   var np=findP(st,nx);
-  np.protect=false;                 /* 到自己回合，侍女保護失效 */
+  np.protect=false;
   st.turn=nx;
   drawFor(st,nx);
 }
-
-function canTarget(st,uid,card,otherUid){
-  var me=findP(st,uid), t=findP(st,otherUid);
-  if(!me||!t||!t.alive) return false;
-  if(otherUid===uid) return !!card.self;
-  if(t.protect) return false;
-  return true;
-}
-
-function validTargets(st,uid,card){
-  var me=findP(st,uid);
+function validTargets(st,u,card){
   return st.players.filter(function(p){
     if(!p.alive) return false;
-    if(p.uid===uid) return !!card.self;
+    if(p.uid===u) return !!card.self;
     if(p.protect) return false;
     return true;
-  }).map(function(p){ return {uid:p.uid,name:p.name,self:p.uid===uid}; });
+  }).map(function(p){ return {uid:p.uid,name:p.name,self:p.uid===u}; });
 }
-
-function applyPlay(st,uid,act){
+function applyPlay(st,u,act){
   if(st.phase!=='playing') return {ok:false,err:'而家唔係出牌時間'};
-  if(st.turn!==uid) return {ok:false,err:'未輪到你'};
-  var p=findP(st,uid);
-  if(!p||!p.alive) return {ok:false,err:'你今局已經出局'};
-
+  if(st.turn!==u) return {ok:false,err:'未輪到你'};
+  var p=findP(st,u);
+  if(!p||!p.alive) return {ok:false,err:'你今局已經退場'};
   var idx=-1,i;
   for(i=0;i<p.hand.length;i++) if(p.hand[i].id===act.cardId){ idx=i; break; }
   if(idx<0) return {ok:false,err:'手上冇呢張牌'};
   var card=p.hand[idx], d=CARD[card.k];
 
-  /* 伯爵夫人限制 */
   var hasC=false, hasKR=false;
   p.hand.forEach(function(c){ if(c.k==='C') hasC=true; if(c.k==='K'||c.k==='R') hasKR=true; });
-  if(hasC && hasKR && card.k!=='C') return {ok:false,err:'手上同時有伯爵夫人＋國王／王子，規定要打伯爵夫人'};
+  if(hasC && hasKR && card.k!=='C') return {ok:false,err:'同時有伯爵夫人與國王／王子，必須派伯爵夫人登場'};
 
-  /* 目標驗證 */
   var tgt=null;
   if(d.target){
     if(!act.target){
-      if(validTargets(st,uid,d).length) return {ok:false,err:'要揀一個對象'};
-      /* 全場受保護／無合法對象：照打出去，無效果，唔好卡死 */
+      if(validTargets(st,u,d).length) return {ok:false,err:'請揀一位對象'};
       p.hand.splice(idx,1); p.disc.push(card);
-      if(card.k==='H') p.protect=true;
-      pushLog(st,nameOf(st,uid)+' 打'+d.n+'，但冇合法對象，無效果');
+      st.lastEvent={ts:Date.now(),kind:card.k,actorUid:u,actorName:p.name,targetUid:'',targetName:'',noEffect:true};
+      pushLog(st,p.name+' 化身'+d.n+'，但全場受護，未生效果');
       if(aliveList(st).length<=1) endRound(st,aliveList(st)[0].uid,'最後生還'); else endTurn(st);
       return {ok:true};
     }
     tgt=findP(st,act.target);
     if(!tgt||!tgt.alive) return {ok:false,err:'對象唔喺場上'};
-    if(tgt.uid===uid && !d.self) return {ok:false,err:'呢張唔可以指自己'};
-    if(tgt.uid!==uid && tgt.protect) return {ok:false,err:tgt.name+' 有侍女保護，指唔到'};
+    if(tgt.uid===u && !d.self) return {ok:false,err:'呢位人物唔可以指自己'};
+    if(tgt.uid!==u && tgt.protect) return {ok:false,err:tgt.name+' 有侍女金盾護體'};
   }
-  /* 護衛猜點 */
   var guess=0;
   if(d.guess){
     guess=parseInt(act.guess,10);
-    if(!(guess>=2&&guess<=8)) return {ok:false,err:'請揀猜邊個點數（2–8）'};
+    if(!(guess>=2&&guess<=8)) return {ok:false,err:'請揀指認邊位人物（2–8）'};
   }
 
+  var tgtRoleBefore=tgt&&tgt.disc.length?tgt.disc[tgt.disc.length-1].k:'SUITOR';
   p.hand.splice(idx,1);
   p.disc.push(card);
-  var ev='';
+  var evTxt='', evMeta={
+    ts:Date.now(), kind:card.k, actorUid:u, actorName:p.name,
+    targetUid:tgt?tgt.uid:'', targetName:tgt?tgt.name:'', targetRole:tgtRoleBefore,
+    guess:guess, hit:false, elimUid:'', baronLoser:''
+  };
 
   if(card.k==='G'){
     var hit=(tgt.hand[0] && CARD[tgt.hand[0].k].r===guess);
-    ev=nameOf(st,uid)+' 打護衛，猜 '+tgt.name+' 係「'+guess+' 點」';
-    if(hit){ eliminate(st,tgt,'護衛猜中 '+CARD[tgt.hand[0].k].n); ev+=' → 中！'; }
-    else ev+=' → 估錯';
+    evMeta.hit=hit;
+    evTxt='⚔️ '+p.name+' 化身護衛指認 '+tgt.name+' 為「'+CARD[RANK_KEY[guess]].n+'」';
+    if(hit){ evMeta.elimUid=tgt.uid; eliminate(st,tgt,'被護衛識破為'+CARD[tgt.hand[0].k].n); evTxt+=' → 一擊識破！'; }
+    else evTxt+=' → 估錯了';
   }else if(card.k==='P'){
-    ev=nameOf(st,uid)+' 打神父，睇 '+tgt.name+' 嘅手牌';
+    evTxt='📖 '+p.name+' 化身神父，拉簾窺探 '+tgt.name+' 嘅秘密';
     st.peeks=st.peeks||{};
-    st.peeks[uid]={name:tgt.name,k:(tgt.hand[0]?tgt.hand[0].k:''),ts:Date.now()};
+    st.peeks[u]={name:tgt.name,k:(tgt.hand[0]?tgt.hand[0].k:''),ts:Date.now()};
   }else if(card.k==='B'){
     var mr=CARD[p.hand[0]?p.hand[0].k:'S'].r, tr=CARD[tgt.hand[0]?tgt.hand[0].k:'S'].r;
-    ev=nameOf(st,uid)+' 打男爵，同 '+tgt.name+' 暗比大細';
-    if(mr>tr) eliminate(st,tgt,'男爵比細輸咗');
-    else if(tr>mr) eliminate(st,p,'男爵比細輸咗');
-    else ev+='（同點數，無事）';
+    evTxt='⚖️ '+p.name+' 化身男爵，與 '+tgt.name+' 暗中對峙';
+    if(mr>tr){ evMeta.baronLoser=tgt.uid; evMeta.elimUid=tgt.uid; eliminate(st,tgt,'男爵對峙落敗'); }
+    else if(tr>mr){ evMeta.baronLoser=p.uid; evMeta.elimUid=p.uid; eliminate(st,p,'男爵對峙落敗'); }
+    else evTxt+='（平手，無事）';
   }else if(card.k==='H'){
     p.protect=true;
-    ev=nameOf(st,uid)+' 打侍女，下回合前唔可以被指';
+    evTxt='🛡️ '+p.name+' 化身侍女，張開金色結界護體';
   }else if(card.k==='R'){
-    ev=nameOf(st,uid)+' 打王子，'+tgt.name+' 要棄牌再抽';
+    evTxt='👑 '+p.name+' 化身王子，命 '+tgt.name+' 棄牌重抽';
     var old=tgt.hand.splice(0,tgt.hand.length);
     tgt.disc=tgt.disc.concat(old);
-    if(old.length && old[0].k==='S'){ eliminate(st,tgt,'王子迫棄公主'); }
+    if(old.length && old[0].k==='S'){ evMeta.elimUid=tgt.uid; eliminate(st,tgt,'被迫棄掉公主'); }
     else if(st.deck.length){ tgt.hand.push(st.deck.pop()); }
     else if(st.burn&&st.burn.length){ tgt.hand.push(st.burn.pop()); }
   }else if(card.k==='K'){
     var tmp=p.hand.slice(); p.hand=tgt.hand.slice(); tgt.hand=tmp;
-    ev=nameOf(st,uid)+' 打國王，同 '+tgt.name+' 交換手牌';
+    evTxt='🤝 '+p.name+' 化身國王，與 '+tgt.name+' 交換手牌';
   }else if(card.k==='S'){
-    ev=nameOf(st,uid)+' 打出公主…自己出局';
-    eliminate(st,p,'打出公主');
+    evTxt='🌹 '+p.name+' 竟派出公主…當場退場！';
+    evMeta.elimUid=p.uid;
+    eliminate(st,p,'派出公主');
   }else{
-    ev=nameOf(st,uid)+' 打伯爵夫人';
+    evTxt='💃 '+p.name+' 化身伯爵夫人優雅現身';
   }
 
-  pushLog(st,ev);
+  st.lastEvent=evMeta;
+  pushLog(st,evTxt);
 
   if(st.phase==='playing'){
     if(aliveList(st).length<=1) endRound(st,aliveList(st)[0].uid,'最後生還');
@@ -727,16 +1347,11 @@ function applyPlay(st,uid,act){
   }
   return {ok:true};
 }
+function nameOf(st,u){ var p=findP(st,u); return p?p.name:'貴族'; }
 
-function nameOf(st,uid){
-  var p=findP(st,uid);
-  return p?p.name:'玩家';
-}
-
-/* ---------- 電腦 AI ---------- */
-function botAct(st,uid){
-  var p=findP(st,uid);
-  if(!p||!p.alive||st.turn!==uid||st.phase!=='playing') return null;
+function botAct(st,u){
+  var p=findP(st,u);
+  if(!p||!p.alive||st.turn!==u||st.phase!=='playing') return null;
   var hand=p.hand.slice();
   if(hand.length<2) return null;
   var pick=null;
@@ -744,18 +1359,15 @@ function botAct(st,uid){
   var hasKR=hand.some(function(c){return c.k==='K'||c.k==='R';});
   if(hasC && hasKR) pick=hand.filter(function(c){return c.k==='C';})[0];
   if(!pick){
-    /* 公主優先丟走另一張；其餘偏保守：留低點數細嘅牌唔急 */
     var nonS=hand.filter(function(c){return c.k!=='S';});
     if(hand.some(function(c){return c.k==='S';}) && nonS.length) pick=nonS[Math.floor(Math.random()*nonS.length)];
     if(!pick) pick=hand[Math.floor(Math.random()*hand.length)];
   }
-  var d=CARD[pick.k];
-  var act={cardId:pick.id,target:'',guess:''};
+  var d=CARD[pick.k], act={cardId:pick.id,target:'',guess:''};
   if(d.target){
-    var opts=validTargets(st,uid,d);
+    var opts=validTargets(st,u,d);
     if(!opts.length) return {cardId:pick.id,target:'',guess:''};
-    var chosen=opts[Math.floor(Math.random()*opts.length)];
-    act.target=chosen.uid;
+    act.target=opts[Math.floor(Math.random()*opts.length)].uid;
   }
   if(d.guess){
     var gs=[2,2,3,3,4,5,6,7,8];
@@ -764,13 +1376,12 @@ function botAct(st,uid){
   return act;
 }
 
-/* ---------- 公開 / 私人視圖 ---------- */
 function publicView(st){
   return {
     phase:st.phase, round:st.round, target:st.target, deckN:st.deck.length,
     burn:(st.burnUp||[]).map(function(c){ return c.k; }), burnN:(st.burn||[]).length,
-    turn:st.turn, result:st.result, winner:st.winner||'', log:st.log.slice(0,8),
-    lastEmoji:st.lastEmoji||null,
+    turn:st.turn, result:st.result, winner:st.winner||'', log:st.log.slice(0,10),
+    lastEmoji:st.lastEmoji||null, lastEvent:st.lastEvent||null, lastWinFx:st.lastWinFx||null,
     players:st.players.map(function(p){
       return { uid:p.uid, name:p.name, bot:p.bot, tokens:p.tokens, alive:p.alive,
                protect:p.protect, handN:p.hand.length, disc:p.disc.map(function(c){ return c.k; }) };
@@ -778,24 +1389,23 @@ function publicView(st){
   };
 }
 
-/* ---------- 連線狀態 ---------- */
+/* ---------- 連線與畫面狀態 ---------- */
 var uid='', code='', meta=null, seats={}, pub=null, myHand=[], peek=null, hostState=null;
-var quickGame=false;           /* 單機快速測試（唔連線） */
-var actionSeen={};
-var lastTurn='';
-var seenPeekTs=0;
+var quickGame=false, soloBots=2;
+var lastTurn='', seenPeekTs=0, lastEmojiTs=0, lastEventTs=0, lastWinFxTs=0;
+var seenTutTs=0, tutInit=false;
+var prevRoleMap={};
+var endRevealedKey='';
+var sel={cardId:'',target:'',guess:0};
+var BOT_TITLES=['巴洛克伯爵','玫瑰騎士','天鵝絨爵士','白銀侯爵','月光男爵'];
 
 function isHost(){ return !!(meta && meta.host && meta.host===uid); }
-
-/* 電腦玩家唔會寫入 seats（Firebase 只准本人寫自己座位），
-   改為房主記住「電腦數目」喺 meta/settings/bots，開局時由房主砌入遊戲狀態。 */
 function botCount(){
   var n=(meta && meta.settings && meta.settings.bots) || 0;
-  n=parseInt(n,10)||0;
-  return Math.max(0, Math.min(6, n));
+  return Math.max(0, Math.min(5, parseInt(n,10)||0));
 }
 function setBots(n){
-  n=Math.max(0, Math.min(6, n|0));
+  n=Math.max(0, Math.min(5, n|0));
   if(quickGame){
     meta.settings=meta.settings||{};
     meta.settings.bots=n;
@@ -809,7 +1419,7 @@ function seatList(){
   Object.keys(seats||{}).forEach(function(k){
     var v=seats[k]||{};
     if(v.online===false) return;
-    arr.push({uid:k,name:v.name||'玩家',bot:!!v.bot,joinedAt:v.joinedAt||0});
+    arr.push({uid:k,name:v.name||'貴族',bot:!!v.bot,joinedAt:v.joinedAt||0});
   });
   arr.sort(function(a,b){
     if((a.uid===(meta&&meta.host))!==(b.uid===(meta&&meta.host))) return (a.uid===(meta&&meta.host))?-1:1;
@@ -817,15 +1427,13 @@ function seatList(){
   });
   return arr;
 }
-/* 真人座位 + 電腦（虛擬，只存在房主狀態同 meta/settings） */
 function allSeats(){
   var arr=seatList();
   var want=Math.min(6-arr.length, botCount());
-  for(var i=1;i<=want;i++) arr.push({uid:'bot-'+i,name:'電腦'+i,bot:true,joinedAt:9e12+i});
+  for(var i=1;i<=want;i++) arr.push({uid:'bot-'+i,name:'🤖 '+BOT_TITLES[(i-1)%BOT_TITLES.length],bot:true,joinedAt:9e12+i});
   return arr;
 }
 
-/* ---------- 房主同步 ---------- */
 function hostSync(){
   if(quickGame) return Promise.resolve();
   if(!isHost()||!hostState) return Promise.resolve();
@@ -833,8 +1441,7 @@ function hostSync(){
     hostState.endLogged=true;
     try{ PG.logEvent('game_end',GAME,code,{players:hostState.players.length}); }catch(e){}
   }
-  var ref=PG.roomRef(code);
-  var writes=[];
+  var ref=PG.roomRef(code), writes=[];
   writes.push(ref.child('public').set(publicView(hostState)));
   writes.push(ref.child('hostPrivate').set({state:hostState}));
   writes.push(ref.child('meta/status').set(hostState.phase));
@@ -842,25 +1449,27 @@ function hostSync(){
     if(p.bot) return;
     var inbox={hand:p.hand};
     if(hostState.nods && hostState.nods[p.uid]) inbox.nod=hostState.nods[p.uid];
-    if(hostState.peeks && hostState.peeks[p.uid] && hostState.peeks[p.uid].ts){ inbox.peek=hostState.peeks[p.uid]; }
+    if(hostState.peeks && hostState.peeks[p.uid] && hostState.peeks[p.uid].ts) inbox.peek=hostState.peeks[p.uid];
     writes.push(ref.child('private/'+p.uid).set(inbox));
   });
   return Promise.all(writes).catch(function(e){ toast('同步失敗：'+(e.message||e)); });
 }
 
-/* 房主處理動作（自己或客人） */
 function actAsRaw(uid2,act){
   act=act||{};
   if(act.type==='start'){
+    prevRoleMap={};
+    endRevealedKey='';
     hostState=newGame(allSeats().map(function(s){ return {uid:s.uid,name:s.name,bot:s.bot}; }));
-    var first=hostState.players[0].uid;
-    startRound(hostState,first);
+    startRound(hostState,hostState.players[0].uid);
     hostSync();
     try{ PG.logEvent('game_start',GAME,code,{players:hostState.players.length}); }catch(e){}
     return;
   }
   if(act.type==='next'){
     if(!hostState||hostState.phase==='playing') return;
+    prevRoleMap={};
+    endRevealedKey='';
     if(hostState.phase==='gameEnd'){
       hostState=newGame(hostState.players.map(function(p){ return {uid:p.uid,name:p.name,bot:p.bot}; }));
       startRound(hostState,hostState.players[0].uid);
@@ -871,9 +1480,29 @@ function actAsRaw(uid2,act){
     hostSync();
     return;
   }
+  if(act.type==='backLobby'){
+    hostState=null; pub=null; myHand=[]; peek=null; prevRoleMap={}; endRevealedKey='';
+    closeModal(); $('modal').dataset.kind='';
+    if(quickGame){
+      quickGame=false; code=''; meta=null; seats={};
+      $('v-game').classList.add('hidden');
+      $('v-lobby').classList.add('hidden');
+      $('v-entry').classList.remove('hidden');
+      $('leaveHeaderBtn').classList.add('hidden');
+      return;
+    }
+    var ref=PG.roomRef(code);
+    Promise.all([
+      ref.child('meta/status').set('lobby'),
+      ref.child('public').remove(),
+      ref.child('hostPrivate').remove()
+    ]).catch(function(){});
+    render();
+    return;
+  }
   if(act.type==='bot'){
-    if(pub && pub.phase && pub.phase!=='lobby'){ toast('開咗局就唔加得電腦'); return; }
-    if(allSeats().length>=6){ toast('最多 6 個位'); return; }
+    if(pub && pub.phase && pub.phase!=='lobby') return;
+    if(allSeats().length>=6){ toast('宮廷最多 6 位貴族'); return; }
     setBots(botCount()+1);
     return;
   }
@@ -918,11 +1547,7 @@ function nextRoundFirst(st){
   var p=findP(st,st.result&&st.result.winner?st.result.winner:st.turn);
   return p?p.uid:st.players[0].uid;
 }
-/* 房主／單機：動作處理完之後刷新自己畫面 */
-function actAs(uid2,act){
-  actAsRaw(uid2,act);
-  if(quickGame) refreshLocal();
-}
+function actAs(uid2,act){ actAsRaw(uid2,act); if(quickGame) refreshLocal(); }
 function refreshLocal(){
   if(!quickGame) return;
   pub=hostState?publicView(hostState):null;
@@ -931,31 +1556,61 @@ function refreshLocal(){
   onPub();
   render();
 }
-
-/* ---------- 客人送動作 ---------- */
 function send(act){
   if(tut.on&&(act.type==='next'||act.type==='start')) return;
-  if(quickGame){ actAs(uid,act); return; }
-  if(isHost()){ actAs(uid,act); return; }
+  if(quickGame || isHost()){ actAs(uid,act); return; }
   PG.roomRef(code).child('actions').push(Object.assign({uid:uid,ts:Date.now()},act))
-    .catch(function(e){ toast('送唔到：'+(e.message||e)); });
+    .catch(function(e){ toast('送唔出：'+(e.message||e)); });
 }
-/* ---------- 入房 / 開房 ---------- */
+
+function onPub(){
+  if(!pub) return;
+  if(pub.lastEmoji && pub.lastEmoji.ts && pub.lastEmoji.ts>lastEmojiTs){
+    lastEmojiTs=pub.lastEmoji.ts;
+    showEmojiPop(pub.lastEmoji.name||'貴族', pub.lastEmoji.emoji);
+  }
+  if(pub.lastEvent && pub.lastEvent.ts && pub.lastEvent.ts>lastEventTs){
+    var firstLoad=(lastEventTs===0 && !quickGame && !tut.on);
+    lastEventTs=pub.lastEvent.ts;
+    if(!firstLoad){
+      var ev=pub.lastEvent;
+      if(ev.kind==='B' && !ev.noEffect) showBaronDuel(ev);
+      if(ev.elimUid){ sfx('bad'); triggerCourtFx('elim'); }
+      else if(ev.kind==='H'){ sfx('tap'); triggerCourtFx('shield'); }
+      else if(ev.kind==='K' && !ev.noEffect){ sfx('play'); triggerCourtFx('swap'); }
+    }
+  }
+  if(pub.lastWinFx && pub.lastWinFx.ts && pub.lastWinFx.ts>lastWinFxTs){
+    var firstW=(lastWinFxTs===0 && !quickGame && !tut.on);
+    lastWinFxTs=pub.lastWinFx.ts;
+    if(!firstW){
+      sfx('good');
+      setTimeout(function(){ flyLetterToTower(pub.lastWinFx.winnerUid); }, 90);
+    }
+  }
+}
+
+/* ---------- 入口／入房／開房 ---------- */
 function nicknameOrDefault(){
   var v=$('nickname').value.trim().slice(0,12);
-  if(!v){ v='玩家'+Math.floor(10+Math.random()*90); $('nickname').value=v; }
+  if(!v){ v='公爵'+Math.floor(10+Math.random()*90); $('nickname').value=v; }
   try{ PG.setNickname(v); }catch(e){}
   return v;
 }
 function enterRoom(roomCode){
   code=roomCode;
+  tutInit=false;
   $('v-entry').classList.add('hidden');
   $('v-lobby').classList.remove('hidden');
+  $('leaveHeaderBtn').classList.remove('hidden');
   try{ PG.setPresence(code,GAME); }catch(e){}
   var ref=PG.roomRef(code);
   ref.child('meta').on('value',function(s){
     meta=s.val()||{};
-    if(!meta.host){ toast('間房唔見咗'); return; }
+    if(!meta.host){ toast('呢座宮廷已散場'); return; }
+    var tts=(meta.settings && meta.settings.tutTs)||0;
+    if(!tutInit){ tutInit=true; seenTutTs=tts; }
+    else if(tts>seenTutTs){ seenTutTs=tts; if(!tut.on && (!pub||pub.phase==='lobby')) startTutorialFromLobby(false); }
     attachHostActions();
     restoreHost();
     render();
@@ -986,12 +1641,12 @@ function restoreHost(){
   if(!isHost()||hostState||!meta||meta.status==='lobby') return;
   PG.roomRef(code).child('hostPrivate/state').once('value').then(function(s){
     var st=s.val();
-    if(st&&!hostState){ hostState=st; toast('已還原牌局，繼續做裁判 👑'); render(); }
+    if(st&&!hostState){ hostState=st; toast('已還原宮廷局 👑'); render(); }
   }).catch(function(){});
 }
 
 $('createBtn').addEventListener('click',function(){
-  if(!window.PG){ toast('離線模式未能開房，請使用單機或教學 🤖'); return; }
+  if(!window.PG){ toast('離線模式未能開房，請使用單機練習 🤖'); return; }
   var n=nicknameOrDefault();
   this.disabled=true;
   PG.createRoom(GAME,n,{maxPlayers:6})
@@ -1000,57 +1655,119 @@ $('createBtn').addEventListener('click',function(){
     .then(function(){ $('createBtn').disabled=false; });
 });
 $('joinBtn').addEventListener('click',function(){
-  if(!window.PG){ toast('離線模式未能入房，請使用單機或教學 🤖'); return; }
+  if(!window.PG){ toast('離線模式未能入房，請使用單機練習 🤖'); return; }
   var c=String($('joinCode').value||'').trim().toUpperCase();
-  if(c.length!==6){ toast('房號要 6 位'); return; }
+  if(c.length!==6){ toast('入宮密令要 6 位'); return; }
   this.disabled=true;
   PG.joinRoom(c,nicknameOrDefault(),GAME)
     .then(function(){ enterRoom(c); })
-    .catch(function(e){ toast('入唔到房：'+(e.message||e)); })
+    .catch(function(e){ toast('入唔到宮：'+(e.message||e)); })
     .then(function(){ $('joinBtn').disabled=false; });
 });
+$('joinCode').addEventListener('keydown',function(e){ if(e.key==='Enter') $('joinBtn').click(); });
+$('nickname').addEventListener('keydown',function(e){ if(e.key==='Enter') $('createBtn').click(); });
+
+$('segSoloBots').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-v]'):null;
+  if(!b) return;
+  soloBots=parseInt(b.dataset.v,10)||2;
+  Array.prototype.forEach.call($('segSoloBots').querySelectorAll('button'),function(x){
+    x.classList.toggle('sel',x===b);
+  });
+  sfx('tap');
+});
+$('soloBtn').addEventListener('click',function(){
+  quickGame=true; uid='p1'; code='';
+  meta={host:'p1',settings:{bots:soloBots}};
+  seats={'p1':{name:nicknameOrDefault(),online:true,joinedAt:1}};
+  hostState=null; pub=null;
+  $('v-entry').classList.add('hidden');
+  $('v-lobby').classList.remove('hidden');
+  $('leaveHeaderBtn').classList.remove('hidden');
+  render();
+  toast('已進入單機宮廷大廳！可按「啟幕宮廷局」或「開啟教學」🌹');
+});
+
+function promptLeave(){
+  showConfirm('離開宮廷？','確定離開目前房間返首頁？','離開宮廷',function(){
+    if(quickGame || tut.on || !window.PG || !code){
+      tut.on=false; quickGame=false; code=''; hostState=null; pub=null; meta=null; seats={};
+      closeModal(); $('modal').dataset.kind='';
+      $('v-game').classList.add('hidden'); $('v-lobby').classList.add('hidden');
+      $('v-entry').classList.remove('hidden'); $('leaveHeaderBtn').classList.add('hidden');
+      return;
+    }
+    var done=function(){ location.href='game7.html'; };
+    try{ Promise.resolve(PG.leaveRoom(code)).then(done,done); }catch(e){ done(); }
+  });
+}
+$('leaveBtn').addEventListener('click',promptLeave);
+$('leaveHeaderBtn').addEventListener('click',promptLeave);
 $('homeBtn').addEventListener('click',function(e){
   var inGame=!!(tut.on || (pub && pub.phase && pub.phase!=='lobby'));
   if(!inGame) return;
   e.preventDefault();
-  showConfirm('返遊戲目錄？','宮廷牌局進行中，確定離開呢局返遊戲選單？','確定離開',function(){
+  showConfirm('返遊戲目錄？','宮廷局進行中，確定離開返遊戲選單？','確定離開',function(){
     if(code && !quickGame && window.PG){ try{ PG.leaveRoom(code); }catch(err){} }
     location.href='index.html';
   });
 });
-$('leaveBtn').addEventListener('click',function(){
-  showConfirm('離開房間？','確定離開目前房間返首頁？','離開房間',function(){
-    var done=function(){ location.href='game7.html'; };
-    if(quickGame || !window.PG){ done(); return; }
-    try{ Promise.resolve(PG.leaveRoom(code)).then(done,done); }catch(e){ done(); }
-  });
-});
-$('botBtn').addEventListener('click',function(){ sfx('tap'); send({type:'bot'}); });
+
 $('startBtn').addEventListener('click',function(){
-  var n=allSeats().length;
-  if(n<2){ toast('最少要 2 個人（或加電腦）'); return; }
+  if(allSeats().length<2){ toast('最少需要 2 位求愛者（點空位加電腦貴族）'); return; }
   sfx('good');
   send({type:'start'});
 });
+$('qrToggleBtn').addEventListener('click',function(){
+  if(quickGame || !code){ toast('單機模式唔需要 QR 碼'); return; }
+  showModal('📱 掃碼入宮',
+    '<p class="muted" style="text-align:center">密令：<b style="font-size:20px;color:var(--gold2);letter-spacing:.16em">'+esc(code)+'</b></p>'+
+    '<div class="qr" id="qrModalBox"></div>',
+    '<button class="btn" id="qrClose" type="button">關閉</button>');
+  $('modal').dataset.kind='qr';
+  $('qrClose').onclick=function(){ closeModal(); $('modal').dataset.kind=''; };
+  try{ PG.renderQR($('qrModalBox'),PG.shareUrl('game7.html',code)); }catch(e){}
+});
+$('shareBtn').addEventListener('click',function(){
+  if(quickGame || !code){ toast('單機模式無需分享連結'); return; }
+  var url=PG.shareUrl('game7.html',code);
+  if(navigator.share){
+    navigator.share({title:'玫瑰情書',text:'入宮一齊送情書畀高塔公主！密令 '+code,url:url}).catch(function(){});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(function(){ toast('入宮連結已複製 📋'); },function(){ showLinkModal(url); });
+  }else showLinkModal(url);
+});
+$('renameBtn').addEventListener('click',function(){
+  var v=($('renameInput').value||'').trim().slice(0,12);
+  if(!v){ toast('請先輸入新封號'); return; }
+  $('renameInput').value='';
+  $('nickname').value=v;
+  try{ PG.setNickname(v); }catch(e){}
+  if(!quickGame&&code&&uid&&window.PG){
+    PG.roomRef(code).child('seats/'+uid+'/name').set(v)
+      .then(function(){ toast('已改封號為 '+v+' ✏️'); })
+      .catch(function(e){ toast('改唔到：'+(e.message||e)); });
+  }else if(seats[uid]){ seats[uid].name=v; render(); toast('已改封號為 '+v+' ✏️'); }
+});
+$('renameInput').addEventListener('keydown',function(e){ if(e.key==='Enter') $('renameBtn').click(); });
+
 $('soundBtn').addEventListener('click',function(){
   soundOn=!soundOn;
   this.textContent=soundOn?'🔊':'🔇';
   try{ localStorage.setItem('pg_sound',soundOn?'1':'0'); }catch(e){}
+  if(soundOn) sfx('tap');
 });
 $('soundBtn').textContent=soundOn?'🔊':'🔇';
 
 COURT_EMOJIS.forEach(function(em){
   var b=document.createElement('button');
-  b.type='button';
-  b.textContent=em;
+  b.type='button'; b.textContent=em;
   b.setAttribute('aria-label','傳送宮廷反應 '+em);
   b.onclick=function(){
     if(quickGame || tut.on){
       var nm=(seats[uid]&&seats[uid].name)||($('nickname').value||'').trim()||'你';
       showEmojiPop(nm,em);
-    }else{
-      send({type:'emoji',emoji:em});
-    }
+    }else send({type:'emoji',emoji:em});
   };
   $('emojiBar').appendChild(b);
 });
@@ -1058,144 +1775,180 @@ COURT_EMOJIS.forEach(function(em){
 /* ---------- 渲染 ---------- */
 function render(){
   try{
-  if(pub && pub.phase && pub.phase!=='lobby'){
-    $('v-lobby').classList.add('hidden');
-    $('v-game').classList.remove('hidden');
-    renderGame();
-  }else{
-    $('v-game').classList.add('hidden');
-    $('v-lobby').classList.remove('hidden');
-    renderLobby();
-  }
+    if(tut.on){ $('v-entry').classList.add('hidden'); $('v-lobby').classList.add('hidden'); $('v-game').classList.remove('hidden'); renderGame(); return; }
+    if(!code && !quickGame){
+      $('v-entry').classList.remove('hidden'); $('v-lobby').classList.add('hidden'); $('v-game').classList.add('hidden');
+      $('leaveHeaderBtn').classList.add('hidden');
+      closeModal(); $('modal').dataset.kind='';
+      return;
+    }
+    var inGame=!!(pub && pub.phase && pub.phase!=='lobby');
+    if(!inGame){
+      var mk=$('modal').dataset.kind||'';
+      if(mk.indexOf('roundEnd:')===0 || mk.indexOf('gameEnd:')===0){ closeModal(); $('modal').dataset.kind=''; }
+    }
+    $('v-entry').classList.add('hidden');
+    $('v-lobby').classList.toggle('hidden',inGame);
+    $('v-game').classList.toggle('hidden',!inGame);
+    $('leaveHeaderBtn').classList.remove('hidden');
+    if(inGame) renderGame(); else renderLobby();
   }catch(e){ document.body.dataset.err=(e&&e.message)||String(e); if(window.console) console.error(e); }
-  document.body.dataset.dbg=JSON.stringify({code:code,me:uid,host:isHost(),bots:botCount(),
-    seats:Object.keys(seats||{}).length,all:allSeats().length,phase:(pub&&pub.phase)||'lobby',
-    turn:(pub&&pub.turn)||'',st:(hostState?hostState.phase:'-')});
 }
 
-var qrDrawnFor='';
 function renderLobby(){
-  $('roomCode').textContent=code||'------';
-  var arr=allSeats();
-  var host=(meta&&meta.host)||'';
-  $('seats').innerHTML=arr.map(function(s){
-    return '<div class="seat" data-uid="'+esc(s.uid)+'" data-bot="'+(s.bot?1:0)+'"><span class="nm">'+esc(s.name)+'</span>'+
-      (s.uid===host?'<span class="badge host">房主</span>':'')+
-      (s.bot?'<span class="badge bot">電腦</span>':'')+
-      (s.bot&&isHost()?'<span class="badge" style="color:#ff9aa6">✕ 移走</span>':'')+'</div>';
-  }).join('')||'<div class="muted">等緊人加入…</div>';
+  $('roomCode').textContent=quickGame?'SOLO':(code||'------');
+  $('qrToggleBtn').classList.toggle('hidden',quickGame);
+  $('shareBtn').classList.toggle('hidden',quickGame);
+  var arr=allSeats(), host=(meta&&meta.host)||'', amHost=isHost();
+  var html='';
+  for(var i=0;i<6;i++){
+    var s=arr[i];
+    if(s){
+      var cls='c-slot'+(s.uid===uid?' is-me':'')+(s.bot?' is-bot':'');
+      html+='<div class="'+cls+'" data-slot="'+i+'" data-uid="'+esc(s.uid)+'" data-bot="'+(s.bot?1:0)+'">'+
+        '<span class="slot-badge">'+(s.uid===host?'👑':(s.bot?'🤖':'🌹'))+'</span>'+
+        '<div class="slot-av">'+royalPortraitHTML('SUITOR')+'</div>'+
+        '<div class="slot-nm">'+esc(s.name)+'</div>'+
+        (s.bot&&amHost?'<div class="slot-sub">點移走</div>':'')+
+        '</div>';
+    }else{
+      html+='<div class="c-slot empty'+(amHost?' clickable':'')+'" data-empty="1">'+
+        '<div style="font-size:20px">'+(amHost?'➕':'🏰')+'</div>'+
+        '<div style="font-size:10.5px;font-weight:800">'+(amHost?'加電腦貴族':'候缺席位')+'</div></div>';
+    }
+  }
+  $('seats').innerHTML=html;
   Array.prototype.forEach.call($('seats').querySelectorAll('[data-bot="1"]'),function(el){
-    if(!isHost()) return;
-    el.onclick=function(){
-      var u=this.getAttribute('data-uid');
-      showConfirm('移走電腦玩家？','確定移走呢位電腦玩家？','確定移走',function(){ send({type:'kickbot',uid:u}); });
-    };
+    if(!amHost) return;
+    el.onclick=function(){ sfx('tap'); send({type:'kickbot'}); };
   });
+  Array.prototype.forEach.call($('seats').querySelectorAll('[data-empty="1"]'),function(el){
+    if(!amHost) return;
+    el.onclick=function(){ sfx('tap'); send({type:'bot'}); };
+  });
+
   var n=arr.length;
-  $('tokenNote').textContent='而家 '+n+' 個人 · 目標 '+targetTokens(n)+' 封情書 🌹'+(n>=5?' · 自動用兩副牌（32 張）':'');
-  $('botBtn').style.display=isHost()?'block':'none';
-  $('startBtn').style.display=isHost()?'block':'none';
-  $('lobbyTitle').textContent=isHost()?'大廳 · 你係房主':(quickGame?'單機測試':'大廳 · 等房主開始');
-  if(code && !quickGame){
-    if(qrDrawnFor!==code){ qrDrawnFor=code; try{ PG.renderQR($('qrBox'),PG.shareUrl('game7.html',code)); }catch(e){} }
-  }else{ $('qrBox').innerHTML=''; }
-  $('lobbyHint').textContent=isHost()?'家人掃上面 QR 即入房；或者入 game7.html 輸房號。':'等房主撳「開始遊戲」。';
+  $('tokenNote').textContent='公主靜候 · '+n+' 位求愛者 · 目標 '+targetTokens(n)+' 封 🌹';
+  $('hostActions').classList.toggle('hidden',!amHost);
+  $('startBtn').disabled=n<2;
+  $('lobbyHint').textContent=amHost
+    ? (n<2?'點空位加電腦貴族，或分享密令邀朋友入宮（至少 2 人）':'人齊即可「啟幕宮廷局」，新手可先按「開啟教學」熱身！')
+    : '靜候房主啟幕宮廷局或開啟宮廷教學…';
 }
 
 function sealsHTML(count,target){
-  var n=Math.max(0,count|0), t=Math.max(1,target|0);
-  if(n===0) return '<span class="tok">🌹 0/'+t+'</span>';
-  var s='';
+  var n=Math.max(0,count|0), t=Math.max(1,target|0), s='';
   for(var i=0;i<Math.min(n,7);i++) s+='🌹';
-  return '<span class="tok seals" title="'+n+' / '+t+' 封情書">'+s+' '+n+'/'+t+'</span>';
+  return '<span class="tok">'+(s||'💌')+' '+n+'/'+t+'</span>';
 }
-
-function renderDeduction(P,BURN){
-  var box=$('deductBar');
-  if(!box) return;
-  var mult=(P.length>=5)?2:1;
-  var seen={G:0,P:0,B:0,H:0,R:0,K:0,C:0,S:0};
-  P.forEach(function(p){
-    (p.disc||[]).forEach(function(k){ if(seen[k]!==undefined) seen[k]++; });
-  });
-  (BURN||[]).forEach(function(k){ if(seen[k]!==undefined) seen[k]++; });
-  box.innerHTML=K_ORDER.map(function(k){
-    var d=CARD[k];
-    var total=d.copy*mult;
-    var left=Math.max(0,total-seen[k]);
-    return '<div class="dpill'+(left===0?' zero':'')+'" title="'+d.r+' '+d.n+'：公開已見 '+seen[k]+' / '+total+' 張">'+
-      '<span class="dn">'+d.r+' '+d.n+'</span><span class="dc">'+left+'/'+total+'</span></div>';
-  }).join('');
+function sealChipHTML(k){
+  if(!k || !CARD[k]) return '';
+  var d=CARD[k];
+  return '<span class="seal-chip" title="曾化身 '+d.n+'">'+d.r+' '+d.e+' '+d.n+'</span>';
 }
-
 function cardHTML(c,cls,hand){
-  var d=CARD[c.k];
-  var mult=(pub&&pub.players&&pub.players.length>=5)?2:1;
-  var warn='';
-  if(c.k==='S'){
-    warn='<span class="warn-tag">⚠️ 打出即出局</span>';
-  }else if(c.k==='C' && hand && hand.some(function(x){ return x.k==='K'||x.k==='R'; })){
-    warn='<span class="warn-tag">⚠️ 必打伯爵夫人</span>';
-  }
-  return '<div class="card k-'+c.k+' '+cls+'" data-id="'+c.id+'">'+warn+
-    '<div class="ctop"><span class="rk-badge">'+d.r+'</span><span class="cp-badge">共 '+(d.copy*mult)+' 張</span></div>'+
-    courtArtSVG(c.k)+
-    '<div><div class="big">'+d.n+'</div><div class="en">'+d.en+'</div></div>'+
+  var d=CARD[c.k], warn='';
+  if(c.k==='S') warn='<span class="warn-tag">⚠️ 派出即退場</span>';
+  else if(c.k==='C' && hand && hand.some(function(x){ return x.k==='K'||x.k==='R'; })) warn='<span class="warn-tag">⚠️ 必須派伯爵夫人</span>';
+  return '<div class="card '+cls+'" data-id="'+c.id+'">'+warn+
+    '<div class="ctop"><span class="rk-badge">'+d.r+'</span><span class="en-badge">'+d.en+'</span></div>'+
+    '<div class="card-arch">'+royalPortraitHTML(c.k)+'</div>'+
+    '<div class="big">'+d.n+'</div>'+
     '<div class="tx">'+d.txt+'</div></div>';
 }
-function chipHTML(k,big){
-  if(!k) return '';
-  var d=CARD[k];
-  return '<span class="chip'+(big?' big':'')+'">'+d.r+' '+d.e+' '+d.n+'</span>';
-}
-
-var sel={cardId:'',target:'',guess:0};
 
 function renderGame(){
   if(!pub) return;
   var P=(pub.players||[]).map(function(p){
-    return {uid:p.uid,name:p.name||'玩家',bot:!!p.bot,tokens:p.tokens||0,
+    return {uid:p.uid,name:p.name||'貴族',bot:!!p.bot,tokens:p.tokens||0,
       alive:p.alive!==false,protect:!!p.protect,handN:p.handN||0,disc:p.disc||[]};
   });
   var BURN=pub.burn||[];
-  $('roundInfo').textContent='🌹 第 '+pub.round+' 局 · 目標 '+pub.target+' 封情書';
-  $('deckInfo').textContent='🃏 牌堆剩 '+pub.deckN+' 張';
+  $('roundInfo').textContent='🌹 第 '+pub.round+' 局 · 目標 '+pub.target+' 封';
+  $('dramaLine').textContent=(pub.log&&pub.log[0])||'夜宴初啟，求愛者各懷鬼胎…';
+  renderCandle(pub.deckN);
+
   $('burnRow').innerHTML=(pub.phase==='playing'||pub.phase==='roundEnd')&&BURN.length
-    ? '<span>🔥 2 人局公開底牌：</span>'+BURN.map(function(k){ return chipHTML(k); }).join('')
+    ? '<span>🔥 2 人局案頭明信：</span>'+BURN.map(sealChipHTML).join('')
     : '';
 
   var me=uid;
-  var others=P.filter(function(p){ return p.uid!==me; });
-  $('opps').innerHTML=others.map(function(p){
-    var backs='';
-    for(var i=0;i<p.handN;i++) backs+='<span class="back"></span>';
-    return '<div class="opp'+(pub.turn===p.uid?' turn':'')+(p.protect&&p.alive?' protected':'')+(p.alive?'':' out')+'">'+
-      '<div class="nm">'+esc(p.name)+(p.bot?' <span class="badge bot">電腦</span>':'')+
-        (pub.turn===p.uid&&pub.phase==='playing'?' ▶':'')+'</div>'+
-      '<div class="meta">'+sealsHTML(p.tokens,pub.target)+
-        '<span>'+(p.alive?(p.protect?'🛡️ 保護中':'在場'):'💀 出局')+'</span></div>'+
-      '<div class="backs">'+backs+'</div>'+
-      '<div class="discs">'+(p.disc.length?p.disc.map(function(k){ return chipHTML(k); }).join(''):'')+'</div>'+
-      '</div>';
-  }).join('');
-
-  renderDeduction(P,BURN);
-
   var meP=P.filter(function(p){ return p.uid===me; })[0];
   var myTurn=(pub.turn===me && pub.phase==='playing' && meP && meP.alive);
-  $('meTitle').innerHTML='<span>我 · '+sealsHTML((meP&&meP.tokens)||0,pub.target)+' · '+
-    (meP?(meP.alive?(meP.protect?'🛡️ 保護中':'在場'):'💀 出局'):'')+'</span>'+
-    (pub.phase==='playing'?(myTurn?'<b style="color:#ffd77a">▶ 輪到你出牌</b>':'<span class="muted">等其他人…</span>'):'');
+  var selCard=null;
+  (myHand||[]).forEach(function(x){ if(x.id===sel.cardId) selCard=x; });
+  var selNeedsTarget=!!(myTurn && selCard && CARD[selCard.k].target);
+
+  var others=P.filter(function(p){ return p.uid!==me; });
+  $('opps').innerHTML=others.map(function(p){
+    var lastRole=p.disc.length?p.disc[p.disc.length-1]:'SUITOR';
+    var morphed=(prevRoleMap[p.uid] && prevRoleMap[p.uid]!==lastRole);
+    prevRoleMap[p.uid]=lastRole;
+    var roleLabel=(lastRole==='SUITOR')?'假面':(CARD[lastRole].r+' '+CARD[lastRole].n);
+    var canPick=selNeedsTarget && p.alive && !p.protect;
+    var past=p.disc.length>1?p.disc.slice(0,-1):[];
+    return '<div class="opp-seat'+(pub.turn===p.uid&&pub.phase==='playing'?' turn':'')+
+      (p.protect&&p.alive?' protected':'')+(p.alive?'':' out')+
+      (canPick?' selectable':'')+(sel.target===p.uid?' selected':'')+'" data-uid="'+esc(p.uid)+'">'+
+      '<div class="seat-main">'+
+        '<div class="persona-frame'+(morphed?' morph-in':'')+'">'+
+          royalPortraitHTML(lastRole)+
+          (p.protect&&p.alive?'<div class="shield-halo" aria-hidden="true"></div>':'')+
+          (!p.alive?'<div class="out-stamp">💔 退場</div>':'')+
+          '<span class="role-pill">'+esc(roleLabel)+'</span>'+
+        '</div>'+
+        '<div class="seat-info">'+
+          '<div class="seat-nm">'+esc(p.name)+'</div>'+
+          '<div class="seat-status">'+sealsHTML(p.tokens,pub.target)+
+            (pub.turn===p.uid&&pub.phase==='playing'?'<span class="turn-tag">▶ 登場中</span>':'')+
+            (p.protect&&p.alive?'<span class="prot-tag">🛡️ 金盾護體</span>':'')+
+            (!p.alive?'<span>💔 已退場</span>':'')+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="past-seals">'+past.map(sealChipHTML).join('')+'</div>'+
+    '</div>';
+  }).join('');
+
+  /* 點擊對手頭像即可直接指定目標 */
+  Array.prototype.forEach.call($('opps').querySelectorAll('.opp-seat.selectable'),function(el){
+    el.onclick=function(){
+      sel.target=this.getAttribute('data-uid');
+      sfx('tap');
+      renderGame();
+    };
+  });
+
+  /* 自己嘅化身肖像＋狀態 */
+  var myRole=(meP&&meP.disc.length)?meP.disc[meP.disc.length-1]:'SUITOR';
+  var myMorphed=(prevRoleMap[me] && prevRoleMap[me]!==myRole);
+  prevRoleMap[me]=myRole;
+  var myRoleLabel=(myRole==='SUITOR')?'假面':(CARD[myRole].r+' '+CARD[myRole].n);
+  var mePor=$('mePortrait');
+  mePor.className='persona-frame'+(myMorphed?' morph-in':'');
+  mePor.innerHTML=royalPortraitHTML(myRole)+
+    (meP&&meP.protect&&meP.alive?'<div class="shield-halo" aria-hidden="true"></div>':'')+
+    (meP&&!meP.alive?'<div class="out-stamp">💔 退場</div>':'')+
+    '<span class="role-pill">'+esc(myRoleLabel)+'</span>';
+  $('meName').textContent=(meP&&meP.name)||'我';
+  var tb=$('meTurnBadge');
+  tb.className='turn-badge'+(myTurn?'':' wait');
+  tb.textContent=pub.phase==='playing'?(myTurn?'▶ 輪到你派人物登場':'靜候其他貴族…'):'本局已定';
+  $('meMeta').innerHTML=sealsHTML((meP&&meP.tokens)||0,pub.target)+
+    (meP&&meP.protect&&meP.alive?'<span class="prot-tag">🛡️ 金盾護體</span>':'')+
+    (meP&&!meP.alive?'<span>💔 今局已退場</span>':'');
+  var myPast=(meP&&meP.disc.length>1)?meP.disc.slice(0,-1):[];
+  $('mePastSeals').innerHTML=myPast.map(sealChipHTML).join('');
 
   var hand=myHand||[];
-  $('myHand').innerHTML=hand.length?hand.map(function(c){
-    return cardHTML(c, (sel.cardId===c.id?'sel ':'')+(myTurn?'':'dim'), hand);
-  }).join(''):'<div class="muted">（你今局出咗局，睇住其他人玩）</div>';
+  $('myHand').innerHTML=hand.length
+    ? hand.map(function(c){ return cardHTML(c,(sel.cardId===c.id?'sel ':'')+(myTurn?'':'dim'),hand); }).join('')
+    : '<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px 0">（你今局已退場，觀賞高塔結局）</div>';
 
   renderAct(myTurn,meP);
 
   var hostOff=!isHost()&&meta&&meta.host&&seats[meta.host]&&seats[meta.host].online===false;
-  $('logBox').innerHTML=(hostOff?'<div style="color:#ffd77a">⏳ 房主離線，牌局暫停，等房主返嚟…</div>':'')+
+  $('logBox').innerHTML=(hostOff?'<div style="color:#ffd77a">⏳ 房主暫時離席，宮廷局靜候重連…</div>':'')+
     (pub.log||[]).map(function(t){ return '<div>'+esc(t)+'</div>'; }).join('');
 
   var mk=$('modal').dataset.kind||'';
@@ -1205,45 +1958,43 @@ function renderGame(){
   }
 
   if(peek && peek.k && peek.ts && peek.ts!==seenPeekTs){ showPeek(); }
-  if(pub.turn===me && lastTurn!==me && pub.phase==='playing'){ sfx('turn'); vibrate([120,60,120]); }
+  if(pub.turn===me && lastTurn!==me && pub.phase==='playing'){ sfx('turn'); vibrate([100,50,100]); }
   lastTurn=pub.turn;
   tutAfterRender();
 }
 
 function renderAct(myTurn,meP){
   var box=$('actRow');
-  if(!myTurn){ box.innerHTML='<div class="muted">等其他人行棋…</div>'+nodBtnHTML(); bindNodBtn(box); return; }
-  if(!sel.cardId){ box.innerHTML='<div class="rowtitle">揀一張手牌打出去</div>'; return; }
+  if(!myTurn){ box.innerHTML='<div class="muted" style="text-align:center">靜候其他求愛者行動…</div>'+nodBtnHTML(); bindNodBtn(box); return; }
+  if(!sel.cardId){ box.innerHTML='<div class="rowtitle">點選一位宮廷人物登場</div>'; return; }
   var c=null;
   (myHand||[]).forEach(function(x){ if(x.id===sel.cardId) c=x; });
   if(!c){ sel={cardId:'',target:'',guess:0}; box.innerHTML=''; return; }
-  var d=CARD[c.k];
-  var html='';
+  var d=CARD[c.k], html='';
   if(d.target){
     var opts=(pub.players||[]).filter(function(p){
       if(p.uid===uid) return !!d.self;
       if(p.alive===false || p.protect) return false;
       return true;
     });
-    html+='<div class="rowtitle">揀對象'+(d.self?'（可以指自己）':'')+'</div><div class="chips">';
+    html+='<div class="rowtitle">指定對象'+(d.self?'（可點對手頭像或指自己）':'（可點對手頭像）')+'</div><div class="chips">';
     opts.forEach(function(p){
-      html+='<button class="pick'+(sel.target===p.uid?' on':'')+'" data-t="'+p.uid+'">'+
-        esc(p.uid===uid?'我自己':p.name)+'</button>';
+      html+='<button class="pick'+(sel.target===p.uid?' on':'')+'" data-t="'+esc(p.uid)+'">'+esc(p.uid===uid?'我自己':p.name)+'</button>';
     });
     html+='</div>';
   }
   if(d.guess){
-    html+='<div class="rowtitle">猜佢手上係邊位？（唔可以猜 1 護衛）</div><div class="chips">';
+    html+='<div class="rowtitle">指認佢暗藏邊位人物？（不可猜護衛）</div><div class="chips">';
     for(var g=2;g<=8;g++){
       var gd=CARD[RANK_KEY[g]];
-      html+='<button class="pick g'+(sel.guess===g?' on':'')+'" data-g="'+g+'">'+g+' '+gd.n+'</button>';
+      html+='<button class="pick'+(sel.guess===g?' on':'')+'" data-g="'+g+'">'+g+' '+gd.n+'</button>';
     }
     html+='</div>';
   }
   var noOpts=d.target&&!(pub.players||[]).some(function(p){ return p.uid===uid?!!d.self:(p.alive!==false&&!p.protect); });
   var ready=(!d.target||sel.target||noOpts)&&(!d.guess||sel.guess||noOpts);
-  if(noOpts) html+='<div class="rowtitle">全場受保護，呢張打出去無效果</div>';
-  html+='<button class="btn red" id="playBtn"'+(ready?'':' disabled')+'>打出「'+d.n+'」</button>';
+  if(noOpts) html+='<div class="rowtitle">全場有金盾護體，呢位人物登場唔生效果</div>';
+  html+='<button class="btn crimson" id="playBtn"'+(ready?'':' disabled')+'>🎭 化身「'+d.n+'」登場</button>';
   box.innerHTML=html;
 
   Array.prototype.forEach.call(box.querySelectorAll('[data-t]'),function(b){
@@ -1260,9 +2011,9 @@ function renderAct(myTurn,meP){
   };
 }
 
-document.getElementById('myHand').addEventListener('click',function(e){
+$('myHand').addEventListener('click',function(e){
   var el=e.target.closest?e.target.closest('.card'):null;
-  if(!el) return;
+  if(!el || el.classList.contains('dim')) return;
   var id=el.getAttribute('data-id');
   if(!id) return;
   sel={cardId:id,target:'',guess:0};
@@ -1270,53 +2021,83 @@ document.getElementById('myHand').addEventListener('click',function(e){
   renderGame();
 });
 
-/* ---------- 彈窗：神父偷看 / 本局結果 ---------- */
-function showModal(title,bodyHTML,footHTML){
-  $('mTitle').innerHTML=title;
-  $('mBody').innerHTML=bodyHTML;
-  $('mFoot').innerHTML=footHTML||'';
-  $('modal').classList.remove('hidden');
-}
-function closeModal(){ $('modal').classList.add('hidden'); }
-
+/* ---------- 神父絲絨簾幕窺探彈窗 ---------- */
 function showPeek(){
   var d=CARD[peek.k];
-  showModal('📖 你偷看到…',
-    '<p style="font-size:19px;text-align:center">'+esc(peek.name)+' 嘅手牌係</p>'+
-    '<div style="display:flex;flex-direction:column;align-items:center;margin:8px 0">'+courtArtSVG(peek.k)+
-    '<p style="font-size:24px;font-weight:900;color:#ffd77a;margin:4px 0">'+d.r+' '+d.n+'（'+d.en+'）</p></div>'+
-    '<p class="muted" style="text-align:center">睇完就撳「知道」，唔好畀其他人見到。</p>',
-    '<button class="btn" id="peekOk">知道</button>');
+  showModal('📖 神父拉開絲絨簾幕…',
+    '<p style="text-align:center;color:#f3dfc2">'+esc(peek.name)+' 暗藏嘅人物竟然係：</p>'+
+    '<div class="curtain-stage">'+
+      royalPortraitHTML(peek.k)+
+      '<div class="curtain-l" aria-hidden="true"></div>'+
+      '<div class="curtain-r" aria-hidden="true"></div>'+
+    '</div>'+
+    '<p style="font-size:22px;font-weight:900;color:var(--gold2);text-align:center;margin:4px 0">'+d.r+' '+d.n+'（'+d.en+'）</p>'+
+    '<p class="muted" style="text-align:center">記低就好，唔好畀其他人見到。</p>',
+    '<button class="btn" id="peekOk" type="button">拉返埋簾幕（知道）</button>');
+  $('modal').dataset.kind='peek';
   $('peekOk').onclick=function(){
-    seenPeekTs=peek.ts||0; closeModal();
+    seenPeekTs=peek.ts||0; closeModal(); $('modal').dataset.kind='';
     if(isHost()&&hostState&&hostState.peeks){ delete hostState.peeks[uid]; hostSync(); }
   };
 }
 
+/* ---------- 結算彈窗（終局先出「公主拆信」儀式門簾！） ---------- */
 function showResult(){
-  if($('modal').dataset.kind===(pub.phase+':'+pub.round+':'+(pub.winner||''))) return;
-  $('modal').dataset.kind=pub.phase+':'+pub.round+':'+(pub.winner||'');
+  var key=pub.phase+':'+pub.round+':'+(pub.winner||'');
+  var isEnd=(pub.phase==='gameEnd');
   var r=pub.result||{};
+  var winUid=isEnd?pub.winner:r.winner;
+  var winName='';
+  (pub.players||[]).forEach(function(p){ if(p.uid===winUid) winName=p.name; });
+
+  if(isEnd && endRevealedKey!==key){
+    if($('modal').dataset.kind==='gate:'+key) return;
+    $('modal').dataset.kind='gate:'+key;
+    showModal('💌 公主拆開紅蠟情書…',
+      '<button type="button" class="gate-btn" id="endGateBtn">'+
+        '<div class="gate-princess">'+royalPortraitHTML('S')+'</div>'+
+        '<span class="gate-seal">👆 撳一下揭曉真命求愛者！</span>'+
+        '<p style="font-size:16px;color:var(--gold2);font-weight:900;margin:10px 0 0">高塔的玫瑰終於找到主人…</p>'+
+      '</button>','');
+    $('endGateBtn').onclick=function(){
+      endRevealedKey=key;
+      sfx('good');
+      triggerCourtFx('win');
+      showResult();
+    };
+    return;
+  }
+
+  if($('modal').dataset.kind===key) return;
+  $('modal').dataset.kind=key;
   var rows=(r.reveal||[]).map(function(x){
     var d=x.k?CARD[x.k]:null;
-    return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(240,199,106,.18)">'+
-      '<span>'+esc(x.name)+'</span><span>'+(d?(d.e+' '+d.n+'（'+d.r+'）'):'💀 出局')+'</span></div>';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(229,188,99,.18)">'+
+      '<span><b>'+esc(x.name)+'</b> · '+sealsHTML(x.tokens,pub.target)+'</span>'+
+      '<span style="color:var(--gold2);font-weight:800">'+(d?(d.e+' '+d.n+'（'+d.r+'）'):'💔 退場')+'</span></div>';
   }).join('');
-  var isEnd=pub.phase==='gameEnd';
-  var title=isEnd?'👑 贏得宮廷芳心！':'🌹 第 '+pub.round+' 局完';
-  var winName='';
-  (pub.players||[]).forEach(function(p){ if(p.uid===(isEnd?pub.winner:r.winner)) winName=p.name; });
-  var body='<p style="font-size:20px;text-align:center;color:var(--gold2);font-weight:800">'+(winName?('🏆 贏家：'+esc(winName)):'')+'</p>'+
+  var title=isEnd?'👑 贏得高塔公主芳心！':'💌 第 '+pub.round+' 局情書送達高塔';
+  var body='<p style="font-size:19px;text-align:center;color:var(--gold2);font-weight:900">'+(winName?('🌹 勝出者：'+esc(winName)):'')+'</p>'+
     (r.reason?'<p class="muted" style="text-align:center">'+esc(r.reason)+'</p>':'')+rows;
-  var foot=isHost()
-    ? '<button class="btn" id="nextBtn">'+(isEnd?'再玩一場 🔁':'下一局 ▶️')+'</button>'
-    : '<p class="muted" style="text-align:center">等房主開始下一局…</p>';
+  var foot='';
+  if(isHost()){
+    if(isEnd){
+      foot='<div class="cfm-btns"><button class="btn crimson" id="nextBtn" type="button">再嚟一場 🔁</button>'+
+        '<button class="btn ghost" id="backLobbyBtn" type="button">'+(quickGame?'返首頁 🏡':'返大廳 🏡')+'</button></div>';
+    }else{
+      foot='<button class="btn crimson" id="nextBtn" type="button">下一局啟幕 ▶️</button>';
+    }
+  }else{
+    foot='<p class="muted" style="text-align:center">靜候房主決定下一步…</p>';
+  }
   showModal(title,body,foot);
   var nb=$('nextBtn');
   if(nb) nb.onclick=function(){ closeModal(); $('modal').dataset.kind=''; send({type:'next'}); };
+  var bl=$('backLobbyBtn');
+  if(bl) bl.onclick=function(){ send({type:'backLobby'}); };
 }
 
-/* ---------- 電腦代打（連線房主／單機都用） ---------- */
+/* ---------- 電腦貴族代打 ---------- */
 setInterval(function(){
   if(tut.on) return;
   if(!hostState||hostState.phase!=='playing') return;
@@ -1327,122 +2108,57 @@ setInterval(function(){
   var r=act?applyPlay(hostState,hostState.turn,act):{ok:false};
   if(!r.ok) endTurn(hostState);
   if(quickGame) refreshLocal(); else hostSync();
-},1100);
+},1250);
 
-
-/* ---------- 參考 game2 通用細節：提提佢 / 回報 / 改名 / 單機 ---------- */
+/* ---------- 提提佢 / 通用回報 ---------- */
 var seenNodTs=0;
 function onNod(n){
   if(!n||!n.ts||n.ts<=seenNodTs) return;
   seenNodTs=n.ts;
   if(n.from===uid) return;
-  toast('🔔 '+(n.fromName||'有人')+' 提提你：輪到你喇！',4200);
-  vibrate([220,90,220]); sfx('turn');
+  toast('🔔 '+(n.fromName||'貴族')+' 提提你：輪到你登場喇！',4000);
+  vibrate([200,80,200]); sfx('turn');
 }
 function nodBtnHTML(){
   if(quickGame||!pub||pub.phase!=='playing'||!pub.turn||pub.turn===uid) return '';
   var tp=(pub.players||[]).filter(function(p){ return p.uid===pub.turn; })[0];
   if(!tp||tp.bot) return '';
-  return '<button class="btn ghost" id="nodBtn">🔔 提提 '+esc(tp.name)+'（震一震佢部機）</button>';
+  return '<button class="btn ghost small" id="nodBtn" style="margin-top:6px">🔔 提提 '+esc(tp.name)+'</button>';
 }
 function bindNodBtn(box){
   var b=box.querySelector('#nodBtn');
-  if(b) b.onclick=function(){ vibrate(60); send({type:'nod',to:pub.turn}); toast('🔔 已提提佢'); };
+  if(b) b.onclick=function(){ vibrate(60); send({type:'nod',to:pub.turn}); toast('🔔 已提醒佢登場'); };
 }
+
 $('fbBtn').addEventListener('click',function(){
   showModal('💬 回報問題或建議',
-    '<p class="muted" style="text-align:center">遇到問題或者有意見，寫低就得，我哋會跟進。</p>'+
-    '<textarea id="fbText" maxlength="1000" rows="4" style="width:100%;font-size:16px;padding:10px;border-radius:12px;background:#16080e;color:#faf0e1;border:1.5px solid var(--border);font-family:inherit" placeholder="例：入房之後畫面卡住、牌面建議…"></textarea>',
-    '<div class="cfm-btns"><button class="btn ghost" id="fbCancel" type="button">取消</button><button class="btn" id="fbSend" type="button">送出</button></div>');
+    '<p class="muted" style="text-align:center">遇到 Bug 或想加宮廷細節？寫低直接傳送畀作者！</p>'+
+    '<textarea id="fbText" maxlength="1000" rows="4" style="width:100%;font-size:15.5px;padding:10px;border-radius:12px;background:#16080e;color:#faf0e1;border:1.5px solid var(--border);font-family:inherit" placeholder="例：想加咩演出、畫面有冇遮擋…"></textarea>',
+    '<div class="cfm-btns"><button class="btn ghost" id="fbCancel" type="button">取消</button><button class="btn" id="fbSend" type="button">送出回報</button></div>');
   $('modal').dataset.kind='fb';
   $('fbCancel').onclick=function(){ closeModal(); $('modal').dataset.kind=''; };
   $('fbSend').onclick=function(){
     var msg=($('fbText').value||'').trim().slice(0,1000);
-    if(!msg){ toast('寫幾隻字先送得'); return; }
-    var btn=this;
-    btn.disabled=true;
+    if(!msg){ toast('寫低少少字先送得 ✍️'); return; }
+    var btn=this; btn.disabled=true;
     var done=function(res){
-      btn.disabled=false;
-      closeModal(); $('modal').dataset.kind='';
-      toast((res && res.ok===false) ? '暫時送唔出，請遲啲再試' : '多謝回報，已傳送畀作者 🙏');
+      btn.disabled=false; closeModal(); $('modal').dataset.kind='';
+      toast((res && res.ok===false) ? '暫時送唔出，請遲啲再試' : '多謝回報！已傳送畀作者 💬');
     };
     if(window.PG && PG.submitFeedback){
       PG.submitFeedback('玫瑰情書', msg, { game: GAME, nick: (($('nickname').value||'').trim().slice(0,12)), code: code || '單機' })
         .then(done, function(){ done({ ok: false }); });
-    } else {
-      done({ ok: true });
-    }
+    }else done({ ok: true });
   };
 });
-$('renameBtn').addEventListener('click',function(){
-  var cur=($('nickname').value||'').trim();
-  showModal('✏️ 改你嘅名',
-    '<p class="muted" style="text-align:center">輸入新暱稱（最多 12 字）：</p>'+
-    '<input type="text" id="rnInput" maxlength="12" value="'+esc(cur)+'" placeholder="例：阿明">',
-    '<div class="cfm-btns"><button class="btn ghost" id="rnCancel" type="button">取消</button><button class="btn" id="rnOk" type="button">確定改名</button></div>');
-  $('modal').dataset.kind='rename';
-  setTimeout(function(){ try{ $('rnInput').focus(); $('rnInput').select(); }catch(e){} },50);
-  $('rnCancel').onclick=function(){ closeModal(); $('modal').dataset.kind=''; };
-  var doRename=function(){
-    var v=($('rnInput').value||'').trim().slice(0,12);
-    if(!v){ toast('個名唔可以空白'); return; }
-    closeModal(); $('modal').dataset.kind='';
-    $('nickname').value=v;
-    try{ PG.setNickname(v); }catch(e){}
-    if(!quickGame&&code&&uid&&window.PG){
-      PG.roomRef(code).child('seats/'+uid+'/name').set(v)
-        .then(function(){ toast('已改名做 '+v); })
-        .catch(function(e){ toast('改唔到：'+(e.message||e)); });
-    }else if(quickGame&&seats[uid]){ seats[uid].name=v; render(); toast('已改名做 '+v); }
-  };
-  $('rnOk').onclick=doRename;
-  $('rnInput').onkeydown=function(e){ if(e.key==='Enter') doRename(); };
-});
-$('soloBtn').addEventListener('click',function(){
-  quickGame=true; uid='p1';
-  meta={host:'p1',settings:{bots:0}};
-  seats={'p1':{name:nicknameOrDefault(),online:true,joinedAt:1}};
-  code='';
-  $('v-entry').classList.add('hidden');
-  $('v-lobby').classList.remove('hidden');
-  hostState=null; pub=null; render();
-  toast('單機模式：加電腦玩家就可以開始');
-});
 
-/* ---------- 啟動 ---------- */
-if(window.PG && PG.ready){
-  PG.ready().then(function(ctx){
-    if(quickGame) return;
-    uid=ctx.uid;
-    $('nickname').value=PG.getNickname()||'';
-    var r=null;
-    try{ r=PG.roomFromUrl(); }catch(e){}
-    if(r){
-      PG.joinRoom(r,nicknameOrDefault(),GAME)
-        .then(function(){ enterRoom(r); })
-        .catch(function(e){ toast('自動入房失敗：'+(e.message||e)); });
-    }
-  }).catch(function(){
-    toast('離線模式：可以玩單機對電腦或教學關卡 🤖',3200);
-  });
-}else{
-  toast('離線模式：可以玩單機對電腦或教學關卡 🤖',3200);
-}
-
-function enterRoomLocal(){
-  $('v-entry').classList.add('hidden');
-  $('v-lobby').classList.remove('hidden');
-  hostState=null; pub=null;
-  render();
-}
-
-
-/* ---------- 🎓 教學關卡（離線固定劇本，唔寫 Firebase / adminLog） ---------- */
-var tut={on:false,step:0,sub:0};
+/* ---------- 🎓 三幕宮廷教學（由房主喺大廳開啟！） ---------- */
+var tut={on:false,step:0,sub:0,prevQuick:false,prevUid:'',prevHost:null,prevPub:null,prevHand:[]};
 function tc(k,id){ return {id:id,k:k}; }
 function tutSetup(hands,deckPop,logTxt){
-  var names={p1:(($('nickname').value||'').trim().slice(0,12)||'你'),bot1:'阿珍',bot2:'阿強',bot3:'阿婆'};
+  var names={p1:(($('nickname').value||'').trim().slice(0,12)||'你'),bot1:'阿珍伯爵',bot2:'阿強騎士',bot3:'阿婆侯爵'};
   var ids=Object.keys(hands);
+  prevRoleMap={};
   hostState=newGame(ids.map(function(id){ return {uid:id,name:names[id],bot:id!=='p1'}; }));
   hostState.round=1; hostState.phase='playing'; hostState.turn='p1';
   hostState.deck=deckPop.slice().reverse();
@@ -1454,29 +2170,29 @@ function tutSetup(hands,deckPop,logTxt){
 function tutCh1(){ tutSetup(
   {p1:[tc('G','p1g'),tc('P','p1p')],bot1:[tc('B','b1b')],bot2:[tc('H','b2h')],bot3:[tc('P','b3p')]},
   [tc('G','d1'),tc('K','d2'),tc('R','d3'),tc('B','d4')],
-  '🎓 第一幕：抽牌打牌、神父偷看、護衛猜牌'); }
+  '🎓 第一幕：化身神父拉簾偷睇、再派護衛一擊識破'); }
 function tutCh2(){ tutSetup(
   {p1:[tc('B','p1b'),tc('K','p1k')],bot1:[tc('P','b1p')],bot2:[tc('H','b2h')]},
   [tc('H','d1'),tc('R','d2'),tc('S','d3'),tc('B','d4')],
-  '🎓 第二幕：國王換牌、侍女保護、王子迫棄、男爵比大細'); }
+  '🎓 第二幕：國王換牌、侍女金盾、王子迫棄、男爵對峙'); }
 function tutCh3(){ tutSetup(
   {p1:[tc('C','p1c'),tc('K','p1k')],bot1:[tc('K','b1k')],bot2:[tc('G','b2g')]},
   [tc('H','d1'),tc('P','d2'),tc('R','d3'),tc('B','d4'),tc('G','d5'),tc('S','d6')],
-  '🎓 第三幕：伯爵夫人限制、王子迫棄、公主、牌堆打完比點數'); }
+  '🎓 第三幕：伯爵夫人規矩、殘燭將盡比大細送情書上高塔'); }
 var TUT7=[
- {setup:tutCh1,text:'歡迎嚟到心意卡教學！每回合你手上有兩張牌，打一張出去，留一張。你而家有護衛同神父。先打「神父」，靜靜睇阿珍嘅手牌——知人哋有咩牌，先估得中。',expect:[{t:'card',k:'P',hint:'撳高亮嘅「神父」牌'},{t:'target',uid:'bot1',hint:'揀阿珍做對象'},{t:'play',hint:'撳「打出神父」'}]},
- {text:'睇到喇：阿珍手上係男爵（3點）。記住呢個情報。撳「知道」繼續。',expect:[{t:'peek',hint:'撳彈窗入面嘅「知道」'}]},
- {text:'而家輪到電腦行：阿珍打護衛猜阿強係2點，估錯；阿強打侍女保護自己（下回合前冇人指到佢）；阿婆打神父偷看你。撳下面睇佢哋行。',bot:[{uid:'bot1',act:{cardId:'d1',target:'bot2',guess:2}},{uid:'bot2',act:{cardId:'b2h',target:'',guess:''}},{uid:'bot3',act:{cardId:'b3p',target:'p1',guess:''}}]},
- {text:'輪返你，你抽到男爵，手上有護衛+男爵。阿婆啱啱打咗神父，佢留低嗰張好可能係王子（5點）。打「護衛」猜阿婆係5點——猜中佢即刻出局！',expect:[{t:'card',k:'G',hint:'撳高亮嘅「護衛」牌'},{t:'target',uid:'bot3',hint:'揀阿婆做對象'},{t:'guess',g:5,hint:'揀「5」點'},{t:'play',hint:'撳「打出護衛」'}]},
- {setup:tutCh2,text:'第二幕。你有男爵+國王。先打「國王」同阿珍交換手牌——阿珍手上係神父，換完你就知佢拎住你張男爵。',expect:[{t:'card',k:'K',hint:'撳高亮嘅「國王」牌'},{t:'target',uid:'bot1',hint:'揀阿珍做對象'},{t:'play',hint:'撳「打出國王」'}]},
- {text:'阿珍打侍女保護自己；阿強打王子，指定你棄牌再抽——你被迫棄咗神父，抽到公主（8點，最大）。公主千祈唔好打出，留住佢好著數。撳下面睇。',bot:[{uid:'bot1',act:{cardId:'d1',target:'',guess:''}},{uid:'bot2',act:{cardId:'d2',target:'p1',guess:''}}]},
- {text:'你抽到男爵，手上公主+男爵。打「男爵」同阿強暗比大細：你留低公主8點，阿強留低侍女4點，細嗰個出局——佢輸。',expect:[{t:'card',k:'B',hint:'撳高亮嘅「男爵」牌'},{t:'target',uid:'bot2',hint:'揀阿強做對象'},{t:'play',hint:'撳「打出男爵」'}]},
- {setup:tutCh3,text:'第三幕。你有伯爵夫人+國王。規則：手上有伯爵夫人加國王或王子，一定要打伯爵夫人，唔可以打國王。照打伯爵夫人。',expect:[{t:'card',k:'C',hint:'撳高亮嘅「伯爵夫人」牌'},{t:'play',hint:'撳「打出伯爵夫人」'}]},
- {text:'阿珍打侍女保護自己（佢留低國王）；阿強打神父偷看你，知你留低國王（阿珍有侍女保護，指唔到佢）。撳下面睇。',bot:[{uid:'bot1',act:{cardId:'d1',target:'',guess:''}},{uid:'bot2',act:{cardId:'d2',target:'p1',guess:''}}]},
- {text:'你抽到王子，手上國王+王子。打「王子」指定阿強棄牌再抽，搞亂佢手牌。阿珍有侍女保護，指唔到佢。',expect:[{t:'card',k:'R',hint:'撳高亮嘅「王子」牌'},{t:'target',uid:'bot2',hint:'揀阿強做對象'},{t:'play',hint:'撳「打出王子」'}]},
- {text:'阿珍打護衛，猜中阿強係男爵3點，阿強出局。而家得返你同阿珍，牌堆就嚟抽完。撳下面睇。',bot:[{uid:'bot1',act:{cardId:'d5',target:'bot2',guess:3}}]},
- {text:'最後一手：你抽到公主，手上國王+公主，牌堆抽完。打「國王」同阿珍換牌——你留低公主8點，換走佢張國王6點俾佢……等陣，咁即係你拎國王、佢拎公主。牌堆抽完比較手牌，公主8點贏國王6點。打出去睇結果，記住：換牌前要諗清楚對方有咩，唔好將公主送俾人！',expect:[{t:'card',k:'K',hint:'撳高亮嘅「國王」牌'},{t:'target',uid:'bot1',hint:'揀阿珍做對象'},{t:'play',hint:'撳「打出國王」'}]},
- {done:true,text:'教學完成！🎉 啱啱嗰手教你：國王換牌唔係永遠著數，公主留喺手先係王牌。記住成場點贏：每局最後生還、或者牌堆抽完手牌最大，就贏1分；儲夠目標分（2人7分、3人5分、4人4分、5–6人3分）就贏成場。而家去打一局真嘅啦！'}
+ {setup:tutCh1,text:'歡迎進入玫瑰宮廷！你每派一位人物登場，自己頭像都會即刻化身成佢。先派「神父」拉開阿珍伯爵嘅絲絨簾幕偷睇！',expect:[{t:'card',k:'P',hint:'點選高亮嘅「神父」'},{t:'target',uid:'bot1',hint:'揀阿珍伯爵'},{t:'play',hint:'撳「化身神父登場」'}]},
+ {text:'拉開簾幕見到佢藏住「男爵（3點）」。撳「拉返埋簾幕」繼續。',expect:[{t:'peek',hint:'撳彈窗內嘅按鈕'}]},
+ {text:'留意住大家頭像點樣「變身」：阿珍化身護衛估錯、阿強化身侍女開金盾、阿婆化身神父偷睇你。撳下面睇佢哋登場！',bot:[{uid:'bot1',act:{cardId:'d1',target:'bot2',guess:2}},{uid:'bot2',act:{cardId:'b2h',target:'',guess:''}},{uid:'bot3',act:{cardId:'b3p',target:'p1',guess:''}}]},
+ {text:'輪返你！阿婆啱啱化身神父，手牌好可能係王子（5點）。派「護衛」指認阿婆係 5 王子！',expect:[{t:'card',k:'G',hint:'點選高亮嘅「護衛」'},{t:'target',uid:'bot3',hint:'揀阿婆侯爵'},{t:'guess',g:5,hint:'揀「5 王子」'},{t:'play',hint:'撳「化身護衛登場」'}]},
+ {setup:tutCh2,text:'第二幕：先派「國王」同阿珍伯爵私下換牌，換完你就清楚佢手上藏住你張男爵！',expect:[{t:'card',k:'K',hint:'點選高亮嘅「國王」'},{t:'target',uid:'bot1',hint:'揀阿珍伯爵'},{t:'play',hint:'撳「化身國王登場」'}]},
+ {text:'阿珍開金盾保護自己；阿強派王子迫你棄牌重抽，結果你抽到最大嘅「公主（8點）」！撳下面睇。',bot:[{uid:'bot1',act:{cardId:'d1',target:'',guess:''}},{uid:'bot2',act:{cardId:'d2',target:'p1',guess:''}}]},
+ {text:'你手握公主＋男爵！派「男爵」同阿強騎士暗中對峙，你 8 點壓倒佢 4 點！',expect:[{t:'card',k:'B',hint:'點選高亮嘅「男爵」'},{t:'target',uid:'bot2',hint:'揀阿強騎士'},{t:'play',hint:'撳「化身男爵登場」'}]},
+ {setup:tutCh3,text:'第三幕：手上同時有「伯爵夫人」加國王／王子，宮廷規矩必須派伯爵夫人登場。',expect:[{t:'card',k:'C',hint:'點選高亮嘅「伯爵夫人」'},{t:'play',hint:'撳「化身伯爵夫人登場」'}]},
+ {text:'阿珍開金盾；阿強派神父偷睇你。撳下面睇佢哋登場。',bot:[{uid:'bot1',act:{cardId:'d1',target:'',guess:''}},{uid:'bot2',act:{cardId:'d2',target:'p1',guess:''}}]},
+ {text:'派「王子」命阿強棄牌重抽，打亂佢手牌（阿珍有金盾指唔到）。',expect:[{t:'card',k:'R',hint:'點選高亮嘅「王子」'},{t:'target',uid:'bot2',hint:'揀阿強騎士'},{t:'play',hint:'撳「化身王子登場」'}]},
+ {text:'阿珍派護衛識破阿強令佢退場！留意右上角宮廷燭火——已經「殘燭將盡」喇！撳下面睇。',bot:[{uid:'bot1',act:{cardId:'d5',target:'bot2',guess:3}}]},
+ {text:'最後一手：你手握國王＋公主，燭盡即比大細。試下用「國王」換牌，睇睇將公主送畀人嘅後果（實戰千祈記住唔好亂換走公主！）。',expect:[{t:'card',k:'K',hint:'點選高亮嘅「國王」'},{t:'target',uid:'bot1',hint:'揀阿珍伯爵'},{t:'play',hint:'撳「化身國王登場」'}]},
+ {done:true,text:'宮廷教學完成！🎉 記住睇燭火氣氛、觀察每位貴族化身過嘅角色推理，儲夠火漆情書就贏得高塔公主芳心！'}
 ];
 function tutCur(){ return TUT7[tut.step]; }
 function tutExpect(){ var s=tutCur(); return (s&&s.expect)?s.expect[tut.sub]:null; }
@@ -1485,18 +2201,17 @@ function tutShow(){
   var s=tutCur(); if(!s) return;
   box.classList.remove('hidden');
   var ex=tutExpect();
-  var html='<div class="tutstep">🎓 教學關卡 · 第 '+(tut.step+1)+' / '+TUT7.length+' 步</div>'+
+  var html='<div class="tutstep">🎓 宮廷教學 · 第 '+(tut.step+1)+' / '+TUT7.length+' 步</div>'+
     '<div class="tuttext">'+esc(s.text)+'</div>'+
-    (ex?'<div class="tuttext" style="color:#7CFC9A;font-weight:800">👉 '+esc(ex.hint)+'</div>':'')+
+    (ex?'<div class="tuttext" style="color:#7CFC9A;font-weight:900">👉 '+esc(ex.hint)+'</div>':'')+
     '<div class="tutrow">';
-  if(s.bot) html+='<button class="btn" id="tutNext">▶ 睇電腦點行</button>';
-  if(s.done) html+='<button class="btn" id="tutSolo">🤖 去打一局單機</button><button class="btn" id="tutCreate">🏠 開房同朋友玩</button>';
-  html+='<button class="btn ghost" id="tutExit">✕ 退出教學</button></div>';
+  if(s.bot) html+='<button class="btn" id="tutNext" type="button">▶ 睇貴族登場</button>';
+  if(s.done) html+='<button class="btn crimson" id="tutBackLobby" type="button">🏰 返大廳正式啟幕</button>';
+  html+='<button class="btn ghost small" id="tutExit" type="button">✕ 退出教學返大廳</button></div>';
   box.innerHTML=html;
-  var nb=$('tutNext'); if(nb) nb.onclick=function(){ tutBot(); };
-  var eb=$('tutExit'); if(eb) eb.onclick=function(){ tutLeave(); };
-  var sb=$('tutSolo'); if(sb) sb.onclick=function(){ location.href=location.pathname+'?solo=1'; };
-  var cb=$('tutCreate'); if(cb) cb.onclick=function(){ location.href=location.pathname; };
+  if($('tutNext')) $('tutNext').onclick=function(){ tutBot(); };
+  if($('tutExit')) $('tutExit').onclick=exitTutorial;
+  if($('tutBackLobby')) $('tutBackLobby').onclick=exitTutorial;
   tutHighlight();
 }
 function tutHighlight(){
@@ -1528,12 +2243,27 @@ function tutBot(){
   refreshLocal();
   tutAdvance();
 }
-function tutWrong(){
-  toast('唔係呢度呀，跟住綠色高亮同上面指示做 👆',2600);
-  sfx('bad'); vibrate(80);
-  tutHighlight();
+function startTutorialFromLobby(broadcast){
+  tut.prevQuick=quickGame; tut.prevUid=uid; tut.prevHost=hostState; tut.prevPub=pub; tut.prevHand=myHand.slice();
+  tut.on=true; tut.step=0; tut.sub=0;
+  quickGame=true; uid='p1';
+  if(broadcast && !tut.prevQuick && code && isHost() && window.PG){
+    var ts=Date.now(); seenTutTs=ts;
+    try{ PG.roomRef(code).child('meta/settings').update({tutTs:ts}).catch(function(){}); }catch(e){}
+  }
+  TUT7[0].setup();
+  tutShow();
+  window.scrollTo(0,0);
 }
-function tutLeave(){ location.href=location.pathname; }
+function exitTutorial(){
+  tut.on=false;
+  quickGame=tut.prevQuick; uid=tut.prevUid; hostState=tut.prevHost; pub=tut.prevPub; myHand=tut.prevHand||[];
+  closeModal(); $('modal').dataset.kind='';
+  $('tutBox').classList.add('hidden');
+  render();
+}
+$('tutorialBtn').addEventListener('click',function(){ startTutorialFromLobby(true); });
+
 document.addEventListener('click',function(e){
   if(!tut.on) return;
   var ex=tutExpect(); if(!ex) return;
@@ -1551,23 +2281,29 @@ document.addEventListener('click',function(e){
   else if(gEl&&ex.t==='guess') ok=parseInt(gEl.getAttribute('data-g'),10)===ex.g;
   else if(playEl&&ex.t==='play') ok=!playEl.disabled;
   else if(peekEl&&ex.t==='peek') ok=true;
-  if(!ok){ e.preventDefault(); e.stopPropagation(); tutWrong(); return; }
+  if(!ok){ e.preventDefault(); e.stopPropagation(); toast('跟住綠色高亮同上面指示做 👆',2400); sfx('bad'); tutHighlight(); return; }
   setTimeout(function(){ if(tut.on) tutAdvance(); },60);
 },true);
-$('tutorialBtn').addEventListener('click',function(){
-  tut.on=true; tut.step=0; tut.sub=0;
-  quickGame=true; uid='p1'; code='';
-  meta={host:'p1',settings:{bots:0}};
-  seats={'p1':{name:nicknameOrDefault(),online:true,joinedAt:1}};
-  $('v-entry').classList.add('hidden');
-  $('v-lobby').classList.add('hidden');
-  $('v-game').classList.remove('hidden');
-  TUT7[0].setup();
-  tutShow();
-  window.scrollTo(0,0);
-});
-if(/[?&]solo=1/.test(location.search)){ setTimeout(function(){ var b=$('soloBtn'); if(b) b.click(); },350); }
 
+/* ---------- 啟動 ---------- */
+if(window.PG && PG.ready){
+  PG.ready().then(function(ctx){
+    if(quickGame || tut.on) return;
+    uid=ctx.uid;
+    $('nickname').value=PG.getNickname()||'';
+    var r=null;
+    try{ r=PG.roomFromUrl(); }catch(e){}
+    if(r){
+      PG.joinRoom(r,nicknameOrDefault(),GAME)
+        .then(function(){ enterRoom(r); })
+        .catch(function(e){ toast('自動入宮失敗：'+(e.message||e)); });
+    }
+  }).catch(function(){
+    toast('離線模式：可展開下方單機進宮試玩 🤖',3000);
+  });
+}else{
+  toast('離線模式：可展開下方單機進宮試玩 🤖',3000);
+}
 })();
 </script>
 </body>
