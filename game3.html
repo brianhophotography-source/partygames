@@ -627,6 +627,7 @@
     <div class="hdr-btns">
       <button class="hdr-btn" id="homeBtn" type="button">← 選單</button>
       <button class="hdr-btn" id="rulesBtn" type="button">📖 規則</button>
+      <button class="hdr-btn" id="fbBtn" type="button">💬 回報</button>
       <button class="hdr-btn" id="soundBtn" type="button">🔊 音效開</button>
       <button class="hdr-btn hidden" id="leaveBtn" type="button">離開</button>
     </div>
@@ -951,6 +952,19 @@
   </div>
 </div>
 
+<!-- 問題回報彈窗 -->
+<div class="rename-overlay" id="fbOverlay" role="dialog" aria-modal="true">
+  <div class="rename-sheet">
+    <h2>💬 回報問題或建議</h2>
+    <p>發現 Bug 或者有玩法意見？寫低直接傳送畀作者跟進！</p>
+    <textarea id="fbText" maxlength="800" rows="4" style="width:100%;font-size:16px;padding:11px;border-radius:12px;background:rgba(18,11,6,.92);color:var(--text);border:1.5px solid var(--border);font-family:inherit;resize:vertical;outline:none" placeholder="例如：邊個按鈕唔順手、手機畫面有冇遮擋…"></textarea>
+    <div class="rename-btns">
+      <button class="btn ghost" id="fbCancel" type="button">取消</button>
+      <button class="btn green" id="fbSend" type="button">送出回報</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="common.js"></script>
@@ -1130,6 +1144,35 @@
     if (soundOn) sfx('tap');
   });
   renderSoundBtn();
+
+  /* ---------- 問題回報 ---------- */
+  $('fbBtn').addEventListener('click', function () {
+    sfx('tap');
+    $('fbText').value = '';
+    $('fbOverlay').classList.add('show');
+    setTimeout(function () { try { $('fbText').focus(); } catch (e) {} }, 80);
+  });
+  $('fbCancel').addEventListener('click', function () { $('fbOverlay').classList.remove('show'); });
+  $('fbOverlay').addEventListener('click', function (e) {
+    if (e.target === $('fbOverlay')) $('fbOverlay').classList.remove('show');
+  });
+  $('fbSend').addEventListener('click', function () {
+    var msg = ($('fbText').value || '').trim().slice(0, 800);
+    if (!msg) { toast('寫低少少意見先啦 ✍️'); return; }
+    var btn = $('fbSend');
+    btn.disabled = true;
+    var done = function (res) {
+      btn.disabled = false;
+      $('fbOverlay').classList.remove('show');
+      toast((res && res.ok === false) ? '暫時送唔出，請遲啲再試' : '多謝回報！已傳送畀作者 💬');
+    };
+    if (window.PG && PG.submitFeedback) {
+      PG.submitFeedback('尼泊爾啤牌', msg, { game: GAME, nick: myName(), code: code || '單機' })
+        .then(done, function () { done({ ok: false }); });
+    } else {
+      done({ ok: true });
+    }
+  });
 
   /* ---------- 第一身滑鼠視差環顧 ---------- */
   var fpStageEl = $('fpStage');

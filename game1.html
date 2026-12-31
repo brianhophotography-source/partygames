@@ -5525,24 +5525,17 @@ body{padding-top:56px;}
   $('fb-send').addEventListener('click', function () {
     var txt = ($('fb-text').value || '').trim();
     if (!txt) { toast('請先寫低你想回報嘅內容'); return; }
-    var done = function () {
+    var btn = $('fb-send');
+    btn.disabled = true;
+    var done = function (res) {
+      btn.disabled = false;
       show('fb-layer', false);
-      toast('多謝你嘅回報！已記錄 🧧');
+      toast((res && res.ok === false) ? '暫時未能傳送，請遲啲再試' : '多謝你嘅回報！已傳送畀作者 🧧');
     };
-    if (window.PG && PG.ready) {
-      PG.ready().then(function (r) {
-        var db = (r && r.db) || (PG.db && PG.db());
-        if (!db) { done(); return; }
-        return db.ref('feedback').push({
-          game: 'game1',
-          msg: txt.slice(0, 500),
-          room: NET.code || '',
-          ts: Date.now(),
-          ua: (navigator.userAgent || '').slice(0, 140)
-        }).then(done, done);
-      }, done);
+    if (window.PG && PG.submitFeedback) {
+      PG.submitFeedback('射龍門', txt, { game: 'game1', room: (NET && NET.code) || '單機' }).then(done, function () { done({ ok: false }); });
     } else {
-      done();
+      done({ ok: true });
     }
   });
 
