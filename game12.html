@@ -136,7 +136,7 @@
   .act-row{display:flex;gap:8px;margin-top:8px}
   .act-row .btn{margin-top:0}
   .log-box{margin-top:11px;background:rgba(6,22,38,.8);border:1.5px solid #234a6b;border-radius:13px;padding:10px 12px;font-size:13px;line-height:1.65;color:#cfe9ff;max-height:150px;overflow:auto}
-  .overlay{position:fixed;inset:0;background:rgba(3,12,22,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .overlay{position:fixed;inset:0;background:rgba(3,12,22,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:80}
   .modal{background:linear-gradient(180deg,#123c63,#0b2745);border:2px solid #3d84bd;border-radius:18px;padding:18px;max-width:480px;width:100%;max-height:88dvh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.7)}
   .modal h2{margin:0 0 10px;font-size:23px;color:#fff}
   .modal p{line-height:1.65;color:#d8ecfa}
@@ -492,6 +492,70 @@
   .switch-row .slot{font-size:8.5px;letter-spacing:-.3px}
   .inst-grid{grid-template-columns:minmax(0,.68fr) minmax(0,1.22fr) minmax(0,1.3fr)}
   .switch-row .slot{font-size:8px}
+
+  /* ===== 大修：路況面板 / 儀器說明 / 回合飛行 / 結局 ===== */
+  .route-btn{background:#0e2f4f;color:#ffe14d;border:1.5px solid #f0b02e;border-radius:999px;
+    padding:1px 9px;font-size:12px;font-weight:900;margin-left:5px;vertical-align:1px}
+  .route-overlay{position:fixed;inset:0;z-index:56;background:rgba(3,12,22,.72);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+  .route-sheet{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#143d63,#0b2745);
+    border:2px solid #f0b02e;border-radius:20px;padding:15px;box-shadow:0 20px 55px rgba(0,0,0,.75)}
+  .route-sheet h2{margin:0 0 4px;font-size:23px;color:#fff}
+  .route-table{width:100%;border-collapse:collapse;margin:9px 0;font-size:14px}
+  .route-table th,.route-table td{border-bottom:1px solid #2f5a80;padding:7px 5px;text-align:left}
+  .route-table th{color:#8fd0ff;font-size:12px;letter-spacing:.06em}
+  .route-table tr.now td{background:rgba(240,176,46,.16);font-weight:900;color:#fff}
+  .route-planes{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+  .route-planes span{background:rgba(140,43,30,.4);border:1.5px solid #e04a3a;border-radius:10px;padding:6px 10px;font-weight:900}
+  .route-planes span.clear{background:rgba(31,122,77,.35);border-color:#39d98a}
+  .help-title{background:none;border:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+  .help-title::after{content:" ⓘ";color:#f0b02e;font-size:11px;vertical-align:2px}
+  .switch-group h5 .help-title{color:#cfe9ff}
+  .coffee-help{background:none;border:none;color:#ffe14d;font:inherit;font-weight:900;padding:0;cursor:pointer;text-align:left}
+  .help-example{background:rgba(6,22,38,.8);border:1.5px solid #35526b;border-radius:12px;padding:10px 12px;margin:9px 0;line-height:1.65}
+  .help-example b{color:#ffe14d}
+  .thr-track .seg{display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:900;color:rgba(255,255,255,.92)}
+  .fx-overlay{position:fixed;inset:0;z-index:57;background:linear-gradient(180deg,#4f9fd8 0%,#a8d4f0 48%,#7fae94 72%,#4e7a5f 100%);
+    overflow:hidden;cursor:pointer}
+  .fx-cloud{position:absolute;background:rgba(255,255,255,.92);border-radius:999px;filter:blur(1px);animation:fxCloud 2.6s linear infinite}
+  @keyframes fxCloud{from{transform:translateX(46vw)}to{transform:translateX(-56vw)}}
+  .fx-plane{position:absolute;left:50%;top:34%;font-size:118px;line-height:1;color:#fff;
+    text-shadow:0 10px 26px rgba(11,39,69,.55);animation:fxFly 2.8s ease-in-out infinite}
+  @keyframes fxFly{0%{transform:translate(-62%,8px) rotate(-4deg) scale(.82)}55%{transform:translate(-46%,-14px) rotate(2deg) scale(1.06)}100%{transform:translate(-62%,8px) rotate(-4deg) scale(.82)}}
+  .fx-runway{position:absolute;left:50%;bottom:-4%;width:340px;height:34%;transform:translateX(-50%);
+    background:linear-gradient(180deg,#9aa7b1,#4d5861);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%)}
+  .fx-runway::after{content:"";position:absolute;left:50%;top:4%;bottom:2%;width:7px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,#fff 0 22px,transparent 22px 44px);animation:fxDash .5s linear infinite}
+  @keyframes fxDash{from{background-position:0 0}to{background-position:0 44px}}
+  .fx-caption{position:absolute;left:14px;right:14px;bottom:26px;text-align:center;background:rgba(6,22,38,.88);
+    border:2px solid #3d84bd;border-radius:16px;padding:13px;color:#fff;font-weight:900;font-size:19px;line-height:1.45}
+  .fx-caption small{display:block;color:#ffe14d;font-size:14px;margin-top:3px}
+  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+  .summary-grid div{background:rgba(6,22,38,.8);border:1.5px solid #35526b;border-radius:12px;padding:9px}
+  .summary-grid small{display:block;color:#8fd0ff;font-weight:900;font-size:11px;letter-spacing:.06em}
+  .summary-grid b{font-size:19px;color:#fff}
+  .ending-svg{width:100%;border-radius:14px;border:2px solid #35526b;display:block;margin-bottom:10px}
+  .attitude{width:54px;height:54px}
+  @media (max-height:800px){
+    .cockpit{height:76px}
+    .flight-info{font-size:12px;padding:2px 3px}
+    .track .cell{min-height:22px}
+    .die{width:42px;height:42px}
+    .inst .slot{min-height:30px}
+    .switch-row .slot{min-height:28px}
+    .coffee-bar .slot{min-height:28px}
+    .topbar{margin-bottom:2px}
+    .phase-banner{font-size:14px;padding:4px;margin-bottom:3px}
+    .landing-lights{margin-bottom:3px}
+    .board{margin-top:4px;padding:4px}
+    .dice-zone{margin-top:4px;padding:4px 6px}
+    .detail-bar{display:none}
+  }
+  .flight-info{font-size:12.5px}
+  .thr-labels{white-space:nowrap;font-size:9.5px}
+  .route-table td,.route-table th{padding:5px}
+  .route-sheet{padding:12px}
+  .route-planes span{padding:5px 9px;font-size:14px}
+  .att-wings{width:50px;height:33px}
 </style>
 </head>
 <body>
@@ -600,6 +664,8 @@
     <div class="cockpit" id="cockpit"></div>
     <div class="track" id="track"></div>
     <div id="briefArea"></div>
+    <div id="routeArea"></div>
+    <div id="fxArea"></div>
     <div class="board" id="board"></div>
     <div class="detail-bar" id="detailBar"></div>
     <div class="act-row" id="actRow"></div>
@@ -631,7 +697,9 @@
   var pub = null, myDice = [], hostState = null, localState = null;
   var selectedDieId = null, coffeeDelta = 0, selectedPhrase = null;
   var botTimer = null, botKey = '', gameEndLogged = false, errorInit = false, lastErrorTs = 0;
-  var resultShownKey = '';
+  var resultShownKey = ''; pendingRound = null; fxStage = ''; prevPubSnap = null; coffeeUsedTotal = 0; planesClearedTotal = 0; routeOpen = false;
+  var routeOpen = false, prevPubSnap = null, pendingRound = null, fxStage = '', fxKey = '';
+  var coffeeUsedTotal = 0, planesClearedTotal = 0;
   var tutorial = false, tutStep = 0, tutTimer = null;
   var soundOn = true;
   try { soundOn = localStorage.getItem('pg_sound') !== 'off'; } catch (e) {}
@@ -710,9 +778,19 @@
   /* Firebase 會剝走 null / 空陣列 / 空物件（例如未放骰嘅 placed.axis、
      全 null 嘅 gear），收返嚟一定要補齊，唔係 render 會 throw 成版空白。 */
   function padNulls(v, n) {
-    var a = asArray(v);
-    while (a.length < n) a.push(null);
-    return a.slice(0, n);
+    /* 重要：Firebase 會將 [null,null,5] 壓成物件 {2:5}，必須保留 index，
+       否則 5 點會被移去第 1 格（1/2）顯示。 */
+    var a = [];
+    for (var i = 0; i < n; i++) a.push(null);
+    if (Array.isArray(v)) {
+      for (var j = 0; j < Math.min(n, v.length); j++) a[j] = v[j] === undefined ? null : v[j];
+    } else if (v && typeof v === 'object') {
+      Object.keys(v).forEach(function (k) {
+        var idx = Number(k);
+        if (idx >= 0 && idx < n) a[idx] = v[k];
+      });
+    }
+    return a;
   }
   function normalizePlaced(s) {
     s.placed = s.placed || {};
@@ -824,7 +902,7 @@
       { id: 'me', name: nicknameOrDefault(), role: myRole },
       { id: 'bot-1', name: '電腦拍檔', isBot: true, role: botRole }
     ], $('airportSel').value);
-    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = '';
+    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = ''; pendingRound = null; fxStage = ''; prevPubSnap = null; coffeeUsedTotal = 0; planesClearedTotal = 0; routeOpen = false;
     syncLocalView();
     render();
     maybeBotTurn();
@@ -1075,7 +1153,7 @@
     if (players.length < 2) { toast('要 2 位玩家，或者開電腦拍檔補位'); return; }
     hostState = L.createGame(players, settings.airport || 'kaitak');
     gameEndLogged = false;
-    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = '';
+    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = ''; pendingRound = null; fxStage = ''; prevPubSnap = null; coffeeUsedTotal = 0; planesClearedTotal = 0; routeOpen = false;
     syncState();
     try { PG.logEvent('game_start', GAME, code, { players: players.length }); } catch (e) {}
     render();
@@ -1178,7 +1256,7 @@
     localState.coffee = 0;
     localState.tilt = 0;
     localState.log = ['教學關卡：你係機長，拍檔係副機長。已經飛到第 5 回合，前面 2 架飛機擋路，跟住提示降落！'];
-    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = '';
+    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = ''; pendingRound = null; fxStage = ''; prevPubSnap = null; coffeeUsedTotal = 0; planesClearedTotal = 0; routeOpen = false;
     syncLocalView();
     render();
   }
@@ -1341,7 +1419,7 @@
       (on ? ' sw-on' : ' sw-off') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') +
       (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') +
       '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
-      '<b>' + (on ? 'ON' : 'OFF') + '</b>' + esc(label) + ' ' + values.join('/') + '</button>';
+      '<b>' + (on ? 'ON·' + esc(doneValue) : 'OFF') + '</b>' + esc(label) + ' ' + values.join('/') + '</button>';
   }
 
   function render() {
@@ -1395,7 +1473,204 @@
     else if (owner && myRole) cls += ' partner-inst';
     return cls;
   }
+
+  /* ---------- 路況面板 / 儀器說明 / 回合飛行 / 結局 ---------- */
+  function speedRanges() {
+    var slowMax = Math.ceil(pub.blueThreshold) - 1;
+    var midMin = slowMax + 1;
+    var midMax = Math.floor(pub.orangeThreshold);
+    var fastMin = midMax + 1;
+    return { slowMax: slowMax, midMin: midMin, midMax: midMax, fastMin: fastMin };
+  }
+  function showHelp(kind) {
+    var r = speedRanges();
+    var gearN = pub.gear.filter(function (v) { return v != null; }).length;
+    var flapN = pub.flaps.filter(function (v) { return v != null; }).length;
+    var H = {
+      axis: ['夾水平（水平軸）',
+        '<p>每人每回合<b>必放 1 粒</b>。兩粒比較：差幾多，飛機就向<b>高嗰邊</b>傾幾多格，傾斜<b>唔會重置</b>。</p>' +
+        '<div class="help-example">例子：而家右傾 1。機長放 4、副機長放 3，差 1 向左傾返，啱啱水平 ✓。<br>' +
+        '刻度帶 -3…+3，<b>±3 紅色即墜機</b>；降落嗰陣要啱啱 0。</div>'],
+      engine: ['控速度（引擎）',
+        '<p>每人每回合<b>必放 1 粒</b>，兩粒<b>總和</b>係速度，同藍標／橙標比較決定行幾多格：</p>' +
+        '<div class="help-example">速度 <b>2–' + r.slowMax + '</b>：太慢，唔郁<br>' +
+        '速度 <b>' + r.midMin + '–' + r.midMax + '</b>：行 1 格<br>' +
+        '速度 <b>' + r.fastMin + '–12</b>：行 2 格</div>' +
+        '<div class="help-example">你問嘅例子：兩粒都係 <b>3</b>，總和速度 <b>6</b>。而家藍標喺 ' + r.slowMax + '/' + r.midMin +
+        ' 之間、橙標喺 ' + r.midMax + '/' + r.fastMin + ' 之間，6 落喺兩標中間，所以<b>行 1 格</b>，唔係行 6 格。</div>' +
+        '<p>標記會郁：起落架放得越多（而家 ' + gearN + '/3），藍標越左，慢速都行到；' +
+        '襟翼放得越多（而家 ' + flapN + '/4），橙標越右，唔會無啦啦行 2 格。速度錶上面每個數字格都標明咗三段範圍。</p>'],
+      radio: ['清飛機（無線電）',
+        '<p>放幾多點，就清走<b>前面嗰格</b>嘅飛機。機長 1 格、副機長 2 格。</p>' +
+        '<div class="help-example">例子：前面 3 格有架飛機，要放 <b>3 點</b>入無線電先清到；放 2 點只會聯絡前面 2 格，嗰度冇機就浪費咗。</div>' +
+        '<p>行入未清嘅格會撞機，提早清。撳航道旁邊嘅小三角可以睇邊幾格有機。</p>'],
+      switches: ['放開關（起落架／襟翼／煞車）',
+        '<p><b>藍色 ON</b>＝已放（顯示放咗幾多點），<b>灰色 OFF</b>＝未放。</p>' +
+        '<div class="help-example">起落架（機長，任意序）：1/2、3/4、5/6 三組——放 5 點會入 <b>5/6</b> 嗰格。<br>' +
+        '襟翼（副機長，順序）：1/2 → 2/3 → 4/5 → 5/6。<br>煞車（機長，順序）：2 → 4 → 6。</div>' +
+        '<p>起落架＋襟翼要全放先降得落；煞車值要高過最後速度（例如煞車 6、速度 5 先合格）。</p>'],
+      coffee: ['專注換咖啡',
+        '<p>任何點數放落「專注」換 <b>1 個咖啡幣</b>（上限 3 個）。</p>' +
+        '<div class="help-example">例子：煞車要 6 點，你剩低 5 點——撳 5 點骰，再撳「☕ 骰面 +1」用 1 個咖啡變 6 點，先放入煞車格。</div>' +
+        '<p>咖啡留俾關鍵位：夾水平差 1 點、清飛機差 1 格嗰陣最有用。</p>']
+    };
+    var h = H[kind]; if (!h) return;
+    showModal(h[0], h[1], '<button class="btn" id="helpClose" type="button">明晒</button>');
+    $('helpClose').onclick = closeModal;
+  }
+  function routeHtml() {
+    if (!routeOpen) return '';
+    var dist = Math.max(0, pub.trackLength - pub.pos);
+    var rows = '';
+    for (var rd = pub.round; rd <= 7; rd++) {
+      rows += '<tr' + (rd === pub.round ? ' class="now"' : '') + '><td>第 ' + rd + ' 回合' +
+        (rd === pub.round ? '（而家）' : '') + '</td><td>' + ((8 - rd) * 1000) + ' 呎</td><td>' +
+        (rd === 7 ? '降落回合：要到機場＋五條件齊' : '仲有 ' + (7 - rd) + ' 回合之後') + '</td></tr>';
+    }
+    var planes = [];
+    for (var c = pub.pos + 1; c <= pub.trackLength; c++) {
+      if (pub.planes[c] > 0) planes.push('<span>✈ 前面 ' + (c - pub.pos) + ' 格有 ' + pub.planes[c] + ' 架飛機（無線電放 ' + (c - pub.pos) + ' 點清走）</span>');
+    }
+    if (!planes.length) planes.push('<span class="clear">✓ 前面航道無飛機</span>');
+    return '<div class="route-overlay"><div class="route-sheet" role="dialog" aria-label="路況">' +
+      '<h2>🛫 路況一覽</h2><p class="muted" style="margin:0">' + esc(pub.airportName) + ' · 而家位置 ' + pub.pos + '/' + pub.trackLength +
+      ' 格 · 差 <b style="color:#ffe14d">' + dist + ' 格</b>到機場 · 仲有 <b style="color:#ffe14d">' + (7 - pub.round + 1) + ' 個回合</b>（連今回合）</p>' +
+      '<div class="route-planes">' + planes.join('') + '</div>' +
+      '<table class="route-table"><tr><th>回合</th><th>高度</th><th>備註</th></tr>' + rows + '</table>' +
+      '<p class="muted">降落五條件進度：</p><div class="brief-check">' +
+      landingChecks().map(function (c) {
+        return '<span class="' + (c.ok ? 'ok' : (c.warn ? 'warn' : '')) + '">' + (c.ok ? '✓ ' : '○ ') + esc(c.label) + '</span>';
+      }).join('') + '</div>' +
+      '<button class="btn" id="routeClose" type="button">睇完，收起路況</button></div></div>';
+  }
+  function snapOf(p) {
+    return JSON.parse(JSON.stringify({
+      phase: p.phase, round: p.round, pos: p.pos, tilt: p.tilt, coffee: p.coffee,
+      planesLeft: p.planesLeft, altitude: p.altitude, lastSpeed: p.lastSpeed, lastMove: p.lastMove,
+      gear: p.gear, flaps: p.flaps, brakes: p.brakes, trackLength: p.trackLength
+    }));
+  }
+  function countOn(a) { return (a || []).filter(function (v) { return v != null; }).length; }
+  function trackTransition() {
+    var prev = prevPubSnap;
+    if (prev) {
+      if (pub.coffee < prev.coffee) coffeeUsedTotal += prev.coffee - pub.coffee;
+      if (pub.planesLeft < prev.planesLeft) planesClearedTotal += prev.planesLeft - pub.planesLeft;
+      var roundDone = prev.phase === 'placing' &&
+        ((pub.phase === 'briefing' && pub.round === prev.round + 1) ||
+         (pub.phase === 'ended' && pub.round === prev.round && pub.lastSpeed != null));
+      if (roundDone && !pendingRound) {
+        pendingRound = {
+          round: prev.round, speed: pub.lastSpeed, move: pub.lastMove,
+          posFrom: prev.pos, posTo: pub.pos, tiltFrom: prev.tilt, tiltTo: pub.tilt,
+          cleared: Math.max(0, prev.planesLeft - pub.planesLeft),
+          gearFrom: countOn(prev.gear), gearTo: countOn(pub.gear),
+          flapFrom: countOn(prev.flaps), flapTo: countOn(pub.flaps),
+          brakeFrom: countOn(prev.brakes), brakeTo: countOn(pub.brakes),
+          altFrom: prev.altitude, altTo: pub.phase === 'ended' ? 0 : pub.altitude,
+          distLeft: Math.max(0, pub.trackLength - pub.pos), ended: pub.phase === 'ended'
+        };
+        fxStage = 'fly'; fxKey = '';
+      }
+      if (pub.phase === 'briefing' && pub.round === 1 && pub.pos === 0 && prev.phase === 'ended') {
+        coffeeUsedTotal = 0; planesClearedTotal = 0;
+      }
+    }
+    prevPubSnap = snapOf(pub);
+  }
+  function renderFx() {
+    var area = $('fxArea');
+    if (!pendingRound || fxStage !== 'fly') { area.innerHTML = ''; fxKey = ''; return; }
+    var key = 'r' + pendingRound.round + '-' + pendingRound.posTo;
+    if (fxKey === key) return;
+    fxKey = key;
+    area.innerHTML = '<div class="fx-overlay" id="fxOverlay" role="button" aria-label="睇今回合報告">' +
+      '<div class="fx-cloud" style="left:12%;top:16%;width:150px;height:34px"></div>' +
+      '<div class="fx-cloud" style="left:55%;top:9%;width:190px;height:40px;animation-delay:-.9s"></div>' +
+      '<div class="fx-cloud" style="left:30%;top:52%;width:120px;height:28px;animation-delay:-1.7s"></div>' +
+      '<div class="fx-runway"></div><div class="fx-plane">✈</div>' +
+      '<div class="fx-caption">第 ' + pendingRound.round + ' 回合完成，飛機繼續進場…' +
+      '<small>👉 撳一下睇今回合飛行報告</small></div></div>';
+    $('fxOverlay').onclick = function () {
+      fxStage = 'summary'; area.innerHTML = ''; fxKey = '';
+      showRoundSummary();
+    };
+  }
+  function showRoundSummary() {
+    var r = pendingRound; if (!r) return;
+    var tiltTxt = r.tiltTo === 0 ? '水平 ✓' : (r.tiltTo > 0 ? '右傾 ' : '左傾 ') + Math.abs(r.tiltTo) + '（差 ' + (3 - Math.abs(r.tiltTo)) + ' 爆）';
+    showModal('✈ 第 ' + r.round + ' 回合飛行報告',
+      '<div class="summary-grid">' +
+      '<div><small>引擎速度</small><b>' + r.speed + '</b> · 行 ' + r.move + ' 格</div>' +
+      '<div><small>位置</small><b>' + r.posFrom + ' → ' + r.posTo + ' 格</b></div>' +
+      '<div><small>高度</small><b>' + r.altFrom + ' → ' + r.altTo + ' 呎</b></div>' +
+      '<div><small>距離機場</small><b>' + (r.distLeft > 0 ? '差 ' + r.distLeft + ' 格' : '已到機場') + '</b></div>' +
+      '<div><small>水平軸</small><b>' + tiltTxt + '</b></div>' +
+      '<div><small>清走飛機</small><b>' + r.cleared + ' 架</b></div>' +
+      '<div><small>起落架 / 襟翼</small><b>' + r.gearTo + '/3 · ' + r.flapTo + '/4</b></div>' +
+      '<div><small>煞車</small><b>' + [0, 2, 4, 6][r.brakeTo] + '</b></div>' +
+      '</div><p class="muted">機組人員報告完畢，乘客請扣好安全帶，準備下一階段進場。</p>',
+      '<button class="btn" id="roundContinue" type="button">' + (r.ended ? '睇降落結果' : '繼續下一回合簡報') + '</button>');
+    $('roundContinue').onclick = function () {
+      pendingRound = null; fxStage = ''; closeModal(); render();
+    };
+  }
+  function endingKind() {
+    if (!pub.result) return 'fail';
+    if (pub.result.win) return 'win';
+    var t = pub.result.reason || '';
+    if (t.indexOf('傾斜') >= 0) return 'tilt';
+    if (t.indexOf('撞到') >= 0) return 'collision';
+    if (t.indexOf('衝過') >= 0) return 'overshoot';
+    return 'conditions';
+  }
+  function endingSvg(kind) {
+    var sky = '<rect width="640" height="300" fill="#8ec9ee"/><circle cx="560" cy="52" r="30" fill="#fff3c4"/>' +
+      '<g fill="#fff" opacity=".9"><ellipse cx="110" cy="62" rx="82" ry="22"/><ellipse cx="430" cy="44" rx="96" ry="24"/></g>';
+    if (kind === 'win') return '<svg class="ending-svg" viewBox="0 0 640 300" role="img" aria-label="乘客落機">' + sky +
+      '<rect y="218" width="640" height="82" fill="#5d6871"/><rect y="210" width="640" height="10" fill="#f0b02e"/>' +
+      '<g><ellipse cx="320" cy="168" rx="196" ry="46" fill="#f4f8fb"/><path d="M470 140 L548 78 L584 78 L540 150 Z" fill="#2f8fe0"/>' +
+      '<path d="M250 196 L150 252 L196 252 L320 204 Z" fill="#c9d8e4"/><circle cx="512" cy="166" r="13" fill="#16456e"/>' +
+      '<g fill="#16456e">' + [250, 292, 334, 376, 418].map(function (x) { return '<circle cx="' + x + '" cy="158" r="10"/>'; }).join('') + '</g>' +
+      '<rect x="448" y="196" width="10" height="34" fill="#333"/><rect x="250" y="208" width="10" height="26" fill="#333"/>' +
+      '<circle cx="453" cy="238" r="13" fill="#222"/><circle cx="255" cy="240" r="13" fill="#222"/></g>' +
+      '<path d="M150 196 L96 262 L126 262 L176 204 Z" fill="#f0b02e"/>' +
+      '<g font-size="30"><text x="128" y="226">🧍</text><text x="104" y="252">🧍‍♀️</text><text x="66" y="278">🧳</text><text x="170" y="282">👏</text></g>' +
+      '<text x="320" y="292" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">乘客安全落機，拍手多謝機組人員！</text></svg>';
+    if (kind === 'tilt') return '<svg class="ending-svg" viewBox="0 0 640 300" role="img" aria-label="失速墜海">' + sky +
+      '<rect y="196" width="640" height="104" fill="#176b9e"/><path d="M0 214 Q80 196 160 214 T320 214 T480 214 T640 214 V300 H0 Z" fill="#1f86c2"/>' +
+      '<g transform="rotate(38 320 150)"><ellipse cx="320" cy="150" rx="150" ry="34" fill="#f4f8fb"/><path d="M420 128 L486 72 L516 72 L478 140 Z" fill="#e04a3a"/>' +
+      '<path d="M270 172 L190 224 L228 224 L330 182 Z" fill="#c9d8e4"/></g>' +
+      '<g fill="#fff" opacity=".9"><ellipse cx="300" cy="232" rx="90" ry="18"/><ellipse cx="410" cy="246" rx="70" ry="14"/></g>' +
+      '<text x="320" y="290" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">傾斜失控，飛機墜落海面…</text></svg>';
+    if (kind === 'collision') return '<svg class="ending-svg" viewBox="0 0 640 300" role="img" aria-label="撞航道飛機">' + sky +
+      '<rect y="230" width="640" height="70" fill="#7fae94"/>' +
+      '<g><ellipse cx="210" cy="150" rx="150" ry="34" fill="#f4f8fb"/><path d="M104 128 L44 76 L76 76 L138 140 Z" fill="#2f8fe0"/></g>' +
+      '<g><ellipse cx="452" cy="150" rx="132" ry="31" fill="#ffe8d2"/><path d="M548 130 L606 82 L632 82 L578 140 Z" fill="#f08a2e"/></g>' +
+      '<text x="330" y="142" text-anchor="middle" font-size="76">💥</text>' +
+      '<text x="320" y="290" text-anchor="middle" font-size="21" font-weight="900" fill="#123c63">撞到航道上未清走嘅飛機！</text></svg>';
+    if (kind === 'overshoot') return '<svg class="ending-svg" viewBox="0 0 640 300" role="img" aria-label="衝過機場">' + sky +
+      '<path d="M40 300 L250 190 L390 190 L600 300 Z" fill="#5d6871"/><g fill="#fff"><rect x="312" y="205" width="16" height="28"/><rect x="308" y="248" width="24" height="38"/></g>' +
+      '<rect x="470" y="120" width="120" height="76" fill="#16456e"/><text x="530" y="166" text-anchor="middle" font-size="25" font-weight="900" fill="#fff">機場</text>' +
+      '<g transform="rotate(-12 250 112)"><ellipse cx="250" cy="112" rx="142" ry="32" fill="#f4f8fb"/><path d="M142 92 L82 42 L112 42 L172 104 Z" fill="#e04a3a"/></g>' +
+      '<text x="320" y="292" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">太快啦，衝過咗跑道同機場！</text></svg>';
+    return '<svg class="ending-svg" viewBox="0 0 640 300" role="img" aria-label="迫降復飛失敗">' + sky +
+      '<rect y="226" width="640" height="74" fill="#5d8a72"/><path d="M60 300 L270 226 L370 226 L580 300 Z" fill="#5d6871"/>' +
+      '<g transform="rotate(-8 320 150)"><ellipse cx="320" cy="150" rx="168" ry="38" fill="#f4f8fb"/><path d="M448 126 L522 66 L556 66 L508 140 Z" fill="#f0b02e"/>' +
+      '<path d="M262 176 L168 230 L212 230 L330 186 Z" fill="#c9d8e4"/></g>' +
+      '<text x="320" y="292" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">條件唔齊，迫降／復飛失敗…</text></svg>';
+  }
+  function endingReportHtml() {
+    return '<div class="summary-grid">' +
+      '<div><small>飛行回合</small><b>' + pub.round + ' / 7</b></div>' +
+      '<div><small>機場</small><b>' + esc(pub.airportName) + '</b></div>' +
+      '<div><small>用咗咖啡</small><b>' + coffeeUsedTotal + ' 個</b></div>' +
+      '<div><small>清走飛機</small><b>' + planesClearedTotal + ' 架</b></div>' +
+      '<div><small>起落架 / 襟翼</small><b>' + countOn(pub.gear) + '/3 · ' + countOn(pub.flaps) + '/4</b></div>' +
+      '<div><small>煞車值</small><b>' + (pub.brakeValue || 0) + '</b></div></div>';
+  }
   function renderGame() {
+    trackTransition();
     var me = myPub();
     var spectator = !me;
     var banner = $('phaseBanner');
@@ -1432,7 +1707,11 @@
     $('flightInfo').innerHTML = '第 <b>' + pub.round + '/7</b> 回合 · ' +
       (distToAirport > 0 ? '差 <b>' + distToAirport + ' 格</b>到機場' : '<b>已到機場</b>') +
       ' · 前面 <b>' + planesAheadCount + ' 架</b>未清' +
-      (planesAheadList.length ? '（' + esc(planesAheadList.join('、')) + '）' : '');
+      (planesAheadList.length ? '（' + esc(planesAheadList.join('、')) + '）' : '') +
+      '<button type="button" class="route-btn" id="routeBtn" aria-label="展開路況">路況 ▾</button>';
+    $('routeBtn').onclick = function () { routeOpen = true; render(); };
+    $('routeArea').innerHTML = routeHtml();
+    if ($('routeClose')) $('routeClose').onclick = function () { routeOpen = false; render(); };
     var tutBar = $('tutBar');
     if (tutorial) {
       var stepNow = tutCurrent();
@@ -1485,14 +1764,7 @@
       '<div class="center-post"></div>' +
       '<div class="gauge alt"><small>高度 ALT</small>' + (pub.phase === 'ended' ? 0 : pub.altitude) + ' 呎</div>' +
       '<div class="gauge spd"><small>回合 ROUND</small>' + pub.round + ' / 7 · 差 ' + distToAirport + ' 格</div>' +
-      '<div class="tilt-meter" title="水平軸傾斜刻度，±3 墜機"><span class="tm-lab">左</span>' +
-      [-3, -2, -1, 0, 1, 2, 3].map(function (v) {
-        var cls = (Math.abs(v) === 3 ? 'danger' : '') +
-          (pub.tilt === v ? (v === 0 ? ' center' : ' on') : (v === 0 ? ' center off' : ''));
-        return '<i class="' + cls + '">' + (v > 0 ? '+' + v : v) + '</i>';
-      }).join('') + '<span class="tm-lab">右</span>' +
-      '<span class="tm-txt">' + (pub.tilt === 0 ? '水平 ✓' :
-        (pub.tilt > 0 ? '右傾 ' : '左傾 ') + Math.abs(pub.tilt) + '，差 ' + (3 - Math.abs(pub.tilt)) + ' 爆') + '</span></div>';
+      '';
 
     /* 航道 */
     var cells = '';
@@ -1515,7 +1787,7 @@
     var thrSegs = '';
     for (var sp = 2; sp <= 12; sp++) {
       var segCls = sp < pub.blueThreshold ? 'slow' : (sp > pub.orangeThreshold ? 'fast' : 'mid');
-      thrSegs += '<span class="seg ' + segCls + '"></span>';
+      thrSegs += '<span class="seg ' + segCls + '">' + sp + '</span>';
     }
     var engSum = (pl.engine.captain != null && pl.engine.copilot != null)
       ? pl.engine.captain + pl.engine.copilot : null;
@@ -1530,7 +1802,7 @@
     var orangeMarkLeft = ((pub.orangeThreshold + 0.5 - 2) / 10 * 100);
     $('board').innerHTML =
       '<div class="inst-grid">' +
-        '<section class="' + instClass(null, myRole) + '"><h4>清飛機<small>無線電 · 兩邊都有</small></h4>' +
+        '<section class="' + instClass(null, myRole) + '"><h4><button type="button" class="help-title" data-help="radio">清飛機</button><small>無線電 · 兩邊都有</small></h4>' +
           '<div class="switch-col">' +
             slotHtml('radio', 'captain', '🔵 機長', radioCap) +
             slotHtml('radio', 'copilot', '🟠 副機', radioCop[0]) +
@@ -1538,13 +1810,9 @@
           '</div>' +
         '</section>' +
         '<section class="' + instClass(null, myRole, (!tutorial && (axisMust || engMust) ? 'must' : '')) + '">' +
-          '<h4>夾水平<small>水平軸 · 必放</small></h4>' +
+          '<h4><button type="button" class="help-title" data-help="axis">夾水平</button><small>水平軸 · 必放</small></h4>' +
           '<div class="axis-row"><div class="att-col"><div class="attitude" title="機尾後視：翅膀傾斜、地平線反向轉">' +
             '<div class="att-inner" style="transform:rotate(' + (-tiltDeg) + 'deg)"></div>' +
-            '<span class="att-ticks">' + [-3, -2, -1, 0, 1, 2, 3].map(function (v) {
-              return '<i class="' + (Math.abs(v) === 3 ? 'danger' : (v === 0 ? 'zero' : '')) +
-                '" style="transform:translateX(-50%) rotate(' + (v * 10) + 'deg)"></i>';
-            }).join('') + '</span>' +
             '<svg class="att-wings" viewBox="0 0 46 30" style="transform:translate(-50%,-50%) rotate(' + (pub.tilt * 10) + 'deg)" aria-hidden="true">' +
               '<path d="M2 17 L19 12 L19 16 L4 21 Z" fill="#ffe14d" stroke="#7a5b00" stroke-width="1"/>' +
               '<path d="M44 17 L27 12 L27 16 L42 21 Z" fill="#ffe14d" stroke="#7a5b00" stroke-width="1"/>' +
@@ -1562,7 +1830,7 @@
             slotHtml('axis', 'captain', '🔵 機長', pl.axis.captain) +
             slotHtml('axis', 'copilot', '🟠 副機', pl.axis.copilot) +
           '</div></div>' +
-          '<div class="throttle"><h4 style="margin-top:7px">控速度<small>引擎 · 必放' +
+          '<div class="throttle"><h4 style="margin-top:7px"><button type="button" class="help-title" data-help="engine">控速度</button><small>引擎 · 必放' +
             (engSum != null ? ' · 速度 ' + engSum : '') + '</small></h4>' +
             '<div class="slot-row">' +
               slotHtml('engine', 'captain', '🔵 機長', pl.engine.captain) +
@@ -1573,20 +1841,22 @@
               '<span class="thr-mark orange" style="left:' + orangeMarkLeft + '%" title="橙標"></span>' +
               (engSum != null ? '<span class="thr-lever" style="left:' + leverLeft + '%"></span>' : '') +
             '</div>' +
-            '<div class="thr-labels"><span>唔郁</span><span>行 1 格</span><span>行 2 格</span></div>' +
+            '<div class="thr-labels"><span>2–' + (Math.ceil(pub.blueThreshold) - 1) + ' 唔郁</span><span>' +
+              Math.ceil(pub.blueThreshold) + '–' + Math.floor(pub.orangeThreshold) + ' 行1</span><span>' +
+              (Math.floor(pub.orangeThreshold) + 1) + '–12 行2</span></div>' +
           '</div>' +
         '</section>' +
-        '<section class="' + instClass(null, myRole) + '"><h4>放開關<small>藍色 ON · 灰色 OFF</small></h4>' +
+        '<section class="' + instClass(null, myRole) + '"><h4><button type="button" class="help-title" data-help="switches">放開關</button><small>藍色 ON · 灰色 OFF</small></h4>' +
           '<div class="switch-stack">' +
-            '<div class="switch-group"><h5>🔵 起落架 <small>任意序</small></h5><div class="switch-row">' +
+            '<div class="switch-group"><h5><button type="button" class="help-title" data-help="switches">🔵 起落架</button> <small>任意序</small></h5><div class="switch-row">' +
               L.GEAR_VALUES.map(function (vals, i) {
                 return switchHtml('gear' + i, 'captain', '架' + (i + 1), vals, pub.gear[i]);
               }).join('') + '</div></div>' +
-            '<div class="switch-group"><h5>🟠 襟翼 <small>順序</small></h5><div class="switch-row">' +
+            '<div class="switch-group"><h5><button type="button" class="help-title" data-help="switches">🟠 襟翼</button> <small>順序</small></h5><div class="switch-row">' +
               L.FLAP_VALUES.map(function (vals, i) {
                 return switchHtml('flap' + i, 'copilot', '翼' + (i + 1), vals, pub.flaps[i]);
               }).join('') + '</div></div>' +
-            '<div class="switch-group"><h5>🔵 煞車 <small>2→4→6</small></h5><div class="switch-row">' +
+            '<div class="switch-group"><h5><button type="button" class="help-title" data-help="switches">🔵 煞車</button> <small>2→4→6</small></h5><div class="switch-row">' +
               L.BRAKE_VALUES.map(function (vals, i) {
                 return switchHtml('brake' + i, 'captain', '煞' + vals[0], vals, pub.brakes[i]);
               }).join('') + '</div></div>' +
@@ -1600,12 +1870,12 @@
             return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>';
           }).join('') +
         '</div>' +
-        '<span class="coffee-note">咖啡微調骰面 ±1<br>煞車值 <b style="color:#fff">' + (pub.brakeValue || '—') + '</b>，降落速度要低過佢</span>' +
+        '<span class="coffee-note"><button type="button" class="coffee-help" data-help="coffee">咖啡 ⓘ</button> 微調骰面 ±1<br>煞車值 <b style="color:#fff">' + (pub.brakeValue || '—') + '</b>，降落速度要低過佢</span>' +
       '</div>';
 
     /* 簡報 pop up：每回合彈出，唔佔版面；當面玩可直接傾，短句俾電腦/連線用 */
     var briefHtml = '';
-    if (pub.phase === 'briefing' && !spectator) {
+    if (pub.phase === 'briefing' && !spectator && !pendingRound) {
       var iReady = !!pub.briefReady[uid];
       var partnerP = pub.players.filter(function (x) { return x.id !== uid; })[0];
       var partnerPhrase = partnerP && pub.briefPhrase ? pub.briefPhrase[partnerP.id] : null;
@@ -1725,6 +1995,10 @@
       };
     });
 
+    Array.prototype.forEach.call(document.querySelectorAll('[data-help]'), function (btn) {
+      btn.onclick = function () { showHelp(btn.getAttribute('data-help')); };
+    });
+
     /* 提示 + 咖啡調整 + 結束按鈕 */
     var detail = '';
     if (pub.phase === 'placing' && !spectator) {
@@ -1793,10 +2067,11 @@
         }
       }
     }
+    renderFx();
     $('logBox').innerHTML = pub.log.map(function (line) { return esc(line); }).join('<br>');
 
     /* 結算彈窗（只彈一次） */
-    if (pub.phase === 'ended' && pub.result) {
+    if (pub.phase === 'ended' && pub.result && !pendingRound) {
       var key = pub.result.reason + '|' + pub.round + '|' + pub.pos;
       if (resultShownKey !== key) {
         resultShownKey = key;
@@ -1807,6 +2082,7 @@
           : '';
         if (tutorial) {
           showModal('教學完成，成功降落！',
+            endingSvg('win') + endingReportHtml() +
             '<p>你已經識晒：簡報唔講骰面、水平軸夾水平、引擎控速、無線電清飛機、起落架／襟翼／煞車開關、咖啡微調，同降落五條件。</p>' + checksHtml +
             '<p>正式局由第 1 回合 7000 呎開始打足 7 回合，骰面隨機，拍檔唔會再俾提示——靠你哋默契！</p>',
             '<div class="row"><button class="btn ghost" id="resultClose" type="button">返入口</button>' +
@@ -1815,7 +2091,7 @@
           $('resultAgain').onclick = function () { closeModal(); tutorial = false; startSolo(); };
         } else {
         showModal(pub.result.win ? '成功降落！' : '降落失敗',
-          '<p>' + esc(pub.result.reason) + '</p>' + checksHtml,
+          endingSvg(endingKind()) + '<p>' + esc(pub.result.reason) + '</p>' + endingReportHtml() + checksHtml,
           '<div class="row"><button class="btn ghost" id="resultClose" type="button">睇返面板</button>' +
           '<button class="btn" id="resultAgain" type="button" style="margin-top:10px">再飛一場</button></div>');
         }
