@@ -607,6 +607,49 @@
     .track .ap-cell{min-height:39px}
     .ap-cell .ap-icon{font-size:14px}
   }
+
+  /* ===== 批量改：機艙揀位/簡報收起/預覽/最後一步/速度感 ===== */
+  .cabin-seats{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:5px;
+    background:linear-gradient(180deg,#7fc3ec 0%,#cfe9f7 34%,#0b2745 35%,#081c33 100%);
+    border:2.5px solid #2f6ea3;border-radius:18px;padding:34px 10px 10px;overflow:hidden}
+  .cabin-seats::before{content:"✈ 駕駛艙 · 揀你嘅座位坐低";position:absolute;top:7px;left:0;right:0;
+    text-align:center;font-weight:900;color:#0b2745;font-size:14px;letter-spacing:.08em}
+  .cabin-seats::after{content:"";position:absolute;left:50%;top:30px;bottom:0;width:8px;transform:translateX(-50%);
+    background:rgba(4,18,34,.85);border-radius:4px}
+  .role-card{position:relative;z-index:1;border-radius:16px 16px 12px 12px;padding:14px 8px 10px;text-align:center;
+    background:linear-gradient(180deg,#33536e,#162f4a);opacity:.78;transition:all .18s}
+  .role-card .headrest{display:block;width:54%;height:26px;margin:0 auto 6px;border-radius:12px 12px 6px 6px;
+    background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35)}
+  .role-card .yoke{display:block;font-size:26px;line-height:1.15}
+  .cabin-seats .role-card b{font-size:17px;white-space:nowrap}
+  .role-card .plate{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:999px;
+    background:rgba(6,22,38,.9);border:1.5px solid #5a7186;color:#a9c8e2;font-size:12px;font-weight:900}
+  .role-card.sel{opacity:1;transform:translateY(-3px)}
+  .role-card.sel .plate{background:#ffe14d;color:#231600;border-color:#fff3a6;box-shadow:0 0 12px rgba(255,225,77,.85)}
+  .brief-top{display:flex;align-items:center;gap:8px}
+  .brief-top h2{flex:1}
+  .brief-back{flex:0 0 auto;border:2px solid #5a7186;background:rgba(6,22,38,.9);color:#cfe9ff;
+    border-radius:999px;padding:7px 12px;font-weight:900;font-size:14px}
+  .phrase-toggle{width:100%;margin-top:9px;border:1.5px dashed #5a7186;background:rgba(6,22,38,.65);
+    color:#cfe9ff;border-radius:11px;padding:9px;font-weight:900;font-size:14px}
+  .pace-note{background:rgba(107,74,16,.45);border:1.5px solid #f0b02e;border-radius:11px;
+    padding:8px 10px;font-weight:800;line-height:1.5;color:#fff3d6;margin:8px 0;font-size:14px}
+  .preview-bar{position:fixed;left:8px;right:8px;bottom:118px;z-index:45;pointer-events:none;box-shadow:0 12px 34px rgba(0,0,0,.65);background:linear-gradient(180deg,#3a2c08,#241b04);border:2px solid #f0b02e;
+    border-radius:12px;padding:8px 10px;font-weight:900;color:#fff3d6;line-height:1.45;font-size:14px;text-align:center}
+  .preview-bar:empty{display:none}
+  .slot.last-placed{outline:3px solid #ffe14d;outline-offset:1px;animation:lastPulse 1s ease-in-out infinite}
+  @keyframes lastPulse{0%,100%{box-shadow:0 0 4px rgba(255,225,77,.5)}50%{box-shadow:0 0 18px rgba(255,225,77,.95)}}
+  .last-banner{background:linear-gradient(180deg,#7a4416,#54300e);border:2px solid #f0b02e;border-radius:12px;
+    padding:9px 11px;font-weight:900;color:#fff3d6;text-align:center;margin-top:5px;line-height:1.45}
+  .fx-overlay.move0 .fx-cloud{animation-duration:7s}
+  .fx-overlay.move1 .fx-cloud{animation-duration:2.6s}
+  .fx-overlay.move2 .fx-cloud{animation-duration:1.15s}
+  .fx-overlay.move0 .fx-runway::after{animation-duration:1.6s}
+  .fx-overlay.move2 .fx-runway::after{animation-duration:.22s}
+  .fx-overlay.move2 .fx-plane{animation-duration:1.5s}
+  .scene .cloud{animation:sceneCloud 5s linear infinite}
+  @keyframes sceneCloud{from{transform:translateX(14px)}to{transform:translateX(-22px)}}
+  .coffee-full-note{color:#ffb3a3!important}
 </style>
 </head>
 <body>
@@ -655,14 +698,16 @@
       <input type="text" id="nickname" maxlength="12" placeholder="例如：阿明">
       <label class="field" for="airportSel">機場難度</label>
       <select id="airportSel">
-        <option value="kaitak">啟德舊機場（易）· 航道 7 格 · 2 架飛機</option>
-        <option value="cheklapkok">赤鱲角（中）· 航道 7 格 · 4 架飛機</option>
-        <option value="mountain">山區機場（難）· 航道 8 格 · 5 架飛機</option>
+        <option value="kaitak">★ 啟德舊機場（易）· 航道 6 格 · 2 架飛機</option>
+        <option value="cheklapkok">★★ 赤鱲角（中）· 航道 7 格 · 3 架飛機</option>
+        <option value="macau">★★★ 澳門機場（大霧）· 航道 7 格 · 4 架飛機</option>
+        <option value="mountain">★★★★ 山區機場（難）· 航道 8 格 · 5 架飛機</option>
+        <option value="kaitaknight">★★★★★ 啟德夜航（側風）· 航道 8 格 · 5 架飛機</option>
       </select>
       <label class="field">你做邊個位（自己揀）</label>
-      <div class="role-cards" id="roleCards">
-        <button type="button" class="role-card cap sel" data-role="captain"><b>🔵 機長</b><small>起落架／煞車<br>無線電 ×1</small></button>
-        <button type="button" class="role-card cop" data-role="copilot"><b>🟠 副機長</b><small>襟翼（順序放）<br>無線電 ×2</small></button>
+      <div class="cabin-seats" id="roleCards">
+        <button type="button" class="role-card cap sel" data-role="captain"><span class="headrest"></span><span class="yoke">🕹️</span><b>🔵 左座 · 機長</b><small>起落架／煞車<br>無線電 ×1</small><span class="plate">你坐呢度</span></button>
+        <button type="button" class="role-card cop" data-role="copilot"><span class="headrest"></span><span class="yoke">🕹️</span><b>🟠 右座 · 副機長</b><small>襟翼（順序放）<br>無線電 ×2</small><span class="plate">拍檔坐呢度</span></button>
       </div>
       <select id="roleSel" class="hidden" aria-hidden="true" tabindex="-1">
         <option value="captain">機長（藍）</option>
@@ -688,9 +733,11 @@
       <div id="hostControls" class="hidden">
         <label class="field" for="lobbyAirport">機場難度</label>
         <select id="lobbyAirport">
-          <option value="kaitak">啟德舊機場（易）</option>
-          <option value="cheklapkok">赤鱲角（中）</option>
-          <option value="mountain">山區機場（難）</option>
+          <option value="kaitak">★ 啟德舊機場（易）</option>
+          <option value="cheklapkok">★★ 赤鱲角（中）</option>
+          <option value="macau">★★★ 澳門機場（大霧）</option>
+          <option value="mountain">★★★★ 山區機場（難）</option>
+          <option value="kaitaknight">★★★★★ 啟德夜航（側風）</option>
         </select>
         <label class="field" for="lobbyRole">房主做邊個位</label>
         <select id="lobbyRole">
@@ -718,6 +765,7 @@
     <div id="routeArea"></div>
     <div id="fxArea"></div>
     <div class="board" id="board"></div>
+    <div class="preview-bar" id="previewBar"></div>
     <div class="detail-bar" id="detailBar"></div>
     <div class="act-row" id="actRow"></div>
     <div id="diceArea"></div>
@@ -750,6 +798,7 @@
   var botTimer = null, botKey = '', gameEndLogged = false, errorInit = false, lastErrorTs = 0;
   var resultShownKey = ''; pendingRound = null; fxStage = ''; prevPubSnap = null; coffeeUsedTotal = 0; planesClearedTotal = 0; routeOpen = false; finalRoundSeen = false;
   var routeOpen = false, prevPubSnap = null, pendingRound = null, fxStage = '', fxKey = '';
+  var phrasesOpen = true, focusConfirmKey = '', lastStepHoldKey = '', lastStepTimer = null;
   var coffeeUsedTotal = 0, planesClearedTotal = 0;
   var finalRoundSeen = false;
   var tutorial = false, tutStep = 0, tutTimer = null;
@@ -864,6 +913,8 @@
     s.log = asArray(s.log);
     s.planes = s.planes || {};
     normalizePlaced(s);
+    s.lastPlacement = s.lastPlacement || null;
+    s.special = s.special || null;
     s.briefPhrase = s.briefPhrase || {};
     s.briefReady = s.briefReady || {};
     if (s.turn === undefined) s.turn = null;
@@ -934,7 +985,10 @@
       $('roleSel').value = btn.getAttribute('data-role');
       Array.prototype.forEach.call(document.querySelectorAll('#roleCards [data-role]'), function (b) {
         b.classList.toggle('sel', b === btn);
+        var plate = b.querySelector('.plate');
+        if (plate) plate.textContent = b === btn ? '你坐呢度' : '拍檔坐呢度';
       });
+      toast('你坐' + (btn.getAttribute('data-role') === 'captain' ? '左座機長位，拍檔坐右座副機長位' : '右座副機長位，拍檔坐左座機長位'));
     };
   });
   $('swapRoleBtn').addEventListener('click', function () {
@@ -1240,7 +1294,7 @@
   /* ---------- 教學關卡（可玩引導局，預設骰面＋拍檔預設動作） ---------- */
   var TUT_DICE = {
     5: { me: [1, 3, 3, 2], bot: [4, 4, 3, 6] },
-    6: { me: [4, 3, 4, 2], bot: [3, 1, 5, 4] },
+    6: { me: [4, 3, 4, 2], bot: [3, 1, 5, 5] },
     7: { me: [3, 6, 2, 5], bot: [3, 3, 2, 4] }
   };
   var TUT_STEPS = [
@@ -1259,18 +1313,18 @@
     { who: 'bot', type: 'place', die: 0, slot: 'axis', text: '今回合拍檔先放，水平軸 3 點。' },
     { who: 'me', type: 'place', die: 0, slot: 'axis', text: '你放 4 點入水平軸：比拍檔高 1 點，飛機向左傾返 1 格，啱啱水平！夾水平就係咁估拍檔放幾多。' },
     { who: 'bot', type: 'place', die: 1, slot: 'radio', text: '拍檔用無線電 1 點清走前面架飛機，航道清空。' },
-    { who: 'me', type: 'place', die: 1, slot: 'gear1', text: '撳 3 點骰放第 2 組起落架（要 3 或 4 點）。起落架放得越多，慢速都行到。' },
+    { who: 'me', type: 'place', die: 1, slot: 'gear1', text: '撳 3 點骰放第 2 組起落架（要 3 或 4 點）。起落架放得越多阻力越大，行同一格要嘅速度越高，最後先停得低速。' },
     { who: 'bot', type: 'place', die: 2, slot: 'flap3', text: '拍檔放最後一組襟翼，襟翼全放！' },
     { who: 'me', type: 'place', die: 2, slot: 'brake1', text: '撳 4 點骰設定煞車到 4（煞車要順序 2→4→6）。降落速度要低過煞車值。' },
-    { who: 'bot', type: 'place', die: 3, slot: 'engine', text: '拍檔引擎 4 點。' },
-    { who: 'me', type: 'place', die: 3, slot: 'engine', text: '你引擎放 2 點，總和 6 行 1 格——唔好太快，衝過機場就輸；太慢又到唔到。' },
+    { who: 'bot', type: 'place', die: 3, slot: 'engine', text: '拍檔引擎 5 點。' },
+    { who: 'me', type: 'place', die: 3, slot: 'engine', text: '你引擎放 2 點，總和 7：起落架阻力大咗，要呢個速度先行到 1 格入機場——第 6 回合尾要到機場，最後回合先可以低速停低。' },
     { who: 'me', type: 'brief', phrase: '煞車要跟上', text: '最後回合簡報：揀「煞車要跟上」，撳準備好。降落五條件：到機場、航道全清、起落架＋襟翼全放、水平、速度低過煞車。' },
     { who: 'bot', type: 'brief', phrase: '守水平', text: '拍檔簡報「守水平」。' },
     { who: 'me', type: 'place', die: 0, slot: 'axis', text: '水平軸放 3 點，估拍檔都放 3 點保持水平。' },
     { who: 'bot', type: 'place', die: 0, slot: 'axis', text: '拍檔都係 3 點，飛機保持水平。' },
     { who: 'me', type: 'place', die: 1, slot: 'gear2', text: '撳 6 點骰放最後一組起落架（要 5 或 6 點），起落架全放！' },
-    { who: 'bot', type: 'place', die: 1, slot: 'engine', text: '拍檔引擎 3 點。最後回合速度要低過煞車，又要夠行入機場。' },
-    { who: 'me', type: 'place', die: 2, slot: 'engine', text: '引擎放 2 點，總和 5：行 1 格入機場，速度 5 又低過煞車 6，啱啱好。' },
+    { who: 'bot', type: 'place', die: 1, slot: 'engine', text: '拍檔引擎 3 點。最後回合已經喺機場，速度要低過煞車、唔好再行前衝過跑道。' },
+    { who: 'me', type: 'place', die: 2, slot: 'engine', text: '引擎放 2 點，總和 5：已經喺機場，呢個速度唔會再行前，又低過煞車 6，啱啱好停低降落。' },
     { who: 'bot', type: 'place', die: 2, slot: 'focus', text: '拍檔專注換咖啡，等你完成最後一步。' },
     { who: 'me', type: 'place', die: 3, slot: 'brake2', coffee: 1, text: '煞車最後一級要 6 點，但你剩低 5 點：撳 5 點骰，再撳「☕ 骰面 +1」用咖啡微調，最後撳煞車格。' },
     { who: 'bot', type: 'place', die: 3, slot: 'focus', text: '拍檔放埋最後一粒，降落檢查……' }
@@ -1397,8 +1451,8 @@
     { t: '1／5 合作降落，唔講得骰面', b: '<p>你同拍檔一齊揸一架機：<b>機長（藍）</b>負責起落架、煞車；<b>副機長（橙）</b>負責襟翼。7 回合，高度由 7000 呎降到地面。</p><p>每回合先<b>簡報</b>：只可以揀預設短句講目標（例如「今回合行一步」），<b>唔可以講自己骰面</b>。之後各自暗擲 4 粒骰，輪流放落控制面板，放咗先公開。</p>' },
     { t: '2／5 必放：水平軸＋引擎', b: '<p>每人每回合<b>必須</b>放 1 粒入<b>水平軸</b>、1 粒入<b>引擎</b>。</p><p>水平軸：兩粒比較，差幾多飛機就向高嗰邊傾幾多格，<b>唔會重置</b>；傾到 3 格即墜機，降落時要啱啱水平。</p><p>引擎：兩粒總和係速度。低過藍標唔郁、兩標之間行 1 格、高過橙標行 2 格。撞到航道飛機或衝過機場即輸。</p>' },
     { t: '3／5 清航道飛機', b: '<p>航道上有其他飛機擋路。<b>無線電</b>格（機長 1 格、副機長 2 格）放幾多點，就清走<b>前面嗰格</b>嘅飛機——例如前面 3 格有機，就要放 3 點。</p><p>行入未清嘅格就會撞機，所以要提早清。</p>' },
-    { t: '4／5 放齊開關先降得落', b: '<p><b>起落架</b>（機長）：1/2、3/4、5/6 三組任意序；放咗藍標前移，慢速都行到。</p><p><b>襟翼</b>（副機長）：1/2 → 2/3 → 4/5 → 5/6 順序；放咗橙標前移，唔會無啦啦行 2 格。</p><p><b>煞車</b>（機長）：2 → 4 → 6 順序；降落速度要低過煞車值。</p><p><b>專注</b>：任何點數放落去換 1 個咖啡幣（上限 3），咖啡可以令放緊嘅骰 ±1。</p>' },
-    { t: '5／5 降落五條件', b: '<p>第 7 回合完結時要同時符合：</p><p>① 到達機場　② 航道飛機全清　③ 起落架＋襟翼全放　④ 水平軸水平　⑤ 速度低過煞車值</p><p>節奏好重要：太早到機場會衝過，太慢又到唔到。用簡報短句同拍檔夾好今回合行幾多步！</p>' }
+    { t: '4／5 放齊開關先降得落', b: '<p><b>起落架</b>（機長）：1/2、3/4、5/6 三組任意序；放咗藍標前移，阻力大咗，行同一格要更高速度。</p><p><b>襟翼</b>（副機長）：1/2 → 2/3 → 4/5 → 5/6 順序；放咗橙標前移，唔會無啦啦行 2 格。</p><p><b>煞車</b>（機長）：2 → 4 → 6 順序；降落速度要低過煞車值。</p><p><b>專注</b>：任何點數放落去換 1 個咖啡幣（上限 3），咖啡可以令放緊嘅骰 ±1。</p>' },
+    { t: '5／5 降落五條件', b: '<p>第 7 回合完結時要同時符合：</p><p>① 到達機場　② 航道飛機全清　③ 起落架＋襟翼全放　④ 水平軸水平　⑤ 速度低過煞車值</p><p>節奏好重要：最好第 6 回合尾到機場，最後回合低速停低；太早到又控唔住速會衝過，太慢又到唔到。用簡報短句同拍檔夾好今回合行幾多步！</p>' }
   ];
   function showTutorial(step) {
     step = Math.max(0, Math.min(TUT.length - 1, step));
@@ -1454,8 +1508,11 @@
     var mine = !!me && me.role === role;
     var legal = mine && !tutorial && slotLegal(slot);
     var tutT = tutSlotTarget(slot, role);
+    var isLast = !!(pendingRound && pub.lastPlacement && pub.lastPlacement.slot === slot &&
+      pub.lastPlacement.role === role && filled);
     return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') +
       (filled ? ' filled' : '') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') +
+      (isLast ? ' last-placed' : '') +
       (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') +
       (extraClass ? ' ' + extraClass : '') +
       '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
@@ -1534,6 +1591,10 @@
     var fastMin = midMax + 1;
     return { slowMax: slowMax, midMin: midMin, midMax: midMax, fastMin: fastMin };
   }
+  function rangeText(lo, hi) { return hi < lo ? '—（唔會發生）' : lo + '–' + hi; }
+  function moveForSpeed(speed) {
+    return speed < pub.blueThreshold ? 0 : (speed > pub.orangeThreshold ? 2 : 1);
+  }
   function showHelp(kind) {
     var r = speedRanges();
     var gearN = pub.gear.filter(function (v) { return v != null; }).length;
@@ -1545,12 +1606,12 @@
         '刻度帶 -3…+3，<b>±3 紅色即墜機</b>；降落嗰陣要啱啱 0。</div>'],
       engine: ['控速度（引擎）',
         '<p>每人每回合<b>必放 1 粒</b>，兩粒<b>總和</b>係速度，同藍標／橙標比較決定行幾多格：</p>' +
-        '<div class="help-example">速度 <b>2–' + r.slowMax + '</b>：太慢，唔郁<br>' +
-        '速度 <b>' + r.midMin + '–' + r.midMax + '</b>：行 1 格<br>' +
-        '速度 <b>' + r.fastMin + '–12</b>：行 2 格</div>' +
+        '<div class="help-example">速度 <b>' + rangeText(2, r.slowMax) + '</b>：太慢，唔郁<br>' +
+        '速度 <b>' + rangeText(r.midMin, r.midMax) + '</b>：行 1 格<br>' +
+        '速度 <b>' + rangeText(r.fastMin, 12) + '</b>：行 2 格</div>' +
         '<div class="help-example">你問嘅例子：兩粒都係 <b>3</b>，總和速度 <b>6</b>。而家藍標喺 ' + r.slowMax + '/' + r.midMin +
-        ' 之間、橙標喺 ' + r.midMax + '/' + r.fastMin + ' 之間，6 落喺兩標中間，所以<b>行 1 格</b>，唔係行 6 格。</div>' +
-        '<p>標記會郁：起落架放得越多（而家 ' + gearN + '/3），藍標越左，慢速都行到；' +
+        ' 之間、橙標喺 ' + r.midMax + '/' + r.fastMin + ' 之間，6 落喺邊段就行邊段（開局兩標中間行 1 格），唔係行 6 格。</div>' +
+        '<p>標記會郁：起落架放得越多（而家 ' + gearN + '/3），藍標越右，阻力越大、行同一格要更高速度；' +
         '襟翼放得越多（而家 ' + flapN + '/4），橙標越右，唔會無啦啦行 2 格。速度錶上面每個數字格都標明咗三段範圍。</p>'],
       radio: ['清飛機（無線電）',
         '<p>放幾多點，就清走<b>前面嗰格</b>嘅飛機。機長 1 格、副機長 2 格。</p>' +
@@ -1564,7 +1625,7 @@
       coffee: ['專注換咖啡',
         '<p>任何點數放落「專注」換 <b>1 個咖啡幣</b>（上限 3 個）。</p>' +
         '<div class="help-example">例子：煞車要 6 點，你剩低 5 點——撳 5 點骰，再撳「☕ 骰面 +1」用 1 個咖啡變 6 點，先放入煞車格。</div>' +
-        '<p>咖啡留俾關鍵位：夾水平差 1 點、清飛機差 1 格嗰陣最有用。</p>']
+        '<p>咖啡留俾關鍵位：夾水平差 1 點、清飛機差 1 格嗰陣最有用。咖啡滿咗（3 個）再放專注會浪費，用咗先再換。</p>']
     };
     var h = H[kind]; if (!h) return;
     showModal(h[0], h[1], '<button class="btn" id="helpClose" type="button">明晒</button>');
@@ -1578,6 +1639,8 @@
       else if (c === pub.trackLength) {
         cls += ' airport'; icon = '🛬'; lab = '機場';
         sub = ahead > 0 ? '差 ' + ahead + ' 格' : '跑道';
+      } else if (ahead > 0 && pub.planes[c] > 0 && pub.special === 'fog' && ahead > 2) {
+        cls += ' plane'; icon = '🌫'; lab = '前' + ahead + '格'; sub = '大霧睇唔清';
       } else if (ahead > 0 && pub.planes[c] > 0) {
         cls += ' plane'; icon = '✈' + (pub.planes[c] > 1 ? '×' + pub.planes[c] : '');
         lab = '前' + ahead + '格'; sub = '放' + ahead + '點';
@@ -1643,7 +1706,12 @@
           altFrom: prev.altitude, altTo: pub.phase === 'ended' ? 0 : pub.altitude,
           distLeft: Math.max(0, pub.trackLength - pub.pos), ended: pub.phase === 'ended'
         };
-        fxStage = 'fly'; fxKey = '';
+        fxStage = 'laststep'; fxKey = '';
+        lastStepHoldKey = 'r' + pendingRound.round + '-' + pendingRound.posTo;
+        clearTimeout(lastStepTimer);
+        lastStepTimer = setTimeout(function () {
+          if (fxStage === 'laststep') { fxStage = 'fly'; fxKey = ''; render(); }
+        }, 2200);
       }
       if (pub.phase === 'briefing' && pub.round === 1 && pub.pos === 0 && prev.phase === 'ended') {
         coffeeUsedTotal = 0; planesClearedTotal = 0;
@@ -1653,16 +1721,27 @@
   }
   function renderFx() {
     var area = $('fxArea');
+    if (pendingRound && fxStage === 'laststep') {
+      var lp = pub.lastPlacement;
+      area.innerHTML = '<div class="last-banner">👀 回合最後一步：' +
+        (lp ? esc(lp.name) + ' 放咗 <b>' + lp.value + ' 點</b>去「' + esc(slotLabelOf(lp.slot)) + '」' : '雙方放晒骰') +
+        '<br><small>睇清楚先，陣間入飛行報告…（撳呢度即刻繼續）</small></div>';
+      area.firstChild.onclick = function () {
+        clearTimeout(lastStepTimer); fxStage = 'fly'; fxKey = ''; render();
+      };
+      return;
+    }
     if (!pendingRound || fxStage !== 'fly') { area.innerHTML = ''; fxKey = ''; return; }
     var key = 'r' + pendingRound.round + '-' + pendingRound.posTo;
     if (fxKey === key) return;
     fxKey = key;
-    area.innerHTML = '<div class="fx-overlay" id="fxOverlay" role="button" aria-label="睇今回合報告">' +
+    area.innerHTML = '<div class="fx-overlay move' + pendingRound.move + '" id="fxOverlay" role="button" aria-label="睇今回合報告">' +
       '<div class="fx-cloud" style="left:12%;top:16%;width:150px;height:34px"></div>' +
       '<div class="fx-cloud" style="left:55%;top:9%;width:190px;height:40px;animation-delay:-.9s"></div>' +
       '<div class="fx-cloud" style="left:30%;top:52%;width:120px;height:28px;animation-delay:-1.7s"></div>' +
       '<div class="fx-runway"></div><div class="fx-plane">✈</div>' +
-      '<div class="fx-caption">第 ' + pendingRound.round + ' 回合完成，飛機繼續進場…' +
+      '<div class="fx-caption">第 ' + pendingRound.round + ' 回合完成，' +
+      (pendingRound.move === 0 ? '速度慢，飛機原地盤旋…' : pendingRound.move === 2 ? '加速進場，雲飛得好快！' : '穩定進場…') +
       '<small>👉 撳一下睇今回合飛行報告</small></div></div>';
     $('fxOverlay').onclick = function () {
       fxStage = 'summary'; area.innerHTML = ''; fxKey = '';
@@ -1747,7 +1826,7 @@
     var r = speedRanges();
     var moveRange = dist === 0 ? '速度 2–' + r.slowMax + '（唔郁）'
       : dist === 1 ? '速度 ' + r.midMin + '–' + r.midMax + '（行 1 格）'
-      : dist === 2 ? '速度 ' + r.fastMin + '–12（行 2 格）'
+      : dist === 2 ? (r.fastMin <= 12 ? '速度 ' + r.fastMin + '–12（行 2 格）' : '行 2 格已經唔可能（襟翼阻力太大）')
       : '差 ' + dist + ' 格，一回合最多行 2 格，要盡力衝';
     var planes = [];
     for (var c = pub.pos + 1; c <= pub.trackLength; c++) {
@@ -1853,6 +1932,7 @@
     var skyPlanes = '';
     for (var pc = pub.pos + 1; pc <= pub.trackLength; pc++) {
       if (!(pub.planes[pc] > 0)) continue;
+      if (pub.special === 'fog' && pc - pub.pos > 2) continue;
       var ahead = pc - pub.pos;
       var pSize = Math.max(20, 52 - ahead * 7);
       var pLeft = (pc % 2 === 0) ? (14 + ahead * 4) : (72 - ahead * 4);
@@ -1953,9 +2033,9 @@
               '<span class="thr-mark orange" style="left:' + orangeMarkLeft + '%" title="橙標"></span>' +
               (engSum != null ? '<span class="thr-lever" style="left:' + leverLeft + '%"></span>' : '') +
             '</div>' +
-            '<div class="thr-labels"><span>2–' + (Math.ceil(pub.blueThreshold) - 1) + ' 唔郁</span><span>' +
-              Math.ceil(pub.blueThreshold) + '–' + Math.floor(pub.orangeThreshold) + ' 行1</span><span>' +
-              (Math.floor(pub.orangeThreshold) + 1) + '–12 行2</span></div>' +
+            '<div class="thr-labels"><span>' + rangeText(2, Math.ceil(pub.blueThreshold) - 1) + ' 唔郁</span><span>' +
+              rangeText(Math.ceil(pub.blueThreshold), Math.floor(pub.orangeThreshold)) + ' 行1</span><span>' +
+              rangeText(Math.floor(pub.orangeThreshold) + 1, 12) + ' 行2</span></div>' +
           '</div>' +
         '</section>' +
         '<section class="' + instClass(null, myRole) + '"><h4><button type="button" class="help-title" data-help="switches">放開關</button><small>藍色 ON · 灰色 OFF</small></h4>' +
@@ -1976,13 +2056,14 @@
         '</section>' +
       '</div>' +
       '<div class="coffee-bar">' +
-        slotHtml('focus', myRole === 'copilot' ? 'copilot' : 'captain', '專注換咖啡', (pl.focus.captain + pl.focus.copilot) || null) +
+        slotHtml('focus', myRole === 'copilot' ? 'copilot' : 'captain', pub.coffee >= 3 ? '專注（咖啡滿）' : '專注換咖啡', (pl.focus.captain + pl.focus.copilot) || null) +
         '<div class="coffee-line">' +
           [0, 1, 2].map(function (i) {
             return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>';
           }).join('') +
         '</div>' +
-        '<span class="coffee-note"><button type="button" class="coffee-help" data-help="coffee">咖啡 ⓘ</button> 微調骰面 ±1<br>煞車值 <b style="color:#fff">' + (pub.brakeValue || '—') + '</b>，降落速度要低過佢</span>' +
+        '<span class="coffee-note' + (pub.coffee >= 3 ? ' coffee-full-note' : '') + '"><button type="button" class="coffee-help" data-help="coffee">咖啡 ⓘ</button> ' +
+          (pub.coffee >= 3 ? '咖啡滿咗，用咗先再換' : '微調骰面 ±1') + '<br>煞車值 <b style="color:#fff">' + (pub.brakeValue || '—') + '</b>，降落速度要低過佢</span>' +
       '</div>';
 
     /* 簡報 pop up：每回合彈出，唔佔版面；當面玩可直接傾，短句俾電腦/連線用 */
@@ -1998,9 +2079,18 @@
         if (pub.planes[pc2] > 0) planesAhead.push('前面 ' + (pc2 - pub.pos) + ' 格有 ' + pub.planes[pc2] + ' 架');
       }
       var tutStepBrief = tutCurrent();
+      var roundsLeft = 7 - pub.round + 1;
+      var wantMove = L.desiredMove(pseudoState());
+      var paceTxt = distToAirport === 0
+        ? '已經到咗機場：之後每回合要低速唔郁，唔好再行前衝過跑道。'
+        : '差 ' + distToAirport + ' 格到機場，連今回合仲有 ' + roundsLeft + ' 回合。' +
+          '最好第 6 回合尾到機場、最後回合低速停低；今回合建議行 <b>' + wantMove + ' 格</b>' +
+          (pub.round < 7 && distToAirport <= roundsLeft - 2 ? '，唔使急，控速唔好提早衝過。' : '。');
       briefHtml = '<div class="brief-overlay"><div class="brief-sheet role-' + (me ? me.role : '') + '" role="dialog" aria-label="簡報">' +
-        '<h2>第 ' + pub.round + ' 回合 · 簡報</h2>' +
-        '<p class="muted" style="margin:5px 0 0">傾好今回合目標，唔可以講骰面。當面玩直接講就得；同電腦／連線就揀一句短句俾拍檔知。</p>' +
+        '<div class="brief-top"><button type="button" class="brief-back" id="briefBack">← 返回</button>' +
+        '<h2>第 ' + pub.round + ' 回合 · 簡報</h2></div>' +
+        '<p class="muted" style="margin:5px 0 0">傾好今回合目標，唔可以講骰面。當面玩直接講就得。</p>' +
+        '<div class="pace-note">🧭 ' + paceTxt + '</div>' +
         (tutorial && tutStepBrief ? '<div class="brief-tut">教學：' + esc(tutStepBrief.text) + '</div>' : '') +
         '<div class="brief-meta">' +
           '<span class="brief-chip">高度 ' + pub.altitude + ' 呎</span>' +
@@ -2013,13 +2103,15 @@
           return '<span class="' + (c.ok ? 'ok' : (c.warn ? 'warn' : '')) + '">' + (c.ok ? '✓ ' : '○ ') + esc(c.label) + '</span>';
         }).join('') + '</div>' +
         (partnerPhrase ? '<p class="muted">拍檔簡報：「' + esc(partnerPhrase) + '」</p>' : '') +
-        '<div class="phrase-grid">' +
+        '<button type="button" class="phrase-toggle" id="phraseToggle">' +
+        (phrasesOpen || tutorial ? '▾ 收起建議對話' : '▸ 展開建議對話（同電腦／連線溝通用）') + '</button>' +
+        ((phrasesOpen || tutorial) ? '<div class="phrase-grid">' +
         L.PHRASES.map(function (ph) {
           return '<button type="button" class="phrase' + (selectedPhrase === ph ? ' sel' : '') +
             (tutorial && !(tutStepBrief && tutStepBrief.type === 'brief' && tutStepBrief.phrase === ph) ? ' tut-dim' : '') +
             (tutStepBrief && tutStepBrief.type === 'brief' && tutStepBrief.phrase === ph && selectedPhrase !== ph ? ' tut-target' : '') +
             '" data-phrase="' + esc(ph) + '"' + (iReady ? ' disabled' : '') + '>' + esc(ph) + '</button>';
-        }).join('') + '</div>' +
+        }).join('') + '</div>' : '') +
         (iReady
           ? '<p class="muted" style="text-align:center;margin-top:12px">你已準備好，等拍檔準備…雙方準備好即刻擲骰。</p>'
           : '<button class="btn' + (tutorial && selectedPhrase ? ' tut-target' : '') + '" id="readyBtn" type="button">準備好，擲骰！</button>') +
@@ -2027,6 +2119,17 @@
     }
     $('briefArea').innerHTML = briefHtml;
     if ($('finalContinue')) $('finalContinue').onclick = function () { finalRoundSeen = true; render(); };
+    if ($('phraseToggle')) $('phraseToggle').onclick = function () { phrasesOpen = !phrasesOpen; render(); };
+    if ($('briefBack')) $('briefBack').onclick = function () {
+      if (tutorial) { exitTutorial(); return; }
+      openDialog('返去入口？', solo ? '單機飛行會結束。' : '你會離開呢間房。', '返回', false, '', function () {
+        if (solo) { solo = false; pub = null; localState = null; closeModal(); render(); }
+        else {
+          var done = function () { location.href = 'game12.html'; };
+          if (code) PG.leaveRoom(code).then(done, done); else done();
+        }
+      });
+    };
     Array.prototype.forEach.call($('briefArea').querySelectorAll('[data-phrase]'), function (btn) {
       btn.onclick = function () {
         var ph = btn.getAttribute('data-phrase');
@@ -2109,6 +2212,24 @@
           btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
           return;
         }
+        if (!tutorial && slot === 'focus' && pub.coffee >= 3) {
+          var fKey = selectedDieId + ':' + pub.round;
+          if (focusConfirmKey !== fKey) {
+            focusConfirmKey = fKey;
+            toast('咖啡滿咗（3 個），放專注會浪費呢粒骰。再撳一次先真係放。');
+            vibrate(60); return;
+          }
+          focusConfirmKey = '';
+        }
+        if (!tutorial && (slot === 'axis' || slot === 'engine')) {
+          var cKey = selectedDieId + ':' + slot + ':' + coffeeDelta + ':' + pub.round;
+          if (focusConfirmKey !== cKey) {
+            focusConfirmKey = cKey;
+            toast('預覽上面寫咗結果，再撳同一格確認放骰');
+            render(); return;
+          }
+          focusConfirmKey = '';
+        }
         sendAction('place', { dieId: selectedDieId, slot: slot, coffeeDelta: coffeeDelta });
       };
     });
@@ -2116,6 +2237,50 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-help]'), function (btn) {
       btn.onclick = function () { showHelp(btn.getAttribute('data-help')); };
     });
+
+    /* 放骰前預覽：水平差值 / 引擎總和即時計俾玩家睇 */
+    var previewHtml = '';
+    if (pub.phase === 'placing' && !spectator && pub.turn === uid && selectedDieId && me) {
+      var pvDie = myDice.filter(function (x) { return x.id === selectedDieId; })[0];
+      if (pvDie && !pvDie.placedSlot) {
+        var pv = pvDie.value + coffeeDelta;
+        var partnerRole = me.role === 'captain' ? 'copilot' : 'captain';
+        var lines = [];
+        if (pl.axis[me.role] == null) {
+          if (pl.axis[partnerRole] != null) {
+            var diff = me.role === 'copilot' ? pv - pl.axis[partnerRole] : pl.axis[partnerRole] - pv;
+            var tiltNew = pub.tilt + diff;
+            lines.push('🧭 放 ' + pv + ' 入水平：拍檔 ' + pl.axis[partnerRole] + '，差 ' + Math.abs(diff) +
+              ' 向' + (diff > 0 ? '右' : diff < 0 ? '左' : '邊都唔') + '傾 → ' +
+              (tiltNew === 0 ? '啱啱水平 ✓' : (tiltNew > 0 ? '右傾 ' : '左傾 ') + Math.abs(tiltNew) +
+              (Math.abs(tiltNew) >= 3 ? '，爆表墜機！' : '，差 ' + (3 - Math.abs(tiltNew)) + ' 爆')));
+          } else {
+            var need = me.role === 'captain' ? pv + pub.tilt : pv - pub.tilt;
+            lines.push('🧭 放 ' + pv + ' 入水平：拍檔要放 ' +
+              (need >= 1 && need <= 6 ? need + ' 點先夾返水平' : need + ' 點先水平（冇呢個骰面，夾唔返）') +
+              '（差幾多向高嗰邊傾幾多）');
+          }
+        }
+        if (pl.engine[me.role] == null) {
+          if (pl.engine[partnerRole] != null) {
+            var sum = pv + pl.engine[partnerRole];
+            var mv = moveForSpeed(sum);
+            lines.push('🚀 放 ' + pv + ' 入引擎：總和速度 ' + sum + ' → ' +
+              (mv === 0 ? '唔郁' : '行 ' + mv + ' 格') +
+              (pub.pos + mv > pub.trackLength ? '，會衝過機場！' : ''));
+          } else {
+            var r2 = speedRanges();
+            lines.push('🚀 放 ' + pv + ' 入引擎：拍檔放幾多決定總和；速度 ' +
+              rangeText(2, r2.slowMax) + ' 唔郁／' + rangeText(r2.midMin, r2.midMax) + ' 行1／' +
+              rangeText(r2.fastMin, 12) + ' 行2');
+          }
+        }
+        if (pub.coffee >= 3) lines.push('☕ 咖啡滿咗（3 個）：放「專注」會浪費，用咗先再換');
+        if (lines.length) previewHtml = lines.join('<br>') +
+          '<br><small>撳面板格一次睇預覽，再撳同一格確認放骰</small>';
+      }
+    }
+    $('previewBar').innerHTML = previewHtml;
 
     /* 提示 + 咖啡調整 + 結束按鈕 */
     var detail = '';

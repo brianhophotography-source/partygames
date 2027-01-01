@@ -10,8 +10,8 @@
  *   -> 8 粒放晒回合完結：引擎總和定速度行格、撞機/衝過檢查
  *   -> 第 7 回合完結做降落五條件檢查；phase 'ended' 結束。
  * 水平軸第二粒放落即比較傾斜（唔重置，±3 墜機）。
- * 起落架令藍標前移（慢速門檻降低）、襟翼令橙標前移（快速門檻提高），
- * 即係 1 格速度帶愈嚟愈闊，方便最後低速降落。
+ * 起落架令藍標前移（最低速度要求提高）、襟翼令橙標前移（行 2 格門檻提高），
+ * 阻力愈大、同一引擎總和行得愈少，方便最後低速停喺機場。
  */
 (function (global) {
   'use strict';
@@ -24,19 +24,29 @@
 
   var AIRPORTS = {
     kaitak: {
-      id: 'kaitak', name: '啟德舊機場', level: '易',
+      id: 'kaitak', name: '啟德舊機場', level: '易', stars: 1, special: null,
       desc: '航道短、飛機少，第一次飛揀佢。',
-      trackLength: 7, planes: { 3: 1, 5: 1 }
+      trackLength: 6, planes: { 3: 1, 5: 1 }
     },
     cheklapkok: {
-      id: 'cheklapkok', name: '赤鱲角', level: '中',
+      id: 'cheklapkok', name: '赤鱲角', level: '中', stars: 2, special: null,
       desc: '航道長少少，前面有三架機要清。',
+      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }
+    },
+    macau: {
+      id: 'macau', name: '澳門機場', level: '大霧', stars: 3, special: 'fog',
+      desc: '大霧：前面 3 格以外嘅飛機睇唔清，要靠路況同無線電預早清。',
       trackLength: 7, planes: { 2: 1, 4: 1, 5: 1, 6: 1 }
     },
     mountain: {
-      id: 'mountain', name: '山區機場', level: '難',
+      id: 'mountain', name: '山區機場', level: '難', stars: 4, special: null,
       desc: '航道最長、飛機最多，容錯好低。',
       trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 6: 1, 7: 1 }
+    },
+    kaitaknight: {
+      id: 'kaitaknight', name: '啟德夜航', level: '側風', stars: 5, special: 'wind',
+      desc: '側風：第 2、4、6 回合開始陣風吹斜飛機（方向交替），水平要預留修正。',
+      trackLength: 8, planes: { 2: 1, 4: 1, 5: 1, 6: 1, 7: 1 }
     }
   };
 
@@ -69,7 +79,7 @@
   function flapCount(state) { return state.flaps.filter(function (v) { return v != null; }).length; }
   function brakeCount(state) { return state.brakes.filter(function (v) { return v != null; }).length; }
   function brakeValue(state) { return BRAKE_SPEED[brakeCount(state)]; }
-  function blueThreshold(state) { return 4.5 - gearCount(state); }
+  function blueThreshold(state) { return 4.5 + gearCount(state); }
   function orangeThreshold(state) { return 8.5 + flapCount(state); }
   function planesLeft(state) {
     return Object.keys(state.planes).reduce(function (s, d) { return s + state.planes[d]; }, 0);
@@ -99,6 +109,7 @@
       version: VERSION,
       phase: 'briefing',
       airportId: airport.id,
+      special: airport.special || null,
       trackLength: airport.trackLength,
       planes: clone(airport.planes),
       players: ps,
@@ -117,6 +128,7 @@
       starter: null,
       lastSpeed: null,
       lastMove: null,
+      lastPlacement: null,
       result: null,
       log: ['準備降落 ' + airport.name + '：7 回合，高度 7000 呎。簡報階段唔可以講骰面！']
     };
@@ -135,6 +147,11 @@
     var starter = playerByRole(state, starterRole);
     state.starter = starter ? starter.id : state.players[0].id;
     state.turn = state.starter;
+    if (state.special === 'wind' && state.round % 2 === 0) {
+      var gust = (state.round / 2) % 2 === 1 ? 1 : -1;
+      state.tilt += gust;
+      state.log.unshift('側風陣風吹嚟，飛機向' + (gust > 0 ? '右' : '左') + '斜 1 格（而家傾斜 ' + state.tilt + '）。');
+    }
     state.players.forEach(function (p) {
       state.dice[p.id] = [];
       for (var i = 0; i < DICE_PER_ROUND; i++) {
@@ -169,7 +186,7 @@
       if (state.placed.radio[role].length >= cap) return { ok: false, error: '無線電格用晒' };
       return { ok: true };
     }
-    if (slot === 'focus') return { ok: true };
+    if (slot === 'focus') return { ok: true }; /* 咖啡滿仍可放，介面負責提示唔好浪費 */
     var m = /^(gear|flap|brake)(\d)$/.exec(slot || '');
     if (!m) return { ok: false, error: '冇呢個面板格' };
     var kind = m[1], idx = Number(m[2]);
@@ -305,6 +322,10 @@
       state.log.unshift(player.name + ' 用咗 1 個咖啡幣，將骰面改成 ' + value + '。');
     }
     chk.die.placedSlot = slot;
+    state.lastPlacement = {
+      playerId: player.id, name: player.name, role: role,
+      slot: slot, value: value, round: state.round
+    };
     if (slot === 'axis' || slot === 'engine') {
       state.placed[slot][role] = value;
       state.log.unshift(player.name + ' 放咗 ' + value + ' 入' + (slot === 'axis' ? '水平軸' : '引擎') + '。');
@@ -349,7 +370,7 @@
       var kind = m[1], idx = Number(m[2]);
       if (kind === 'gear') {
         state.gear[idx] = value;
-        state.log.unshift(player.name + ' 放低起落架第 ' + (idx + 1) + ' 組，藍標前移（慢速門檻降低）。');
+        state.log.unshift(player.name + ' 放低起落架第 ' + (idx + 1) + ' 組，藍標前移（最低速度要求提高）。');
         events.push('gear');
       } else if (kind === 'flap') {
         state.flaps[idx] = value;
@@ -409,6 +430,9 @@
       phase: state.phase,
       airportId: state.airportId,
       airportName: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].name : '',
+      airportStars: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].stars : 1,
+      airportDesc: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].desc : '',
+      special: state.special || null,
       trackLength: state.trackLength,
       planes: clone(state.planes),
       planesLeft: planesLeft(state),
@@ -434,6 +458,7 @@
       starter: state.starter,
       lastSpeed: state.lastSpeed,
       lastMove: state.lastMove,
+      lastPlacement: clone(state.lastPlacement),
       result: clone(state.result),
       log: state.log.slice(0, 14)
     };
@@ -450,8 +475,11 @@
   /* ---------- 電腦拍檔 AI（只睇公開面板 + 自己嘅骰，唔偷睇拍檔骰） ---------- */
 
   function desiredMove(state) {
-    var roundsLeft = ROUNDS - state.round + 1;
-    var idealPosAfter = state.trackLength - (roundsLeft - 1);
+    /* 要喺第 6 回合完結前到機場：第 7 回合速度要低過煞車值，
+       全開關時行 1 格要速度 8+，同煞車衝突，所以最後回合要唔郁停喺機場。 */
+    if (state.round >= ROUNDS) return state.pos >= state.trackLength ? 0 : Math.min(2, state.trackLength - state.pos);
+    var arriveRoundsLeft = Math.max(1, (ROUNDS - 1) - state.round + 1);
+    var idealPosAfter = state.trackLength - (arriveRoundsLeft - 1);
     var want = idealPosAfter - state.pos;
     return Math.max(0, Math.min(2, want));
   }
@@ -460,9 +488,9 @@
   function targetSpeedRange(state, move) {
     var g = gearCount(state), f = flapCount(state);
     var lo, hi;
-    if (move === 0) { lo = 2; hi = 4 - g; }
+    if (move === 0) { lo = 2; hi = 4 + g; }
     else if (move === 2) { lo = 9 + f; hi = 12; }
-    else { lo = 5 - g; hi = 8 + f; }
+    else { lo = 5 + g; hi = 8 + f; }
     if (state.round >= ROUNDS) {
       /* 最後回合速度要低過煞車值；煞車未齊就假設機長會補齊到 6 */
       var cap = brakeCount(state) === 3 ? brakeValue(state) : 6;
@@ -514,11 +542,11 @@
       var guessPenalty = Math.abs(partnerGuess - 3.5) * 5;
       var d0 = expectedSum < range[0] ? range[0] - expectedSum
         : (expectedSum > range[1] ? expectedSum - range[1] : 0);
-      return d0 * 30 + guessPenalty;
+      return d0 * (state.round >= ROUNDS ? 80 : 30) + guessPenalty;
     }
     var dist = expectedSum < range[0] ? range[0] - expectedSum
       : (expectedSum > range[1] ? expectedSum - range[1] : 0);
-    var bad = dist * 30;
+    var bad = dist * (state.round >= ROUNDS ? 80 : 30);
     var expMove = expectedSum < blueThreshold(state) ? 0
       : (expectedSum > orangeThreshold(state) ? 2 : 1);
     for (var i = 1; i <= expMove; i++) {
@@ -602,14 +630,15 @@
         score -= 10;
       }
     } else if (slot === 'focus') {
-      score += state.coffee < COFFEE_MAX ? 12 : 1;
+      score += state.coffee < COFFEE_MAX ? 12 : -30;
       if (switchUseful) score -= 16;
       if (radioUseful) score -= 18;
     } else {
       var kind = /^(gear|flap|brake)/.exec(slot)[1];
-      if (kind === 'gear') score += 19 + round * 3;
-      if (kind === 'flap') score += 21 + round * 3;
-      if (kind === 'brake') score += 20 + round * 3 + (value === 6 ? 14 : 0);
+      /* 開關太早放會移標令控速難咗，中後段先放 */
+      if (kind === 'gear') score += (round >= 5 ? 30 : 4) + round * 2;
+      if (kind === 'flap') score += (round >= 4 ? 28 : 6) + round * 2;
+      if (kind === 'brake') score += (round >= 4 ? 26 : 8) + round * 2 + (value === 6 ? 14 : 0);
       if (round >= 6 && kind !== 'brake') score += 42; /* 降落前必須放齊 */
       if (round >= ROUNDS) score += 55;
       if (radioUseful) score -= 12;
