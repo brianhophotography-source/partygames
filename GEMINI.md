@@ -17,7 +17,7 @@ Before modifying or creating games, activate skill `partygames-dev-standards` (a
 - `game9.html` (~134KB) — 香料之路 | `spiceroad-logic.js` | `images/g9/`
 - `game10.html` (~166KB) — 幫龍刷牙 | `dragon-logic.js`
 - `game11.html` (~206KB) — 九旗戰線 | `battleline-logic.js`
-- `game12.html` (~123KB) — 降落拍檔 | `skyteam-logic.js`
+- `game12.html` (~159KB) — 衝上雲霄 | `skyteam-logic.js` | `images/g12/`
 
 ## Shared Layer (`common.js` -> `window.PG`)
 - Auth/DB: `PG.ready()` -> `{ uid, db, firebase }`, `PG.uid()`, `PG.db()`, `PG.roomRef(code)` (`rooms2/{code}`)

@@ -1,4 +1,4 @@
-/* 降落拍檔（UNIT-12）純邏輯層 — 無 Firebase / DOM 依賴，瀏覽器與 Node 可載入。
+/* 衝上雲霄（UNIT-12）純邏輯層 — 無 Firebase / DOM 依賴，瀏覽器與 Node 可載入。
  * 玩法機制盡量忠於 Sky Team 原著規則，名稱／美術原創。
  * state 為完整引擎狀態（只應存於房主端 / hostPrivate），包含雙方未放嘅骰，
  * 絕不可原樣寫入 public —— 公開層只可出 publicSnapshot()，自己嘅骰只出 privateFor()。
@@ -9,18 +9,20 @@
  * - 第 1–6 回合（6000–1000 呎）：進場回合，引擎總和決定行 0/1/2 格。
  *   第 6 回合完結時必須剛好到達機場，否則進場失敗。
  * - 第 7 回合（0 呎）：最終降落回合，飛機唔再向前移動；引擎總和只需低過煞車值。
- * - 簡報 phase 'briefing' -> 雙方準備好即暗擲各 4 粒骰，phase 'placing' 輪流放骰。
- * - 重擲標記（rerolls）：開局（6000 呎）送 1 個，第 5 回合（2000 呎）再送 1 個；
- *   輪到自己放骰時可使用，進入 phase 'reroll' 雙方同時揀骰重擲後繼續。
+ * - 黑色交通骰（traffic）：簡報開始前，若當前格有黑骰圖示，公開擲出 1–6，
+ *   於前面對應格新增 1 架航機（超出跑道則空域安全）。
+ * - 重擲標記（rerolls）：開局（6000 呎）及第 5 回合（2000 呎）各送 1 個；
+ *   本遊戲採用「雙方同意制」：proposeReroll -> phase 'rerollConfirm' ->
+ *   拍檔 respondReroll(accept:true) 先扣標記進入 phase 'reroll'。
  * - 咖啡幣可疊加使用（±1、±2、±3），只要夠咖啡且結果喺 1–6。
  * - 水平軸第二粒放落即比較傾斜（唔重置，±3 墜機）。
- * - 澳門機場大霧：publicSnapshot 只顯示前面 2 格內飛機（無線電仍可盲探清機）。
- * - 啟德夜航側風：第 2、4、6 回合開始陣風吹斜 ±1，若達 ±3 立即墜機。
+ * - 倫敦希斯路大霧：publicSnapshot 只顯示前面 2 格內飛機（無線電仍可盲探清機）。
+ * - 香港啟德 13 跑道夜航側風：第 2、4、6 回合開始陣風吹斜 ±1，若達 ±3 立即墜機。
  */
 (function (global) {
   'use strict';
 
-  var VERSION = 2;
+  var VERSION = 3;
   var ROUNDS = 7;
   var DICE_PER_ROUND = 4;
   var COFFEE_MAX = 3;
@@ -28,31 +30,37 @@
   var TILT_CRASH = 3;
   var FOG_RANGE = 2;
 
+  var LEGACY_AIRPORTS = {
+    macau: 'heathrow',
+    mountain: 'rio',
+    kaitaknight: 'kaitak'
+  };
+
   var AIRPORTS = {
-    kaitak: {
-      id: 'kaitak', name: '啟德舊機場', level: '易', stars: 1, special: null,
-      desc: '航道短、飛機少，第一次飛揀佢。',
-      trackLength: 6, planes: { 3: 1, 5: 1 }
+    kansai: {
+      id: 'kansai', name: '大阪關西機場', level: '易', stars: 1, special: null,
+      desc: '海上平直跑道、晴空日航，最適合第一次試飛。',
+      trackLength: 6, planes: { 3: 1, 5: 1 }, traffic: {}
     },
     cheklapkok: {
-      id: 'cheklapkok', name: '赤鱲角', level: '中', stars: 2, special: null,
-      desc: '航道長少少，前面有三架機要清。',
-      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }
+      id: 'cheklapkok', name: '香港赤鱲角', level: '中', stars: 2, special: null,
+      desc: '繁忙國際樞紐：航道第 2 格設有黑色交通骰，進場時會隨機多架航機。',
+      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }, traffic: { 2: 1 }
     },
-    macau: {
-      id: 'macau', name: '澳門機場', level: '大霧', stars: 3, special: 'fog',
-      desc: '大霧：前面 2 格以外嘅航道被濃霧遮蔽，飛近先睇得清（但無線電仍可盲探清機）。',
-      trackLength: 7, planes: { 2: 1, 4: 1, 5: 1, 6: 1 }
+    heathrow: {
+      id: 'heathrow', name: '倫敦希斯路', level: '大霧', stars: 3, special: 'fog',
+      desc: '經典濃霧：前面 2 格以外被濃霧遮蔽，加上黑色交通骰突發航機。',
+      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }, traffic: { 1: 1, 3: 1 }
     },
-    mountain: {
-      id: 'mountain', name: '山區機場', level: '難', stars: 4, special: null,
-      desc: '航道最長、飛機最多，容錯好低。',
-      trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 6: 1, 7: 1 }
+    rio: {
+      id: 'rio', name: '里約熱內盧', level: '山海・黑骰', stars: 4, special: null,
+      desc: '山海灣急降：最長 8 格航道＋多處黑色交通骰，航道極為擠擁。',
+      trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 7: 1 }, traffic: { 0: 1, 2: 1, 4: 1 }
     },
-    kaitaknight: {
-      id: 'kaitaknight', name: '啟德夜航', level: '側風', stars: 5, special: 'wind',
-      desc: '側風：第 2、4、6 回合開始陣風吹斜飛機（方向交替），水平要預留修正。',
-      trackLength: 8, planes: { 2: 1, 4: 1, 5: 1, 6: 1, 7: 1 }
+    kaitak: {
+      id: 'kaitak', name: '香港啟德 13 跑道', level: '夜航側風', stars: 5, special: 'wind',
+      desc: '傳奇格仔山夜航：第 2、4、6 回合強側風吹斜飛機＋密集黑色交通骰，終極難關！',
+      trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 7: 1 }, traffic: { 0: 1, 2: 1, 4: 1 }
     }
   };
 
@@ -127,9 +135,41 @@
     };
   }
 
+  function turnKey(state) {
+    var totalPlaced = (state.players || []).reduce(function (s, p) {
+      return s + (state.dice[p.id] || []).filter(function (d) { return !!d.placedSlot; }).length;
+    }, 0);
+    return state.round + ':' + (state.turn || '') + ':' + totalPlaced;
+  }
+
+  /* 原著黑色交通骰：進入簡報階段前若當前格有黑骰圖示，擲 1–6 加新航機 */
+  function rollTrafficForRound(state, rng, events) {
+    events = events || [];
+    state.lastTraffic = null;
+    if (state.round >= ROUNDS) return;
+    var count = (state.traffic && state.traffic[state.pos]) || 0;
+    if (count < 1) return;
+    var rolls = [];
+    for (var i = 0; i < count; i++) {
+      var val = rollDie(rng);
+      var target = state.pos + val;
+      var added = target < state.trackLength;
+      if (added) {
+        state.planes[target] = (state.planes[target] || 0) + 1;
+        state.log.unshift('⚫ 航管黑骰擲出 ' + val + '：前面 ' + val + ' 格突然出現新航機！');
+      } else {
+        state.log.unshift('⚫ 航管黑骰擲出 ' + val + '（超出跑道，空域安全）。');
+      }
+      rolls.push({ die: val, cell: target, added: added });
+    }
+    state.lastTraffic = { round: state.round, pos: state.pos, rolls: rolls };
+    events.push('traffic');
+  }
+
   /* players: [{id,name,isBot,role?}] 兩位；role 無指定就第一位機長、第二位副機長 */
-  function createGame(players, airportId) {
-    var airport = AIRPORTS[airportId] || AIRPORTS.kaitak;
+  function createGame(players, airportId, rng) {
+    var resolvedId = LEGACY_AIRPORTS[airportId] || airportId;
+    var airport = AIRPORTS[resolvedId] || AIRPORTS.kansai;
     var ps = (players || []).slice(0, 2).map(function (p, i) {
       return {
         id: p.id, name: p.name || ('玩家' + (i + 1)), isBot: !!p.isBot,
@@ -145,6 +185,8 @@
       special: airport.special || null,
       trackLength: airport.trackLength,
       planes: clone(airport.planes),
+      traffic: clone(airport.traffic || {}),
+      lastTraffic: null,
       players: ps,
       round: 1,
       tilt: 0,
@@ -153,6 +195,8 @@
       rerolls: 1,
       rerollDone: {},
       rerollBy: null,
+      rerollProposer: null,
+      rerollDeclinedTurn: null,
       lastWind: null,
       gear: [null, null, null],
       flaps: [null, null, null, null],
@@ -174,6 +218,7 @@
       state.briefPhrase[p.id] = null;
       state.briefReady[p.id] = false;
     });
+    rollTrafficForRound(state, rng, []);
     return state;
   }
 
@@ -181,6 +226,7 @@
     state.phase = 'ended';
     state.turn = null;
     state.rerollBy = null;
+    state.rerollProposer = null;
     state.rerollDone = {};
     state.result = { win: !!win, reason: reason, checks: checks || null };
     state.log.unshift(win ? '成功降落！' + reason : '降落失敗：' + reason);
@@ -325,7 +371,7 @@
   }
 
   /* 回合完結：第 1–6 回合進場移動 + 第 6 回合尾到達檢查；第 7 回合最終煞車著陸 */
-  function resolveRoundEnd(state, events) {
+  function resolveRoundEnd(state, events, rng) {
     var speed = state.placed.engine.captain + state.placed.engine.copilot;
     state.lastSpeed = speed;
 
@@ -383,6 +429,8 @@
     state.phase = 'briefing';
     state.turn = null;
     state.lastWind = null;
+    state.rerollProposer = null;
+    state.rerollDeclinedTurn = null;
     state.players.forEach(function (p) {
       state.briefReady[p.id] = false;
       state.briefPhrase[p.id] = null;
@@ -391,9 +439,10 @@
     state.log.unshift(state.round >= ROUNDS
       ? '進入最終降落回合（0 呎）：已到達機場，引擎速度唔會令飛機移動，只要低過煞車值！'
       : '高度降到 ' + altitudeOf(state.round) + ' 呎，進入簡報：講目標，唔好講骰面。');
+    rollTrafficForRound(state, rng, events);
   }
 
-  function applyPlace(state, action, events) {
+  function applyPlace(state, action, events, rng) {
     var delta = action.coffeeDelta || 0;
     var chk = canPlace(state, action.playerId, action.dieId, action.slot, delta);
     if (!chk.ok) return chk;
@@ -469,7 +518,7 @@
     var meLeft = diceLeft(state, action.playerId).length;
     var partnerLeft = partner ? diceLeft(state, partner.id).length : 0;
     if (meLeft === 0 && partnerLeft === 0) {
-      resolveRoundEnd(state, events);
+      resolveRoundEnd(state, events, rng);
     } else if (partnerLeft > 0) {
       state.turn = partner.id;
     } else {
@@ -495,23 +544,47 @@
       if (allReady) startPlacing(next, rng, events);
       return { ok: true, state: next, events: events };
     }
-    if (action.type === 'startReroll') {
-      if (next.phase !== 'placing') return { ok: false, error: '只可以喺放骰階段用重擲標記' };
+    if (action.type === 'proposeReroll' || action.type === 'startReroll') {
+      if (next.phase !== 'placing') return { ok: false, error: '只可以喺放骰階段提議重擲' };
       var rPlayer = playerById(next, action.playerId);
       if (!rPlayer) return { ok: false, error: '搵唔到玩家' };
-      if (next.turn !== rPlayer.id) return { ok: false, error: '要輪到你放骰先用得重擲標記' };
+      if (next.turn !== rPlayer.id) return { ok: false, error: '要輪到你放骰先可提議重擲' };
       if ((next.rerolls || 0) < 1) return { ok: false, error: '冇重擲標記' };
       var anyDiceLeft = next.players.some(function (p) { return diceLeft(next, p.id).length > 0; });
       if (!anyDiceLeft) return { ok: false, error: '冇未放嘅骰可以重擲' };
-      next.rerolls -= 1;
-      next.phase = 'reroll';
-      next.rerollBy = rPlayer.id;
-      next.rerollDone = {};
-      next.players.forEach(function (p) {
-        if (diceLeft(next, p.id).length === 0) next.rerollDone[p.id] = true;
-      });
-      next.log.unshift(rPlayer.name + ' 使用重擲標記 🔄，雙方可自選重擲未放嘅骰！');
-      events.push('rerollStart');
+      next.phase = 'rerollConfirm';
+      next.rerollProposer = rPlayer.id;
+      next.log.unshift(rPlayer.name + ' 提議使用重擲標記 🔄，等拍檔同意…');
+      events.push('rerollPropose');
+      return { ok: true, state: next, events: events };
+    }
+    if (action.type === 'respondReroll') {
+      if (next.phase !== 'rerollConfirm') return { ok: false, error: '而家冇重擲提議' };
+      var respPlayer = playerById(next, action.playerId);
+      if (!respPlayer) return { ok: false, error: '搵唔到玩家' };
+      if (action.accept) {
+        if (respPlayer.id === next.rerollProposer) return { ok: false, error: '要等拍檔同意先可用' };
+        if ((next.rerolls || 0) < 1) return { ok: false, error: '冇重擲標記' };
+        next.rerolls -= 1;
+        next.phase = 'reroll';
+        next.rerollBy = next.rerollProposer;
+        next.rerollProposer = null;
+        next.rerollDone = {};
+        next.players.forEach(function (p) {
+          if (diceLeft(next, p.id).length === 0) next.rerollDone[p.id] = true;
+        });
+        next.log.unshift('雙方同意使用重擲標記 🔄，各自揀選要重擲嘅未放骰！');
+        events.push('rerollStart');
+        return { ok: true, state: next, events: events };
+      }
+      var isProposer = respPlayer.id === next.rerollProposer;
+      next.phase = 'placing';
+      next.rerollDeclinedTurn = turnKey(next);
+      next.rerollProposer = null;
+      next.log.unshift(isProposer
+        ? respPlayer.name + ' 取消咗重擲提議，繼續放骰。'
+        : respPlayer.name + ' 認為暫時唔使重擲，繼續放骰。');
+      events.push('rerollDecline');
       return { ok: true, state: next, events: events };
     }
     if (action.type === 'reroll') {
@@ -548,7 +621,7 @@
       return { ok: true, state: next, events: events };
     }
     if (action.type === 'place') {
-      var res = applyPlace(next, action, events);
+      var res = applyPlace(next, action, events, rng);
       if (!res.ok) return { ok: false, error: res.error };
       return { ok: true, state: next, events: events };
     }
@@ -574,6 +647,8 @@
       trackLength: state.trackLength,
       planes: pubPlanes,
       planesLeft: planesLeft(state),
+      traffic: clone(state.traffic || {}),
+      lastTraffic: clone(state.lastTraffic || null),
       players: state.players.map(function (p) {
         return { id: p.id, name: p.name, isBot: p.isBot, role: p.role };
       }),
@@ -585,6 +660,7 @@
       rerolls: state.rerolls || 0,
       rerollDone: clone(state.rerollDone || {}),
       rerollBy: state.rerollBy || null,
+      rerollProposer: state.rerollProposer || null,
       lastWind: clone(state.lastWind || null),
       upcomingWind: upcomingWind(state),
       nextRoundWind: nextRoundWind(state),
@@ -922,6 +998,13 @@
       if (state.briefReady[pid]) return null;
       return { type: 'brief', playerId: pid, phrase: botBriefPhrase(state, pid) };
     }
+    if (state.phase === 'rerollConfirm') {
+      /* 人類提議重擲時，電腦拍檔一定配合同意（重擲階段只重擲自己爛骰） */
+      if (state.rerollProposer && state.rerollProposer !== pid) {
+        return { type: 'respondReroll', playerId: pid, accept: true };
+      }
+      return null;
+    }
     if (state.phase === 'reroll') {
       if (state.rerollDone && state.rerollDone[pid]) return null;
       var toReroll = diceLeft(state, pid).filter(function (d) {
@@ -937,8 +1020,10 @@
       var s = scorePlacement(state, pid, cand);
       if (s > bestScore) { bestScore = s; best = cand; }
     });
-    if ((state.rerolls || 0) > 0 && bestScore < -180 && diceLeft(state, pid).length >= 1) {
-      return { type: 'startReroll', playerId: pid };
+    if ((state.rerolls || 0) > 0 && bestScore < -200 &&
+        state.rerollDeclinedTurn !== turnKey(state) &&
+        diceLeft(state, pid).length >= 1) {
+      return { type: 'proposeReroll', playerId: pid };
     }
     return {
       type: 'place', playerId: pid,
@@ -956,6 +1041,7 @@
     canPlace: canPlace, legalPlacements: legalPlacements,
     publicSnapshot: publicSnapshot, privateFor: privateFor,
     botMove: botMove, botBriefPhrase: botBriefPhrase,
+    rollTrafficForRound: rollTrafficForRound,
     gearCount: gearCount, flapCount: flapCount, brakeCount: brakeCount,
     brakeValue: brakeValue, blueThreshold: blueThreshold,
     orangeThreshold: orangeThreshold, planesLeft: planesLeft,
