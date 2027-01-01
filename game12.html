@@ -151,6 +151,127 @@
   .tut-target{outline:4px solid #f0b02e!important;outline-offset:2px;animation:tutPulse .9s infinite;position:relative;z-index:2}
   @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,176,46,.85)}50%{box-shadow:0 0 0 7px rgba(240,176,46,0)}}
   .hero-svg{width:100%;border-radius:16px;border:2px solid #2f6ea3;display:block;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+
+  /* ===== 寫實駕駛艙版面 ===== */
+  .wrap{padding:8px 8px 20px}
+  .phase-banner{font-size:19px;padding:9px 8px;margin-bottom:7px;border-radius:12px}
+  .cockpit{height:218px;border:3px solid #1b2b3a;border-radius:22px 22px 14px 14px;
+    background:linear-gradient(180deg,#4f9fd8 0%,#a8d4f0 46%,#d9edf7 54%,#7fae94 55%,#4e7a5f 100%);
+    box-shadow:inset 0 0 0 7px rgba(10,22,34,.85),inset 0 -26px 34px rgba(8,20,32,.55),0 12px 28px rgba(0,0,0,.55)}
+  .cockpit::before,.cockpit::after{content:"";position:absolute;top:0;bottom:0;width:34px;z-index:5;pointer-events:none;
+    background:linear-gradient(90deg,#0d1c2a,#2a4257 55%,rgba(13,28,42,0))}
+  .cockpit::before{left:0;border-radius:20px 0 0 12px}
+  .cockpit::after{right:0;transform:scaleX(-1);border-radius:20px 0 0 12px}
+  .cockpit .center-post{position:absolute;left:50%;top:0;width:9px;height:44px;transform:translateX(-50%);z-index:5;
+    background:linear-gradient(180deg,#0d1c2a,rgba(13,28,42,0));border-radius:0 0 6px 6px}
+  .scene{position:absolute;inset:-14% -10%;transition:transform .7s ease}
+  .scene .horizon{top:55%}
+  .scene .runway{bottom:-4%;transition:width .7s ease,height .7s ease}
+  .sky-plane{position:absolute;z-index:3;color:#123c63;text-shadow:0 2px 6px rgba(255,255,255,.8);line-height:1;text-align:center;transition:all .7s ease}
+  .sky-plane small{display:block;font-size:10px;font-weight:900;color:#8c2b1e;background:rgba(255,255,255,.78);border-radius:6px;padding:1px 4px;margin-top:1px}
+  .gauge{z-index:6;font-size:15px}
+  .tilt-meter{z-index:6}
+  .radio-bubbles{position:absolute;left:40px;right:40px;bottom:34px;z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
+  .radio-bubble{background:rgba(6,22,38,.86);border:1.5px solid #39d98a;color:#d8ffe9;border-radius:12px 12px 12px 3px;
+    padding:4px 10px;font-size:14px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+  .radio-bubble.partner{align-self:flex-end;border-color:#f0a35e;color:#ffe8d2;border-radius:12px 12px 3px 12px}
+  .track{margin:6px 0 0}
+  .cell{min-height:30px;font-size:15px;border-radius:8px}
+  .cell small{font-size:8px}
+  /* 儀表板 */
+  .board{padding:8px;margin-top:7px;border:2px solid #1b2b3a;border-radius:16px;
+    background:linear-gradient(180deg,#26394c,#141f2b 60%,#0e1824);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 24px rgba(0,0,0,.5),0 12px 28px rgba(0,0,0,.55)}
+  .inst-grid{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:7px}
+  .inst{background:linear-gradient(180deg,rgba(10,24,38,.92),rgba(6,16,27,.95));border:1.5px solid #35526b;border-radius:13px;
+    padding:7px 6px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 18px rgba(0,0,0,.55)}
+  .inst h4{margin:0 0 6px;text-align:center;font-size:14px;letter-spacing:.06em;color:#cfe9ff}
+  .inst h4 small{display:block;font-size:10px;color:#7fa6c4;letter-spacing:.1em;font-weight:700}
+  .inst.must{border-color:#39d98a;animation:mustGlow 1.4s infinite}
+  @keyframes mustGlow{0%,100%{box-shadow:0 0 0 0 rgba(57,217,138,.0),inset 0 0 18px rgba(0,0,0,.55)}50%{box-shadow:0 0 16px 2px rgba(57,217,138,.55),inset 0 0 18px rgba(0,0,0,.55)}}
+  .inst .slot{min-height:46px;font-size:11px;padding:5px 2px;border-radius:10px}
+  .inst .slot b{font-size:20px}
+  .attitude{width:74px;height:74px;margin:0 auto 6px;border-radius:50%;position:relative;overflow:hidden;
+    border:3px solid #0a1622;box-shadow:0 0 0 2px #35526b,inset 0 0 14px rgba(0,0,0,.5);
+    background:linear-gradient(180deg,#3f8fd2 0 50%,#6b4a26 50% 100%)}
+  .attitude .att-inner{position:absolute;inset:-22%;transition:transform .7s ease;
+    background:linear-gradient(180deg,#3f8fd2 0 50%,#7a5527 50% 100%)}
+  .attitude .att-inner::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#fff}
+  .attitude .att-plane{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);font-size:26px;color:#ffe14d;
+    text-shadow:0 1px 3px rgba(0,0,0,.8);z-index:2}
+  .attitude .att-tick{position:absolute;left:50%;top:3px;width:3px;height:9px;background:#ffe14d;transform:translateX(-50%);z-index:2;border-radius:2px}
+  .throttle{margin-top:7px}
+  .thr-track{position:relative;height:20px;border-radius:10px;overflow:hidden;display:flex;border:1.5px solid #35526b}
+  .thr-track .seg{flex:1}
+  .thr-track .seg.slow{background:#2f6ea3}.thr-track .seg.mid{background:#1f7a4d}.thr-track .seg.fast{background:#c25e10}
+  .thr-lever{position:absolute;top:-2px;width:12px;height:24px;border-radius:5px;background:linear-gradient(180deg,#e8f2fb,#8aa6ba);
+    border:2px solid #0a1622;transform:translateX(-50%);transition:left .6s ease;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+  .thr-labels{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#a9c8e2;margin-top:3px}
+  .switch-col{display:flex;flex-direction:column;gap:5px}
+  .switch-col .slot{min-height:40px}
+  .switch-col .slot b{font-size:15px}
+  .slot.lamp-on{box-shadow:0 0 12px rgba(57,217,138,.65)}
+  .coffee-corner{text-align:center}
+  .coffee-corner .coffee-line{justify-content:center;margin-top:2px}
+  .brief-panel{margin-top:7px;padding:10px}
+  .phrase-grid{gap:7px;margin-top:7px}
+  .phrase{padding:11px 4px;font-size:15px}
+  .dice-zone{margin-top:8px;background:linear-gradient(180deg,#1c2f42,#101d2a);border:2px solid #1b2b3a;border-radius:16px;
+    padding:8px 8px 9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.5)}
+  .dice-zone .tray-label{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#8fd0ff;letter-spacing:.06em}
+  .dice-tray{margin-top:6px;gap:8px}
+  .die{width:60px;height:60px}
+  .die-back{width:38px;height:52px;border-radius:9px;border:2.5px solid #f0a35e;display:inline-flex;align-items:center;justify-content:center;
+    background:repeating-linear-gradient(45deg,#7a4416 0 6px,#54300e 6px 12px);color:#ffe8d2;font-size:17px;font-weight:900}
+  .die-back.cap{border-color:#2f8fe0;background:repeating-linear-gradient(45deg,#1d4e79 0 6px,#123c63 6px 12px);color:#d8ecfa}
+  .partner-backs{display:flex;gap:5px;justify-content:center;margin-top:5px;align-items:center}
+  .detail-bar{margin-top:7px;min-height:20px}
+  .log-box{max-height:104px}
+  @media (max-height:800px){
+    .cockpit{height:176px}
+    .attitude{width:60px;height:60px}
+    .die{width:54px;height:54px;font-size:26px}
+    .inst .slot{min-height:42px}
+    .switch-col .slot{min-height:36px}
+  }
+
+  /* 版面壓縮：一屏核心操作 */
+  .cockpit{height:188px}
+  .scene .runway{bottom:5%}
+  .radio-bubbles{bottom:30px}
+  .inst-grid{grid-template-columns:1fr 1.25fr .82fr}
+  .inst h4{font-size:15px;margin-bottom:5px}
+  .inst h4 small{font-size:10px}
+  .inst .slot{min-height:42px;font-size:11px}
+  .attitude{width:62px;height:62px;margin-bottom:5px}
+  .switch-grid{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:7px;margin-top:7px}
+  .switch-grid .inst{padding:6px}
+  .switch-grid .slot{min-height:37px}
+  .switch-grid .slot b{font-size:14px}
+  .die{width:56px;height:56px;font-size:27px}
+  .die-back{width:31px;height:43px;font-size:15px}
+  .dice-zone{padding:7px 8px}
+  @media (max-height:800px){
+    .cockpit{height:154px}
+    .attitude{width:50px;height:50px}
+    .inst .slot{min-height:38px}
+    .switch-grid .slot{min-height:34px}
+    .die{width:50px;height:50px}
+    .phase-banner{font-size:17px;padding:7px}
+  }
+
+  /* 一屏：骰托盤固定底部拇指區 */
+  #diceArea{position:sticky;bottom:6px;z-index:20}
+  #actRow{position:sticky;bottom:126px;z-index:20}
+  .dice-zone{box-shadow:0 -8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+  .axis-row{display:flex;gap:6px;align-items:center}
+  .axis-row .attitude{flex:0 0 auto;margin:0}
+  .axis-row .slot-col{flex:1;display:flex;flex-direction:column;gap:5px}
+  .coffee-corner .slot{width:100%}
+  .inst .slot{font-size:10.5px}
+  .radio-bubble{font-size:13px;padding:3px 9px}
+  @media (max-height:800px){ #actRow{bottom:116px} }
+  .axis-row .slot{white-space:nowrap;font-size:10px}
 </style>
 </head>
 <body>
@@ -252,10 +373,10 @@
     <div class="cockpit" id="cockpit"></div>
     <div class="track" id="track"></div>
     <div id="briefArea"></div>
-    <div id="diceArea"></div>
+    <div class="board" id="board"></div>
     <div class="detail-bar" id="detailBar"></div>
     <div class="act-row" id="actRow"></div>
-    <div class="board" id="board"></div>
+    <div id="diceArea"></div>
     <div class="log-box" id="logBox"></div>
   </section>
 </div>
@@ -1037,16 +1158,43 @@
       tutBar.innerHTML = '';
     }
 
-    /* 駕駛艙 */
+    /* 駕駛艙擋風玻璃：跑道隨距離拉近、地平線跟傾斜、航道飛機喺雲入面 */
     var tiltDeg = pub.tilt * 6;
+    var distLeft = Math.max(0, pub.trackLength - pub.pos);
+    var runwayW = Math.round(185 + (pub.pos / Math.max(1, pub.trackLength)) * 175);
+    var runwayH = Math.round(64 + (pub.pos / Math.max(1, pub.trackLength)) * 78);
+    var skyPlanes = '';
+    for (var pc = pub.pos + 1; pc <= pub.trackLength; pc++) {
+      if (!(pub.planes[pc] > 0)) continue;
+      var ahead = pc - pub.pos;
+      var pSize = Math.max(20, 52 - ahead * 7);
+      var pLeft = (pc % 2 === 0) ? (14 + ahead * 4) : (72 - ahead * 4);
+      var pTop = 12 + ahead * 6;
+      skyPlanes += '<div class="sky-plane" style="left:' + pLeft + '%;top:' + pTop + '%;font-size:' + pSize + 'px">✈' +
+        (pub.planes[pc] > 1 ? '×' + pub.planes[pc] : '') + '<small>前面 ' + ahead + ' 格</small></div>';
+    }
+    var bubbles = '';
+    pub.players.forEach(function (p) {
+      var ph = pub.briefPhrase && pub.briefPhrase[p.id];
+      if (ph) {
+        bubbles += '<div class="radio-bubble' + (p.id === uid ? '' : ' partner') + '">' +
+          esc(p.id === uid ? '你' : p.name) + '：「' + esc(ph) + '」</div>';
+      }
+    });
     $('cockpit').innerHTML =
-      '<div class="cloud" style="left:6%;top:16%;width:110px;height:26px"></div>' +
-      '<div class="cloud" style="right:8%;top:30%;width:130px;height:28px"></div>' +
-      '<div class="cloud" style="left:22%;top:38%;width:80px;height:20px"></div>' +
-      '<div class="horizon" style="transform:rotate(' + tiltDeg + 'deg)"></div>' +
-      '<div class="runway"></div>' +
+      '<div class="scene" style="transform:rotate(' + tiltDeg + 'deg)">' +
+      '<div class="cloud" style="left:8%;top:14%;width:120px;height:28px"></div>' +
+      '<div class="cloud" style="right:10%;top:26%;width:140px;height:30px"></div>' +
+      '<div class="cloud" style="left:26%;top:36%;width:86px;height:21px"></div>' +
+      '<div class="cloud" style="right:24%;top:8%;width:92px;height:22px"></div>' +
+      '<div class="horizon"></div>' +
+      '<div class="runway" style="width:' + runwayW + 'px;height:' + runwayH + 'px"></div>' +
+      skyPlanes +
+      '</div>' +
+      '<div class="center-post"></div>' +
       '<div class="gauge alt"><small>高度 ALT</small>' + (pub.phase === 'ended' ? 0 : pub.altitude) + ' 呎</div>' +
       '<div class="gauge spd"><small>回合 ROUND</small>' + pub.round + ' / 7 · ' + esc(pub.airportName) + '</div>' +
+      (bubbles ? '<div class="radio-bubbles">' + bubbles + '</div>' : '') +
       '<div class="tilt-meter" title="水平軸">' +
       [-2, -1, 0, 1, 2].map(function (v) {
         var cls = v === 0 ? (pub.tilt === 0 ? 'center' : 'center off') : (pub.tilt === v || (Math.abs(pub.tilt) >= 3 && Math.sign(pub.tilt) === Math.sign(v) && Math.abs(v) === 2) ? 'on' : '');
@@ -1065,57 +1213,85 @@
     }
     $('track').innerHTML = cells;
 
-    /* 控制面板 */
+    /* 儀表板：四個儀器區 */
     var pl = pub.placed;
     var radioCap = pl.radio.captain[0] != null ? pl.radio.captain[0] : null;
     var radioCop = [pl.radio.copilot[0] != null ? pl.radio.copilot[0] : null,
                     pl.radio.copilot[1] != null ? pl.radio.copilot[1] : null];
-    var speedSegs = '';
+    var thrSegs = '';
     for (var sp = 2; sp <= 12; sp++) {
       var segCls = sp < pub.blueThreshold ? 'slow' : (sp > pub.orangeThreshold ? 'fast' : 'mid');
-      speedSegs += '<span class="seg ' + segCls + '">' + sp + '</span>';
+      thrSegs += '<span class="seg ' + segCls + '"></span>';
     }
+    var engSum = (pl.engine.captain != null && pl.engine.copilot != null)
+      ? pl.engine.captain + pl.engine.copilot : null;
+    var leverLeft = engSum != null ? ((engSum - 2) / 10 * 100) : 50;
+    var myRole = me ? me.role : null;
+    var axisMust = pub.phase === 'placing' && myRole && pl.axis[myRole] == null;
+    var engMust = pub.phase === 'placing' && myRole && pl.engine[myRole] == null;
     $('board').innerHTML =
-      '<h3>水平軸（必放 · 差值傾斜，唔重置）</h3><div class="slot-row">' +
-        slotHtml('axis', 'captain', '機長水平', pl.axis.captain) +
-        slotHtml('axis', 'copilot', '副機長水平', pl.axis.copilot) +
+      '<div class="inst-grid">' +
+        '<section class="inst"><h4>清飛機<small>無線電</small></h4>' +
+          '<div class="switch-col">' +
+            slotHtml('radio', 'captain', '機長無線電', radioCap) +
+            slotHtml('radio', 'copilot', '副機無線電', radioCop[0]) +
+            slotHtml('radio', 'copilot', '副機無線電', radioCop[1]) +
+          '</div>' +
+        '</section>' +
+        '<section class="inst' + (axisMust || engMust ? ' must' : '') + '">' +
+          '<h4>夾水平<small>水平軸 · 必放</small></h4>' +
+          '<div class="axis-row"><div class="attitude"><div class="att-inner" style="transform:rotate(' + tiltDeg + 'deg)"></div>' +
+            '<span class="att-tick"></span><span class="att-plane">✈</span></div>' +
+          '<div class="slot-col">' +
+            slotHtml('axis', 'captain', '機長水平', pl.axis.captain) +
+            slotHtml('axis', 'copilot', '副機水平', pl.axis.copilot) +
+          '</div></div>' +
+          '<div class="throttle"><h4 style="margin-top:8px">控速度<small>引擎 · 必放' +
+            (engSum != null ? ' · 速度 ' + engSum : '') + '</small></h4>' +
+            '<div class="slot-row">' +
+              slotHtml('engine', 'captain', '機長引擎', pl.engine.captain) +
+              slotHtml('engine', 'copilot', '副機引擎', pl.engine.copilot) +
+            '</div>' +
+            '<div class="thr-track">' + thrSegs +
+              (engSum != null ? '<span class="thr-lever" style="left:' + leverLeft + '%"></span>' : '') +
+            '</div>' +
+            '<div class="thr-labels"><span>唔郁</span><span>行 1 格</span><span>行 2 格</span></div>' +
+          '</div>' +
+        '</section>' +
+        '<section class="inst coffee-corner"><h4>咖啡<small>換咖啡</small></h4>' +
+          slotHtml('focus', myRole === 'copilot' ? 'copilot' : 'captain', '專注', (pl.focus.captain + pl.focus.copilot) || null) +
+          '<div class="coffee-line">' +
+            [0, 1, 2].map(function (i) {
+              return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>';
+            }).join('') +
+          '</div>' +
+          '<p class="muted" style="margin:7px 0 0">放骰時<br>微調 ±1</p>' +
+          '<p class="muted" style="margin:9px 0 0">煞車值 <b style="color:#fff;font-size:17px">' + (pub.brakeValue || '—') + '</b><br>降落速度要低過佢</p>' +
+        '</section>' +
       '</div>' +
-      '<h3>引擎（必放 · 總和 = 速度）</h3><div class="slot-row">' +
-        slotHtml('engine', 'captain', '機長引擎', pl.engine.captain) +
-        slotHtml('engine', 'copilot', '副機長引擎', pl.engine.copilot) +
-      '</div><div class="speed-scale"><span>唔郁</span>' + speedSegs + '<span>行2格</span></div>' +
-      '<h3>無線電（骰面 = 清前面嗰格飛機）· 專注（換咖啡）</h3><div class="slot-row">' +
-        slotHtml('radio', 'captain', '機長無線電', radioCap) +
-        slotHtml('radio', 'copilot', '副機長無線電', radioCop[0]) +
-        slotHtml('radio', 'copilot', '副機長無線電', radioCop[1]) +
-        slotHtml('focus', me && me.role === 'copilot' ? 'copilot' : 'captain', '專注', (pl.focus.captain + pl.focus.copilot) || null) +
-      '</div>' +
-      '<div class="coffee-line">咖啡幣 ' +
-        [0, 1, 2].map(function (i) {
-          return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>';
-        }).join('') +
-        '<span class="muted">放骰時可 ±1</span></div>' +
-      '<h3>起落架（機長 · 任意序）</h3><div class="slot-row">' +
-        L.GEAR_VALUES.map(function (vals, i) {
-          return switchHtml('gear' + i, 'captain', '起落架' + (i + 1), vals, pub.gear[i]);
-        }).join('') +
-      '</div>' +
-      '<h3>襟翼（副機長 · 順序）</h3><div class="slot-row">' +
-        L.FLAP_VALUES.map(function (vals, i) {
-          return switchHtml('flap' + i, 'copilot', '襟翼' + (i + 1), vals, pub.flaps[i]);
-        }).join('') +
-      '</div>' +
-      '<h3>煞車（機長 · 2→4→6，降落速度要低過 ' + (pub.brakeValue || '—') + '）</h3><div class="slot-row">' +
-        L.BRAKE_VALUES.map(function (vals, i) {
-          return switchHtml('brake' + i, 'captain', '煞車 ' + vals[0], vals, pub.brakes[i]);
-        }).join('') +
+      '<div class="switch-grid">' +
+        '<section class="inst"><h4>起落架<small>機長</small></h4><div class="switch-col">' +
+          L.GEAR_VALUES.map(function (vals, i) {
+            return switchHtml('gear' + i, 'captain', '起落架' + (i + 1), vals, pub.gear[i]);
+          }).join('') +
+        '</div></section>' +
+        '<section class="inst"><h4>襟翼<small>副機長</small></h4><div class="switch-col">' +
+          L.FLAP_VALUES.map(function (vals, i) {
+            return switchHtml('flap' + i, 'copilot', '襟翼' + (i + 1), vals, pub.flaps[i]);
+          }).join('') +
+        '</div></section>' +
+        '<section class="inst"><h4>煞車<small>機長</small></h4><div class="switch-col">' +
+          L.BRAKE_VALUES.map(function (vals, i) {
+            return switchHtml('brake' + i, 'captain', '煞車 ' + vals[0], vals, pub.brakes[i]);
+          }).join('') +
+        '</div></section>' +
       '</div>';
 
     /* 簡報區 */
     var briefHtml = '';
     if (pub.phase === 'briefing' && !spectator) {
       var iReady = !!pub.briefReady[uid];
-      briefHtml = '<div class="panel" style="margin-top:10px">' +
+      briefHtml = '<div class="panel brief-panel">' +
         '<b>簡報：揀一句講目標（唔可以講骰面）</b>' +
         '<div class="phrase-grid">' +
         L.PHRASES.map(function (ph) {
@@ -1149,18 +1325,29 @@
       };
     }
 
-    /* 骰盤 */
+    /* 骰托盤：自己大骰 + 拍檔骰背 */
     var diceHtml = '';
     if (pub.phase === 'placing' && !spectator) {
-      diceHtml = '<div class="dice-tray">' + myDice.map(function (d) {
-        var slotLabel = d.placedSlot ? slotLabelOf(d.placedSlot) : '';
-        var tutStepNow = tutCurrent();
-        return '<button type="button" class="die' + (me.role === 'copilot' ? ' cop' : '') +
-          (selectedDieId === d.id ? ' sel' : '') + (d.placedSlot ? ' used' : '') +
-          (tutStepNow && tutStepNow.who === 'me' && tutStepNow.type === 'place' && tutMyDieId(tutStepNow) === d.id && selectedDieId !== d.id ? ' tut-target' : '') +
-          '" data-die="' + esc(d.id) + '"' + (d.placedSlot ? ' disabled' : '') + '>' +
-          d.value + (slotLabel ? '<small>' + esc(slotLabel) + '</small>' : '') + '</button>';
-      }).join('') + '</div>';
+      var partner = pub.players.filter(function (p) { return p.id !== uid; })[0];
+      var partnerLeft = partner && pub.diceLeft ? (pub.diceLeft[partner.id] || 0) : 0;
+      var backs = '';
+      for (var bi = 0; bi < partnerLeft; bi++) {
+        backs += '<span class="die-back' + (partner.role === 'captain' ? ' cap' : '') + '">?</span>';
+      }
+      diceHtml = '<div class="dice-zone">' +
+        '<div class="tray-label"><span>你嘅骰（' + roleName(me.role) + '）</span>' +
+        '<span>' + esc(partner ? partner.name : '拍檔') + ' 未放 ' + partnerLeft + ' 粒（睇唔到）</span></div>' +
+        '<div class="dice-tray">' + myDice.map(function (d) {
+          var slotLabel = d.placedSlot ? slotLabelOf(d.placedSlot) : '';
+          var tutStepNow = tutCurrent();
+          return '<button type="button" class="die' + (me.role === 'copilot' ? ' cop' : '') +
+            (selectedDieId === d.id ? ' sel' : '') + (d.placedSlot ? ' used' : '') +
+            (tutStepNow && tutStepNow.who === 'me' && tutStepNow.type === 'place' && tutMyDieId(tutStepNow) === d.id && selectedDieId !== d.id ? ' tut-target' : '') +
+            '" data-die="' + esc(d.id) + '"' + (d.placedSlot ? ' disabled' : '') + '>' +
+            d.value + (slotLabel ? '<small>' + esc(slotLabel) + '</small>' : '') + '</button>';
+        }).join('') + '</div>' +
+        (backs ? '<div class="partner-backs">' + backs + '</div>' : '') +
+        '</div>';
     }
     $('diceArea').innerHTML = diceHtml;
     Array.prototype.forEach.call($('diceArea').querySelectorAll('[data-die]'), function (btn) {
@@ -1244,6 +1431,17 @@
       else backToLobby();
     };
 
+    if (tutorial) {
+      var tStep = tutCurrent();
+      var tKey = tStep ? tutStep + ':' + (selectedDieId || '') + ':' + coffeeDelta : '';
+      if (tKey && renderGame.tutScrollKey !== tKey) {
+        renderGame.tutScrollKey = tKey;
+        var tEl = document.querySelector('#board .tut-target');
+        if (tEl && tEl.scrollIntoView) {
+          setTimeout(function () { try { tEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 60);
+        }
+      }
+    }
     $('logBox').innerHTML = pub.log.map(function (line) { return esc(line); }).join('<br>');
 
     /* 結算彈窗（只彈一次） */
