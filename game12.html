@@ -145,6 +145,11 @@
   .check-list li.ok{color:#8ff0bd}.check-list li.bad{color:#ffb3a3}
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0b2745;color:#fff;border:1.5px solid #3d84bd;padding:11px 17px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%)}
+  .tut-bar{background:linear-gradient(180deg,#6b4a10,#4a3208);border:2px solid #f0b02e;border-radius:14px;padding:11px 13px;margin-bottom:9px;color:#fff3d6;font-weight:800;line-height:1.55;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  .tut-bar .tut-head{display:flex;align-items:center;gap:8px;font-size:13px;color:#f0c76a;letter-spacing:.1em;margin-bottom:3px}
+  .tut-bar .tut-exit{margin-left:auto;background:rgba(6,22,38,.7);color:#ffe2a3;border:1.5px solid #f0b02e;border-radius:9px;padding:4px 10px;font-weight:800;font-size:13px}
+  .tut-target{outline:4px solid #f0b02e!important;outline-offset:2px;animation:tutPulse .9s infinite;position:relative;z-index:2}
+  @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,176,46,.85)}50%{box-shadow:0 0 0 7px rgba(240,176,46,0)}}
   .hero-svg{width:100%;border-radius:16px;border:2px solid #2f6ea3;display:block;box-shadow:0 14px 34px rgba(0,0,0,.6)}
 </style>
 </head>
@@ -209,7 +214,8 @@
         <button class="btn orange" id="joinBtn" type="button" style="margin-top:0;flex:0 0 34%">入房</button>
       </div>
       <button class="btn orange" id="soloBtn" type="button">單機＋電腦拍檔</button>
-      <button class="btn ghost" id="tutorialBtn" type="button">教學：5 步識玩</button>
+      <button class="btn" id="tutLevelBtn" type="button" style="background:linear-gradient(180deg,#d99a26,#a96f0e);box-shadow:0 6px 18px rgba(217,154,38,.4)">教學關卡：跟住玩一局</button>
+      <button class="btn ghost" id="tutorialBtn" type="button">教學說明：5 步識玩</button>
     </div>
   </section>
 
@@ -236,12 +242,13 @@
       </div>
       <p class="muted" id="lobbyHint" style="text-align:center">等房主開始…</p>
       <button class="btn ghost" id="renameBtn" type="button">改名</button>
-      <button class="btn ghost" id="lobbyTutorialBtn" type="button">教學：5 步識玩</button>
+      <button class="btn ghost" id="lobbyTutorialBtn" type="button">教學說明：5 步識玩</button>
     </div>
   </section>
 
   <section id="v-game" class="hidden">
     <div class="phase-banner" id="phaseBanner">準備降落</div>
+    <div class="tut-bar hidden" id="tutBar"></div>
     <div class="cockpit" id="cockpit"></div>
     <div class="track" id="track"></div>
     <div id="briefArea"></div>
@@ -277,6 +284,7 @@
   var selectedDieId = null, coffeeDelta = 0, selectedPhrase = null;
   var botTimer = null, botKey = '', gameEndLogged = false, errorInit = false, lastErrorTs = 0;
   var resultShownKey = '';
+  var tutorial = false, tutStep = 0, tutTimer = null;
   var soundOn = true;
   try { soundOn = localStorage.getItem('pg_sound') !== 'off'; } catch (e) {}
 
@@ -423,6 +431,7 @@
   $('joinBtn').addEventListener('click', function () { doJoin($('joinCode').value); });
   $('joinCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('joinBtn').click(); });
   $('soloBtn').addEventListener('click', startSolo);
+  $('tutLevelBtn').addEventListener('click', startTutorial);
   $('tutorialBtn').addEventListener('click', function () { showTutorial(0); });
   $('lobbyTutorialBtn').addEventListener('click', function () { showTutorial(0); });
   $('homeBtn').addEventListener('click', function () {
@@ -444,6 +453,7 @@
   $('renameBtn').addEventListener('click', renameSelf);
 
   function startSolo() {
+    tutorial = false; clearTimeout(tutTimer);
     solo = true;
     uid = 'me';
     code = null;
@@ -601,6 +611,13 @@
     }
   }
   function sendAction(type, payload) {
+    if (tutorial) {
+      if (!tutGuardPlayer(type, payload || {})) { render(); return; }
+      var tutAction = { type: type, playerId: uid };
+      if (payload) Object.keys(payload).forEach(function (k) { tutAction[k] = payload[k]; });
+      if (tutApply(tutAction)) tutAdvance();
+      return;
+    }
     if (solo || isHost()) {
       var action = { type: type, playerId: uid };
       if (payload) Object.keys(payload).forEach(function (k) { action[k] = payload[k]; });
@@ -630,6 +647,7 @@
     return null;
   }
   function maybeBotTurn() {
+    if (tutorial) return;
     var state = solo ? localState : hostState;
     if (!state || (!solo && !isHost())) return;
     var pid = pendingBot(state);
@@ -727,7 +745,153 @@
     });
   }
 
-  /* ---------- 教學 ---------- */
+
+  /* ---------- 教學關卡（可玩引導局，預設骰面＋拍檔預設動作） ---------- */
+  var TUT_DICE = {
+    5: { me: [1, 3, 3, 2], bot: [4, 4, 3, 6] },
+    6: { me: [4, 3, 4, 2], bot: [3, 1, 5, 4] },
+    7: { me: [3, 6, 2, 5], bot: [3, 3, 2, 4] }
+  };
+  var TUT_STEPS = [
+    { who: 'me', type: 'brief', phrase: '清前面架機', text: '簡報階段：先撳短句「清前面架機」講目標俾拍檔知（唔可以講骰面！），再撳「準備好，擲骰！」。' },
+    { who: 'bot', type: 'brief', phrase: '守水平', text: '拍檔簡報「守水平」，雙方準備好就各自暗擲 4 粒骰——你睇唔到拍檔嘅骰，佢都睇唔到你嘅。' },
+    { who: 'me', type: 'place', die: 0, slot: 'radio', text: '前面 1 格有架飛機擋路。撳 1 點骰，再撳「機長無線電」格：無線電放幾多點，就清走前面嗰格嘅飛機。' },
+    { who: 'bot', type: 'place', die: 0, slot: 'axis', text: '拍檔放 4 點入水平軸。水平軸每人每回合必放 1 粒。' },
+    { who: 'me', type: 'place', die: 1, slot: 'axis', text: '輪到你放水平軸：撳 3 點骰入「機長水平」。兩粒比較，差 1 點飛機向拍檔嗰邊傾 1 格——傾斜唔會重置，要記住。' },
+    { who: 'bot', type: 'place', die: 1, slot: 'flap2', text: '拍檔（副機長）放第 3 組襟翼。襟翼要順序放，放齊先降得落。' },
+    { who: 'me', type: 'place', die: 2, slot: 'engine', text: '引擎都係必放：撳 3 點骰入「機長引擎」。兩粒引擎總和係速度，決定今回合行幾多格。' },
+    { who: 'bot', type: 'place', die: 2, slot: 'engine', text: '拍檔引擎 3 點，總和 6：喺藍標同橙標之間，今回合行 1 格。' },
+    { who: 'me', type: 'place', die: 3, slot: 'focus', text: '剩低 2 點冇好位放，就放「專注」換 1 個咖啡幣，之後可以微調骰面 ±1。' },
+    { who: 'bot', type: 'place', die: 3, slot: 'focus', text: '拍檔都專注換咖啡。回合完結，飛機行 1 格，高度下降。' },
+    { who: 'me', type: 'brief', phrase: '放起落架／襟翼', text: '第 6 回合簡報：揀「放起落架／襟翼」，再撳準備好。記住飛機而家向右傾緊 1 格，要夾返水平。' },
+    { who: 'bot', type: 'brief', phrase: '清前面架機', text: '拍檔簡報「清前面架機」——前面仲有 1 架。' },
+    { who: 'bot', type: 'place', die: 0, slot: 'axis', text: '今回合拍檔先放，水平軸 3 點。' },
+    { who: 'me', type: 'place', die: 0, slot: 'axis', text: '你放 4 點入水平軸：比拍檔高 1 點，飛機向左傾返 1 格，啱啱水平！夾水平就係咁估拍檔放幾多。' },
+    { who: 'bot', type: 'place', die: 1, slot: 'radio', text: '拍檔用無線電 1 點清走前面架飛機，航道清空。' },
+    { who: 'me', type: 'place', die: 1, slot: 'gear1', text: '撳 3 點骰放第 2 組起落架（要 3 或 4 點）。起落架放得越多，慢速都行到。' },
+    { who: 'bot', type: 'place', die: 2, slot: 'flap3', text: '拍檔放最後一組襟翼，襟翼全放！' },
+    { who: 'me', type: 'place', die: 2, slot: 'brake1', text: '撳 4 點骰設定煞車到 4（煞車要順序 2→4→6）。降落速度要低過煞車值。' },
+    { who: 'bot', type: 'place', die: 3, slot: 'engine', text: '拍檔引擎 4 點。' },
+    { who: 'me', type: 'place', die: 3, slot: 'engine', text: '你引擎放 2 點，總和 6 行 1 格——唔好太快，衝過機場就輸；太慢又到唔到。' },
+    { who: 'me', type: 'brief', phrase: '煞車要跟上', text: '最後回合簡報：揀「煞車要跟上」，撳準備好。降落五條件：到機場、航道全清、起落架＋襟翼全放、水平、速度低過煞車。' },
+    { who: 'bot', type: 'brief', phrase: '守水平', text: '拍檔簡報「守水平」。' },
+    { who: 'me', type: 'place', die: 0, slot: 'axis', text: '水平軸放 3 點，估拍檔都放 3 點保持水平。' },
+    { who: 'bot', type: 'place', die: 0, slot: 'axis', text: '拍檔都係 3 點，飛機保持水平。' },
+    { who: 'me', type: 'place', die: 1, slot: 'gear2', text: '撳 6 點骰放最後一組起落架（要 5 或 6 點），起落架全放！' },
+    { who: 'bot', type: 'place', die: 1, slot: 'engine', text: '拍檔引擎 3 點。最後回合速度要低過煞車，又要夠行入機場。' },
+    { who: 'me', type: 'place', die: 2, slot: 'engine', text: '引擎放 2 點，總和 5：行 1 格入機場，速度 5 又低過煞車 6，啱啱好。' },
+    { who: 'bot', type: 'place', die: 2, slot: 'focus', text: '拍檔專注換咖啡，等你完成最後一步。' },
+    { who: 'me', type: 'place', die: 3, slot: 'brake2', coffee: 1, text: '煞車最後一級要 6 點，但你剩低 5 點：撳 5 點骰，再撳「☕ 骰面 +1」用咖啡微調，最後撳煞車格。' },
+    { who: 'bot', type: 'place', die: 3, slot: 'focus', text: '拍檔放埋最後一粒，降落檢查……' }
+  ];
+  function tutCurrent() { return tutorial ? (TUT_STEPS[tutStep] || null) : null; }
+  function tutMyDieId(step) {
+    if (!localState || !step || step.type !== 'place') return null;
+    var dice = localState.dice[uid] || [];
+    return dice[step.die] ? dice[step.die].id : null;
+  }
+  function startTutorial() {
+    tutorial = true; tutStep = 0; clearTimeout(tutTimer);
+    solo = true; uid = 'me'; code = null;
+    localState = L.createGame([
+      { id: 'me', name: nicknameOrDefault(), role: 'captain' },
+      { id: 'bot-1', name: '電腦拍檔', isBot: true, role: 'copilot' }
+    ], 'kaitak');
+    /* 教學局由第 5 回合開始：已經飛咗大半，剩返最後 3 回合 */
+    localState.round = 5;
+    localState.pos = 4;
+    localState.planes = { 5: 1, 6: 1 };
+    localState.gear = [2, null, null];
+    localState.flaps = [1, 3, null, null];
+    localState.brakes = [2, null, null];
+    localState.coffee = 0;
+    localState.tilt = 0;
+    localState.log = ['教學關卡：你係機長，拍檔係副機長。已經飛到第 5 回合，前面 2 架飛機擋路，跟住提示降落！'];
+    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = '';
+    syncLocalView();
+    render();
+  }
+  function exitTutorial() {
+    tutorial = false; solo = false; pub = null; localState = null;
+    clearTimeout(tutTimer);
+    closeModal();
+    render();
+  }
+  function tutPresetDice() {
+    if (!localState || localState.phase !== 'placing') return;
+    var preset = TUT_DICE[localState.round];
+    if (!preset) return;
+    (localState.dice.me || []).forEach(function (d, i) { d.value = preset.me[i]; });
+    (localState.dice['bot-1'] || []).forEach(function (d, i) { d.value = preset.bot[i]; });
+    syncLocalView();
+  }
+  function tutApply(action) {
+    var result = L.applyAction(localState, action);
+    if (!result.ok) { toast(result.error); sfx('error'); return false; }
+    localState = result.state;
+    selectedDieId = null; coffeeDelta = 0;
+    handleEvents(result.events, localState);
+    if (localState.phase === 'placing') tutPresetDice();
+    syncLocalView();
+    render();
+    return true;
+  }
+  function tutAdvance() {
+    tutStep += 1;
+    render();
+    tutMaybeBot();
+  }
+  function tutMaybeBot() {
+    var step = tutCurrent();
+    if (!step || step.who !== 'bot') return;
+    clearTimeout(tutTimer);
+    tutTimer = setTimeout(function () {
+      var st = tutCurrent();
+      if (!st || st.who !== 'bot' || !localState) return;
+      var ok;
+      if (st.type === 'brief') {
+        ok = tutApply({ type: 'brief', playerId: 'bot-1', phrase: st.phrase });
+      } else {
+        var dice = localState.dice['bot-1'] || [];
+        ok = tutApply({ type: 'place', playerId: 'bot-1', dieId: dice[st.die].id, slot: st.slot, coffeeDelta: 0 });
+      }
+      if (ok) tutAdvance();
+    }, 1100);
+  }
+  /* 玩家動作把關：撳錯唔罰，提示跟返閃緊嗰步 */
+  function tutGuardPlayer(type, payload) {
+    var step = tutCurrent();
+    if (!step) return true;
+    if (step.who !== 'me' || step.type !== type) {
+      toast('等一等，跟住上面教學提示嚟');
+      return false;
+    }
+    if (type === 'brief') {
+      if (payload.phrase !== step.phrase) {
+        toast('教學提示：揀「' + step.phrase + '」先');
+        return false;
+      }
+      return true;
+    }
+    if (type === 'place') {
+      if (payload.dieId !== tutMyDieId(step)) {
+        toast('教學提示：撳閃緊嗰粒骰');
+        return false;
+      }
+      if ((payload.coffeeDelta || 0) !== (step.coffee || 0)) {
+        toast(step.coffee ? '教學提示：先撳「☕ 骰面 +1」用咖啡微調' : '呢步唔使咖啡');
+        return false;
+      }
+      if (payload.slot !== step.slot) {
+        toast('教學提示：放去閃緊嗰格');
+        return false;
+      }
+      return true;
+    }
+    return true;
+  }
+
+  /* ---------- 教學說明 ---------- */
   var TUT = [
     { t: '1／5 合作降落，唔講得骰面', b: '<p>你同拍檔一齊揸一架機：<b>機長（藍）</b>負責起落架、煞車；<b>副機長（橙）</b>負責襟翼。7 回合，高度由 7000 呎降到地面。</p><p>每回合先<b>簡報</b>：只可以揀預設短句講目標（例如「今回合行一步」），<b>唔可以講自己骰面</b>。之後各自暗擲 4 粒骰，輪流放落控制面板，放咗先公開。</p>' },
     { t: '2／5 必放：水平軸＋引擎', b: '<p>每人每回合<b>必須</b>放 1 粒入<b>水平軸</b>、1 粒入<b>引擎</b>。</p><p>水平軸：兩粒比較，差幾多飛機就向高嗰邊傾幾多格，<b>唔會重置</b>；傾到 3 格即墜機，降落時要啱啱水平。</p><p>引擎：兩粒總和係速度。低過藍標唔郁、兩標之間行 1 格、高過橙標行 2 格。撞到航道飛機或衝過機場即輸。</p>' },
@@ -774,13 +938,23 @@
     if (!selectedDieId || !pub || pub.phase !== 'placing' || pub.turn !== uid) return false;
     return L.canPlace(pseudoState(), uid, selectedDieId, slot, coffeeDelta).ok;
   }
+  function tutSlotTarget(slot, role) {
+    var me = myPub();
+    if (role && (!me || me.role !== role)) return false;
+    var step = tutCurrent();
+    if (!step || step.who !== 'me' || step.type !== 'place' || step.slot !== slot) return false;
+    if (selectedDieId !== tutMyDieId(step)) return false;
+    if ((step.coffee || 0) !== coffeeDelta) return false;
+    return true;
+  }
   function slotHtml(slot, role, label, value, extraClass) {
     var filled = value != null && value !== '';
     var me = myPub();
     var mine = !!me && me.role === role;
     var legal = mine && slotLegal(slot);
+    var tutT = tutSlotTarget(slot, role);
     return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') +
-      (filled ? ' filled' : '') + (legal ? ' legal' : '') + (mine ? '' : ' partner') +
+      (filled ? ' filled' : '') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (mine ? '' : ' partner') +
       (extraClass ? ' ' + extraClass : '') +
       '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
       (filled ? '<b>' + esc(value) + '</b>' : '<b>·</b>') + esc(label) + '</button>';
@@ -789,8 +963,9 @@
     var me = myPub();
     var mine = !!me && me.role === role;
     var legal = mine && slotLegal(slot);
+    var tutT = tutSlotTarget(slot, role);
     return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') +
-      (doneValue != null ? ' lamp-on' : '') + (legal ? ' legal' : '') + (mine ? '' : ' partner') +
+      (doneValue != null ? ' lamp-on' : '') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (mine ? '' : ' partner') +
       '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
       '<b>' + (doneValue != null ? '●' : values.join('/')) + '</b>' + esc(label) + '</button>';
   }
@@ -846,8 +1021,21 @@
       bannerClass += pub.result && pub.result.win ? '' : ' danger';
     }
     if (spectator) bannerText = '觀戰中 · ' + bannerText;
-    banner.textContent = bannerText;
+    banner.textContent = (tutorial ? '教學關卡 · ' : '') + bannerText;
     banner.className = bannerClass;
+    var tutBar = $('tutBar');
+    if (tutorial) {
+      var stepNow = tutCurrent();
+      tutBar.classList.remove('hidden');
+      tutBar.innerHTML = '<div class="tut-head"><span>教學關卡 ' +
+        Math.min(tutStep + 1, TUT_STEPS.length) + '／' + TUT_STEPS.length + '</span>' +
+        '<button class="tut-exit" id="tutExitBtn" type="button">離開教學</button></div>' +
+        esc(stepNow ? stepNow.text : '降落成功，教學完成！');
+      $('tutExitBtn').onclick = exitTutorial;
+    } else {
+      tutBar.classList.add('hidden');
+      tutBar.innerHTML = '';
+    }
 
     /* 駕駛艙 */
     var tiltDeg = pub.tilt * 6;
@@ -931,18 +1119,26 @@
         '<b>簡報：揀一句講目標（唔可以講骰面）</b>' +
         '<div class="phrase-grid">' +
         L.PHRASES.map(function (ph) {
+          var tutStepNow = tutCurrent();
           return '<button type="button" class="phrase' + (selectedPhrase === ph ? ' sel' : '') +
+            (tutStepNow && tutStepNow.type === 'brief' && tutStepNow.phrase === ph && selectedPhrase !== ph ? ' tut-target' : '') +
             '" data-phrase="' + esc(ph) + '"' + (iReady ? ' disabled' : '') + '>' + esc(ph) + '</button>';
         }).join('') + '</div>' +
         (iReady
           ? '<p class="muted" style="text-align:center">你已準備好，等拍檔簡報…</p>'
-          : '<button class="btn" id="readyBtn" type="button">準備好，擲骰！</button>') +
+          : '<button class="btn' + (tutorial && selectedPhrase ? ' tut-target' : '') + '" id="readyBtn" type="button">準備好，擲骰！</button>') +
         '</div>';
     }
     $('briefArea').innerHTML = briefHtml;
     Array.prototype.forEach.call($('briefArea').querySelectorAll('[data-phrase]'), function (btn) {
       btn.onclick = function () {
-        selectedPhrase = selectedPhrase === btn.getAttribute('data-phrase') ? null : btn.getAttribute('data-phrase');
+        var ph = btn.getAttribute('data-phrase');
+        var step = tutCurrent();
+        if (step && step.type === 'brief' && ph !== step.phrase) {
+          toast('教學提示：揀「' + step.phrase + '」先');
+          return;
+        }
+        selectedPhrase = selectedPhrase === ph ? null : ph;
         render();
       };
     });
@@ -958,8 +1154,10 @@
     if (pub.phase === 'placing' && !spectator) {
       diceHtml = '<div class="dice-tray">' + myDice.map(function (d) {
         var slotLabel = d.placedSlot ? slotLabelOf(d.placedSlot) : '';
+        var tutStepNow = tutCurrent();
         return '<button type="button" class="die' + (me.role === 'copilot' ? ' cop' : '') +
           (selectedDieId === d.id ? ' sel' : '') + (d.placedSlot ? ' used' : '') +
+          (tutStepNow && tutStepNow.who === 'me' && tutStepNow.type === 'place' && tutMyDieId(tutStepNow) === d.id && selectedDieId !== d.id ? ' tut-target' : '') +
           '" data-die="' + esc(d.id) + '"' + (d.placedSlot ? ' disabled' : '') + '>' +
           d.value + (slotLabel ? '<small>' + esc(slotLabel) + '</small>' : '') + '</button>';
       }).join('') + '</div>';
@@ -968,6 +1166,11 @@
     Array.prototype.forEach.call($('diceArea').querySelectorAll('[data-die]'), function (btn) {
       btn.onclick = function () {
         var id = btn.getAttribute('data-die');
+        var step = tutCurrent();
+        if (step && step.type === 'place' && step.who === 'me' && id !== tutMyDieId(step)) {
+          toast('教學提示：撳閃緊嗰粒骰');
+          return;
+        }
         selectedDieId = selectedDieId === id ? null : id;
         coffeeDelta = 0;
         render();
@@ -1009,29 +1212,35 @@
     if (pub.phase === 'placing' && selectedDieId && pub.coffee > 0 && pub.turn === uid) {
       actHtml =
         '<button class="btn ghost" id="coffeeMinus" type="button">☕ 骰面 −1</button>' +
-        '<button class="btn ghost" id="coffeePlus" type="button">☕ 骰面 +1</button>';
+        '<button class="btn ghost' + (tutorial && tutCurrent() && tutCurrent().coffee === 1 && coffeeDelta !== 1 ? ' tut-target' : '') + '" id="coffeePlus" type="button">☕ 骰面 +1</button>';
     }
     if (pub.phase === 'ended') {
-      actHtml =
-        '<button class="btn" id="againBtn" type="button">再飛一場</button>' +
-        '<button class="btn ghost" id="backLobbyBtn" type="button">返大廳</button>';
+      actHtml = tutorial
+        ? '<button class="btn" id="againBtn" type="button">正式開局（單機）</button>' +
+          '<button class="btn ghost" id="backLobbyBtn" type="button">返入口</button>'
+        : '<button class="btn" id="againBtn" type="button">再飛一場</button>' +
+          '<button class="btn ghost" id="backLobbyBtn" type="button">返大廳</button>';
     }
     $('actRow').innerHTML = actHtml;
     if ($('coffeeMinus')) $('coffeeMinus').onclick = function () {
+      if (tutorial) { toast('教學提示：呢步要撳「☕ 骰面 +1」'); return; }
       coffeeDelta = coffeeDelta === -1 ? 0 : -1; render();
     };
     if ($('coffeePlus')) $('coffeePlus').onclick = function () {
+      if (tutorial && !(tutCurrent() && tutCurrent().coffee === 1)) { toast('教學提示：呢步唔使咖啡'); return; }
       coffeeDelta = coffeeDelta === 1 ? 0 : 1; render();
     };
     if ($('againBtn')) $('againBtn').onclick = function () {
       closeModal();
-      if (solo) startSolo();
+      if (tutorial) { tutorial = false; startSolo(); }
+      else if (solo) startSolo();
       else if (isHost()) { backToLobby(); setTimeout(startOnlineGame, 350); }
       else toast('等房主再飛一場');
     };
     if ($('backLobbyBtn')) $('backLobbyBtn').onclick = function () {
       closeModal();
-      if (solo) { solo = false; pub = null; localState = null; render(); }
+      if (tutorial) exitTutorial();
+      else if (solo) { solo = false; pub = null; localState = null; render(); }
       else backToLobby();
     };
 
@@ -1047,12 +1256,24 @@
               return '<li class="' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✓ ' : '✗ ') + esc(c.label) + '</li>';
             }).join('') + '</ul>'
           : '';
+        if (tutorial) {
+          showModal('教學完成，成功降落！',
+            '<p>你已經識晒：簡報唔講骰面、水平軸夾水平、引擎控速、無線電清飛機、起落架／襟翼／煞車開關、咖啡微調，同降落五條件。</p>' + checksHtml +
+            '<p>正式局由第 1 回合 7000 呎開始打足 7 回合，骰面隨機，拍檔唔會再俾提示——靠你哋默契！</p>',
+            '<div class="row"><button class="btn ghost" id="resultClose" type="button">返入口</button>' +
+            '<button class="btn" id="resultAgain" type="button" style="margin-top:10px">正式開局（單機）</button></div>');
+          $('resultClose').onclick = exitTutorial;
+          $('resultAgain').onclick = function () { closeModal(); tutorial = false; startSolo(); };
+        } else {
         showModal(pub.result.win ? '成功降落！' : '降落失敗',
           '<p>' + esc(pub.result.reason) + '</p>' + checksHtml,
           '<div class="row"><button class="btn ghost" id="resultClose" type="button">睇返面板</button>' +
           '<button class="btn" id="resultAgain" type="button" style="margin-top:10px">再飛一場</button></div>');
-        $('resultClose').onclick = closeModal;
-        $('resultAgain').onclick = function () { $('againBtn').click(); };
+        }
+        if (!tutorial) {
+          $('resultClose').onclick = closeModal;
+          $('resultAgain').onclick = function () { $('againBtn').click(); };
+        }
       }
     }
   }
