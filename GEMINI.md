@@ -12,7 +12,7 @@ Before modifying or creating games, activate skill `partygames-dev-standards` (a
 - `game4.html` (~137KB) — 污糟小豬 | `mudpig-logic.js` | `images/game4-farm-bg.jpg`
 - `game5.html` (~100KB) — 政變茶餐廳 | `teahouse-logic.js`
 - `game6.html` (~104KB) — 誰是叉燒王 | `queue-logic.js`
-- `game7.html` (~636KB, 23 inline base64) — 玫瑰情書 | `images/g7/`
+- `game7.html` (~136KB) — 玫瑰情書 | `loveletter-logic.js` | `images/g7/*.webp`
 - `game8.html` (~112KB) — 大話酒吧 | `waterbluff-logic.js` | `assets/g8-*.webp`
 - `game9.html` (~134KB) — 香料之路 | `spiceroad-logic.js` | `images/g9/`
 - `game10.html` (~166KB) — 幫龍刷牙 | `dragon-logic.js`
