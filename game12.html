@@ -272,6 +272,109 @@
   .radio-bubble{font-size:13px;padding:3px 9px}
   @media (max-height:800px){ #actRow{bottom:116px} }
   .axis-row .slot{white-space:nowrap;font-size:10px}
+
+  /* ===== 傾好方案：簡報 pop up + 原版骨架 + 一屏 ===== */
+  .role-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+  .role-card{border:2.5px solid #33536e;border-radius:14px;padding:12px 8px;background:rgba(10,32,54,.9);color:#a9c8e2;text-align:left}
+  .role-card b{display:block;font-size:19px;color:#fff}
+  .role-card small{display:block;line-height:1.45;margin-top:3px;font-size:12px}
+  .role-card.cap.sel{border-color:#2f8fe0;background:linear-gradient(180deg,#1d4e79,#123c63);box-shadow:0 0 16px rgba(47,143,224,.55)}
+  .role-card.cop.sel{border-color:#f08a2e;background:linear-gradient(180deg,#7a4416,#54300e);box-shadow:0 0 16px rgba(240,138,46,.55)}
+  .landing-lights{display:flex;gap:5px;margin:0 0 6px}
+  .landing-light{flex:1;text-align:center;font-size:11px;font-weight:900;color:#7fa6c4;background:rgba(6,22,38,.85);
+    border:1.5px solid #33536e;border-radius:999px;padding:4px 1px;white-space:nowrap}
+  .landing-light i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#33536e;margin-right:3px;vertical-align:-1px}
+  .landing-light.ok{color:#d8ffe9;border-color:#39d98a}.landing-light.ok i{background:#39d98a;box-shadow:0 0 8px #39d98a}
+  .landing-light.warn{color:#ffe2a3;border-color:#f0b02e}.landing-light.warn i{background:#f0b02e;box-shadow:0 0 8px #f0b02e}
+  .cockpit{height:clamp(150px,25dvh,215px)}
+  .board{margin-top:6px;padding:7px;transition:box-shadow .3s}
+  .board.role-captain{border-color:#2f8fe0}
+  .board.role-copilot{border-color:#f08a2e}
+  .board.turn-captain{box-shadow:inset 7px 0 18px -6px rgba(47,143,224,.95),0 12px 28px rgba(0,0,0,.55)}
+  .board.turn-copilot{box-shadow:inset -7px 0 18px -6px rgba(240,138,46,.95),0 12px 28px rgba(0,0,0,.55)}
+  .inst.owner-captain{border-color:rgba(47,143,224,.75)}
+  .inst.owner-copilot{border-color:rgba(240,138,46,.75)}
+  .inst.mine-captain{box-shadow:inset 0 0 0 2px rgba(47,143,224,.65),inset 0 0 18px rgba(0,0,0,.55)}
+  .inst.mine-copilot{box-shadow:inset 0 0 0 2px rgba(240,138,46,.65),inset 0 0 18px rgba(0,0,0,.55)}
+  .inst.partner-inst{filter:saturate(.55) brightness(.82)}
+  .inst-grid{grid-template-columns:.78fr 1.32fr 1.18fr;gap:6px}
+  .switch-stack{display:flex;flex-direction:column;gap:5px}
+  .switch-group h5{margin:0 0 3px;font-size:12px;color:#cfe9ff;letter-spacing:.05em}
+  .switch-group h5 small{color:#7fa6c4;font-weight:700}
+  .switch-row{display:flex;gap:4px}
+  .switch-row .slot{min-height:34px;padding:3px 1px;font-size:9.5px}
+  .switch-row .slot b{font-size:13px}
+  .coffee-bar{display:flex;align-items:center;gap:8px;margin-top:6px;background:rgba(6,22,38,.9);
+    border:1.5px solid #35526b;border-radius:12px;padding:5px 8px}
+  .coffee-bar .slot{flex:0 0 92px;min-height:38px}
+  .coffee-bar .coffee-line{margin:0}
+  .coffee-bar .coffee-note{font-size:11px;color:#a9c8e2;font-weight:800;line-height:1.35}
+  .slot.filled.cap{background:linear-gradient(180deg,#2f8fe0,#1a5f9e);color:#eaf6ff}
+  .slot.filled.cop{background:linear-gradient(180deg,#f08a2e,#b85a0e);color:#fff4e8}
+  .slot.wrong{animation:wrongFlash .45s;border-color:#e04a3a!important}
+  @keyframes wrongFlash{0%,100%{background:rgba(6,22,38,.85)}30%,70%{background:#8c2b1e;color:#fff}}
+  .thr-track{height:22px;border-radius:50% 50% 12px 12px/100% 100% 12px 12px}
+  .thr-mark{position:absolute;top:-3px;width:4px;height:28px;border-radius:3px;transform:translateX(-50%);z-index:2}
+  .thr-mark.blue{background:#8fd0ff;box-shadow:0 0 7px #2f8fe0}
+  .thr-mark.orange{background:#ffb36b;box-shadow:0 0 7px #f08a2e}
+  .brief-overlay{position:fixed;inset:0;z-index:55;background:rgba(3,12,22,.72);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+  .brief-sheet{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#143d63,#0b2745);
+    border:2px solid #3d84bd;border-radius:20px;padding:15px;box-shadow:0 20px 55px rgba(0,0,0,.75)}
+  .brief-sheet.role-captain{border-color:#2f8fe0}.brief-sheet.role-copilot{border-color:#f08a2e}
+  .brief-sheet h2{margin:0;font-size:24px;color:#fff}
+  .brief-meta{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+  .brief-chip{background:rgba(6,22,38,.85);border:1.5px solid #35526b;border-radius:999px;padding:5px 10px;font-weight:900;font-size:13px}
+  .brief-check{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+  .brief-check span{border-radius:9px;padding:6px 8px;background:rgba(6,22,38,.75);font-weight:800;font-size:13px;color:#ffb3a3}
+  .brief-check span.ok{color:#8ff0bd}.brief-check span.warn{color:#ffe2a3}
+  .brief-tut{background:rgba(107,74,16,.55);border:1.5px solid #f0b02e;border-radius:11px;padding:8px 10px;color:#fff3d6;font-weight:800;line-height:1.5;margin:8px 0}
+  .detail-bar{margin-top:5px;min-height:18px;font-size:13px}
+  .log-box{display:none}
+
+  /* 一屏壓縮修正：核心全部入屏，航道資訊入擋風玻璃儀表 */
+  .wrap{padding-top:6px;padding-bottom:6px}
+  .topbar{margin-bottom:5px}.icon-btn{padding:5px 10px;font-size:13px}
+  .phase-banner{font-size:16px;padding:6px;margin-bottom:5px}
+  .landing-lights{margin-bottom:5px}.landing-light{padding:2px 1px;font-size:10px}
+  .cockpit{height:clamp(132px,20.5dvh,178px)}
+  .track{display:none}
+  .board{padding:6px}
+  .inst{padding:5px 5px 6px}
+  .inst h4{font-size:13px;margin-bottom:4px;white-space:nowrap}
+  .inst h4 small{font-size:9px}
+  .inst .slot{min-height:36px;font-size:10px;white-space:nowrap}
+  .attitude{width:48px;height:48px}
+  .switch-group h5{white-space:nowrap;font-size:11px}
+  .switch-row .slot{min-height:31px}
+  .coffee-bar{padding:4px 7px;margin-top:5px}
+  .coffee-bar .slot{min-height:34px;flex-basis:86px}
+  .dice-zone{padding:6px 8px}
+  .die{width:52px;height:52px;font-size:25px}
+  .partner-backs{margin-top:3px}
+  .die-back{width:26px;height:32px;font-size:13px}
+  .detail-bar{font-size:12px;min-height:16px;margin-top:4px}
+  @media (max-height:800px){
+    .cockpit{height:clamp(116px,18dvh,150px)}
+    .phase-banner{font-size:15px;padding:5px}
+    .attitude{width:40px;height:40px}
+    .inst .slot{min-height:33px}
+    .switch-row .slot{min-height:29px}
+    .die{width:47px;height:47px}
+  }
+  @media (max-height:800px){
+    .cockpit{height:clamp(122px,19.5dvh,160px)}
+    .phase-banner{font-size:16px;padding:6px}
+    .attitude{width:46px;height:46px}
+    .inst .slot{min-height:36px}
+    .switch-row .slot{min-height:31px}
+    .die{width:48px;height:48px}
+    .track .cell{min-height:26px}
+  }
+  @media (max-height:800px){
+    .cockpit{height:138px}
+    .die{width:44px;height:44px}
+    .detail-bar{display:none}
+  }
 </style>
 </head>
 <body>
@@ -324,10 +427,14 @@
         <option value="cheklapkok">赤鱲角（中）· 航道 7 格 · 4 架飛機</option>
         <option value="mountain">山區機場（難）· 航道 8 格 · 5 架飛機</option>
       </select>
-      <label class="field" for="roleSel">你做邊個位</label>
-      <select id="roleSel">
-        <option value="captain">機長（藍）· 起落架／煞車／無線電×1</option>
-        <option value="copilot">副機長（橙）· 襟翼／無線電×2</option>
+      <label class="field">你做邊個位（自己揀）</label>
+      <div class="role-cards" id="roleCards">
+        <button type="button" class="role-card cap sel" data-role="captain"><b>🔵 機長</b><small>起落架／煞車<br>無線電 ×1</small></button>
+        <button type="button" class="role-card cop" data-role="copilot"><b>🟠 副機長</b><small>襟翼（順序放）<br>無線電 ×2</small></button>
+      </div>
+      <select id="roleSel" class="hidden" aria-hidden="true" tabindex="-1">
+        <option value="captain">機長（藍）</option>
+        <option value="copilot">副機長（橙）</option>
       </select>
       <button class="btn" id="createBtn" type="button">開房合作</button>
       <div class="row" style="margin-top:10px">
@@ -358,6 +465,7 @@
           <option value="captain">機長（藍）</option>
           <option value="copilot">副機長（橙）</option>
         </select>
+        <button class="btn ghost" id="swapRoleBtn" type="button">交換崗位（機長 ⇄ 副機長）</button>
         <label class="check-row"><input type="checkbox" id="botCheck" checked> 未夠 2 人時用電腦拍檔補位</label>
         <button class="btn" id="startBtn" type="button">起飛降落</button>
       </div>
@@ -369,6 +477,7 @@
 
   <section id="v-game" class="hidden">
     <div class="phase-banner" id="phaseBanner">準備降落</div>
+    <div class="landing-lights" id="landingLights"></div>
     <div class="tut-bar hidden" id="tutBar"></div>
     <div class="cockpit" id="cockpit"></div>
     <div class="track" id="track"></div>
@@ -572,6 +681,19 @@
     });
   });
   $('renameBtn').addEventListener('click', renameSelf);
+  Array.prototype.forEach.call(document.querySelectorAll('#roleCards [data-role]'), function (btn) {
+    btn.onclick = function () {
+      $('roleSel').value = btn.getAttribute('data-role');
+      Array.prototype.forEach.call(document.querySelectorAll('#roleCards [data-role]'), function (b) {
+        b.classList.toggle('sel', b === btn);
+      });
+    };
+  });
+  $('swapRoleBtn').addEventListener('click', function () {
+    $('lobbyRole').value = $('lobbyRole').value === 'captain' ? 'copilot' : 'captain';
+    updateSettings();
+    toast('已交換崗位：房主做' + ($('lobbyRole').value === 'captain' ? '機長（藍）' : '副機長（橙）'));
+  });
 
   function startSolo() {
     tutorial = false; clearTimeout(tutTimer);
@@ -1111,9 +1233,12 @@
     var uids = sortedSeatUids();
     $('seatList').innerHTML = uids.map(function (u, i) {
       var s = seats[u] || {};
+      var hostRole = meta && meta.settings && meta.settings.hostRole === 'copilot' ? 'copilot' : 'captain';
+      var planned = i >= 2 ? '觀戰' : (meta && meta.host === u ? hostRole : (hostRole === 'captain' ? 'copilot' : 'captain'));
+      var plannedLabel = planned === 'captain' ? '🔵 機長' : (planned === 'copilot' ? '🟠 副機長' : '觀戰');
       return '<div class="seat"><span class="dot' + (s.online === false ? ' off' : '') + '"></span>' +
         esc(s.name || '玩家') + (u === uid ? '（你）' : '') +
-        '<span class="tag">' + (meta && meta.host === u ? '房主' : (i < 2 ? '拍檔' : '觀戰')) + '</span></div>';
+        '<span class="tag">' + (meta && meta.host === u ? '房主 · ' : '') + plannedLabel + '</span></div>';
     }).join('') || '<p class="muted">等緊玩家入房…</p>';
     var host = isHost();
     $('hostControls').classList.toggle('hidden', !host);
@@ -1122,6 +1247,23 @@
       : '等房主開始…你會做另一位機組人員。';
   }
 
+  function landingChecks() {
+    var brakeOk = pub.brakeValue >= 6, brakeWarn = pub.brakeValue > 0 && !brakeOk;
+    return [
+      { label: '航道清', ok: pub.planesLeft === 0 },
+      { label: '起落架', ok: pub.gear.every(function (v) { return v != null; }) },
+      { label: '襟翼', ok: pub.flaps.every(function (v) { return v != null; }) },
+      { label: '水平', ok: pub.tilt === 0 },
+      { label: '煞車' + (pub.brakeValue ? ' ' + pub.brakeValue : ''), ok: brakeOk, warn: brakeWarn }
+    ];
+  }
+  function instClass(owner, myRole, extra) {
+    var cls = 'inst' + (extra ? ' ' + extra : '');
+    if (owner) cls += ' owner-' + owner;
+    if (owner && myRole === owner) cls += ' mine-' + owner;
+    else if (owner && myRole) cls += ' partner-inst';
+    return cls;
+  }
   function renderGame() {
     var me = myPub();
     var spectator = !me;
@@ -1144,6 +1286,9 @@
     if (spectator) bannerText = '觀戰中 · ' + bannerText;
     banner.textContent = (tutorial ? '教學關卡 · ' : '') + bannerText;
     banner.className = bannerClass;
+    $('landingLights').innerHTML = landingChecks().map(function (c) {
+      return '<span class="landing-light' + (c.ok ? ' ok' : (c.warn ? ' warn' : '')) + '"><i></i>' + esc(c.label) + '</span>';
+    }).join('');
     var tutBar = $('tutBar');
     if (tutorial) {
       var stepNow = tutCurrent();
@@ -1193,7 +1338,7 @@
       '</div>' +
       '<div class="center-post"></div>' +
       '<div class="gauge alt"><small>高度 ALT</small>' + (pub.phase === 'ended' ? 0 : pub.altitude) + ' 呎</div>' +
-      '<div class="gauge spd"><small>回合 ROUND</small>' + pub.round + ' / 7 · ' + esc(pub.airportName) + '</div>' +
+      '<div class="gauge spd"><small>回合 ROUND</small>' + pub.round + ' / 7 · 位置 ' + pub.pos + '/' + pub.trackLength + '<br>' + esc(pub.airportName) + '</div>' +
       (bubbles ? '<div class="radio-bubbles">' + bubbles + '</div>' : '') +
       '<div class="tilt-meter" title="水平軸">' +
       [-2, -1, 0, 1, 2].map(function (v) {
@@ -1229,81 +1374,105 @@
     var myRole = me ? me.role : null;
     var axisMust = pub.phase === 'placing' && myRole && pl.axis[myRole] == null;
     var engMust = pub.phase === 'placing' && myRole && pl.engine[myRole] == null;
+    var turnPlayer = pub.players.filter(function (x) { return x.id === pub.turn; })[0];
+    $('board').className = 'board' + (myRole ? ' role-' + myRole : '') +
+      (pub.phase === 'placing' && turnPlayer ? ' turn-' + turnPlayer.role : '');
+    var blueMarkLeft = ((pub.blueThreshold - 0.5 - 2) / 10 * 100);
+    var orangeMarkLeft = ((pub.orangeThreshold + 0.5 - 2) / 10 * 100);
     $('board').innerHTML =
       '<div class="inst-grid">' +
-        '<section class="inst"><h4>清飛機<small>無線電</small></h4>' +
+        '<section class="' + instClass(null, myRole) + '"><h4>清飛機<small>無線電 · 兩邊都有</small></h4>' +
           '<div class="switch-col">' +
-            slotHtml('radio', 'captain', '機長無線電', radioCap) +
-            slotHtml('radio', 'copilot', '副機無線電', radioCop[0]) +
-            slotHtml('radio', 'copilot', '副機無線電', radioCop[1]) +
+            slotHtml('radio', 'captain', '🔵 機長', radioCap) +
+            slotHtml('radio', 'copilot', '🟠 副機', radioCop[0]) +
+            slotHtml('radio', 'copilot', '🟠 副機', radioCop[1]) +
           '</div>' +
         '</section>' +
-        '<section class="inst' + (axisMust || engMust ? ' must' : '') + '">' +
+        '<section class="' + instClass(null, myRole, (axisMust || engMust ? 'must' : '')) + '">' +
           '<h4>夾水平<small>水平軸 · 必放</small></h4>' +
           '<div class="axis-row"><div class="attitude"><div class="att-inner" style="transform:rotate(' + tiltDeg + 'deg)"></div>' +
             '<span class="att-tick"></span><span class="att-plane">✈</span></div>' +
           '<div class="slot-col">' +
-            slotHtml('axis', 'captain', '機長水平', pl.axis.captain) +
-            slotHtml('axis', 'copilot', '副機水平', pl.axis.copilot) +
+            slotHtml('axis', 'captain', '🔵 機長', pl.axis.captain) +
+            slotHtml('axis', 'copilot', '🟠 副機', pl.axis.copilot) +
           '</div></div>' +
-          '<div class="throttle"><h4 style="margin-top:8px">控速度<small>引擎 · 必放' +
+          '<div class="throttle"><h4 style="margin-top:7px">控速度<small>引擎 · 必放' +
             (engSum != null ? ' · 速度 ' + engSum : '') + '</small></h4>' +
             '<div class="slot-row">' +
-              slotHtml('engine', 'captain', '機長引擎', pl.engine.captain) +
-              slotHtml('engine', 'copilot', '副機引擎', pl.engine.copilot) +
+              slotHtml('engine', 'captain', '🔵 機長', pl.engine.captain) +
+              slotHtml('engine', 'copilot', '🟠 副機', pl.engine.copilot) +
             '</div>' +
             '<div class="thr-track">' + thrSegs +
+              '<span class="thr-mark blue" style="left:' + blueMarkLeft + '%" title="藍標"></span>' +
+              '<span class="thr-mark orange" style="left:' + orangeMarkLeft + '%" title="橙標"></span>' +
               (engSum != null ? '<span class="thr-lever" style="left:' + leverLeft + '%"></span>' : '') +
             '</div>' +
             '<div class="thr-labels"><span>唔郁</span><span>行 1 格</span><span>行 2 格</span></div>' +
           '</div>' +
         '</section>' +
-        '<section class="inst coffee-corner"><h4>咖啡<small>換咖啡</small></h4>' +
-          slotHtml('focus', myRole === 'copilot' ? 'copilot' : 'captain', '專注', (pl.focus.captain + pl.focus.copilot) || null) +
-          '<div class="coffee-line">' +
-            [0, 1, 2].map(function (i) {
-              return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>';
-            }).join('') +
+        '<section class="' + instClass(null, myRole) + '"><h4>放開關<small>撥落著綠燈</small></h4>' +
+          '<div class="switch-stack">' +
+            '<div class="switch-group"><h5>🔵 起落架 <small>任意序</small></h5><div class="switch-row">' +
+              L.GEAR_VALUES.map(function (vals, i) {
+                return switchHtml('gear' + i, 'captain', '架' + (i + 1), vals, pub.gear[i]);
+              }).join('') + '</div></div>' +
+            '<div class="switch-group"><h5>🟠 襟翼 <small>順序</small></h5><div class="switch-row">' +
+              L.FLAP_VALUES.map(function (vals, i) {
+                return switchHtml('flap' + i, 'copilot', '翼' + (i + 1), vals, pub.flaps[i]);
+              }).join('') + '</div></div>' +
+            '<div class="switch-group"><h5>🔵 煞車 <small>2→4→6</small></h5><div class="switch-row">' +
+              L.BRAKE_VALUES.map(function (vals, i) {
+                return switchHtml('brake' + i, 'captain', '煞' + vals[0], vals, pub.brakes[i]);
+              }).join('') + '</div></div>' +
           '</div>' +
-          '<p class="muted" style="margin:7px 0 0">放骰時<br>微調 ±1</p>' +
-          '<p class="muted" style="margin:9px 0 0">煞車值 <b style="color:#fff;font-size:17px">' + (pub.brakeValue || '—') + '</b><br>降落速度要低過佢</p>' +
         '</section>' +
       '</div>' +
-      '<div class="switch-grid">' +
-        '<section class="inst"><h4>起落架<small>機長</small></h4><div class="switch-col">' +
-          L.GEAR_VALUES.map(function (vals, i) {
-            return switchHtml('gear' + i, 'captain', '起落架' + (i + 1), vals, pub.gear[i]);
+      '<div class="coffee-bar">' +
+        slotHtml('focus', myRole === 'copilot' ? 'copilot' : 'captain', '專注換咖啡', (pl.focus.captain + pl.focus.copilot) || null) +
+        '<div class="coffee-line">' +
+          [0, 1, 2].map(function (i) {
+            return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>';
           }).join('') +
-        '</div></section>' +
-        '<section class="inst"><h4>襟翼<small>副機長</small></h4><div class="switch-col">' +
-          L.FLAP_VALUES.map(function (vals, i) {
-            return switchHtml('flap' + i, 'copilot', '襟翼' + (i + 1), vals, pub.flaps[i]);
-          }).join('') +
-        '</div></section>' +
-        '<section class="inst"><h4>煞車<small>機長</small></h4><div class="switch-col">' +
-          L.BRAKE_VALUES.map(function (vals, i) {
-            return switchHtml('brake' + i, 'captain', '煞車 ' + vals[0], vals, pub.brakes[i]);
-          }).join('') +
-        '</div></section>' +
+        '</div>' +
+        '<span class="coffee-note">咖啡微調骰面 ±1<br>煞車值 <b style="color:#fff">' + (pub.brakeValue || '—') + '</b>，降落速度要低過佢</span>' +
       '</div>';
 
-    /* 簡報區 */
+    /* 簡報 pop up：每回合彈出，唔佔版面；當面玩可直接傾，短句俾電腦/連線用 */
     var briefHtml = '';
     if (pub.phase === 'briefing' && !spectator) {
       var iReady = !!pub.briefReady[uid];
-      briefHtml = '<div class="panel brief-panel">' +
-        '<b>簡報：揀一句講目標（唔可以講骰面）</b>' +
+      var partnerP = pub.players.filter(function (x) { return x.id !== uid; })[0];
+      var partnerPhrase = partnerP && pub.briefPhrase ? pub.briefPhrase[partnerP.id] : null;
+      var planesAhead = [];
+      for (var pc2 = pub.pos + 1; pc2 <= pub.trackLength; pc2++) {
+        if (pub.planes[pc2] > 0) planesAhead.push('前面 ' + (pc2 - pub.pos) + ' 格有 ' + pub.planes[pc2] + ' 架');
+      }
+      var tutStepBrief = tutCurrent();
+      briefHtml = '<div class="brief-overlay"><div class="brief-sheet role-' + (me ? me.role : '') + '" role="dialog" aria-label="簡報">' +
+        '<h2>第 ' + pub.round + ' 回合 · 簡報</h2>' +
+        '<p class="muted" style="margin:5px 0 0">傾好今回合目標，唔可以講骰面。當面玩直接講就得；同電腦／連線就揀一句短句俾拍檔知。</p>' +
+        (tutorial && tutStepBrief ? '<div class="brief-tut">教學：' + esc(tutStepBrief.text) + '</div>' : '') +
+        '<div class="brief-meta">' +
+          '<span class="brief-chip">高度 ' + pub.altitude + ' 呎</span>' +
+          '<span class="brief-chip">' + esc(pub.airportName) + '</span>' +
+          '<span class="brief-chip">位置 ' + pub.pos + '/' + pub.trackLength + '</span>' +
+          '<span class="brief-chip">' + (planesAhead.length ? esc(planesAhead.join('、')) : '航道無飛機') + '</span>' +
+          '<span class="brief-chip">傾斜 ' + pub.tilt + '</span>' +
+        '</div>' +
+        '<div class="brief-check">' + landingChecks().map(function (c) {
+          return '<span class="' + (c.ok ? 'ok' : (c.warn ? 'warn' : '')) + '">' + (c.ok ? '✓ ' : '○ ') + esc(c.label) + '</span>';
+        }).join('') + '</div>' +
+        (partnerPhrase ? '<p class="muted">拍檔簡報：「' + esc(partnerPhrase) + '」</p>' : '') +
         '<div class="phrase-grid">' +
         L.PHRASES.map(function (ph) {
-          var tutStepNow = tutCurrent();
           return '<button type="button" class="phrase' + (selectedPhrase === ph ? ' sel' : '') +
-            (tutStepNow && tutStepNow.type === 'brief' && tutStepNow.phrase === ph && selectedPhrase !== ph ? ' tut-target' : '') +
+            (tutStepBrief && tutStepBrief.type === 'brief' && tutStepBrief.phrase === ph && selectedPhrase !== ph ? ' tut-target' : '') +
             '" data-phrase="' + esc(ph) + '"' + (iReady ? ' disabled' : '') + '>' + esc(ph) + '</button>';
         }).join('') + '</div>' +
         (iReady
-          ? '<p class="muted" style="text-align:center">你已準備好，等拍檔簡報…</p>'
+          ? '<p class="muted" style="text-align:center;margin-top:12px">你已準備好，等拍檔準備…雙方準備好即刻擲骰。</p>'
           : '<button class="btn' + (tutorial && selectedPhrase ? ' tut-target' : '') + '" id="readyBtn" type="button">準備好，擲骰！</button>') +
-        '</div>';
+        '</div></div>';
     }
     $('briefArea').innerHTML = briefHtml;
     Array.prototype.forEach.call($('briefArea').querySelectorAll('[data-phrase]'), function (btn) {
@@ -1312,6 +1481,7 @@
         var step = tutCurrent();
         if (step && step.type === 'brief' && ph !== step.phrase) {
           toast('教學提示：揀「' + step.phrase + '」先');
+          vibrate(60);
           return;
         }
         selectedPhrase = selectedPhrase === ph ? null : ph;
@@ -1320,6 +1490,12 @@
     });
     if ($('readyBtn')) {
       $('readyBtn').onclick = function () {
+        var step = tutCurrent();
+        if (step && step.type === 'brief' && selectedPhrase !== step.phrase) {
+          toast('教學提示：先揀「' + step.phrase + '」');
+          vibrate(60);
+          return;
+        }
         sendAction('brief', { phrase: selectedPhrase });
         selectedPhrase = null;
       };
@@ -1369,10 +1545,14 @@
       btn.onclick = function () {
         var slot = btn.getAttribute('data-slot');
         if (spectator || pub.phase !== 'placing') return;
-        if (pub.turn !== uid) { toast('未輪到你放骰'); return; }
+        if (pub.turn !== uid) { toast('未輪到你放骰'); vibrate(60); return; }
         if (!selectedDieId) { toast('先撳一粒自己嘅骰'); return; }
         var chk = L.canPlace(pseudoState(), uid, selectedDieId, slot, coffeeDelta);
-        if (!chk.ok) { toast(chk.error); sfx('error'); return; }
+        if (!chk.ok) {
+          toast(chk.error); sfx('error'); vibrate(90);
+          btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+          return;
+        }
         sendAction('place', { dieId: selectedDieId, slot: slot, coffeeDelta: coffeeDelta });
       };
     });
