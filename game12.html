@@ -351,31 +351,50 @@
     }
     return [];
   }
-  function normalizePub(s) {
-    if (!s || typeof s !== 'object' || !s.phase || s.phase === 'lobby') return null;
-    s.players = asArray(s.players);
-    s.gear = asArray(s.gear); s.flaps = asArray(s.flaps); s.brakes = asArray(s.brakes);
-    s.log = asArray(s.log);
-    s.planes = s.planes || {};
-    s.placed = s.placed || { axis: {}, engine: {}, radio: { captain: [], copilot: [] }, focus: {} };
+  /* Firebase 會剝走 null / 空陣列 / 空物件（例如未放骰嘅 placed.axis、
+     全 null 嘅 gear），收返嚟一定要補齊，唔係 render 會 throw 成版空白。 */
+  function padNulls(v, n) {
+    var a = asArray(v);
+    while (a.length < n) a.push(null);
+    return a.slice(0, n);
+  }
+  function normalizePlaced(s) {
+    s.placed = s.placed || {};
+    ['axis', 'engine'].forEach(function (k) {
+      s.placed[k] = s.placed[k] || {};
+      if (s.placed[k].captain === undefined) s.placed[k].captain = null;
+      if (s.placed[k].copilot === undefined) s.placed[k].copilot = null;
+    });
     s.placed.radio = s.placed.radio || {};
     s.placed.radio.captain = asArray(s.placed.radio.captain);
     s.placed.radio.copilot = asArray(s.placed.radio.copilot);
+    s.placed.focus = s.placed.focus || {};
+    if (s.placed.focus.captain === undefined) s.placed.focus.captain = 0;
+    if (s.placed.focus.copilot === undefined) s.placed.focus.copilot = 0;
+  }
+  function normalizeCommon(s) {
+    s.players = asArray(s.players);
+    s.gear = padNulls(s.gear, 3); s.flaps = padNulls(s.flaps, 4); s.brakes = padNulls(s.brakes, 3);
+    s.log = asArray(s.log);
+    s.planes = s.planes || {};
+    normalizePlaced(s);
     s.briefPhrase = s.briefPhrase || {};
     s.briefReady = s.briefReady || {};
-    s.diceLeft = s.diceLeft || {};
+    if (s.turn === undefined) s.turn = null;
+    if (s.result === undefined) s.result = null;
     if (s.result && s.result.checks) s.result.checks = asArray(s.result.checks);
+  }
+  function normalizePub(s) {
+    if (!s || typeof s !== 'object' || !s.phase || s.phase === 'lobby') return null;
+    normalizeCommon(s);
+    s.diceLeft = s.diceLeft || {};
     return s;
   }
   function normalizeState(s) {
     if (!s || typeof s !== 'object' || !s.players) return null;
-    s.players = asArray(s.players);
-    s.gear = asArray(s.gear); s.flaps = asArray(s.flaps); s.brakes = asArray(s.brakes);
-    s.log = asArray(s.log);
-    s.planes = s.planes || {};
-    s.placed.radio.captain = asArray(s.placed.radio.captain);
-    s.placed.radio.copilot = asArray(s.placed.radio.copilot);
-    Object.keys(s.dice || {}).forEach(function (pid) { s.dice[pid] = asArray(s.dice[pid]); });
+    normalizeCommon(s);
+    s.dice = s.dice || {};
+    s.players.forEach(function (p) { s.dice[p.id] = asArray(s.dice[p.id]); });
     return s;
   }
 

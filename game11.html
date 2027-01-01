@@ -344,30 +344,51 @@
     }
     return [];
   }
+  /* Firebase 會剝走 null / 空陣列 / 空物件（例如未出牌嘅旗 sides、owner），
+     收返嚟一定要補齊，唔係 render 讀 .length 會 throw 成版空白。 */
+  function normalizeFlags(s) {
+    var pids = s.players.map(function (p) { return p.id; });
+    s.flags = asArray(s.flags).map(function (f) {
+      f = f || {};
+      var sides = {};
+      pids.forEach(function (pid) { sides[pid] = asArray(f.sides && f.sides[pid]); });
+      Object.keys(f.sides || {}).forEach(function (pid) {
+        if (!sides[pid]) sides[pid] = asArray(f.sides[pid]);
+      });
+      f.sides = sides;
+      if (f.owner === undefined) f.owner = null;
+      f.fog = !!f.fog; f.mud = !!f.mud;
+      return f;
+    });
+    while (s.flags.length < 9) {
+      var sides2 = {};
+      pids.forEach(function (pid) { sides2[pid] = []; });
+      s.flags.push({ sides: sides2, owner: null, fog: false, mud: false });
+    }
+  }
   function normalizePub(s) {
     if (!s || !s.players) return s;
     s.players = asArray(s.players);
-    s.flags = asArray(s.flags).map(function (f) {
-      var sides = {};
-      Object.keys(f.sides || {}).forEach(function (pid) { sides[pid] = asArray(f.sides[pid]); });
-      f.sides = sides;
-      return f;
-    });
+    normalizeFlags(s);
     s.log = asArray(s.log);
     s.lastClaimed = asArray(s.lastClaimed);
+    if (s.pendingScoutPid === undefined) s.pendingScoutPid = null;
+    if (s.winner === undefined) s.winner = null;
     return s;
   }
   function normalizeState(s) {
     if (!s || !s.players) return s;
     s.players = asArray(s.players);
-    s.flags = asArray(s.flags).map(function (f) {
-      var sides = {};
-      Object.keys(f.sides || {}).forEach(function (pid) { sides[pid] = asArray(f.sides[pid]); });
-      f.sides = sides;
-      return f;
-    });
+    normalizeFlags(s);
     ['troopDeck', 'tacticDeck', 'discard', 'log'].forEach(function (k) { s[k] = asArray(s[k]); });
-    Object.keys(s.hands || {}).forEach(function (pid) { s.hands[pid] = asArray(s.hands[pid]); });
+    s.hands = s.hands || {};
+    s.tacticsPlayed = s.tacticsPlayed || {};
+    s.players.forEach(function (p) {
+      s.hands[p.id] = asArray(s.hands[p.id]);
+      if (s.tacticsPlayed[p.id] === undefined) s.tacticsPlayed[p.id] = 0;
+    });
+    if (s.pendingScoutPid === undefined) s.pendingScoutPid = null;
+    if (s.winner === undefined) s.winner = null;
     return s;
   }
 
@@ -770,10 +791,10 @@
       if ((cntB === 2 || cntT === 2) && !f.owner) return true;
     }
     /* 一邊完成、另一邊未完成 */
-    var bDone = f.sides[b].length >= need, tDone = f.sides[t].length >= need;
+    var bDone = (f.sides[b] || []).length >= need, tDone = (f.sides[t] || []).length >= need;
     if (bDone === tDone) return false;
     var donePid = bDone ? b : t;
-    var form = L.evaluateFormation(f.sides[donePid], need, f.fog);
+    var form = L.evaluateFormation(f.sides[donePid] || [], need, f.fog);
     return !!(form && form.rank >= 3);
   }
   function legalFlagSet() {
@@ -783,13 +804,13 @@
     if (pendingTarget) {
       /* 調兵/策反第二步：揀目標旗 */
       pub.flags.forEach(function (f, fi) {
-        if (!f.owner && f.sides[uid].length < L.flagNeed(f)) set[fi] = true;
+        if (!f.owner && (f.sides[uid] || []).length < L.flagNeed(f)) set[fi] = true;
       });
       return set;
     }
     if (card.kind === 'troop' || L.isWild(card)) {
       pub.flags.forEach(function (f, fi) {
-        if (!f.owner && f.sides[uid].length < L.flagNeed(f)) set[fi] = true;
+        if (!f.owner && (f.sides[uid] || []).length < L.flagNeed(f)) set[fi] = true;
       });
     } else if (card.t === 'fog' || card.t === 'mud') {
       pub.flags.forEach(function (f, fi) {
