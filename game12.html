@@ -375,6 +375,123 @@
     .die{width:44px;height:44px}
     .detail-bar{display:none}
   }
+
+  /* ===== 真機回報修正：姿態儀後視角+刻度 / 開關ON-OFF / 航道資訊 / 教學單一高亮 ===== */
+  .flight-info{text-align:center;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(180deg,#16456e,#0e2f4f);
+    border:1.5px solid #3d84bd;border-radius:10px;padding:5px 6px;margin-bottom:5px;white-space:nowrap;overflow:hidden}
+  .flight-info b{color:#ffe14d}
+  .track{display:flex;margin:5px 0 0}
+  .track .cell{min-height:30px;font-size:13px}
+  .track .cell small{font-size:8.5px;font-weight:800}
+  .track .cell.plane{background:rgba(140,43,30,.55);color:#ffd9d2}
+  .track .cell.ahead{border-color:#7fb6dd}
+  /* 姿態儀：機尾後視，翅膀傾斜、地平線反向 */
+  .att-col{flex:0 0 96px;text-align:center}
+  .att-col .attitude{width:56px;height:56px;margin:0 auto}
+  .att-wings{position:absolute;left:50%;top:50%;width:46px;height:30px;transform-origin:50% 50%;z-index:3;transition:transform .7s ease}
+  .att-ticks{position:absolute;inset:0;z-index:2}
+  .att-ticks i{position:absolute;left:50%;top:1px;width:2.5px;height:7px;background:#fff;border-radius:2px;transform-origin:50% 27px}
+  .att-ticks i.danger{background:#ff5a47;height:9px}
+  .att-ticks i.zero{background:#ffe14d;height:9px;width:3.5px}
+  .tilt-scale{display:flex;gap:2px;margin-top:4px}
+  .tilt-scale span{flex:1;font-size:9px;font-weight:900;color:#7fa6c4;background:#1b3049;border-radius:4px;padding:2px 0;text-align:center}
+  .tilt-scale span.danger{color:#ff9d8f;background:#4a1f18}
+  .tilt-scale span.cur{background:#f0b02e;color:#231600;box-shadow:0 0 8px rgba(240,176,46,.8)}
+  .tilt-scale span.cur.danger{background:#e04a3a;color:#fff;box-shadow:0 0 9px rgba(224,74,58,.9)}
+  .tilt-caption{font-size:10.5px;font-weight:900;color:#ffe2a3;margin-top:3px;white-space:nowrap}
+  .tilt-caption.safe{color:#8ff0bd}
+  /* 駕駛艙傾斜刻度帶 */
+  .tilt-meter{gap:2px;padding:4px 7px}
+  .tilt-meter .tm-lab{font-size:10px;font-weight:900;color:#a9c8e2;margin-right:2px}
+  .tilt-meter i{width:auto;height:auto;min-width:19px;border-radius:6px;font-style:normal;font-size:10px;font-weight:900;
+    color:#7fa6c4;background:#22394f;text-align:center;padding:2px 0}
+  .tilt-meter i.danger{color:#ff9d8f;background:#4a1f18}
+  .tilt-meter i.on{background:#f0b02e;color:#231600;box-shadow:0 0 8px rgba(240,176,46,.85)}
+  .tilt-meter i.on.danger{background:#e04a3a;color:#fff}
+  .tilt-meter i.center{background:#1f7a4d;color:#d8ffe9}
+  .tilt-meter i.center.off{background:#22394f;color:#7fa6c4}
+  .tilt-meter .tm-txt{font-size:10.5px;font-weight:900;color:#ffe2a3;margin-left:3px;white-space:nowrap}
+  /* 開關 ON 藍 / OFF 灰 */
+  .slot.sw-on{background:linear-gradient(180deg,#2f8fe0,#155a96)!important;color:#eaf6ff!important;box-shadow:0 0 10px rgba(47,143,224,.65)}
+  .slot.sw-off{background:linear-gradient(180deg,#333f4b,#232d37)!important;color:#93a3b1!important}
+  .slot.sw-on b{color:#fff;letter-spacing:.08em}
+  .slot.sw-off b{color:#aebac5;letter-spacing:.08em}
+  .slot .sw-state{display:block;font-size:10px;font-weight:900}
+  /* 教學：只有目標閃，其他變暗 */
+  .tut-dim{opacity:.38!important;filter:saturate(.4)}
+  .phrase.tut-dim{opacity:.38}
+  body.tut-on .cockpit{height:104px}
+  @media (max-height:800px){
+    .cockpit{height:118px}
+    body.tut-on .cockpit{height:92px}
+    .flight-info{font-size:13px;padding:4px}
+    .track .cell{min-height:27px}
+    .att-col{flex-basis:88px}
+    .att-col .attitude{width:50px;height:50px}
+    .att-ticks i{transform-origin:50% 24px}
+  }
+
+  /* 溢出/重疊修正 */
+  html,body{overflow-x:hidden}
+  .wrap{width:100%;max-width:560px}
+  .flight-info{white-space:normal;line-height:1.35}
+  .inst-grid{grid-template-columns:minmax(0,.78fr) minmax(0,1.32fr) minmax(0,1.18fr)}
+  .inst,.slot,.cell{min-width:0}
+  .switch-row .slot{overflow:hidden}
+  .track .cell{flex-direction:column;gap:0;line-height:1.15;padding:2px 0}
+  .track .cell small{position:static;font-size:8.5px}
+  .tilt-meter{max-width:97%}
+  .tilt-meter .tm-lab{white-space:nowrap}
+  .radio-bubbles{bottom:44px;left:44px;right:44px}
+  .radio-bubble{font-size:12px;padding:2px 8px;max-width:100%}
+  .slot.sw-on.tut-dim{opacity:.78!important;filter:none}
+  .gauge.spd{font-size:13px}
+
+  /* 一屏壓縮（正式局 scrollHeight <= viewport） */
+  .topbar{margin-bottom:4px}.icon-btn{padding:4px 9px;font-size:12.5px}.logo{font-size:13px}
+  .phase-banner{font-size:15px;padding:5px;margin-bottom:4px}
+  .landing-lights{margin-bottom:4px}.landing-light{font-size:9.5px;padding:1px}
+  .flight-info{font-size:13px;padding:3px 4px;margin-bottom:4px}
+  .cockpit{height:104px}
+  body.tut-on .cockpit{height:80px}
+  body.tut-on .phase-banner,body.tut-on .landing-lights{display:none}
+  .track{margin-top:4px}.track .cell{min-height:25px;font-size:12px}
+  .board{padding:5px;margin-top:5px}
+  .inst{padding:4px}
+  .inst h4{font-size:12.5px;margin-bottom:3px}
+  .inst .slot{min-height:32px}
+  .inst .slot b{font-size:16px}
+  .switch-row .slot{min-height:30px;font-size:9px}
+  .switch-row .slot b{font-size:12px}
+  .switch-group h5{font-size:10.5px;margin-bottom:2px}
+  .att-col .attitude{width:46px;height:46px}
+  .att-ticks i{transform-origin:50% 22px}
+  .tilt-caption{font-size:10px;margin-top:2px}
+  .thr-track{height:17px}.thr-labels{font-size:10px;margin-top:2px}
+  .coffee-bar{padding:3px 6px;margin-top:4px}
+  .coffee-bar .slot{min-height:30px}
+  .coffee-bar .coffee-note{font-size:10px}
+  .coffee-cup{width:22px;height:22px;font-size:12px}
+  .detail-bar{font-size:11.5px;min-height:14px;margin-top:3px}
+  .dice-zone{padding:5px 7px;margin-top:5px}
+  .die{width:46px;height:46px;font-size:23px}
+  .die-back{width:24px;height:28px;font-size:12px}
+  .tut-bar{font-size:14.5px;padding:8px 11px;margin-bottom:5px;line-height:1.45}
+  @media (max-height:800px){
+    .cockpit{height:96px}
+    body.tut-on .cockpit{height:74px}
+    .detail-bar{display:none}
+  }
+
+  .switch-row .slot{padding:2px 0}
+  .switch-row .slot b{font-size:10.5px;letter-spacing:0}
+  .att-col{flex-basis:80px}
+  .axis-row .slot-col .slot{font-size:9.5px;padding:2px 0}
+  .gauge{padding:3px 8px;font-size:13px}
+  .gauge.spd{font-size:12.5px}
+  .switch-row .slot{font-size:8.5px;letter-spacing:-.3px}
+  .inst-grid{grid-template-columns:minmax(0,.68fr) minmax(0,1.22fr) minmax(0,1.3fr)}
+  .switch-row .slot{font-size:8px}
 </style>
 </head>
 <body>
@@ -478,6 +595,7 @@
   <section id="v-game" class="hidden">
     <div class="phase-banner" id="phaseBanner">準備降落</div>
     <div class="landing-lights" id="landingLights"></div>
+    <div class="flight-info" id="flightInfo"></div>
     <div class="tut-bar hidden" id="tutBar"></div>
     <div class="cockpit" id="cockpit"></div>
     <div class="track" id="track"></div>
@@ -1027,6 +1145,16 @@
     { who: 'me', type: 'place', die: 3, slot: 'brake2', coffee: 1, text: '煞車最後一級要 6 點，但你剩低 5 點：撳 5 點骰，再撳「☕ 骰面 +1」用咖啡微調，最後撳煞車格。' },
     { who: 'bot', type: 'place', die: 3, slot: 'focus', text: '拍檔放埋最後一粒，降落檢查……' }
   ];
+  function tutSlotName(slot) {
+    var map = { axis: '機長水平軸', engine: '機長引擎', radio: '機長無線電', focus: '專注換咖啡' };
+    if (map[slot]) return map[slot];
+    var m = /^(gear|flap|brake)(\d)$/.exec(slot || '');
+    if (m) {
+      if (m[1] === 'brake') return '煞車 ' + [2, 4, 6][Number(m[2])];
+      return (m[1] === 'gear' ? '起落架第' : '襟翼第') + (Number(m[2]) + 1) + '組';
+    }
+    return slot;
+  }
   function tutCurrent() { return tutorial ? (TUT_STEPS[tutStep] || null) : null; }
   function tutMyDieId(step) {
     if (!localState || !step || step.type !== 'place') return null;
@@ -1126,7 +1254,7 @@
         return false;
       }
       if (payload.slot !== step.slot) {
-        toast('教學提示：放去閃緊嗰格');
+        toast('教學提示：放去金框閃緊嘅「' + tutSlotName(step.slot) + '」');
         return false;
       }
       return true;
@@ -1194,10 +1322,11 @@
     var filled = value != null && value !== '';
     var me = myPub();
     var mine = !!me && me.role === role;
-    var legal = mine && slotLegal(slot);
+    var legal = mine && !tutorial && slotLegal(slot);
     var tutT = tutSlotTarget(slot, role);
     return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') +
-      (filled ? ' filled' : '') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (mine ? '' : ' partner') +
+      (filled ? ' filled' : '') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') +
+      (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') +
       (extraClass ? ' ' + extraClass : '') +
       '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
       (filled ? '<b>' + esc(value) + '</b>' : '<b>·</b>') + esc(label) + '</button>';
@@ -1205,12 +1334,14 @@
   function switchHtml(slot, role, label, values, doneValue) {
     var me = myPub();
     var mine = !!me && me.role === role;
-    var legal = mine && slotLegal(slot);
+    var legal = mine && !tutorial && slotLegal(slot);
     var tutT = tutSlotTarget(slot, role);
+    var on = doneValue != null;
     return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') +
-      (doneValue != null ? ' lamp-on' : '') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (mine ? '' : ' partner') +
+      (on ? ' sw-on' : ' sw-off') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') +
+      (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') +
       '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
-      '<b>' + (doneValue != null ? '●' : values.join('/')) + '</b>' + esc(label) + '</button>';
+      '<b>' + (on ? 'ON' : 'OFF') + '</b>' + esc(label) + ' ' + values.join('/') + '</button>';
   }
 
   function render() {
@@ -1289,6 +1420,19 @@
     $('landingLights').innerHTML = landingChecks().map(function (c) {
       return '<span class="landing-light' + (c.ok ? ' ok' : (c.warn ? ' warn' : '')) + '"><i></i>' + esc(c.label) + '</span>';
     }).join('');
+    document.body.classList.toggle('tut-on', !!tutorial);
+    var distToAirport = Math.max(0, pub.trackLength - pub.pos);
+    var planesAheadList = [], planesAheadCount = 0;
+    for (var fp = pub.pos + 1; fp <= pub.trackLength; fp++) {
+      if (pub.planes[fp] > 0) {
+        planesAheadCount += pub.planes[fp];
+        planesAheadList.push('前' + (fp - pub.pos) + (pub.planes[fp] > 1 ? '格×' + pub.planes[fp] : ''));
+      }
+    }
+    $('flightInfo').innerHTML = '第 <b>' + pub.round + '/7</b> 回合 · ' +
+      (distToAirport > 0 ? '差 <b>' + distToAirport + ' 格</b>到機場' : '<b>已到機場</b>') +
+      ' · 前面 <b>' + planesAheadCount + ' 架</b>未清' +
+      (planesAheadList.length ? '（' + esc(planesAheadList.join('、')) + '）' : '');
     var tutBar = $('tutBar');
     if (tutorial) {
       var stepNow = tutCurrent();
@@ -1296,7 +1440,9 @@
       tutBar.innerHTML = '<div class="tut-head"><span>教學關卡 ' +
         Math.min(tutStep + 1, TUT_STEPS.length) + '／' + TUT_STEPS.length + '</span>' +
         '<button class="tut-exit" id="tutExitBtn" type="button">離開教學</button></div>' +
-        esc(stepNow ? stepNow.text : '降落成功，教學完成！');
+        esc(stepNow ? stepNow.text : '降落成功，教學完成！') +
+        (stepNow && stepNow.who === 'me' && stepNow.type === 'place'
+          ? '<br>👉 目標：放去金框閃緊嘅「' + esc(tutSlotName(stepNow.slot)) + '」' : '');
       $('tutExitBtn').onclick = exitTutorial;
     } else {
       tutBar.classList.add('hidden');
@@ -1316,7 +1462,7 @@
       var pLeft = (pc % 2 === 0) ? (14 + ahead * 4) : (72 - ahead * 4);
       var pTop = 12 + ahead * 6;
       skyPlanes += '<div class="sky-plane" style="left:' + pLeft + '%;top:' + pTop + '%;font-size:' + pSize + 'px">✈' +
-        (pub.planes[pc] > 1 ? '×' + pub.planes[pc] : '') + '<small>前面 ' + ahead + ' 格</small></div>';
+        (pub.planes[pc] > 1 ? '×' + pub.planes[pc] : '') + '</div>';
     }
     var bubbles = '';
     pub.players.forEach(function (p) {
@@ -1327,7 +1473,7 @@
       }
     });
     $('cockpit').innerHTML =
-      '<div class="scene" style="transform:rotate(' + tiltDeg + 'deg)">' +
+      '<div class="scene" style="transform:rotate(' + (-tiltDeg) + 'deg)">' +
       '<div class="cloud" style="left:8%;top:14%;width:120px;height:28px"></div>' +
       '<div class="cloud" style="right:10%;top:26%;width:140px;height:30px"></div>' +
       '<div class="cloud" style="left:26%;top:36%;width:86px;height:21px"></div>' +
@@ -1338,22 +1484,25 @@
       '</div>' +
       '<div class="center-post"></div>' +
       '<div class="gauge alt"><small>高度 ALT</small>' + (pub.phase === 'ended' ? 0 : pub.altitude) + ' 呎</div>' +
-      '<div class="gauge spd"><small>回合 ROUND</small>' + pub.round + ' / 7 · 位置 ' + pub.pos + '/' + pub.trackLength + '<br>' + esc(pub.airportName) + '</div>' +
-      (bubbles ? '<div class="radio-bubbles">' + bubbles + '</div>' : '') +
-      '<div class="tilt-meter" title="水平軸">' +
-      [-2, -1, 0, 1, 2].map(function (v) {
-        var cls = v === 0 ? (pub.tilt === 0 ? 'center' : 'center off') : (pub.tilt === v || (Math.abs(pub.tilt) >= 3 && Math.sign(pub.tilt) === Math.sign(v) && Math.abs(v) === 2) ? 'on' : '');
-        return '<i class="' + cls + '"></i>';
-      }).join('') + '</div>';
+      '<div class="gauge spd"><small>回合 ROUND</small>' + pub.round + ' / 7 · 差 ' + distToAirport + ' 格</div>' +
+      '<div class="tilt-meter" title="水平軸傾斜刻度，±3 墜機"><span class="tm-lab">左</span>' +
+      [-3, -2, -1, 0, 1, 2, 3].map(function (v) {
+        var cls = (Math.abs(v) === 3 ? 'danger' : '') +
+          (pub.tilt === v ? (v === 0 ? ' center' : ' on') : (v === 0 ? ' center off' : ''));
+        return '<i class="' + cls + '">' + (v > 0 ? '+' + v : v) + '</i>';
+      }).join('') + '<span class="tm-lab">右</span>' +
+      '<span class="tm-txt">' + (pub.tilt === 0 ? '水平 ✓' :
+        (pub.tilt > 0 ? '右傾 ' : '左傾 ') + Math.abs(pub.tilt) + '，差 ' + (3 - Math.abs(pub.tilt)) + ' 爆') + '</span></div>';
 
     /* 航道 */
     var cells = '';
     for (var c = 0; c <= pub.trackLength; c++) {
       var cls = 'cell', content = '', label = '';
-      if (c === pub.trackLength) { cls += ' airport'; content = '機場'; label = '跑道'; }
-      else if (pub.planes[c] > 0) { cls += ' plane'; content = '✈' + (pub.planes[c] > 1 ? '×' + pub.planes[c] : ''); label = '前面' + (c - pub.pos) + '格'; }
-      else label = c === 0 ? '起點' : '第' + c + '格';
-      if (c === pub.pos) { cls += ' me'; content = '我哋'; label = '而家位置'; }
+      if (c === pub.trackLength) { cls += ' airport'; content = '🛬'; label = c > pub.pos ? '機場差' + (c - pub.pos) : '機場跑道'; }
+      else if (pub.planes[c] > 0) { cls += ' plane'; content = '✈' + (pub.planes[c] > 1 ? '×' + pub.planes[c] : ''); label = c > pub.pos ? '前面' + (c - pub.pos) + '格' : '已過'; }
+      else if (c > pub.pos) { cls += ' ahead'; label = '前面' + (c - pub.pos) + '格'; }
+      else label = c === 0 ? '起點' : '已過';
+      if (c === pub.pos) { cls += ' me'; content = '✈'; label = '我哋'; }
       cells += '<div class="' + cls + '">' + esc(content) + '<small>' + esc(label) + '</small></div>';
     }
     $('track').innerHTML = cells;
@@ -1388,10 +1537,27 @@
             slotHtml('radio', 'copilot', '🟠 副機', radioCop[1]) +
           '</div>' +
         '</section>' +
-        '<section class="' + instClass(null, myRole, (axisMust || engMust ? 'must' : '')) + '">' +
+        '<section class="' + instClass(null, myRole, (!tutorial && (axisMust || engMust) ? 'must' : '')) + '">' +
           '<h4>夾水平<small>水平軸 · 必放</small></h4>' +
-          '<div class="axis-row"><div class="attitude"><div class="att-inner" style="transform:rotate(' + tiltDeg + 'deg)"></div>' +
-            '<span class="att-tick"></span><span class="att-plane">✈</span></div>' +
+          '<div class="axis-row"><div class="att-col"><div class="attitude" title="機尾後視：翅膀傾斜、地平線反向轉">' +
+            '<div class="att-inner" style="transform:rotate(' + (-tiltDeg) + 'deg)"></div>' +
+            '<span class="att-ticks">' + [-3, -2, -1, 0, 1, 2, 3].map(function (v) {
+              return '<i class="' + (Math.abs(v) === 3 ? 'danger' : (v === 0 ? 'zero' : '')) +
+                '" style="transform:translateX(-50%) rotate(' + (v * 10) + 'deg)"></i>';
+            }).join('') + '</span>' +
+            '<svg class="att-wings" viewBox="0 0 46 30" style="transform:translate(-50%,-50%) rotate(' + (pub.tilt * 10) + 'deg)" aria-hidden="true">' +
+              '<path d="M2 17 L19 12 L19 16 L4 21 Z" fill="#ffe14d" stroke="#7a5b00" stroke-width="1"/>' +
+              '<path d="M44 17 L27 12 L27 16 L42 21 Z" fill="#ffe14d" stroke="#7a5b00" stroke-width="1"/>' +
+              '<path d="M23 4 L26 12 L20 12 Z" fill="#fff3a6" stroke="#7a5b00" stroke-width="1"/>' +
+              '<ellipse cx="23" cy="15" rx="4.6" ry="6" fill="#fff8d6" stroke="#7a5b00" stroke-width="1.2"/>' +
+            '</svg></div>' +
+            '<div class="tilt-scale">' + [-3, -2, -1, 0, 1, 2, 3].map(function (v) {
+              return '<span class="' + (Math.abs(v) === 3 ? 'danger' : '') + (pub.tilt === v ? ' cur' : '') + '">' +
+                (v > 0 ? '+' + v : v) + '</span>';
+            }).join('') + '</div>' +
+            '<div class="tilt-caption' + (pub.tilt === 0 ? ' safe' : '') + '">' +
+              (pub.tilt === 0 ? '水平 ✓' : (pub.tilt > 0 ? '右傾 ' : '左傾 ') + Math.abs(pub.tilt) + ' · 差 ' + (3 - Math.abs(pub.tilt)) + ' 爆') +
+            '</div></div>' +
           '<div class="slot-col">' +
             slotHtml('axis', 'captain', '🔵 機長', pl.axis.captain) +
             slotHtml('axis', 'copilot', '🟠 副機', pl.axis.copilot) +
@@ -1410,7 +1576,7 @@
             '<div class="thr-labels"><span>唔郁</span><span>行 1 格</span><span>行 2 格</span></div>' +
           '</div>' +
         '</section>' +
-        '<section class="' + instClass(null, myRole) + '"><h4>放開關<small>撥落著綠燈</small></h4>' +
+        '<section class="' + instClass(null, myRole) + '"><h4>放開關<small>藍色 ON · 灰色 OFF</small></h4>' +
           '<div class="switch-stack">' +
             '<div class="switch-group"><h5>🔵 起落架 <small>任意序</small></h5><div class="switch-row">' +
               L.GEAR_VALUES.map(function (vals, i) {
@@ -1455,9 +1621,9 @@
         '<div class="brief-meta">' +
           '<span class="brief-chip">高度 ' + pub.altitude + ' 呎</span>' +
           '<span class="brief-chip">' + esc(pub.airportName) + '</span>' +
-          '<span class="brief-chip">位置 ' + pub.pos + '/' + pub.trackLength + '</span>' +
+          '<span class="brief-chip">差 ' + distToAirport + ' 格到機場</span>' +
           '<span class="brief-chip">' + (planesAhead.length ? esc(planesAhead.join('、')) : '航道無飛機') + '</span>' +
-          '<span class="brief-chip">傾斜 ' + pub.tilt + '</span>' +
+          '<span class="brief-chip">' + (pub.tilt === 0 ? '水平 ✓' : (pub.tilt > 0 ? '右傾 ' : '左傾 ') + Math.abs(pub.tilt) + '，差 ' + (3 - Math.abs(pub.tilt)) + ' 爆') + '</span>' +
         '</div>' +
         '<div class="brief-check">' + landingChecks().map(function (c) {
           return '<span class="' + (c.ok ? 'ok' : (c.warn ? 'warn' : '')) + '">' + (c.ok ? '✓ ' : '○ ') + esc(c.label) + '</span>';
@@ -1466,6 +1632,7 @@
         '<div class="phrase-grid">' +
         L.PHRASES.map(function (ph) {
           return '<button type="button" class="phrase' + (selectedPhrase === ph ? ' sel' : '') +
+            (tutorial && !(tutStepBrief && tutStepBrief.type === 'brief' && tutStepBrief.phrase === ph) ? ' tut-dim' : '') +
             (tutStepBrief && tutStepBrief.type === 'brief' && tutStepBrief.phrase === ph && selectedPhrase !== ph ? ' tut-target' : '') +
             '" data-phrase="' + esc(ph) + '"' + (iReady ? ' disabled' : '') + '>' + esc(ph) + '</button>';
         }).join('') + '</div>' +
@@ -1518,6 +1685,7 @@
           var tutStepNow = tutCurrent();
           return '<button type="button" class="die' + (me.role === 'copilot' ? ' cop' : '') +
             (selectedDieId === d.id ? ' sel' : '') + (d.placedSlot ? ' used' : '') +
+            (tutorial && !(tutStepNow && tutStepNow.who === 'me' && tutStepNow.type === 'place' && tutMyDieId(tutStepNow) === d.id) && !d.placedSlot ? ' tut-dim' : '') +
             (tutStepNow && tutStepNow.who === 'me' && tutStepNow.type === 'place' && tutMyDieId(tutStepNow) === d.id && selectedDieId !== d.id ? ' tut-target' : '') +
             '" data-die="' + esc(d.id) + '"' + (d.placedSlot ? ' disabled' : '') + '>' +
             d.value + (slotLabel ? '<small>' + esc(slotLabel) + '</small>' : '') + '</button>';
@@ -1564,7 +1732,10 @@
         var must = [];
         if (pl.axis[me.role] == null) must.push('水平軸');
         if (pl.engine[me.role] == null) must.push('引擎');
-        detail = selectedDieId
+        var tutStepDetail = tutCurrent();
+        detail = tutorial && tutStepDetail && tutStepDetail.type === 'place'
+          ? '教學目標：放去金框閃緊嘅「' + tutSlotName(tutStepDetail.slot) + '」'
+          : selectedDieId
           ? '撳綠色閃緊嘅面板格放骰' + (must.length ? '（仲要放：' + must.join('、') + '）' : '')
           : '撳一粒骰，再撳面板格' + (must.length ? '（必放：' + must.join('、') + '）' : '');
       } else {
