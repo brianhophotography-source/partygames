@@ -1,26 +1,32 @@
 /* 降落拍檔（UNIT-12）純邏輯層 — 無 Firebase / DOM 依賴，瀏覽器與 Node 可載入。
- * 玩法機制參考 Sky Team 式合作降落，名稱／美術原創。
+ * 玩法機制盡量忠於 Sky Team 原著規則，名稱／美術原創。
  * state 為完整引擎狀態（只應存於房主端 / hostPrivate），包含雙方未放嘅骰，
  * 絕不可原樣寫入 public —— 公開層只可出 publicSnapshot()，自己嘅骰只出 privateFor()。
  * applyAction(state, action, rng?) -> { ok:true, state:新狀態, events } | { ok:false, error }
  * 不修改輸入 state。
  *
- * 流程：每回合 phase 'briefing'（揀預設短句 + 準備好，唔可以講骰面）
- *   -> 雙方準備好即暗擲各 4 粒骰，phase 'placing' 輪流放骰
- *   -> 8 粒放晒回合完結：引擎總和定速度行格、撞機/衝過檢查
- *   -> 第 7 回合完結做降落五條件檢查；phase 'ended' 結束。
- * 水平軸第二粒放落即比較傾斜（唔重置，±3 墜機）。
- * 起落架令藍標前移（最低速度要求提高）、襟翼令橙標前移（行 2 格門檻提高），
- * 阻力愈大、同一引擎總和行得愈少，方便最後低速停喺機場。
+ * 原著流程（7 回合，高度 6000 → 0 呎）：
+ * - 第 1–6 回合（6000–1000 呎）：進場回合，引擎總和決定行 0/1/2 格。
+ *   第 6 回合完結時必須剛好到達機場，否則進場失敗。
+ * - 第 7 回合（0 呎）：最終降落回合，飛機唔再向前移動；引擎總和只需低過煞車值。
+ * - 簡報 phase 'briefing' -> 雙方準備好即暗擲各 4 粒骰，phase 'placing' 輪流放骰。
+ * - 重擲標記（rerolls）：開局（6000 呎）送 1 個，第 5 回合（2000 呎）再送 1 個；
+ *   輪到自己放骰時可使用，進入 phase 'reroll' 雙方同時揀骰重擲後繼續。
+ * - 咖啡幣可疊加使用（±1、±2、±3），只要夠咖啡且結果喺 1–6。
+ * - 水平軸第二粒放落即比較傾斜（唔重置，±3 墜機）。
+ * - 澳門機場大霧：publicSnapshot 只顯示前面 2 格內飛機（無線電仍可盲探清機）。
+ * - 啟德夜航側風：第 2、4、6 回合開始陣風吹斜 ±1，若達 ±3 立即墜機。
  */
 (function (global) {
   'use strict';
 
-  var VERSION = 1;
+  var VERSION = 2;
   var ROUNDS = 7;
   var DICE_PER_ROUND = 4;
   var COFFEE_MAX = 3;
+  var REROLL_MAX = 3;
   var TILT_CRASH = 3;
+  var FOG_RANGE = 2;
 
   var AIRPORTS = {
     kaitak: {
@@ -35,7 +41,7 @@
     },
     macau: {
       id: 'macau', name: '澳門機場', level: '大霧', stars: 3, special: 'fog',
-      desc: '大霧：前面 3 格以外嘅飛機睇唔清，要靠路況同無線電預早清。',
+      desc: '大霧：前面 2 格以外嘅航道被濃霧遮蔽，飛近先睇得清（但無線電仍可盲探清機）。',
       trackLength: 7, planes: { 2: 1, 4: 1, 5: 1, 6: 1 }
     },
     mountain: {
@@ -56,7 +62,7 @@
     '煞車要跟上', '留咖啡俾關鍵位'
   ];
 
-  /* 面板格定義。values = 接受嘅骰面（null = 任何）；seq = 要順序放 */
+  /* 面板格定義。values = 接受嘅骰面；順序放嘅由 slotAvailable 把關 */
   var GEAR_VALUES = [[1, 2], [3, 4], [5, 6]];
   var FLAP_VALUES = [[1, 2], [2, 3], [4, 5], [5, 6]];
   var BRAKE_VALUES = [[2], [4], [6]];
@@ -82,9 +88,35 @@
   function blueThreshold(state) { return 4.5 + gearCount(state); }
   function orangeThreshold(state) { return 8.5 + flapCount(state); }
   function planesLeft(state) {
-    return Object.keys(state.planes).reduce(function (s, d) { return s + state.planes[d]; }, 0);
+    return Object.keys(state.planes || {}).reduce(function (s, d) { return s + (state.planes[d] || 0); }, 0);
   }
-  function altitudeOf(round) { return (ROUNDS + 1 - round) * 1000; }
+  /* 原著高度表：R1=6000 呎 ... R6=1000 呎 ... R7=0 呎（最終降落回合） */
+  function altitudeOf(round) { return Math.max(0, (ROUNDS - round) * 1000); }
+
+  function gustForRound(round) {
+    if (round < 2 || round >= ROUNDS || round % 2 !== 0) return 0;
+    return (round / 2) % 2 === 1 ? 1 : -1;
+  }
+  function upcomingWind(state) {
+    if (!state || state.special !== 'wind' || state.phase !== 'briefing') return 0;
+    return gustForRound(state.round);
+  }
+  function nextRoundWind(state) {
+    if (!state || state.special !== 'wind' || state.round >= ROUNDS) return 0;
+    if (state.round % 2 !== 1) return 0;
+    return gustForRound(state.round + 1);
+  }
+
+  function visiblePlanes(state) {
+    var out = {};
+    var src = state && state.planes ? state.planes : {};
+    var maxCell = (state && state.special === 'fog') ? (state.pos + FOG_RANGE) : Infinity;
+    Object.keys(src).forEach(function (k) {
+      var cell = Number(k);
+      if (src[k] > 0 && cell <= maxCell) out[k] = src[k];
+    });
+    return out;
+  }
 
   function freshPlaced() {
     return {
@@ -107,6 +139,7 @@
     if (ps.length === 2 && ps[0].role === ps[1].role) ps[1].role = ps[0].role === 'captain' ? 'copilot' : 'captain';
     var state = {
       version: VERSION,
+      gameId: Date.now() + '-' + Math.floor(Math.random() * 1e6),
       phase: 'briefing',
       airportId: airport.id,
       special: airport.special || null,
@@ -117,6 +150,10 @@
       tilt: 0,
       pos: 0,
       coffee: 0,
+      rerolls: 1,
+      rerollDone: {},
+      rerollBy: null,
+      lastWind: null,
       gear: [null, null, null],
       flaps: [null, null, null, null],
       brakes: [null, null, null],
@@ -130,7 +167,7 @@
       lastMove: null,
       lastPlacement: null,
       result: null,
-      log: ['準備降落 ' + airport.name + '：7 回合，高度 7000 呎。簡報階段唔可以講骰面！']
+      log: ['準備降落 ' + airport.name + '：7 回合，高度 6000 呎，送 1 個重擲標記 🔄。簡報階段唔可以講骰面！']
     };
     ps.forEach(function (p) {
       state.dice[p.id] = [];
@@ -140,17 +177,37 @@
     return state;
   }
 
-  function startPlacing(state, rng) {
+  function endGame(state, win, reason, checks) {
+    state.phase = 'ended';
+    state.turn = null;
+    state.rerollBy = null;
+    state.rerollDone = {};
+    state.result = { win: !!win, reason: reason, checks: checks || null };
+    state.log.unshift(win ? '成功降落！' + reason : '降落失敗：' + reason);
+  }
+
+  function startPlacing(state, rng, events) {
+    events = events || [];
     state.phase = 'placing';
     state.placed = freshPlaced();
+    state.lastWind = null;
+    state.rerollBy = null;
+    state.rerollDone = {};
     var starterRole = state.round % 2 === 1 ? 'captain' : 'copilot';
     var starter = playerByRole(state, starterRole);
     state.starter = starter ? starter.id : state.players[0].id;
     state.turn = state.starter;
-    if (state.special === 'wind' && state.round % 2 === 0) {
-      var gust = (state.round / 2) % 2 === 1 ? 1 : -1;
+    if (state.special === 'wind' && state.round % 2 === 0 && state.round < ROUNDS) {
+      var gust = gustForRound(state.round);
       state.tilt += gust;
+      state.lastWind = { round: state.round, gust: gust };
       state.log.unshift('側風陣風吹嚟，飛機向' + (gust > 0 ? '右' : '左') + '斜 1 格（而家傾斜 ' + state.tilt + '）。');
+      events.push('wind');
+      if (Math.abs(state.tilt) >= TILT_CRASH) {
+        endGame(state, false, '側風陣風吹襲，飛機傾斜失控墜機！');
+        events.push('crash');
+        return;
+      }
     }
     state.players.forEach(function (p) {
       state.dice[p.id] = [];
@@ -208,7 +265,7 @@
   }
 
   function canPlace(state, pid, dieId, slot, coffeeDelta) {
-    coffeeDelta = coffeeDelta || 0;
+    coffeeDelta = coffeeDelta == null ? 0 : coffeeDelta;
     if (!state || state.phase !== 'placing') return { ok: false, error: '而家唔係放骰階段' };
     var player = playerById(state, pid);
     if (!player) return { ok: false, error: '搵唔到玩家' };
@@ -216,8 +273,13 @@
     var die = (state.dice[pid] || []).filter(function (d) { return d.id === dieId; })[0];
     if (!die) return { ok: false, error: '搵唔到呢粒骰' };
     if (die.placedSlot) return { ok: false, error: '呢粒骰已經放咗' };
-    if ([-1, 0, 1].indexOf(coffeeDelta) < 0) return { ok: false, error: '咖啡只可以 ±1' };
-    if (coffeeDelta !== 0 && state.coffee < 1) return { ok: false, error: '冇咖啡幣' };
+    if (typeof coffeeDelta !== 'number' || !isFinite(coffeeDelta) || Math.floor(coffeeDelta) !== coffeeDelta) {
+      return { ok: false, error: '咖啡微調必須係整數' };
+    }
+    var cost = Math.abs(coffeeDelta);
+    if (cost > (state.coffee || 0)) {
+      return { ok: false, error: state.coffee < 1 ? '冇咖啡幣' : '咖啡幣唔夠（現有 ' + state.coffee + ' 杯）' };
+    }
     var value = die.value + coffeeDelta;
     if (value < 1 || value > 6) return { ok: false, error: '骰面唔可以超出 1–6' };
     var avail = slotAvailable(state, player.role, slot);
@@ -230,7 +292,7 @@
     if (diceLeft(state, pid).length <= must.length && must.indexOf(slot) < 0) {
       return { ok: false, error: '要留骰放水平軸同引擎，呢粒要放必放格' };
     }
-    return { ok: true, value: value, die: die, player: player };
+    return { ok: true, value: value, cost: cost, die: die, player: player };
   }
 
   function legalPlacements(state, pid) {
@@ -239,37 +301,51 @@
     var slots = ['axis', 'engine', 'radio', 'focus',
       'gear0', 'gear1', 'gear2', 'flap0', 'flap1', 'flap2', 'flap3',
       'brake0', 'brake1', 'brake2'];
+    var maxCoffee = state.coffee || 0;
     diceLeft(state, pid).forEach(function (die) {
       slots.forEach(function (slot) {
-        [-1, 0, 1].forEach(function (delta) {
+        for (var delta = -maxCoffee; delta <= maxCoffee; delta++) {
           var chk = canPlace(state, pid, die.id, slot, delta);
           if (chk.ok) out.push({ dieId: die.id, slot: slot, coffeeDelta: delta, value: chk.value });
-        });
+        }
       });
     });
     return out;
   }
 
-  function endGame(state, win, reason, checks) {
-    state.phase = 'ended';
-    state.result = { win: !!win, reason: reason, checks: checks || null };
-    state.log.unshift(win ? '成功降落！' + reason : '降落失敗：' + reason);
-  }
-
   function landingChecks(state, speed) {
+    var bv = brakeValue(state);
     return [
       { key: 'airport', label: '到達機場', ok: state.pos === state.trackLength },
       { key: 'planes', label: '航道飛機全清', ok: planesLeft(state) === 0 },
       { key: 'gearFlaps', label: '起落架＋襟翼全放', ok: gearCount(state) === 3 && flapCount(state) === 4 },
       { key: 'level', label: '水平軸水平', ok: state.tilt === 0 },
-      { key: 'speed', label: '速度低過煞車值（' + speed + ' < ' + brakeValue(state) + '）', ok: speed < brakeValue(state) }
+      { key: 'speed', label: '速度低過煞車值（' + speed + ' < ' + bv + '）', ok: speed < bv }
     ];
   }
 
-  /* 回合完結：引擎定速度、行格、撞機/衝過、降落檢查或下一回合 */
+  /* 回合完結：第 1–6 回合進場移動 + 第 6 回合尾到達檢查；第 7 回合最終煞車著陸 */
   function resolveRoundEnd(state, events) {
     var speed = state.placed.engine.captain + state.placed.engine.copilot;
     state.lastSpeed = speed;
+
+    if (state.round >= ROUNDS) {
+      state.lastMove = 0;
+      events.push('roundEnd');
+      var bv = brakeValue(state);
+      state.log.unshift('最終降落回合完結：引擎總和 ' + speed + '（煞車值 ' + bv + '）。');
+      var checks = landingChecks(state, speed);
+      var failed = checks.filter(function (c) { return !c.ok; });
+      if (failed.length === 0) {
+        endGame(state, true, '七回合完美配合，乘客拍手！', checks);
+        events.push('landed');
+      } else {
+        endGame(state, false, '未符合降落條件：' + failed.map(function (c) { return c.label; }).join('、') + '。', checks);
+        events.push('crash');
+      }
+      return;
+    }
+
     var move = speed < blueThreshold(state) ? 0 : (speed > orangeThreshold(state) ? 2 : 1);
     state.lastMove = move;
     events.push('roundEnd');
@@ -290,36 +366,42 @@
       }
     }
     state.pos += move;
-    if (state.round >= ROUNDS) {
-      var checks = landingChecks(state, speed);
-      var failed = checks.filter(function (c) { return !c.ok; });
-      if (failed.length === 0) {
-        endGame(state, true, '七回合完美配合，乘客拍手！', checks);
-        events.push('landed');
-      } else {
-        endGame(state, false, '未符合降落條件：' + failed.map(function (c) { return c.label; }).join('、') + '。', checks);
-        events.push('crash');
-      }
+
+    /* 原著第 6 回合（1000 呎）結束時必須剛好抵達機場 */
+    if (state.round === ROUNDS - 1 && state.pos < state.trackLength) {
+      endGame(state, false, '高度歸零仍未到達機場（差 ' + (state.trackLength - state.pos) + ' 格），進場失敗！', landingChecks(state, speed));
+      events.push('crash');
       return;
     }
+
     state.round += 1;
+    if (state.round === 5) {
+      state.rerolls = Math.min(REROLL_MAX, (state.rerolls || 0) + 1);
+      state.log.unshift('高度降到 2000 呎，獲得 1 個重擲標記 🔄！');
+      events.push('rerollGain');
+    }
     state.phase = 'briefing';
     state.turn = null;
+    state.lastWind = null;
     state.players.forEach(function (p) {
       state.briefReady[p.id] = false;
       state.briefPhrase[p.id] = null;
       state.dice[p.id] = [];
     });
-    state.log.unshift('高度降到 ' + altitudeOf(state.round) + ' 呎，進入簡報：講目標，唔好講骰面。');
+    state.log.unshift(state.round >= ROUNDS
+      ? '進入最終降落回合（0 呎）：已到達機場，引擎速度唔會令飛機移動，只要低過煞車值！'
+      : '高度降到 ' + altitudeOf(state.round) + ' 呎，進入簡報：講目標，唔好講骰面。');
   }
 
   function applyPlace(state, action, events) {
-    var chk = canPlace(state, action.playerId, action.dieId, action.slot, action.coffeeDelta || 0);
+    var delta = action.coffeeDelta || 0;
+    var chk = canPlace(state, action.playerId, action.dieId, action.slot, delta);
     if (!chk.ok) return chk;
     var player = chk.player, role = player.role, value = chk.value, slot = action.slot;
-    if (action.coffeeDelta) {
-      state.coffee -= 1;
-      state.log.unshift(player.name + ' 用咗 1 個咖啡幣，將骰面改成 ' + value + '。');
+    if (chk.cost > 0) {
+      state.coffee -= chk.cost;
+      state.log.unshift(player.name + ' 用咗 ' + chk.cost + ' 杯咖啡，將骰面改成 ' + value + '。');
+      events.push('coffee');
     }
     chk.die.placedSlot = slot;
     state.lastPlacement = {
@@ -360,9 +442,9 @@
       state.placed.focus[role] += 1;
       if (state.coffee < COFFEE_MAX) {
         state.coffee += 1;
-        state.log.unshift(player.name + ' 專注一下，得到 1 個咖啡幣（現有 ' + state.coffee + '）。');
+        state.log.unshift(player.name + ' 專注一下，得到 1 杯咖啡（現有 ' + state.coffee + '）。');
       } else {
-        state.log.unshift(player.name + ' 專注一下，但咖啡已經滿（' + COFFEE_MAX + ' 個）。');
+        state.log.unshift(player.name + ' 專注一下，但咖啡已經滿（' + COFFEE_MAX + ' 杯）。');
       }
       events.push('focus');
     } else {
@@ -410,7 +492,59 @@
       if (phrase) next.log.unshift(player.name + ' 簡報：「' + phrase + '」');
       events.push('brief');
       var allReady = next.players.every(function (p) { return next.briefReady[p.id]; });
-      if (allReady) startPlacing(next, rng);
+      if (allReady) startPlacing(next, rng, events);
+      return { ok: true, state: next, events: events };
+    }
+    if (action.type === 'startReroll') {
+      if (next.phase !== 'placing') return { ok: false, error: '只可以喺放骰階段用重擲標記' };
+      var rPlayer = playerById(next, action.playerId);
+      if (!rPlayer) return { ok: false, error: '搵唔到玩家' };
+      if (next.turn !== rPlayer.id) return { ok: false, error: '要輪到你放骰先用得重擲標記' };
+      if ((next.rerolls || 0) < 1) return { ok: false, error: '冇重擲標記' };
+      var anyDiceLeft = next.players.some(function (p) { return diceLeft(next, p.id).length > 0; });
+      if (!anyDiceLeft) return { ok: false, error: '冇未放嘅骰可以重擲' };
+      next.rerolls -= 1;
+      next.phase = 'reroll';
+      next.rerollBy = rPlayer.id;
+      next.rerollDone = {};
+      next.players.forEach(function (p) {
+        if (diceLeft(next, p.id).length === 0) next.rerollDone[p.id] = true;
+      });
+      next.log.unshift(rPlayer.name + ' 使用重擲標記 🔄，雙方可自選重擲未放嘅骰！');
+      events.push('rerollStart');
+      return { ok: true, state: next, events: events };
+    }
+    if (action.type === 'reroll') {
+      if (next.phase !== 'reroll') return { ok: false, error: '而家唔係重擲階段' };
+      var rrPlayer = playerById(next, action.playerId);
+      if (!rrPlayer) return { ok: false, error: '搵唔到玩家' };
+      if (next.rerollDone && next.rerollDone[rrPlayer.id]) return { ok: false, error: '你已經揀完重擲' };
+      var rawIds = Array.isArray(action.dieIds) ? action.dieIds : [];
+      var seen = {};
+      var dieIds = [];
+      for (var i = 0; i < rawIds.length; i++) {
+        var did = rawIds[i];
+        if (seen[did]) continue;
+        seen[did] = true;
+        var found = (next.dice[rrPlayer.id] || []).filter(function (d) { return d.id === did; })[0];
+        if (!found) return { ok: false, error: '搵唔到要重擲嘅骰' };
+        if (found.placedSlot) return { ok: false, error: '已經放咗嘅骰唔可以重擲' };
+        dieIds.push(found);
+      }
+      dieIds.forEach(function (d) { d.value = rollDie(rng); });
+      next.rerollDone = next.rerollDone || {};
+      next.rerollDone[rrPlayer.id] = true;
+      next.log.unshift(dieIds.length
+        ? rrPlayer.name + ' 重擲咗 ' + dieIds.length + ' 粒骰。'
+        : rrPlayer.name + ' 保留原本骰面。');
+      events.push('reroll');
+      var allDone = next.players.every(function (p) { return next.rerollDone[p.id]; });
+      if (allDone) {
+        next.phase = 'placing';
+        next.rerollBy = null;
+        next.rerollDone = {};
+        next.log.unshift('雙方完成重擲，繼續由 ' + (playerById(next, next.turn) ? playerById(next, next.turn).name : '') + ' 放骰。');
+      }
       return { ok: true, state: next, events: events };
     }
     if (action.type === 'place') {
@@ -425,16 +559,20 @@
     if (!state) return null;
     var diceLeftCount = {};
     state.players.forEach(function (p) { diceLeftCount[p.id] = diceLeft(state, p.id).length; });
+    var isFog = state.special === 'fog';
+    var pubPlanes = isFog ? visiblePlanes(state) : clone(state.planes || {});
     return {
       version: state.version,
+      gameId: state.gameId || null,
       phase: state.phase,
       airportId: state.airportId,
       airportName: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].name : '',
       airportStars: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].stars : 1,
       airportDesc: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].desc : '',
       special: state.special || null,
+      fogRange: isFog ? FOG_RANGE : 99,
       trackLength: state.trackLength,
-      planes: clone(state.planes),
+      planes: pubPlanes,
       planesLeft: planesLeft(state),
       players: state.players.map(function (p) {
         return { id: p.id, name: p.name, isBot: p.isBot, role: p.role };
@@ -444,6 +582,12 @@
       tilt: state.tilt,
       pos: state.pos,
       coffee: state.coffee,
+      rerolls: state.rerolls || 0,
+      rerollDone: clone(state.rerollDone || {}),
+      rerollBy: state.rerollBy || null,
+      lastWind: clone(state.lastWind || null),
+      upcomingWind: upcomingWind(state),
+      nextRoundWind: nextRoundWind(state),
       gear: clone(state.gear),
       flaps: clone(state.flaps),
       brakes: clone(state.brakes),
@@ -460,7 +604,7 @@
       lastMove: state.lastMove,
       lastPlacement: clone(state.lastPlacement),
       result: clone(state.result),
-      log: state.log.slice(0, 14)
+      log: state.log.slice(0, 20)
     };
   }
 
@@ -472,41 +616,65 @@
     };
   }
 
-  /* ---------- 電腦拍檔 AI（只睇公開面板 + 自己嘅骰，唔偷睇拍檔骰） ---------- */
+  /* ---------- 電腦拍檔 AI（只睇公開面板 + 自己嘅骰 + 拍檔簡報，唔偷睇拍檔骰/霧中飛機） ---------- */
 
-  function desiredMove(state) {
-    /* 要喺第 6 回合完結前到機場：第 7 回合速度要低過煞車值，
-       全開關時行 1 格要速度 8+，同煞車衝突，所以最後回合要唔郁停喺機場。 */
-    if (state.round >= ROUNDS) return state.pos >= state.trackLength ? 0 : Math.min(2, state.trackLength - state.pos);
-    var arriveRoundsLeft = Math.max(1, (ROUNDS - 1) - state.round + 1);
-    var idealPosAfter = state.trackLength - (arriveRoundsLeft - 1);
-    var want = idealPosAfter - state.pos;
+  function partnerBriefPhrase(state, pid) {
+    var partner = partnerOf(state, pid);
+    if (!partner || !state.briefPhrase) return null;
+    return state.briefPhrase[partner.id] || null;
+  }
+
+  function desiredMove(state, pid) {
+    /* 原著第 7 回合係最終著陸，唔再行格 */
+    if (state.round >= ROUNDS) return 0;
+    var dist = Math.max(0, state.trackLength - state.pos);
+    if (dist === 0) return 0;
+    var roundsLeft = Math.max(1, (ROUNDS - 1) - state.round + 1);
+    var vPlanes = visiblePlanes(state);
+    var twoClear = dist >= 2 && !(state.pos + 1 < state.trackLength && vPlanes[state.pos + 1] > 0) &&
+      !(state.pos + 2 < state.trackLength && vPlanes[state.pos + 2] > 0);
+    var want;
+    if (dist > roundsLeft) want = 2;
+    else if (dist === roundsLeft && twoClear && state.round <= 3 && flapCount(state) <= 2) want = 2;
+    else want = 1;
+
+    var ph = pid ? partnerBriefPhrase(state, pid) : null;
+    if (ph === '今回合行兩步') want = Math.min(2, dist);
+    else if (ph === '今回合行一步') want = Math.min(1, dist);
+    else if (ph === '今回合唔好郁') want = 0;
     return Math.max(0, Math.min(2, want));
   }
 
   /* 目標引擎總和範圍 [lo, hi] */
   function targetSpeedRange(state, move) {
+    if (state.round >= ROUNDS) {
+      /* 第 7 回合唔再郁，只需總和低過煞車值（煞車未齊假設機長補齊 6） */
+      var cap = brakeCount(state) === 3 ? brakeValue(state) : 6;
+      return [2, Math.max(2, cap - 1)];
+    }
     var g = gearCount(state), f = flapCount(state);
     var lo, hi;
     if (move === 0) { lo = 2; hi = 4 + g; }
     else if (move === 2) { lo = 9 + f; hi = 12; }
     else { lo = 5 + g; hi = 8 + f; }
-    if (state.round >= ROUNDS) {
-      /* 最後回合速度要低過煞車值；煞車未齊就假設機長會補齊到 6 */
-      var cap = brakeCount(state) === 3 ? brakeValue(state) : 6;
-      hi = Math.min(hi, cap - 1);
-    }
     if (hi < lo) hi = lo;
     return [Math.max(2, lo), Math.min(12, hi)];
   }
 
   function botBriefPhrase(state, pid) {
     var player = playerById(state, pid);
-    var move = desiredMove(state);
-    var nearestPlane = Math.min.apply(null, Object.keys(state.planes).map(function (c) { return Number(c) - state.pos; }).concat([99]));
+    var vPlanes = visiblePlanes(state);
+    var nearestPlane = Math.min.apply(null, Object.keys(vPlanes).map(function (c) { return Number(c) - state.pos; }).concat([99]));
+    if (state.round >= ROUNDS) {
+      if (state.tilt !== 0) return '守水平';
+      if (player && player.role === 'captain' && brakeCount(state) < 3) return '煞車要跟上';
+      if (gearCount(state) < 3 || flapCount(state) < 4) return '放起落架／襟翼';
+      return '今回合唔好郁';
+    }
+    var move = desiredMove(state, pid);
     if (state.round >= 6 && (gearCount(state) < 3 || flapCount(state) < 4)) return '放起落架／襟翼';
     if (nearestPlane <= 2) return '清前面架機';
-    if (state.tilt !== 0) return '守水平';
+    if (Math.abs(state.tilt) >= 1) return '守水平';
     if (player && player.role === 'captain' && brakeCount(state) < 3 && state.round >= 5) return '煞車要跟上';
     if (move === 2) return '今回合行兩步';
     if (move === 0) return '今回合唔好郁';
@@ -516,73 +684,104 @@
   function axisBadness(state, role, value) {
     var partnerRole = role === 'captain' ? 'copilot' : 'captain';
     var partnerAxis = state.placed.axis[partnerRole];
+    var nextGust = nextRoundWind(state);
     if (partnerAxis != null) {
       var tiltNew = state.tilt + (role === 'copilot' ? value - partnerAxis : partnerAxis - value);
-      var bad = Math.abs(tiltNew) * (state.round >= ROUNDS ? 46 : 32);
-      if (Math.abs(tiltNew) >= TILT_CRASH) bad += 400;
-      if (tiltNew === 0) bad -= 24;
+      var bad = Math.abs(tiltNew) * (state.round >= ROUNDS ? 58 : (state.round === 6 ? 42 : 32));
+      if (Math.abs(tiltNew) >= TILT_CRASH) bad += 500;
+      if (tiltNew === 0) bad -= 26;
+      if (nextGust) {
+        var tiltAfterGust = tiltNew + nextGust;
+        if (Math.abs(tiltAfterGust) >= TILT_CRASH) bad += 140;
+        else bad += Math.abs(tiltAfterGust) * 8;
+      }
       return bad;
     }
-    var needed = role === 'captain' ? value - state.tilt : value + state.tilt;
-    if (needed < 1 || needed > 6) return 90;
+    var idealDiff = nextGust ? -nextGust : 0; /* 若下回合有陣風，微偏相反方向防爆 */
+    var targetTilt = (state.round >= ROUNDS || state.round === 6) ? 0 : idealDiff;
+    var needed = role === 'captain' ? value - (state.tilt - targetTilt) : value + (state.tilt - targetTilt);
+    if (needed < 1 || needed > 6) {
+      var neededZero = role === 'captain' ? value - state.tilt : value + state.tilt;
+      if (neededZero < 1 || neededZero > 6) return 110;
+      return 35 + Math.abs(neededZero - 3.5) * 8;
+    }
     return Math.abs(needed - 3.5) * 9;
   }
 
-  function engineBadness(state, role, value) {
-    var partnerRole = role === 'captain' ? 'copilot' : 'captain';
-    var range = targetSpeedRange(state, desiredMove(state));
-    var partnerEngine = state.placed.engine[partnerRole];
-    var expectedSum;
-    if (partnerEngine != null) {
-      expectedSum = value + partnerEngine;
-    } else {
-      var mid = (range[0] + range[1]) / 2;
-      var partnerGuess = Math.max(1, Math.min(6, Math.round(mid - value)));
-      expectedSum = value + partnerGuess;
-      var guessPenalty = Math.abs(partnerGuess - 3.5) * 5;
-      var d0 = expectedSum < range[0] ? range[0] - expectedSum
-        : (expectedSum > range[1] ? expectedSum - range[1] : 0);
-      return d0 * (state.round >= ROUNDS ? 80 : 30) + guessPenalty;
-    }
-    var dist = expectedSum < range[0] ? range[0] - expectedSum
-      : (expectedSum > range[1] ? expectedSum - range[1] : 0);
-    var bad = dist * (state.round >= ROUNDS ? 80 : 30);
-    var expMove = expectedSum < blueThreshold(state) ? 0
-      : (expectedSum > orangeThreshold(state) ? 2 : 1);
+  function engineSumBadness(state, sum, range, vPlanes, distToAirport, isExact) {
+    var dist = sum < range[0] ? range[0] - sum : (sum > range[1] ? sum - range[1] : 0);
+    var bad = dist * (state.round === 6 ? 52 : 28);
+    var expMove = sum < blueThreshold(state) ? 0 : (sum > orangeThreshold(state) ? 2 : 1);
     for (var i = 1; i <= expMove; i++) {
       var cellPos = state.pos + i;
-      if (cellPos > state.trackLength) bad += 160;
-      else if (cellPos < state.trackLength && state.planes[cellPos] > 0) bad += 60;
+      if (cellPos > state.trackLength) bad += isExact ? 320 : 220;
+      else if (cellPos < state.trackLength && vPlanes[cellPos] > 0) bad += isExact ? 280 : 140;
     }
+    if (state.round === ROUNDS - 1 && state.pos + expMove < state.trackLength) bad += isExact ? 320 : 220;
+    var roundsLeftAfter = (ROUNDS - 1) - state.round;
+    if (distToAirport - expMove > roundsLeftAfter) bad += isExact ? 190 : 150;
+    else if (distToAirport - expMove === 0 && state.round < ROUNDS - 1 && orangeThreshold(state) < 12) bad += 10;
     return bad;
   }
 
-  /* 放咗呢粒之後，剩低骰仲做唔做到必放格（保留好骰俾水平/引擎） */
+  function engineBadness(state, role, value, pid) {
+    var partnerRole = role === 'captain' ? 'copilot' : 'captain';
+    var partnerEngine = state.placed.engine[partnerRole];
+    var vPlanes = visiblePlanes(state);
+    if (state.round >= ROUNDS) {
+      var cap = brakeCount(state) === 3 ? brakeValue(state) : 6;
+      if (partnerEngine != null) {
+        var s7 = value + partnerEngine;
+        if (s7 >= cap) return 240 * (s7 - cap + 1);
+        return (s7 - 2) * 2;
+      }
+      var avg7 = 0;
+      for (var p7 = 1; p7 <= 6; p7++) {
+        var tot7 = value + p7;
+        avg7 += tot7 >= cap ? 200 : (tot7 - 2) * 2;
+      }
+      return avg7 / 6 + (value >= cap ? 180 : 0);
+    }
+
+    var move = desiredMove(state, pid);
+    var range = targetSpeedRange(state, move);
+    var distToAirport = Math.max(0, state.trackLength - state.pos);
+    if (partnerEngine != null) {
+      return engineSumBadness(state, value + partnerEngine, range, vPlanes, distToAirport, true);
+    }
+    /* 以均勻期望值評估拍檔 1–6 點，避免盲目樂觀假設拍檔一定有 6 點 */
+    var total = 0;
+    for (var p = 1; p <= 6; p++) {
+      total += engineSumBadness(state, value + p, range, vPlanes, distToAirport, false);
+    }
+    return total / 6;
+  }
+
+  /* 放咗呢粒之後，剩低骰仲做唔做到必放格（保留好骰俾水平/引擎，支援多杯咖啡） */
   function reservePenalty(state, pid, cand) {
     var player = playerById(state, pid);
     var role = player.role;
     var leftValues = diceLeft(state, pid)
       .filter(function (d) { return d.id !== cand.dieId; })
       .map(function (d) { return d.value; });
-    var coffeeLeft = state.coffee - (cand.coffeeDelta ? 1 : 0);
+    var coffeeLeft = Math.max(0, (state.coffee || 0) - Math.abs(cand.coffeeDelta || 0));
     function variants(v) {
-      var out = [v];
-      if (coffeeLeft > 0) {
-        if (v > 1) out.push(v - 1);
-        if (v < 6) out.push(v + 1);
+      var out = [];
+      for (var d = -coffeeLeft; d <= coffeeLeft; d++) {
+        var nv = v + d;
+        if (nv >= 1 && nv <= 6) out.push({ v: nv, cost: Math.abs(d) });
       }
       return out;
     }
     var penalty = 0;
     var must = mandatoryLeft(state, role).filter(function (slot) { return slot !== cand.slot; });
-    /* 逐個必放格揀最好嘅剩骰，唔重用同一粒 */
     var pool = leftValues.slice();
     must.forEach(function (slot) {
-      if (!pool.length) { penalty += 300; return; }
+      if (!pool.length) { penalty += 320; return; }
       var bestIdx = -1, bestBad = Infinity;
       pool.forEach(function (v, idx) {
-        variants(v).forEach(function (vv) {
-          var bad = slot === 'axis' ? axisBadness(state, role, vv) : engineBadness(state, role, vv);
+        variants(v).forEach(function (item) {
+          var bad = (slot === 'axis' ? axisBadness(state, role, item.v) : engineBadness(state, role, item.v, pid)) + item.cost * 5;
           if (bad < bestBad) { bestBad = bad; bestIdx = idx; }
         });
       });
@@ -592,59 +791,127 @@
     return penalty;
   }
 
+  /* 檢查喺第 6 回合未到機場時，如果放低一組起落架（藍標 +1），剩餘骰仲夠唔夠速入機場 */
+  function gearBlocksArrival(state, pid, cand) {
+    if (state.round !== ROUNDS - 1) return false;
+    var dist = state.trackLength - state.pos;
+    if (dist <= 0) return false;
+    var player = playerById(state, pid);
+    if (player.role !== 'captain' || state.placed.engine.captain != null) return false;
+    var partnerEng = state.placed.engine.copilot;
+    var newBlue = blueThreshold(state) + 1;
+    var left = diceLeft(state, pid).filter(function (d) { return d.id !== cand.dieId; });
+    var coffeeLeft = Math.max(0, (state.coffee || 0) - Math.abs(cand.coffeeDelta || 0));
+    var maxDie = left.reduce(function (m, d) { return Math.max(m, Math.min(6, d.value + coffeeLeft)); }, 0);
+    var maxSum = maxDie + (partnerEng != null ? partnerEng : 6);
+    return maxSum < newBlue;
+  }
+
   function scorePlacement(state, pid, cand) {
     var player = playerById(state, pid);
     var role = player.role;
     var partnerRole = role === 'captain' ? 'copilot' : 'captain';
     var value = cand.value, slot = cand.slot;
+    var absCoffee = Math.abs(cand.coffeeDelta || 0);
     var score = 0;
     var round = state.round;
-    var move = desiredMove(state);
+    var move = desiredMove(state, pid);
+    var dist = Math.max(0, state.trackLength - state.pos);
+    var roundsLeft = Math.max(1, (ROUNDS - 1) - round + 1);
+    var ph = partnerBriefPhrase(state, pid);
+    var vPlanes = visiblePlanes(state);
+    var visCount = Object.keys(vPlanes).reduce(function (s, k) { return s + vPlanes[k]; }, 0);
+    var needTwoNow = round < ROUNDS && dist > roundsLeft;
 
-    if (cand.coffeeDelta !== 0) score -= 9; /* 咖啡留俾關鍵位 */
+    if (absCoffee > 0) {
+      var coffeeUnitCost = (round >= 6 || (slot === 'axis' && state.placed.axis[partnerRole] != null)) ? 3
+        : (ph === '留咖啡俾關鍵位' ? 14 : 9);
+      score -= coffeeUnitCost * absCoffee;
+    }
 
-    var dieValue = value;
     var switchUseful =
-      (role === 'captain' && state.gear.some(function (v, i) { return v == null && GEAR_VALUES[i].indexOf(dieValue) >= 0; })) ||
-      (role === 'captain' && brakeCount(state) < 3 && BRAKE_VALUES[brakeCount(state)][0] === dieValue) ||
-      (role === 'copilot' && flapCount(state) < 4 && FLAP_VALUES[flapCount(state)].indexOf(dieValue) >= 0);
-    var radioUseful = state.planes[state.pos + dieValue] > 0 &&
-      state.placed.radio[role].length < (role === 'captain' ? 1 : 2);
+      (role === 'captain' && state.gear.some(function (v, i) { return v == null && GEAR_VALUES[i].indexOf(value) >= 0; })) ||
+      (role === 'captain' && brakeCount(state) < 3 && BRAKE_VALUES[brakeCount(state)][0] === value) ||
+      (role === 'copilot' && flapCount(state) < 4 && FLAP_VALUES[flapCount(state)].indexOf(value) >= 0);
+    var radioCap = role === 'captain' ? 1 : 2;
+    var radioUseful = vPlanes[state.pos + value] > 0 && state.placed.radio[role].length < radioCap;
 
     if (slot === 'axis') {
-      score += state.placed.axis[partnerRole] != null ? 46 : 34;
-      score -= axisBadness(state, role, value);
-      if (switchUseful) score -= 8;
+      var axisBase = state.placed.axis[partnerRole] != null ? 50 : 35;
+      var axisBad = axisBadness(state, role, value);
+      if (ph === '守水平') { axisBase += 14; axisBad *= 1.3; }
+      score += axisBase - axisBad;
+      if (switchUseful) score -= 7;
       if (radioUseful) score -= 10;
     } else if (slot === 'engine') {
-      score += state.placed.engine[partnerRole] != null ? 42 : 32;
-      score -= engineBadness(state, role, value);
-      if (switchUseful) score -= 8;
+      var engBase = state.placed.engine[partnerRole] != null ? 46 : 36;
+      score += engBase - engineBadness(state, role, value, pid);
+      if (switchUseful) score -= 7;
       if (radioUseful) score -= 10;
     } else if (slot === 'radio') {
-      if (state.planes[state.pos + value] > 0) {
-        score += 54 + Math.max(0, 5 - value) * 8;
-        if (value <= move + 1) score += 26; /* 就嚟行到嗰格 */
-        if (round >= 6) score += 20;
+      if (vPlanes[state.pos + value] > 0) {
+        score += 58 + Math.max(0, 5 - value) * 8;
+        if (value <= move + 1) score += 32;
+        if (round >= 5) score += 22;
+        if (ph === '清前面架機') score += 28;
+      } else if (state.special === 'fog' && planesLeft(state) > visCount &&
+                 value >= FOG_RANGE + 1 && value <= 5 && state.pos + value < state.trackLength) {
+        score += (ph === '清前面架機' ? 20 : 8);
       } else {
-        score -= 10;
+        score -= 16;
       }
     } else if (slot === 'focus') {
-      score += state.coffee < COFFEE_MAX ? 12 : -30;
-      if (switchUseful) score -= 16;
+      score += state.coffee < COFFEE_MAX ? (ph === '留咖啡俾關鍵位' ? 20 : 12) : -35;
+      if (round >= 6 && state.coffee >= 1) score -= 8;
+      if (switchUseful) score -= 18;
       if (radioUseful) score -= 18;
     } else {
       var kind = /^(gear|flap|brake)/.exec(slot)[1];
-      /* 開關太早放會移標令控速難咗，中後段先放 */
-      if (kind === 'gear') score += (round >= 5 ? 30 : 4) + round * 2;
-      if (kind === 'flap') score += (round >= 4 ? 28 : 6) + round * 2;
-      if (kind === 'brake') score += (round >= 4 ? 26 : 8) + round * 2 + (value === 6 ? 14 : 0);
-      if (round >= 6 && kind !== 'brake') score += 42; /* 降落前必須放齊 */
-      if (round >= ROUNDS) score += 55;
-      if (radioUseful) score -= 12;
+      if (kind === 'gear') {
+        score += (round >= 5 ? 38 : (round >= 3 ? 20 : 8)) + round * 3;
+        if (round <= 3 && value >= 5 && dist >= roundsLeft) score -= 24;
+        if (needTwoNow && gearCount(state) >= 1) score -= 20;
+        if (gearCount(state) < 3 && round >= 6) score += 52;
+        if (gearBlocksArrival(state, pid, cand)) score -= 110;
+        if (ph === '放起落架／襟翼') score += 24;
+      } else if (kind === 'flap') {
+        score += (round >= 4 ? 36 : (round >= 2 ? 16 : 6)) + round * 3;
+        /* 若仍需要行 2 格追進度，暫緩放第 3/4 組襟翼免得橙標推到太右 */
+        if (needTwoNow && flapCount(state) >= 2) score -= 34;
+        if (flapCount(state) < 4 && round >= 6) score += 52;
+        if (ph === '放起落架／襟翼') score += 24;
+      } else if (kind === 'brake') {
+        var bIdx = Number(slot.slice(5));
+        score += (round >= 3 ? 26 : 12) + round * 4 + bIdx * 10 + (value === 6 ? 22 : 0);
+        if (round >= 5) score += 28;
+        if (round >= 6) score += 32;
+        if (ph === '煞車要跟上') score += 26;
+      }
+      if (round >= ROUNDS) score += 66;
+      if (radioUseful && value <= move + 1) score -= 16;
     }
     score -= reservePenalty(state, pid, cand) * 0.92;
     return score;
+  }
+
+  function dieKeepUtility(state, pid, die) {
+    var player = playerById(state, pid);
+    var role = player.role;
+    var v = die.value;
+    var vPlanes = visiblePlanes(state);
+    var best = 0;
+    if (role === 'captain' && state.gear.some(function (g, i) { return g == null && GEAR_VALUES[i].indexOf(v) >= 0; })) best = Math.max(best, 3);
+    if (role === 'captain' && brakeCount(state) < 3 && BRAKE_VALUES[brakeCount(state)][0] === v) best = Math.max(best, 4);
+    if (role === 'copilot' && flapCount(state) < 4 && FLAP_VALUES[flapCount(state)].indexOf(v) >= 0) best = Math.max(best, 3);
+    if (vPlanes[state.pos + v] > 0 && state.placed.radio[role].length < (role === 'captain' ? 1 : 2)) best = Math.max(best, 4);
+    if (state.placed.axis[role] == null) {
+      if (axisBadness(state, role, v) <= 18) best = Math.max(best, 3);
+    }
+    if (state.placed.engine[role] == null) {
+      if (engineBadness(state, role, v, pid) <= 22) best = Math.max(best, 3);
+    }
+    if (state.round >= ROUNDS && v <= 3) best = Math.max(best, 3);
+    return best;
   }
 
   function botMove(state, pid) {
@@ -655,6 +922,13 @@
       if (state.briefReady[pid]) return null;
       return { type: 'brief', playerId: pid, phrase: botBriefPhrase(state, pid) };
     }
+    if (state.phase === 'reroll') {
+      if (state.rerollDone && state.rerollDone[pid]) return null;
+      var toReroll = diceLeft(state, pid).filter(function (d) {
+        return dieKeepUtility(state, pid, d) < 2;
+      }).map(function (d) { return d.id; });
+      return { type: 'reroll', playerId: pid, dieIds: toReroll };
+    }
     if (state.phase !== 'placing' || state.turn !== pid) return null;
     var cands = legalPlacements(state, pid);
     if (!cands.length) return null;
@@ -663,6 +937,9 @@
       var s = scorePlacement(state, pid, cand);
       if (s > bestScore) { bestScore = s; best = cand; }
     });
+    if ((state.rerolls || 0) > 0 && bestScore < -180 && diceLeft(state, pid).length >= 1) {
+      return { type: 'startReroll', playerId: pid };
+    }
     return {
       type: 'place', playerId: pid,
       dieId: best.dieId, slot: best.slot, coffeeDelta: best.coffeeDelta
@@ -671,7 +948,7 @@
 
   var api = {
     VERSION: VERSION, ROUNDS: ROUNDS, DICE_PER_ROUND: DICE_PER_ROUND,
-    COFFEE_MAX: COFFEE_MAX, TILT_CRASH: TILT_CRASH,
+    COFFEE_MAX: COFFEE_MAX, REROLL_MAX: REROLL_MAX, TILT_CRASH: TILT_CRASH, FOG_RANGE: FOG_RANGE,
     AIRPORTS: AIRPORTS, PHRASES: PHRASES,
     GEAR_VALUES: GEAR_VALUES, FLAP_VALUES: FLAP_VALUES,
     BRAKE_VALUES: BRAKE_VALUES, BRAKE_SPEED: BRAKE_SPEED,
@@ -682,6 +959,8 @@
     gearCount: gearCount, flapCount: flapCount, brakeCount: brakeCount,
     brakeValue: brakeValue, blueThreshold: blueThreshold,
     orangeThreshold: orangeThreshold, planesLeft: planesLeft,
+    visiblePlanes: visiblePlanes, partnerBriefPhrase: partnerBriefPhrase,
+    upcomingWind: upcomingWind, nextRoundWind: nextRoundWind,
     desiredMove: desiredMove, targetSpeedRange: targetSpeedRange,
     landingChecks: landingChecks, altitudeOf: altitudeOf
   };
