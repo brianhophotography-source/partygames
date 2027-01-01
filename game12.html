@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>降落拍檔｜PARTY GAMES</title>
+<meta name="description" content="2人合作降落！機長同副機長唔可以講骰面，靠簡報短句配合：守水平、控速度、清航道飛機、放齊起落架襟翼煞車，7回合安全降落！">
+<meta name="theme-color" content="#071626">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PARTY GAMES 派對遊戲">
+<meta property="og:title" content="降落拍檔｜PARTY GAMES">
+<meta property="og:description" content="2人合作降落，唔講得骰面！守水平、控速度、清飛機，7回合降落成功定墜機？">
+<meta property="og:url" content="https://brianhophotography-source.github.io/partygames/game12.html">
+<meta property="og:image" content="https://brianhophotography-source.github.io/partygames/images/game12.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="降落拍檔｜PARTY GAMES">
+<meta name="twitter:description" content="2人合作降落，唔講得骰面！守水平、控速度、清飛機，7回合降落成功定墜機？">
+<meta name="twitter:image" content="https://brianhophotography-source.github.io/partygames/images/game12.jpg">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:#071626;color:#e8f2fb;min-height:100dvh;
+    background-image:radial-gradient(ellipse at 50% -10%,#16456e 0%,#071626 62%);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:10px 10px 28px}
+  .hidden{display:none!important}
+  button{font-family:inherit;cursor:pointer}
+  .topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .icon-btn{background:rgba(16,44,72,.9);color:#e8f2fb;border:1.5px solid #2f6ea3;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700}
+  .topbar .spacer{flex:1}
+  .logo{font-weight:900;letter-spacing:.08em;color:#8fd0ff;font-size:15px}
+  h1{font-size:34px;margin:6px 0 2px;letter-spacing:.12em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+  .sub{color:#a9c8e2;font-size:14px;line-height:1.55}
+  .panel{background:linear-gradient(180deg,rgba(14,40,66,.94),rgba(8,26,44,.96));border:1.5px solid #2f6ea3;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  label.field{display:block;font-size:13px;color:#a9c8e2;font-weight:700;margin:10px 0 5px}
+  input[type=text]{width:100%;padding:12px;border-radius:11px;border:1.5px solid #2f6ea3;background:#0a2036;color:#fff;font-size:17px;font-weight:700}
+  select{width:100%;padding:12px;border-radius:11px;border:1.5px solid #2f6ea3;background:#0a2036;color:#fff;font-size:16px;font-weight:700}
+  .btn{display:block;width:100%;padding:14px;border-radius:13px;border:none;margin-top:10px;font-size:17px;font-weight:900;letter-spacing:.04em;background:linear-gradient(180deg,#2f8fe0,#1a5f9e);color:#fff;box-shadow:0 6px 18px rgba(47,143,224,.4)}
+  .btn.orange{background:linear-gradient(180deg,#f08a2e,#c25e10);box-shadow:0 6px 18px rgba(240,138,46,.4)}
+  .btn.ghost{background:rgba(16,44,72,.9);color:#e8f2fb;border:1.5px solid #2f6ea3;box-shadow:none}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:9px}.row>*{flex:1}
+  .muted{color:#a9c8e2;font-size:13px;line-height:1.5}
+  .room-code{font-size:40px;font-weight:900;letter-spacing:.18em;text-align:center;color:#fff}
+  .qr-box{text-align:center;margin:8px 0}
+  .seat{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid #2f6ea3;border-radius:12px;margin-top:8px;background:rgba(10,32,54,.8);font-weight:800}
+  .seat .dot{width:11px;height:11px;border-radius:50%;background:#39d98a;flex:0 0 auto}
+  .seat .dot.off{background:#5a7186}
+  .seat .tag{margin-left:auto;font-size:12px;color:#a9c8e2}
+  .check-row{display:flex;align-items:center;gap:9px;font-weight:800;margin:12px 0 2px;font-size:15px}
+  .check-row input{width:22px;height:22px}
+  .phase-banner{
+    text-align:center;font-size:20px;font-weight:900;letter-spacing:.04em;
+    background:linear-gradient(180deg,#123c63,#0b2745);border:1.5px solid #3d84bd;
+    border-radius:14px;padding:11px 8px;margin-bottom:9px;color:#fff;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
+  }
+  .phase-banner.warn{border-color:#f0b02e;color:#ffe2a3}
+  .phase-banner.danger{border-color:#e04a3a;color:#ffc4ba}
+  /* 駕駛艙擋風玻璃 */
+  .cockpit{
+    position:relative;height:104px;border-radius:16px;overflow:hidden;
+    border:2px solid #2f6ea3;background:linear-gradient(180deg,#7ec3ee 0%,#cfe9f7 52%,#8fb8a8 53%,#5d8a72 100%);
+    box-shadow:inset 0 0 0 6px rgba(8,26,44,.55),0 10px 26px rgba(0,0,0,.5);
+  }
+  .horizon{position:absolute;left:-12%;right:-12%;top:52%;height:3px;background:rgba(255,255,255,.85);transform-origin:50% 50%;transition:transform .6s ease}
+  .runway{
+    position:absolute;left:50%;bottom:0;width:190px;height:76px;transform:translateX(-50%);
+    background:linear-gradient(180deg,#9aa7b1,#5d6871);
+    clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);
+  }
+  .runway::after{content:"";position:absolute;left:50%;top:6%;bottom:4%;width:5px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,#fff 0 12px,transparent 12px 24px)}
+  .cloud{position:absolute;background:rgba(255,255,255,.9);border-radius:999px;filter:blur(1px)}
+  .gauge{
+    position:absolute;top:8px;background:rgba(6,22,38,.78);color:#fff;border:1.5px solid rgba(143,208,255,.7);
+    border-radius:11px;padding:5px 10px;font-weight:900;font-size:14px;text-align:center;line-height:1.25;
+  }
+  .gauge small{display:block;font-size:10px;color:#a9c8e2;letter-spacing:.12em}
+  .gauge.alt{left:8px}.gauge.spd{right:8px}
+  .tilt-meter{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:rgba(6,22,38,.78);padding:5px 9px;border-radius:999px;border:1.5px solid rgba(143,208,255,.7)}
+  .tilt-meter i{width:13px;height:13px;border-radius:50%;background:#33536e;display:block}
+  .tilt-meter i.on{background:#f0b02e;box-shadow:0 0 8px #f0b02e}
+  .tilt-meter i.center{background:#39d98a}
+  .tilt-meter i.center.off{background:#33536e}
+  /* 航道 */
+  .track{display:flex;gap:4px;margin:9px 0 2px}
+  .cell{
+    flex:1;min-height:38px;border:1.5px dashed #2f6ea3;border-radius:10px;position:relative;
+    display:flex;align-items:center;justify-content:center;font-size:19px;color:#8fd0ff;background:rgba(10,32,54,.75);
+  }
+  .cell small{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:9px;color:#7fa6c4}
+  .cell.me{background:linear-gradient(180deg,#2f8fe0,#1a5f9e);color:#fff;border-style:solid;font-weight:900}
+  .cell.airport{background:linear-gradient(180deg,#1f7a4d,#14532f);color:#fff;border-style:solid;font-size:13px;font-weight:900}
+  .cell.plane{color:#ffb3a3;border-color:#e04a3a}
+  /* 控制面板 */
+  .board{background:linear-gradient(180deg,#102c48,#0a2036);border:2px solid #2f6ea3;border-radius:16px;padding:10px;margin-top:9px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  .board h3{margin:7px 2px 5px;font-size:13px;letter-spacing:.14em;color:#8fd0ff}
+  .board h3:first-child{margin-top:0}
+  .slot-row{display:flex;gap:7px}
+  .slot{
+    flex:1;border:2px solid #33536e;border-radius:12px;background:rgba(6,22,38,.85);color:#a9c8e2;
+    padding:6px 4px;text-align:center;font-weight:800;font-size:12px;line-height:1.3;min-height:50px;
+  }
+  .slot b{display:block;font-size:22px;color:#fff;line-height:1.1}
+  .slot.cap{border-color:#2f8fe0}.slot.cop{border-color:#f08a2e}
+  .slot.filled{background:linear-gradient(180deg,#1d4e79,#123c63);color:#cfe9ff}
+  .slot.filled.cop{background:linear-gradient(180deg,#7a4416,#54300e)}
+  .slot.legal{border-color:#39d98a;box-shadow:0 0 0 2px rgba(57,217,138,.45),0 0 14px rgba(57,217,138,.5);color:#d8ffe9;animation:pulse 1.1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .slot.partner{opacity:.72}
+  .slot.lamp-on{background:linear-gradient(180deg,#1f7a4d,#14532f);border-color:#39d98a;color:#d8ffe9}
+  .speed-scale{display:flex;align-items:center;gap:3px;margin:6px 2px 0;font-size:11px;color:#a9c8e2;font-weight:800}
+  .speed-scale .seg{flex:1;text-align:center;border-radius:6px;padding:4px 0;background:#33536e;color:#cfe9ff}
+  .speed-scale .seg.slow{background:#2f6ea3}.speed-scale .seg.mid{background:#1f7a4d}.speed-scale .seg.fast{background:#c25e10}
+  .coffee-line{display:flex;align-items:center;gap:8px;font-weight:900;margin-top:8px;font-size:15px}
+  .coffee-cup{width:26px;height:26px;border-radius:50%;border:2px solid #33536e;background:#0a2036;opacity:.45;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#f0c76a}
+  .coffee-cup.full{background:#6b4210;color:#ffe2a3;opacity:1;border-color:#f0b02e;box-shadow:0 0 9px rgba(240,176,46,.7)}
+  /* 簡報 + 骰 */
+  .phrase-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+  .phrase{padding:13px 6px;border-radius:12px;border:2px solid #2f6ea3;background:rgba(10,32,54,.9);color:#e8f2fb;font-size:16px;font-weight:900}
+  .phrase.sel{border-color:#39d98a;background:linear-gradient(180deg,#1f7a4d,#14532f);color:#fff}
+  .dice-tray{display:flex;gap:9px;margin-top:10px;justify-content:center}
+  .die{
+    width:62px;height:62px;border-radius:15px;border:3px solid #8fd0ff;position:relative;
+    background:linear-gradient(145deg,#ffffff,#cfe3f2);color:#0b2745;
+    font-size:30px;font-weight:900;box-shadow:0 7px 16px rgba(0,0,0,.5);
+  }
+  .die.cop{border-color:#f0a35e}
+  .die.sel{outline:3px solid #39d98a;transform:translateY(-6px)}
+  .die.used{opacity:.32;transform:none}
+  .die small{position:absolute;bottom:3px;left:0;right:0;font-size:10px;font-weight:900;color:#41627f}
+  .detail-bar{text-align:center;font-weight:800;color:#cfe9ff;margin-top:9px;min-height:22px;font-size:15px}
+  .act-row{display:flex;gap:8px;margin-top:8px}
+  .act-row .btn{margin-top:0}
+  .log-box{margin-top:11px;background:rgba(6,22,38,.8);border:1.5px solid #234a6b;border-radius:13px;padding:10px 12px;font-size:13px;line-height:1.65;color:#cfe9ff;max-height:150px;overflow:auto}
+  .overlay{position:fixed;inset:0;background:rgba(3,12,22,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal{background:linear-gradient(180deg,#123c63,#0b2745);border:2px solid #3d84bd;border-radius:18px;padding:18px;max-width:480px;width:100%;max-height:88dvh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .modal h2{margin:0 0 10px;font-size:23px;color:#fff}
+  .modal p{line-height:1.65;color:#d8ecfa}
+  .check-list{list-style:none;padding:0;margin:10px 0}
+  .check-list li{padding:8px 11px;border-radius:10px;margin-top:6px;font-weight:800;background:rgba(6,22,38,.7)}
+  .check-list li.ok{color:#8ff0bd}.check-list li.bad{color:#ffb3a3}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0b2745;color:#fff;border:1.5px solid #3d84bd;padding:11px 17px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .hero-svg{width:100%;border-radius:16px;border:2px solid #2f6ea3;display:block;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="homeBtn" type="button">⌂ 首頁</button>
+    <button class="icon-btn hidden" id="leaveBtn" type="button">離開</button>
+    <div class="spacer"></div>
+    <span class="logo">UNIT-12 · 降落拍檔</span>
+    <button class="icon-btn" id="soundBtn" type="button">音效：開</button>
+  </div>
+
+  <section id="v-entry">
+    <svg class="hero-svg" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="飛機駕駛艙望向跑道">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5fb2e8"/><stop offset=".55" stop-color="#cfe9f7"/><stop offset="1" stop-color="#7fae94"/>
+        </linearGradient>
+      </defs>
+      <rect width="1000" height="520" fill="url(#sky)"/>
+      <circle cx="830" cy="90" r="46" fill="#fff3c4"/>
+      <g fill="#ffffff" opacity=".92">
+        <ellipse cx="180" cy="110" rx="120" ry="34"/><ellipse cx="260" cy="92" rx="90" ry="30"/>
+        <ellipse cx="700" cy="170" rx="130" ry="32"/><ellipse cx="120" cy="230" rx="100" ry="26"/>
+      </g>
+      <path d="M0 330 L1000 330 L1000 520 L0 520 Z" fill="#5d8a72"/>
+      <path d="M440 330 L560 330 L760 520 L240 520 Z" fill="#5d6871"/>
+      <g fill="#ffffff"><rect x="492" y="345" width="16" height="34"/><rect x="490" y="400" width="20" height="46"/><rect x="486" y="468" width="28" height="52"/></g>
+      <g fill="#0b2745">
+        <path d="M60 520 L60 380 Q60 330 130 322 L300 310 L330 520 Z"/>
+        <path d="M940 520 L940 380 Q940 330 870 322 L700 310 L670 520 Z"/>
+        <rect x="330" y="452" width="340" height="68"/>
+      </g>
+      <g>
+        <circle cx="420" cy="486" r="21" fill="#123c63" stroke="#2f8fe0" stroke-width="5"/>
+        <circle cx="500" cy="486" r="21" fill="#123c63" stroke="#39d98a" stroke-width="5"/>
+        <circle cx="580" cy="486" r="21" fill="#123c63" stroke="#f08a2e" stroke-width="5"/>
+      </g>
+      <text x="500" y="80" text-anchor="middle" font-size="58" font-weight="900" fill="#0b2745" letter-spacing="10">降落拍檔</text>
+      <text x="500" y="122" text-anchor="middle" font-size="25" font-weight="700" fill="#16456e">唔講得骰面 · 靠默契降落</text>
+    </svg>
+    <h1>降落拍檔</h1>
+    <p class="sub">2 人合作：一人機長（藍）、一人副機長（橙）。每回合簡報講目標、<b>唔可以講骰面</b>，各自暗擲 4 粒骰輪流放。守水平、控速度、清航道飛機、放齊起落架／襟翼／煞車——7 回合後成功降落，定係墜機？</p>
+    <div class="panel">
+      <label class="field" for="nickname">你嘅名</label>
+      <input type="text" id="nickname" maxlength="12" placeholder="例如：阿明">
+      <label class="field" for="airportSel">機場難度</label>
+      <select id="airportSel">
+        <option value="kaitak">啟德舊機場（易）· 航道 7 格 · 2 架飛機</option>
+        <option value="cheklapkok">赤鱲角（中）· 航道 7 格 · 4 架飛機</option>
+        <option value="mountain">山區機場（難）· 航道 8 格 · 5 架飛機</option>
+      </select>
+      <label class="field" for="roleSel">你做邊個位</label>
+      <select id="roleSel">
+        <option value="captain">機長（藍）· 起落架／煞車／無線電×1</option>
+        <option value="copilot">副機長（橙）· 襟翼／無線電×2</option>
+      </select>
+      <button class="btn" id="createBtn" type="button">開房合作</button>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="joinCode" maxlength="6" placeholder="6 位房號" style="text-transform:uppercase">
+        <button class="btn orange" id="joinBtn" type="button" style="margin-top:0;flex:0 0 34%">入房</button>
+      </div>
+      <button class="btn orange" id="soloBtn" type="button">單機＋電腦拍檔</button>
+      <button class="btn ghost" id="tutorialBtn" type="button">教學：5 步識玩</button>
+    </div>
+  </section>
+
+  <section id="v-lobby" class="hidden">
+    <div class="panel">
+      <p class="muted" style="text-align:center;margin:0">房號（俾拍檔掃 QR 或入房號）</p>
+      <div class="room-code" id="lobbyCode">------</div>
+      <div class="qr-box" id="qrBox"></div>
+      <div id="seatList"></div>
+      <div id="hostControls" class="hidden">
+        <label class="field" for="lobbyAirport">機場難度</label>
+        <select id="lobbyAirport">
+          <option value="kaitak">啟德舊機場（易）</option>
+          <option value="cheklapkok">赤鱲角（中）</option>
+          <option value="mountain">山區機場（難）</option>
+        </select>
+        <label class="field" for="lobbyRole">房主做邊個位</label>
+        <select id="lobbyRole">
+          <option value="captain">機長（藍）</option>
+          <option value="copilot">副機長（橙）</option>
+        </select>
+        <label class="check-row"><input type="checkbox" id="botCheck" checked> 未夠 2 人時用電腦拍檔補位</label>
+        <button class="btn" id="startBtn" type="button">起飛降落</button>
+      </div>
+      <p class="muted" id="lobbyHint" style="text-align:center">等房主開始…</p>
+      <button class="btn ghost" id="renameBtn" type="button">改名</button>
+      <button class="btn ghost" id="lobbyTutorialBtn" type="button">教學：5 步識玩</button>
+    </div>
+  </section>
+
+  <section id="v-game" class="hidden">
+    <div class="phase-banner" id="phaseBanner">準備降落</div>
+    <div class="cockpit" id="cockpit"></div>
+    <div class="track" id="track"></div>
+    <div id="briefArea"></div>
+    <div id="diceArea"></div>
+    <div class="detail-bar" id="detailBar"></div>
+    <div class="act-row" id="actRow"></div>
+    <div class="board" id="board"></div>
+    <div class="log-box" id="logBox"></div>
+  </section>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div id="modalFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="common.js"></script>
+<script src="skyteam-logic.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SkyTeamLogic;
+  var GAME = 'skyteam';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return window.PG ? PG.esc(s) : String(s == null ? '' : s); }
+
+  var solo = false, uid = null, code = null, meta = null, seats = {};
+  var pub = null, myDice = [], hostState = null, localState = null;
+  var selectedDieId = null, coffeeDelta = 0, selectedPhrase = null;
+  var botTimer = null, botKey = '', gameEndLogged = false, errorInit = false, lastErrorTs = 0;
+  var resultShownKey = '';
+  var soundOn = true;
+  try { soundOn = localStorage.getItem('pg_sound') !== 'off'; } catch (e) {}
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function sfx(kind) {
+    if (!soundOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = sfx.ctx || (sfx.ctx = new AC());
+      var notes = { place: [520], good: [660, 880], error: [180], crash: [320, 220, 140], win: [523, 659, 784, 1046] }[kind] || [440];
+      notes.forEach(function (f, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.16);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.11); o.stop(ctx.currentTime + i * 0.11 + 0.18);
+      });
+    } catch (e) {}
+  }
+  function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function updateSoundBtn() { $('soundBtn').textContent = '音效：' + (soundOn ? '開' : '關'); }
+  updateSoundBtn();
+  $('soundBtn').addEventListener('click', function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem('pg_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+    updateSoundBtn();
+  });
+
+  function showModal(title, bodyHtml, footHtml) {
+    $('modalTitle').textContent = title;
+    $('modalBody').innerHTML = bodyHtml;
+    $('modalFoot').innerHTML = footHtml || '';
+    $('overlay').classList.remove('hidden');
+  }
+  function closeModal() { $('overlay').classList.add('hidden'); }
+  function openDialog(title, text, okLabel, withInput, inputValue, cb) {
+    showModal(title,
+      (text ? '<p>' + esc(text) + '</p>' : '') +
+      (withInput ? '<input type="text" id="dialogInput" maxlength="12" value="' + esc(inputValue || '') + '">' : ''),
+      '<div class="row"><button class="btn ghost" id="dialogCancel" type="button">取消</button>' +
+      '<button class="btn" id="dialogOk" type="button" style="margin-top:10px">' + esc(okLabel) + '</button></div>');
+    $('dialogCancel').onclick = closeModal;
+    $('dialogOk').onclick = function () {
+      var v = withInput ? $('dialogInput').value : '';
+      closeModal();
+      cb(v);
+    };
+    if (withInput) setTimeout(function () { var i = $('dialogInput'); if (i) { i.focus(); i.select(); } }, 60);
+  }
+
+  function isHost() { return !!(meta && uid && meta.host === uid); }
+  function isBotUid(u) { return String(u).indexOf('bot-') === 0; }
+  function nicknameOrDefault() {
+    var n = PG.cleanNickname($('nickname').value || PG.getNickname());
+    PG.setNickname(n);
+    $('nickname').value = n;
+    return n;
+  }
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      return Object.keys(v).sort(function (a, b) { return a - b; }).map(function (k) { return v[k]; });
+    }
+    return [];
+  }
+  function normalizePub(s) {
+    if (!s || typeof s !== 'object' || !s.phase || s.phase === 'lobby') return null;
+    s.players = asArray(s.players);
+    s.gear = asArray(s.gear); s.flaps = asArray(s.flaps); s.brakes = asArray(s.brakes);
+    s.log = asArray(s.log);
+    s.planes = s.planes || {};
+    s.placed = s.placed || { axis: {}, engine: {}, radio: { captain: [], copilot: [] }, focus: {} };
+    s.placed.radio = s.placed.radio || {};
+    s.placed.radio.captain = asArray(s.placed.radio.captain);
+    s.placed.radio.copilot = asArray(s.placed.radio.copilot);
+    s.briefPhrase = s.briefPhrase || {};
+    s.briefReady = s.briefReady || {};
+    s.diceLeft = s.diceLeft || {};
+    if (s.result && s.result.checks) s.result.checks = asArray(s.result.checks);
+    return s;
+  }
+  function normalizeState(s) {
+    if (!s || typeof s !== 'object' || !s.players) return null;
+    s.players = asArray(s.players);
+    s.gear = asArray(s.gear); s.flaps = asArray(s.flaps); s.brakes = asArray(s.brakes);
+    s.log = asArray(s.log);
+    s.planes = s.planes || {};
+    s.placed.radio.captain = asArray(s.placed.radio.captain);
+    s.placed.radio.copilot = asArray(s.placed.radio.copilot);
+    Object.keys(s.dice || {}).forEach(function (pid) { s.dice[pid] = asArray(s.dice[pid]); });
+    return s;
+  }
+
+  /* ---------- 入口 ---------- */
+  function setBusy(v) {
+    ['createBtn', 'joinBtn', 'soloBtn'].forEach(function (id) { $(id).disabled = v; });
+  }
+  $('createBtn').addEventListener('click', function () {
+    setBusy(true);
+    PG.createRoom(GAME, nicknameOrDefault(), {
+      bots: true, airport: $('airportSel').value, hostRole: $('roleSel').value
+    }).then(function (roomCode) {
+      return PG.ready().then(function (ctx) {
+        uid = ctx.uid; solo = false; setBusy(false); enterRoom(roomCode);
+      });
+    }).catch(function (e) { setBusy(false); toast('開房失敗：' + (e.message || e)); });
+  });
+  function doJoin(roomCode) {
+    setBusy(true);
+    PG.joinRoom(roomCode, nicknameOrDefault(), GAME).then(function () {
+      return PG.ready().then(function (ctx) {
+        uid = ctx.uid; solo = false; setBusy(false); enterRoom(roomCode);
+      });
+    }).catch(function (e) { setBusy(false); toast(e.message || '入唔到房'); });
+  }
+  $('joinBtn').addEventListener('click', function () { doJoin($('joinCode').value); });
+  $('joinCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('joinBtn').click(); });
+  $('soloBtn').addEventListener('click', startSolo);
+  $('tutorialBtn').addEventListener('click', function () { showTutorial(0); });
+  $('lobbyTutorialBtn').addEventListener('click', function () { showTutorial(0); });
+  $('homeBtn').addEventListener('click', function () {
+    if (solo || !code) {
+      openDialog('返去首頁？', solo ? '單機飛行會結束。' : '', '返首頁', false, '', function () { location.href = 'index.html'; });
+    } else {
+      openDialog('返去首頁？', '你會離開呢間房。', '離開返首頁', false, '', function () {
+        var done = function () { location.href = 'index.html'; };
+        PG.leaveRoom(code).then(done, done);
+      });
+    }
+  });
+  $('leaveBtn').addEventListener('click', function () {
+    openDialog('離開呢間房？', '', '離開', false, '', function () {
+      var done = function () { location.href = 'game12.html'; };
+      if (code && !solo) PG.leaveRoom(code).then(done, done); else done();
+    });
+  });
+  $('renameBtn').addEventListener('click', renameSelf);
+
+  function startSolo() {
+    solo = true;
+    uid = 'me';
+    code = null;
+    var myRole = $('roleSel').value;
+    var botRole = myRole === 'captain' ? 'copilot' : 'captain';
+    localState = L.createGame([
+      { id: 'me', name: nicknameOrDefault(), role: myRole },
+      { id: 'bot-1', name: '電腦拍檔', isBot: true, role: botRole }
+    ], $('airportSel').value);
+    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = '';
+    syncLocalView();
+    render();
+    maybeBotTurn();
+  }
+  function syncLocalView() {
+    pub = L.publicSnapshot(localState);
+    myDice = L.privateFor(localState, uid).dice;
+  }
+
+  /* ---------- 入房 ---------- */
+  function enterRoom(roomCode) {
+    window.scrollTo(0, 0);
+    code = roomCode;
+    $('leaveBtn').classList.remove('hidden');
+    try { PG.setPresence(code, GAME); } catch (e) {}
+    var ref = PG.roomRef(code);
+    ref.child('meta').on('value', function (snap) {
+      meta = snap.val();
+      if (!meta) { toast('間房唔見咗，可能已經解散。'); return; }
+      var err = meta.lastError && meta.lastError[uid];
+      if (!errorInit) {
+        errorInit = true;
+        if (err && err.ts) lastErrorTs = err.ts;
+      } else if (err && err.ts && err.ts > lastErrorTs) {
+        lastErrorTs = err.ts;
+        toast(err.msg || '動作唔受理');
+        sfx('error');
+      }
+      if (meta.settings) {
+        if (meta.settings.airport) $('lobbyAirport').value = meta.settings.airport;
+        if (meta.settings.hostRole) $('lobbyRole').value = meta.settings.hostRole;
+        $('botCheck').checked = meta.settings.bots !== false;
+      }
+      attachActionsIfHost();
+      maybeRestoreHost();
+      render();
+    });
+    ref.child('seats').on('value', function (snap) { seats = snap.val() || {}; render(); });
+    ref.child('public').on('value', function (snap) {
+      pub = normalizePub(snap.val());
+      render();
+    });
+    ref.child('private/' + uid).on('value', function (snap) {
+      var v = snap.val() || {};
+      myDice = asArray(v.dice);
+      render();
+    });
+    render();
+  }
+  var actionsAttached = false;
+  function attachActionsIfHost() {
+    if (!isHost() || actionsAttached) return;
+    actionsAttached = true;
+    PG.roomRef(code).child('actions').on('child_added', function (snap) {
+      var action = snap.val() || {};
+      snap.ref.remove().catch(function () {});
+      handleGuestAction(action);
+    });
+  }
+  function maybeRestoreHost() {
+    if (!isHost() || hostState || !meta || meta.status === 'lobby') return;
+    PG.roomRef(code).child('hostPrivate/state').once('value').then(function (snap) {
+      var st = normalizeState(snap.val());
+      if (st && !hostState) {
+        hostState = st;
+        gameEndLogged = hostState.phase === 'ended';
+        toast('已還原飛行，繼續做裁判');
+        render();
+        maybeBotTurn();
+      }
+    }).catch(function () {});
+  }
+
+  /* ---------- 房主裁判 ---------- */
+  function syncState() {
+    if (!isHost() || !hostState) return Promise.resolve();
+    var ref = PG.roomRef(code);
+    var writes = [
+      ref.child('public').set(L.publicSnapshot(hostState)),
+      ref.child('hostPrivate').set({ state: hostState }),
+      ref.child('meta/status').set(hostState.phase)
+    ];
+    hostState.players.forEach(function (p) {
+      if (p.isBot) return;
+      writes.push(ref.child('private/' + p.id).set(L.privateFor(hostState, p.id)));
+    });
+    return Promise.all(writes).catch(function (e) { toast('同步失敗：' + (e.message || e)); });
+  }
+  function notifyGuest(guestUid, msg) {
+    if (!code || !guestUid || isBotUid(guestUid)) return;
+    PG.roomRef(code).child('meta/lastError/' + guestUid)
+      .set({ msg: String(msg || '動作唔受理'), ts: Date.now() }).catch(function () {});
+  }
+  function handleEvents(events, state) {
+    if (!events) return;
+    if (events.indexOf('crash') >= 0) { sfx('crash'); vibrate([120, 60, 200]); }
+    else if (events.indexOf('landed') >= 0) { sfx('win'); vibrate([80, 40, 80, 40, 160]); }
+    else if (events.indexOf('radioClear') >= 0 || events.indexOf('gear') >= 0 ||
+             events.indexOf('flap') >= 0 || events.indexOf('brake') >= 0) sfx('good');
+    else if (events.indexOf('place') >= 0 || events.length) sfx('place');
+  }
+  function applyAsHost(action) {
+    if (solo) return applyLocal(action);
+    if (!hostState) { toast('飛行未開始'); return false; }
+    var result = L.applyAction(hostState, action);
+    if (!result.ok) {
+      if (action.playerId === uid) { toast(result.error); sfx('error'); }
+      else if (action.playerId) notifyGuest(action.playerId, result.error);
+      return false;
+    }
+    hostState = result.state;
+    handleEvents(result.events, hostState);
+    if (hostState.phase === 'ended' && !gameEndLogged) {
+      gameEndLogged = true;
+      try { PG.logEvent('game_end', GAME, code, { players: hostState.players.length }); } catch (e) {}
+    }
+    syncState();
+    render();
+    maybeBotTurn();
+    return true;
+  }
+  function applyLocal(action) {
+    if (!localState) return false;
+    var result = L.applyAction(localState, action);
+    if (!result.ok) {
+      if (action.playerId === uid) { toast(result.error); sfx('error'); }
+      return false;
+    }
+    localState = result.state;
+    selectedDieId = null; coffeeDelta = 0;
+    if (localState.phase === 'briefing') selectedPhrase = null;
+    handleEvents(result.events, localState);
+    syncLocalView();
+    render();
+    maybeBotTurn();
+    return true;
+  }
+  function handleGuestAction(action) {
+    if (!action || !action.uid || action.uid === uid || isBotUid(action.uid)) return;
+    var payload = action.payload || {};
+    if (action.type === 'brief' || action.type === 'place') {
+      var a = { type: action.type, playerId: action.uid };
+      Object.keys(payload).forEach(function (k) { a[k] = payload[k]; });
+      applyAsHost(a);
+    }
+  }
+  function sendAction(type, payload) {
+    if (solo || isHost()) {
+      var action = { type: type, playerId: uid };
+      if (payload) Object.keys(payload).forEach(function (k) { action[k] = payload[k]; });
+      if (applyAsHost(action)) { selectedDieId = null; coffeeDelta = 0; }
+      render();
+      return;
+    }
+    PG.roomRef(code).child('actions').push({
+      uid: uid, type: type, payload: payload || {}, ts: Date.now()
+    }).then(function () {
+      selectedDieId = null; coffeeDelta = 0;
+      render();
+    }).catch(function (e) { toast('送唔出：' + (e.message || e)); });
+  }
+
+  /* ---------- 電腦拍檔驅動 ---------- */
+  function pendingBot(state) {
+    if (!state || state.phase === 'ended') return null;
+    if (state.phase === 'briefing') {
+      var b = state.players.filter(function (p) { return p.isBot && !state.briefReady[p.id]; })[0];
+      return b ? b.id : null;
+    }
+    if (state.phase === 'placing') {
+      var p = state.players.filter(function (x) { return x.id === state.turn; })[0];
+      return p && p.isBot ? p.id : null;
+    }
+    return null;
+  }
+  function maybeBotTurn() {
+    var state = solo ? localState : hostState;
+    if (!state || (!solo && !isHost())) return;
+    var pid = pendingBot(state);
+    if (!pid) { botKey = ''; return; }
+    var key = state.phase + ':' + state.round + ':' + pid + ':' + (state.log[0] || '') + ':' +
+      state.players.map(function (p) {
+        return (state.dice[p.id] || []).filter(function (d) { return d.placedSlot; }).length;
+      }).join(',');
+    if (key === botKey) return;
+    botKey = key;
+    clearTimeout(botTimer);
+    botTimer = setTimeout(function () {
+      var st = solo ? localState : hostState;
+      if (!st || pendingBot(st) !== pid) { botKey = ''; maybeBotTurn(); return; }
+      try {
+        var move = L.botMove(st, pid);
+        if (!move) { botKey = ''; setTimeout(maybeBotTurn, 800); return; }
+        applyAsHost(move);
+      } catch (e) {
+        botKey = '';
+        setTimeout(maybeBotTurn, 800);
+      }
+    }, 850 + Math.random() * 600);
+  }
+  setInterval(function () { if (solo || isHost()) maybeBotTurn(); }, 1600);
+
+  /* ---------- 大廳 ---------- */
+  function sortedSeatUids() {
+    return Object.keys(seats).sort(function (a, b) {
+      return ((seats[a] && seats[a].joinedAt) || 0) - ((seats[b] && seats[b].joinedAt) || 0);
+    });
+  }
+  function onlineSeatUids() {
+    return sortedSeatUids().filter(function (u) { return seats[u] && seats[u].online !== false; });
+  }
+  function updateSettings() {
+    if (!isHost() || !meta || meta.status !== 'lobby') { render(); return; }
+    PG.roomRef(code).child('meta/settings').update({
+      bots: !!$('botCheck').checked,
+      airport: $('lobbyAirport').value,
+      hostRole: $('lobbyRole').value
+    }).catch(function (e) { toast('設定失敗：' + (e.message || e)); });
+  }
+  $('botCheck').addEventListener('change', updateSettings);
+  $('lobbyAirport').addEventListener('change', updateSettings);
+  $('lobbyRole').addEventListener('change', updateSettings);
+  $('startBtn').addEventListener('click', function () { startOnlineGame(); });
+  function startOnlineGame() {
+    if (!isHost()) return;
+    var humans = onlineSeatUids().slice(0, 2);
+    var settings = (meta && meta.settings) || {};
+    var useBot = settings.bots !== false;
+    var hostRole = settings.hostRole === 'copilot' ? 'copilot' : 'captain';
+    var otherRole = hostRole === 'captain' ? 'copilot' : 'captain';
+    var players = humans.map(function (u) {
+      return {
+        id: u, name: (seats[u] && seats[u].name) || '玩家',
+        role: u === uid ? hostRole : otherRole
+      };
+    });
+    if (players.length === 1 && useBot) {
+      players.push({ id: 'bot-1', name: '電腦拍檔', isBot: true, role: otherRole });
+    }
+    if (players.length < 2) { toast('要 2 位玩家，或者開電腦拍檔補位'); return; }
+    hostState = L.createGame(players, settings.airport || 'kaitak');
+    gameEndLogged = false;
+    selectedDieId = null; coffeeDelta = 0; selectedPhrase = null; resultShownKey = '';
+    syncState();
+    try { PG.logEvent('game_start', GAME, code, { players: players.length }); } catch (e) {}
+    render();
+    maybeBotTurn();
+  }
+  function backToLobby() {
+    if (solo) { startSolo(); return; }
+    if (!isHost()) { toast('等房主返大廳'); return; }
+    hostState = null;
+    pub = null;
+    var ref = PG.roomRef(code);
+    Promise.all([
+      ref.child('meta/status').set('lobby'),
+      ref.child('public').set({ phase: 'lobby' }),
+      ref.child('hostPrivate').remove()
+    ]).catch(function (e) { toast('返唔到大廳：' + (e.message || e)); });
+    render();
+  }
+  function renameSelf() {
+    openDialog('改名', '新名（最多 12 字）', '確定', true, (seats[uid] && seats[uid].name) || PG.getNickname(), function (v) {
+      var n = PG.cleanNickname(v);
+      PG.setNickname(n);
+      $('nickname').value = n;
+      if (code && !solo) {
+        PG.roomRef(code).child('seats/' + uid).update({ name: n })
+          .catch(function (e) { toast('改名失敗：' + (e.message || e)); });
+      }
+    });
+  }
+
+  /* ---------- 教學 ---------- */
+  var TUT = [
+    { t: '1／5 合作降落，唔講得骰面', b: '<p>你同拍檔一齊揸一架機：<b>機長（藍）</b>負責起落架、煞車；<b>副機長（橙）</b>負責襟翼。7 回合，高度由 7000 呎降到地面。</p><p>每回合先<b>簡報</b>：只可以揀預設短句講目標（例如「今回合行一步」），<b>唔可以講自己骰面</b>。之後各自暗擲 4 粒骰，輪流放落控制面板，放咗先公開。</p>' },
+    { t: '2／5 必放：水平軸＋引擎', b: '<p>每人每回合<b>必須</b>放 1 粒入<b>水平軸</b>、1 粒入<b>引擎</b>。</p><p>水平軸：兩粒比較，差幾多飛機就向高嗰邊傾幾多格，<b>唔會重置</b>；傾到 3 格即墜機，降落時要啱啱水平。</p><p>引擎：兩粒總和係速度。低過藍標唔郁、兩標之間行 1 格、高過橙標行 2 格。撞到航道飛機或衝過機場即輸。</p>' },
+    { t: '3／5 清航道飛機', b: '<p>航道上有其他飛機擋路。<b>無線電</b>格（機長 1 格、副機長 2 格）放幾多點，就清走<b>前面嗰格</b>嘅飛機——例如前面 3 格有機，就要放 3 點。</p><p>行入未清嘅格就會撞機，所以要提早清。</p>' },
+    { t: '4／5 放齊開關先降得落', b: '<p><b>起落架</b>（機長）：1/2、3/4、5/6 三組任意序；放咗藍標前移，慢速都行到。</p><p><b>襟翼</b>（副機長）：1/2 → 2/3 → 4/5 → 5/6 順序；放咗橙標前移，唔會無啦啦行 2 格。</p><p><b>煞車</b>（機長）：2 → 4 → 6 順序；降落速度要低過煞車值。</p><p><b>專注</b>：任何點數放落去換 1 個咖啡幣（上限 3），咖啡可以令放緊嘅骰 ±1。</p>' },
+    { t: '5／5 降落五條件', b: '<p>第 7 回合完結時要同時符合：</p><p>① 到達機場　② 航道飛機全清　③ 起落架＋襟翼全放　④ 水平軸水平　⑤ 速度低過煞車值</p><p>節奏好重要：太早到機場會衝過，太慢又到唔到。用簡報短句同拍檔夾好今回合行幾多步！</p>' }
+  ];
+  function showTutorial(step) {
+    step = Math.max(0, Math.min(TUT.length - 1, step));
+    showModal(TUT[step].t, TUT[step].b,
+      '<div class="row">' +
+      (step > 0 ? '<button class="btn ghost" id="tutPrev" type="button">上一步</button>' : '') +
+      (step < TUT.length - 1
+        ? '<button class="btn" id="tutNext" type="button" style="margin-top:10px">下一步</button>'
+        : '<button class="btn" id="tutDone" type="button" style="margin-top:10px">明晒，起飛！</button>') +
+      '</div>');
+    if ($('tutPrev')) $('tutPrev').onclick = function () { showTutorial(step - 1); };
+    if ($('tutNext')) $('tutNext').onclick = function () { showTutorial(step + 1); };
+    if ($('tutDone')) $('tutDone').onclick = closeModal;
+  }
+
+  /* ---------- 畫面 ---------- */
+  function myPub() {
+    if (!pub) return null;
+    return pub.players.filter(function (p) { return p.id === uid; })[0] || null;
+  }
+  function playerName(pid) {
+    if (!pub) return '';
+    var p = pub.players.filter(function (x) { return x.id === pid; })[0];
+    return p ? p.name : '';
+  }
+  function roleName(role) { return role === 'captain' ? '機長' : '副機長'; }
+  function pseudoState() {
+    var dice = {};
+    dice[uid] = myDice;
+    return {
+      phase: pub.phase, round: pub.round, turn: pub.turn, players: pub.players,
+      placed: pub.placed, gear: pub.gear, flaps: pub.flaps, brakes: pub.brakes,
+      coffee: pub.coffee, dice: dice, planes: pub.planes, pos: pub.pos,
+      trackLength: pub.trackLength, tilt: pub.tilt
+    };
+  }
+  function slotLegal(slot) {
+    if (!selectedDieId || !pub || pub.phase !== 'placing' || pub.turn !== uid) return false;
+    return L.canPlace(pseudoState(), uid, selectedDieId, slot, coffeeDelta).ok;
+  }
+  function slotHtml(slot, role, label, value, extraClass) {
+    var filled = value != null && value !== '';
+    var me = myPub();
+    var mine = !!me && me.role === role;
+    var legal = mine && slotLegal(slot);
+    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') +
+      (filled ? ' filled' : '') + (legal ? ' legal' : '') + (mine ? '' : ' partner') +
+      (extraClass ? ' ' + extraClass : '') +
+      '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
+      (filled ? '<b>' + esc(value) + '</b>' : '<b>·</b>') + esc(label) + '</button>';
+  }
+  function switchHtml(slot, role, label, values, doneValue) {
+    var me = myPub();
+    var mine = !!me && me.role === role;
+    var legal = mine && slotLegal(slot);
+    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') +
+      (doneValue != null ? ' lamp-on' : '') + (legal ? ' legal' : '') + (mine ? '' : ' partner') +
+      '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' +
+      '<b>' + (doneValue != null ? '●' : values.join('/')) + '</b>' + esc(label) + '</button>';
+  }
+
+  function render() {
+    var inRoom = !!code && !solo;
+    var inGame = !!pub && (solo || inRoom);
+    $('v-entry').classList.toggle('hidden', solo || inRoom);
+    $('v-lobby').classList.toggle('hidden', !inRoom || inGame);
+    $('v-game').classList.toggle('hidden', !inGame);
+    if (inRoom && !inGame) renderLobby();
+    if (inGame) renderGame();
+  }
+
+  function renderLobby() {
+    $('lobbyCode').textContent = code || '------';
+    var url = PG.shareUrl('game12.html', code);
+    if (renderLobby.qrFor !== code) {
+      renderLobby.qrFor = code;
+      PG.renderQR($('qrBox'), url);
+    }
+    var uids = sortedSeatUids();
+    $('seatList').innerHTML = uids.map(function (u, i) {
+      var s = seats[u] || {};
+      return '<div class="seat"><span class="dot' + (s.online === false ? ' off' : '') + '"></span>' +
+        esc(s.name || '玩家') + (u === uid ? '（你）' : '') +
+        '<span class="tag">' + (meta && meta.host === u ? '房主' : (i < 2 ? '拍檔' : '觀戰')) + '</span></div>';
+    }).join('') || '<p class="muted">等緊玩家入房…</p>';
+    var host = isHost();
+    $('hostControls').classList.toggle('hidden', !host);
+    $('lobbyHint').textContent = host
+      ? '揀好機場同位置，夠人（或開電腦補位）就起飛。第三個人入房會觀戰。'
+      : '等房主開始…你會做另一位機組人員。';
+  }
+
+  function renderGame() {
+    var me = myPub();
+    var spectator = !me;
+    var banner = $('phaseBanner');
+    var bannerText = '', bannerClass = 'phase-banner';
+    if (pub.phase === 'briefing') {
+      var readyNames = pub.players.filter(function (p) { return pub.briefReady[p.id]; })
+        .map(function (p) { return p.name; });
+      bannerText = '第 ' + pub.round + ' 回合 · 簡報（唔好講骰面）' +
+        (readyNames.length ? ' · ' + readyNames.join('、') + ' 已準備' : '');
+    } else if (pub.phase === 'placing') {
+      bannerText = pub.turn === uid
+        ? '輪到你放骰（' + roleName(me.role) + '）'
+        : '等 ' + playerName(pub.turn) + ' 放骰…';
+      if (Math.abs(pub.tilt) >= 2) { bannerText += ' · 傾斜危險！'; bannerClass += ' danger'; }
+    } else if (pub.phase === 'ended') {
+      bannerText = pub.result && pub.result.win ? '成功降落！' : '降落失敗';
+      bannerClass += pub.result && pub.result.win ? '' : ' danger';
+    }
+    if (spectator) bannerText = '觀戰中 · ' + bannerText;
+    banner.textContent = bannerText;
+    banner.className = bannerClass;
+
+    /* 駕駛艙 */
+    var tiltDeg = pub.tilt * 6;
+    $('cockpit').innerHTML =
+      '<div class="cloud" style="left:6%;top:16%;width:110px;height:26px"></div>' +
+      '<div class="cloud" style="right:8%;top:30%;width:130px;height:28px"></div>' +
+      '<div class="cloud" style="left:22%;top:38%;width:80px;height:20px"></div>' +
+      '<div class="horizon" style="transform:rotate(' + tiltDeg + 'deg)"></div>' +
+      '<div class="runway"></div>' +
+      '<div class="gauge alt"><small>高度 ALT</small>' + (pub.phase === 'ended' ? 0 : pub.altitude) + ' 呎</div>' +
+      '<div class="gauge spd"><small>回合 ROUND</small>' + pub.round + ' / 7 · ' + esc(pub.airportName) + '</div>' +
+      '<div class="tilt-meter" title="水平軸">' +
+      [-2, -1, 0, 1, 2].map(function (v) {
+        var cls = v === 0 ? (pub.tilt === 0 ? 'center' : 'center off') : (pub.tilt === v || (Math.abs(pub.tilt) >= 3 && Math.sign(pub.tilt) === Math.sign(v) && Math.abs(v) === 2) ? 'on' : '');
+        return '<i class="' + cls + '"></i>';
+      }).join('') + '</div>';
+
+    /* 航道 */
+    var cells = '';
+    for (var c = 0; c <= pub.trackLength; c++) {
+      var cls = 'cell', content = '', label = '';
+      if (c === pub.trackLength) { cls += ' airport'; content = '機場'; label = '跑道'; }
+      else if (pub.planes[c] > 0) { cls += ' plane'; content = '✈' + (pub.planes[c] > 1 ? '×' + pub.planes[c] : ''); label = '前面' + (c - pub.pos) + '格'; }
+      else label = c === 0 ? '起點' : '第' + c + '格';
+      if (c === pub.pos) { cls += ' me'; content = '我哋'; label = '而家位置'; }
+      cells += '<div class="' + cls + '">' + esc(content) + '<small>' + esc(label) + '</small></div>';
+    }
+    $('track').innerHTML = cells;
+
+    /* 控制面板 */
+    var pl = pub.placed;
+    var radioCap = pl.radio.captain[0] != null ? pl.radio.captain[0] : null;
+    var radioCop = [pl.radio.copilot[0] != null ? pl.radio.copilot[0] : null,
+                    pl.radio.copilot[1] != null ? pl.radio.copilot[1] : null];
+    var speedSegs = '';
+    for (var sp = 2; sp <= 12; sp++) {
+      var segCls = sp < pub.blueThreshold ? 'slow' : (sp > pub.orangeThreshold ? 'fast' : 'mid');
+      speedSegs += '<span class="seg ' + segCls + '">' + sp + '</span>';
+    }
+    $('board').innerHTML =
+      '<h3>水平軸（必放 · 差值傾斜，唔重置）</h3><div class="slot-row">' +
+        slotHtml('axis', 'captain', '機長水平', pl.axis.captain) +
+        slotHtml('axis', 'copilot', '副機長水平', pl.axis.copilot) +
+      '</div>' +
+      '<h3>引擎（必放 · 總和 = 速度）</h3><div class="slot-row">' +
+        slotHtml('engine', 'captain', '機長引擎', pl.engine.captain) +
+        slotHtml('engine', 'copilot', '副機長引擎', pl.engine.copilot) +
+      '</div><div class="speed-scale"><span>唔郁</span>' + speedSegs + '<span>行2格</span></div>' +
+      '<h3>無線電（骰面 = 清前面嗰格飛機）· 專注（換咖啡）</h3><div class="slot-row">' +
+        slotHtml('radio', 'captain', '機長無線電', radioCap) +
+        slotHtml('radio', 'copilot', '副機長無線電', radioCop[0]) +
+        slotHtml('radio', 'copilot', '副機長無線電', radioCop[1]) +
+        slotHtml('focus', me && me.role === 'copilot' ? 'copilot' : 'captain', '專注', (pl.focus.captain + pl.focus.copilot) || null) +
+      '</div>' +
+      '<div class="coffee-line">咖啡幣 ' +
+        [0, 1, 2].map(function (i) {
+          return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>';
+        }).join('') +
+        '<span class="muted">放骰時可 ±1</span></div>' +
+      '<h3>起落架（機長 · 任意序）</h3><div class="slot-row">' +
+        L.GEAR_VALUES.map(function (vals, i) {
+          return switchHtml('gear' + i, 'captain', '起落架' + (i + 1), vals, pub.gear[i]);
+        }).join('') +
+      '</div>' +
+      '<h3>襟翼（副機長 · 順序）</h3><div class="slot-row">' +
+        L.FLAP_VALUES.map(function (vals, i) {
+          return switchHtml('flap' + i, 'copilot', '襟翼' + (i + 1), vals, pub.flaps[i]);
+        }).join('') +
+      '</div>' +
+      '<h3>煞車（機長 · 2→4→6，降落速度要低過 ' + (pub.brakeValue || '—') + '）</h3><div class="slot-row">' +
+        L.BRAKE_VALUES.map(function (vals, i) {
+          return switchHtml('brake' + i, 'captain', '煞車 ' + vals[0], vals, pub.brakes[i]);
+        }).join('') +
+      '</div>';
+
+    /* 簡報區 */
+    var briefHtml = '';
+    if (pub.phase === 'briefing' && !spectator) {
+      var iReady = !!pub.briefReady[uid];
+      briefHtml = '<div class="panel" style="margin-top:10px">' +
+        '<b>簡報：揀一句講目標（唔可以講骰面）</b>' +
+        '<div class="phrase-grid">' +
+        L.PHRASES.map(function (ph) {
+          return '<button type="button" class="phrase' + (selectedPhrase === ph ? ' sel' : '') +
+            '" data-phrase="' + esc(ph) + '"' + (iReady ? ' disabled' : '') + '>' + esc(ph) + '</button>';
+        }).join('') + '</div>' +
+        (iReady
+          ? '<p class="muted" style="text-align:center">你已準備好，等拍檔簡報…</p>'
+          : '<button class="btn" id="readyBtn" type="button">準備好，擲骰！</button>') +
+        '</div>';
+    }
+    $('briefArea').innerHTML = briefHtml;
+    Array.prototype.forEach.call($('briefArea').querySelectorAll('[data-phrase]'), function (btn) {
+      btn.onclick = function () {
+        selectedPhrase = selectedPhrase === btn.getAttribute('data-phrase') ? null : btn.getAttribute('data-phrase');
+        render();
+      };
+    });
+    if ($('readyBtn')) {
+      $('readyBtn').onclick = function () {
+        sendAction('brief', { phrase: selectedPhrase });
+        selectedPhrase = null;
+      };
+    }
+
+    /* 骰盤 */
+    var diceHtml = '';
+    if (pub.phase === 'placing' && !spectator) {
+      diceHtml = '<div class="dice-tray">' + myDice.map(function (d) {
+        var slotLabel = d.placedSlot ? slotLabelOf(d.placedSlot) : '';
+        return '<button type="button" class="die' + (me.role === 'copilot' ? ' cop' : '') +
+          (selectedDieId === d.id ? ' sel' : '') + (d.placedSlot ? ' used' : '') +
+          '" data-die="' + esc(d.id) + '"' + (d.placedSlot ? ' disabled' : '') + '>' +
+          d.value + (slotLabel ? '<small>' + esc(slotLabel) + '</small>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+    $('diceArea').innerHTML = diceHtml;
+    Array.prototype.forEach.call($('diceArea').querySelectorAll('[data-die]'), function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-die');
+        selectedDieId = selectedDieId === id ? null : id;
+        coffeeDelta = 0;
+        render();
+      };
+    });
+
+    /* 面板格點擊 */
+    Array.prototype.forEach.call($('board').querySelectorAll('[data-slot]'), function (btn) {
+      btn.onclick = function () {
+        var slot = btn.getAttribute('data-slot');
+        if (spectator || pub.phase !== 'placing') return;
+        if (pub.turn !== uid) { toast('未輪到你放骰'); return; }
+        if (!selectedDieId) { toast('先撳一粒自己嘅骰'); return; }
+        var chk = L.canPlace(pseudoState(), uid, selectedDieId, slot, coffeeDelta);
+        if (!chk.ok) { toast(chk.error); sfx('error'); return; }
+        sendAction('place', { dieId: selectedDieId, slot: slot, coffeeDelta: coffeeDelta });
+      };
+    });
+
+    /* 提示 + 咖啡調整 + 結束按鈕 */
+    var detail = '';
+    if (pub.phase === 'placing' && !spectator) {
+      if (pub.turn === uid) {
+        var must = [];
+        if (pl.axis[me.role] == null) must.push('水平軸');
+        if (pl.engine[me.role] == null) must.push('引擎');
+        detail = selectedDieId
+          ? '撳綠色閃緊嘅面板格放骰' + (must.length ? '（仲要放：' + must.join('、') + '）' : '')
+          : '撳一粒骰，再撳面板格' + (must.length ? '（必放：' + must.join('、') + '）' : '');
+      } else {
+        detail = '拍檔放緊骰，諗定自己下一步…（唔好講骰面）';
+      }
+    } else if (pub.phase === 'briefing') {
+      detail = '航道仲有 ' + pub.planesLeft + ' 架飛機 · 傾斜 ' + pub.tilt + ' · 位置 ' + pub.pos + '/' + pub.trackLength;
+    }
+    $('detailBar').textContent = detail;
+
+    var actHtml = '';
+    if (pub.phase === 'placing' && selectedDieId && pub.coffee > 0 && pub.turn === uid) {
+      actHtml =
+        '<button class="btn ghost" id="coffeeMinus" type="button">☕ 骰面 −1</button>' +
+        '<button class="btn ghost" id="coffeePlus" type="button">☕ 骰面 +1</button>';
+    }
+    if (pub.phase === 'ended') {
+      actHtml =
+        '<button class="btn" id="againBtn" type="button">再飛一場</button>' +
+        '<button class="btn ghost" id="backLobbyBtn" type="button">返大廳</button>';
+    }
+    $('actRow').innerHTML = actHtml;
+    if ($('coffeeMinus')) $('coffeeMinus').onclick = function () {
+      coffeeDelta = coffeeDelta === -1 ? 0 : -1; render();
+    };
+    if ($('coffeePlus')) $('coffeePlus').onclick = function () {
+      coffeeDelta = coffeeDelta === 1 ? 0 : 1; render();
+    };
+    if ($('againBtn')) $('againBtn').onclick = function () {
+      closeModal();
+      if (solo) startSolo();
+      else if (isHost()) { backToLobby(); setTimeout(startOnlineGame, 350); }
+      else toast('等房主再飛一場');
+    };
+    if ($('backLobbyBtn')) $('backLobbyBtn').onclick = function () {
+      closeModal();
+      if (solo) { solo = false; pub = null; localState = null; render(); }
+      else backToLobby();
+    };
+
+    $('logBox').innerHTML = pub.log.map(function (line) { return esc(line); }).join('<br>');
+
+    /* 結算彈窗（只彈一次） */
+    if (pub.phase === 'ended' && pub.result) {
+      var key = pub.result.reason + '|' + pub.round + '|' + pub.pos;
+      if (resultShownKey !== key) {
+        resultShownKey = key;
+        var checksHtml = pub.result.checks
+          ? '<ul class="check-list">' + pub.result.checks.map(function (c) {
+              return '<li class="' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✓ ' : '✗ ') + esc(c.label) + '</li>';
+            }).join('') + '</ul>'
+          : '';
+        showModal(pub.result.win ? '成功降落！' : '降落失敗',
+          '<p>' + esc(pub.result.reason) + '</p>' + checksHtml,
+          '<div class="row"><button class="btn ghost" id="resultClose" type="button">睇返面板</button>' +
+          '<button class="btn" id="resultAgain" type="button" style="margin-top:10px">再飛一場</button></div>');
+        $('resultClose').onclick = closeModal;
+        $('resultAgain').onclick = function () { $('againBtn').click(); };
+      }
+    }
+  }
+  function slotLabelOf(slot) {
+    var map = { axis: '水平', engine: '引擎', radio: '無線電', focus: '專注' };
+    if (map[slot]) return map[slot];
+    var m = /^(gear|flap|brake)(\d)$/.exec(slot || '');
+    if (m) return { gear: '起落架', flap: '襟翼', brake: '煞車' }[m[1]] + (Number(m[2]) + 1);
+    return slot;
+  }
+
+  /* ---------- 初始化 ---------- */
+  try {
+    var savedName = PG.getNickname();
+    if (savedName) $('nickname').value = savedName;
+  } catch (e) {}
+  var urlRoom = null;
+  try { urlRoom = PG.roomFromUrl(); } catch (e) {}
+  if (urlRoom) $('joinCode').value = urlRoom;
+  render();
+})();
+</script>
+</body>
+</html>
