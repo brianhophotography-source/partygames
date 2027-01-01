@@ -22,29 +22,35 @@ if [[ "${SKIP_QA:-0}" != "1" ]]; then
   node scripts/qa-check.mjs --changed
 fi
 
-if [[ -z "$(git status --porcelain)" ]]; then
-  echo "Nothing to commit." >&2
-  exit 1
-fi
-
 CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
-if [[ "$CURRENT_BRANCH" == "main" || "$CURRENT_BRANCH" == "master" ]]; then
-  echo "==> Creating branch $BRANCH..."
-  git checkout -b "$BRANCH"
-  CURRENT_BRANCH="$BRANCH"
+HAS_CHANGES="$(git status --porcelain)"
+
+if [[ -n "$HAS_CHANGES" ]]; then
+  if [[ "$CURRENT_BRANCH" == "main" || "$CURRENT_BRANCH" == "master" ]]; then
+    echo "==> Creating branch $BRANCH..."
+    git checkout -b "$BRANCH"
+    CURRENT_BRANCH="$BRANCH"
+  else
+    echo "==> Using current feature branch: $CURRENT_BRANCH"
+  fi
+  echo "==> Committing changes..."
+  git add -A
+  git commit -m "$COMMIT_MSG"
 else
-  echo "==> Using current feature branch: $CURRENT_BRANCH"
+  if [[ "$CURRENT_BRANCH" == "main" || "$CURRENT_BRANCH" == "master" ]]; then
+    echo "Nothing to commit on $CURRENT_BRANCH." >&2
+    exit 1
+  fi
+  echo "==> Working tree clean on $CURRENT_BRANCH; shipping existing commits..."
 fi
 
-echo "==> Committing and pushing..."
-git add -A
-git commit -m "$COMMIT_MSG"
+echo "==> Pushing $CURRENT_BRANCH..."
 git push -u origin "$CURRENT_BRANCH"
 
 echo "==> Creating PR against main..."
 PR_URL="$(gh pr view "$CURRENT_BRANCH" --json url -q .url 2>/dev/null || true)"
 if [[ -z "$PR_URL" ]]; then
-  PR_URL="$(gh pr create --base main --title "$PR_TITLE" --body "$PR_BODY")"
+  PR_URL="$(gh pr create --base main --head "$CURRENT_BRANCH" --title "$PR_TITLE" --body "$PR_BODY")"
 fi
 echo "PR: $PR_URL"
 
