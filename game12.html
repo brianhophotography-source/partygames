@@ -19,17 +19,21 @@
 <meta name="twitter:image" content="https://brianhophotography-source.github.io/partygames/images/game12.jpg">
 <style>
   :root {
-    --bg: #060a0f;
-    --panel: #0e151d;
-    --panel2: #16202c;
-    --bezel: #263445;
+    --bg: #05070a;
+    --panel: #101419;
+    --panel2: #171d24;
+    --metal: #232a32;
+    --bezel: #303a45;
     --cap: #38bdf8;
-    --cap-deep: #0e5a85;
+    --cap-hi: #7dd3fc;
+    --cap-deep: #0b4f7a;
     --cop: #f5a623;
-    --cop-deep: #8c520a;
+    --cop-hi: #ffd166;
+    --cop-deep: #854d08;
     --amber: #f5a623;
     --amber-hi: #ffd166;
-    --ok: #34d399;
+    --ok: #22c55e;
+    --ok-hi: #6ee7b7;
     --bad: #ef4444;
     --txt: #edf3f8;
     --muted: #93a7bd;
@@ -39,101 +43,124 @@
   body {
     font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
     background: var(--bg);
-    background-image: radial-gradient(ellipse at 50% -15%, #162638 0%, #060a0f 65%);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at 50% -10%, #1c242d 0%, #05070a 66%);
     color: var(--txt);
     min-height: 100dvh;
   }
   button, input, select, textarea { font-family: inherit; }
   button { cursor: pointer; }
   .hidden { display: none !important; }
-  .wrap { width: 100%; max-width: 520px; margin: 0 auto; padding: 6px 8px 10px; }
+  .wrap { width: 100%; max-width: 520px; margin: 0 auto; padding: 4px 6px 8px; }
 
-  /* Topbar */
-  .topbar { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  /* Brushed-metal Boeing topbar */
+  .topbar { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
   .topbar .spacer { flex: 1; }
-  .icon-btn { background: #101923; color: var(--txt); border: 1.5px solid #2b3a4d; border-radius: 9px; padding: 5px 8px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
-  .icon-btn.sq { padding: 5px 7px; font-size: 13.5px; }
-  .logo { font-weight: 900; letter-spacing: 0.05em; color: var(--amber-hi); font-size: 12.5px; white-space: nowrap; }
+  .icon-btn {
+    background: linear-gradient(180deg, #212830, #12171d);
+    color: var(--txt);
+    border: 1.5px solid #35404d;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .icon-btn:active { transform: translateY(1px); }
+  .icon-btn.sq { padding: 4px 7px; font-size: 13px; }
+  .logo { font-weight: 900; letter-spacing: 0.06em; color: var(--amber-hi); font-size: 12px; white-space: nowrap; text-shadow: 0 0 10px rgba(245,166,35,0.35); }
 
-  /* Photo 2 Flight-Deck Panels & Controls */
+  /* Boeing Brushed Metal Panel (Entry & Lobby unified) */
   .panel {
     position: relative;
-    background: linear-gradient(180deg, #121a24, #0a1017);
-    border: 1.5px solid #2b3a4d;
-    border-radius: 15px;
-    padding: 18px 12px 12px;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #1b222a 0%, #0e1318 55%, #090c10 100%);
+    border: 2px solid #333e4a;
+    border-radius: 14px;
+    padding: 20px 12px 12px;
     margin-top: 9px;
-    box-shadow: inset 0 1px 0 rgba(255, 209, 102, 0.14), 0 10px 28px rgba(0, 0, 0, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.16),
+      inset 0 -2px 8px rgba(0,0,0,0.6),
+      0 12px 30px rgba(0,0,0,0.75);
   }
   .panel::before {
     content: "";
     position: absolute;
-    top: 6px; left: 12px; right: 12px; height: 4px;
-    background: radial-gradient(circle, var(--ok) 2px, transparent 2.5px) 0 50%/16px 4px no-repeat,
-                radial-gradient(circle, var(--amber) 2px, transparent 2.5px) 16px 50%/16px 4px no-repeat,
-                radial-gradient(circle, var(--cap) 2px, transparent 2.5px) 32px 50%/16px 4px no-repeat,
-                linear-gradient(90deg, transparent 52px, rgba(245, 166, 35, 0.25) 52px, rgba(245, 166, 35, 0.06) 100%);
-    opacity: 0.9;
+    top: 7px; left: 12px; right: 12px; height: 5px;
+    background:
+      radial-gradient(circle, #22c55e 2px, transparent 2.6px) 0 50%/16px 5px no-repeat,
+      radial-gradient(circle, #f5a623 2px, transparent 2.6px) 16px 50%/16px 5px no-repeat,
+      radial-gradient(circle, #38bdf8 2px, transparent 2.6px) 32px 50%/16px 5px no-repeat,
+      linear-gradient(90deg, transparent 54px, rgba(255,209,102,0.22) 54px, rgba(255,255,255,0.05) 100%);
+  }
+  .panel::after {
+    content: "";
+    position: absolute; inset: 4px; border-radius: 10px; pointer-events: none;
+    background:
+      radial-gradient(circle at 6px 6px, #475569 2.2px, #0b0e12 2.8px, transparent 3.4px),
+      radial-gradient(circle at calc(100% - 6px) 6px, #475569 2.2px, #0b0e12 2.8px, transparent 3.4px),
+      radial-gradient(circle at 6px calc(100% - 6px), #475569 2.2px, #0b0e12 2.8px, transparent 3.4px),
+      radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #475569 2.2px, #0b0e12 2.8px, transparent 3.4px);
+    opacity: 0.75;
   }
   label.field { display: block; font-size: 12.5px; color: var(--muted); font-weight: 800; margin: 8px 0 4px; }
   input[type=text], select, textarea {
-    width: 100%; padding: 10px 11px; border-radius: 10px; border: 1.5px solid #2c3d52;
-    background: #070d14; color: #fff; font-size: 15.5px; font-weight: 700;
+    width: 100%; padding: 10px 11px; border-radius: 9px; border: 1.5px solid #354352;
+    background: #06090e; color: #fff; font-size: 15.5px; font-weight: 700;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
   }
   input[type=text]:focus, select:focus, textarea:focus { outline: none; border-color: var(--amber); }
   textarea { resize: vertical; min-height: 90px; font-size: 14.5px; line-height: 1.5; }
   .btn {
-    display: block; width: 100%; padding: 12px 10px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,0.12);
+    display: block; width: 100%; padding: 12px 10px; border-radius: 10px; border: 1.5px solid rgba(125,211,252,0.45);
     margin-top: 8px; font-size: 15.5px; font-weight: 900; letter-spacing: 0.03em;
-    background: linear-gradient(180deg, #1b7db8, #0e5480); color: #fff;
-    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    background: linear-gradient(180deg, #1d7fb8 0%, #0d4b73 100%); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 14px rgba(56,189,248,0.25);
   }
-  .btn.orange, .btn.amber { background: linear-gradient(180deg, #e0911b, #a35e08); color: #160d00; border-color: var(--amber-hi); box-shadow: 0 4px 14px rgba(245, 166, 35, 0.28); }
-  .btn.ok { background: linear-gradient(180deg, #199e6e, #0e6646); color: #ecfff7; border-color: var(--ok); }
-  .btn.danger { background: linear-gradient(180deg, #c23333, #7a1c1c); color: #fff; border-color: #f87171; }
-  .btn.ghost { background: #101923; color: var(--txt); border: 1.5px solid #2d3e52; box-shadow: none; }
+  .btn:active { transform: translateY(1px); }
+  .btn.orange, .btn.amber { background: linear-gradient(180deg, #e8961e 0%, #9b5906 100%); color: #160d00; border-color: var(--amber-hi); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 14px rgba(245,166,35,0.28); }
+  .btn.ok { background: linear-gradient(180deg, #1ca35a 0%, #0d6235 100%); color: #ecfff7; border-color: var(--ok-hi); }
+  .btn.danger { background: linear-gradient(180deg, #c23333 0%, #7a1c1c 100%); color: #fff; border-color: #f87171; }
+  .btn.ghost { background: linear-gradient(180deg, #1d242c, #10151b); color: var(--txt); border: 1.5px solid #33404f; box-shadow: inset 0 1px 0 rgba(255,255,255,0.1); }
   .btn.sm { padding: 8px 9px; font-size: 13.5px; margin-top: 0; border-radius: 9px; }
-  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn:disabled { opacity: 0.38; cursor: default; }
   .row { display: flex; gap: 7px; align-items: stretch; }
   .row > * { flex: 1; min-width: 0; }
   .muted { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 
   /* Entry */
-  .hero-card { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid #304256; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7); }
+  .hero-card { position: relative; border-radius: 15px; overflow: hidden; border: 2px solid #384452; box-shadow: 0 12px 30px rgba(0,0,0,0.75); }
   .hero-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
-  .hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,15,0.06) 0%, rgba(6,10,15,0.18) 48%, rgba(6,10,15,0.92) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 11px 13px; }
+  .hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,10,0.06) 0%, rgba(5,7,10,0.2) 48%, rgba(5,7,10,0.92) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 11px 13px; }
   .hero-scrim h1 { margin: 0; font-size: 31px; letter-spacing: 0.14em; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,0.95); }
   .hero-scrim p { margin: 2px 0 0; font-size: 12.5px; font-weight: 800; color: var(--amber-hi); text-shadow: 0 1px 6px rgba(0,0,0,0.95); }
   .medal-row { display: flex; gap: 4px; margin-top: 7px; flex-wrap: wrap; justify-content: center; }
-  .medal { background: #0e1620; border: 1.5px solid #263648; border-radius: 999px; padding: 3px 7px; font-size: 10px; font-weight: 800; color: #7e95ad; white-space: nowrap; }
+  .medal { background: linear-gradient(180deg, #161d24, #0c1015); border: 1.5px solid #2e3b49; border-radius: 999px; padding: 3px 7px; font-size: 10px; font-weight: 800; color: #7e95ad; white-space: nowrap; }
   .medal.won { border-color: var(--amber); background: linear-gradient(180deg, #573a0a, #332005); color: var(--amber-hi); box-shadow: 0 0 9px rgba(245,166,35,0.3); }
   .invite-banner { background: rgba(245,166,35,0.14); border: 1.5px solid var(--amber); color: #fff2cc; border-radius: 10px; padding: 6px 9px; font-size: 12.5px; font-weight: 800; margin-bottom: 5px; text-align: center; }
 
-  details.fold { margin-top: 9px; background: #090f16; border: 1.5px solid #263445; border-radius: 12px; overflow: hidden; }
+  details.fold { margin-top: 9px; background: #0a0e13; border: 1.5px solid #2d3845; border-radius: 11px; overflow: hidden; }
   details.fold summary { padding: 10px 11px; font-weight: 900; font-size: 14px; color: #e2ecf5; list-style: none; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
   details.fold summary::-webkit-details-marker { display: none; }
   details.fold summary::after { content: "▾"; color: var(--amber); font-size: 14px; transition: transform 0.2s; }
   details.fold[open] summary::after { transform: rotate(180deg); }
-  details.fold .fold-body { padding: 2px 10px 10px; border-top: 1px solid #1d2a3a; }
+  details.fold .fold-body { padding: 2px 10px 10px; border-top: 1px solid #202933; }
   .rules-ul { margin: 7px 0; padding-left: 17px; font-size: 12.5px; line-height: 1.58; color: #cfdce8; }
 
   /* Gender Toggle & Photo 1 In-Cockpit Pilot Selector */
   .gender-bar { display: flex; gap: 6px; align-items: center; margin: 6px 0 4px; }
   .gender-bar span { font-size: 12px; color: var(--muted); font-weight: 800; white-space: nowrap; }
-  .g-btn { flex: 1; padding: 6px 8px; border-radius: 9px; border: 1.5px solid #2c3d52; background: #0d151e; color: var(--muted); font-size: 12.5px; font-weight: 900; }
-  .g-btn.on { border-color: var(--amber-hi); background: linear-gradient(180deg, #54370a, #2f1e05); color: var(--amber-hi); }
+  .g-btn { flex: 1; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #33404f; background: linear-gradient(180deg, #1b222a, #0e1318); color: var(--muted); font-size: 12.5px; font-weight: 900; }
+  .g-btn.on { border-color: var(--amber-hi); background: linear-gradient(180deg, #54370a, #2f1e05); color: var(--amber-hi); box-shadow: 0 0 10px rgba(245,166,35,0.28); }
 
   .cabin-seats {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-    margin-top: 5px;
-    background: linear-gradient(180deg, #172330 0%, #090e14 100%);
-    border: 2px solid #2e4054;
-    border-radius: 14px;
-    padding: 25px 7px 7px;
-    overflow: hidden;
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px;
+    background: linear-gradient(180deg, #1a2129 0%, #090d12 100%);
+    border: 2px solid #33404e; border-radius: 13px; padding: 25px 7px 7px; overflow: hidden;
   }
   .cabin-seats::before {
     content: "✈ FLIGHT DECK · 左座機長 / 右座副機長";
@@ -142,29 +169,29 @@
   }
   .role-card, .lobby-seat {
     position: relative; z-index: 1;
-    border: 2px solid #2b3c50; border-radius: 12px; padding: 0; overflow: hidden;
-    text-align: center; background: #0b1118; color: var(--muted);
+    border: 2px solid #2e3b4a; border-radius: 11px; padding: 0; overflow: hidden;
+    text-align: center; background: #0b1015; color: var(--muted);
     transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
   }
   .role-card { opacity: 0.78; }
-  .role-card.cap.sel, .lobby-seat.cap.filled { border-color: var(--cap); box-shadow: 0 0 14px rgba(56,189,248,0.35); opacity: 1; }
-  .role-card.cop.sel, .lobby-seat.cop.filled { border-color: var(--cop); box-shadow: 0 0 14px rgba(245,166,35,0.35); opacity: 1; }
+  .role-card.cap.sel, .lobby-seat.cap.filled { border-color: var(--cap); box-shadow: 0 0 14px rgba(56,189,248,0.38); opacity: 1; }
+  .role-card.cop.sel, .lobby-seat.cop.filled { border-color: var(--cop); box-shadow: 0 0 14px rgba(245,166,35,0.38); opacity: 1; }
   .role-card.sel { transform: translateY(-2px); }
-  .pilot-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #060a0f; overflow: hidden; }
+  .pilot-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #06090e; overflow: hidden; }
   .pilot-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
   .lobby-seat.empty .pilot-photo { filter: grayscale(0.95) brightness(0.32); }
-  .pilot-tag { position: absolute; top: 5px; left: 5px; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 900; background: rgba(6,10,15,0.84); border: 1px solid #3c4f66; color: #fff; }
+  .pilot-tag { position: absolute; top: 5px; left: 5px; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 900; background: rgba(5,8,12,0.88); border: 1px solid #3c4f66; color: #fff; }
   .cap .pilot-tag { border-color: var(--cap); color: #bae6fd; }
   .cop .pilot-tag { border-color: var(--cop); color: #fde68a; }
-  .pilot-meta { padding: 6px 5px 7px; background: linear-gradient(180deg, #101822, #090f16); }
+  .pilot-meta { padding: 6px 5px 7px; background: linear-gradient(180deg, #141a22, #090d12); }
   .pilot-meta b { display: block; font-size: 12.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pilot-meta small { display: block; font-size: 10px; line-height: 1.3; margin-top: 2px; color: #9db3ca; }
-  .plate { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 999px; background: #060b10; border: 1px solid #3c4f66; color: var(--muted); font-size: 10px; font-weight: 900; }
+  .plate { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 999px; background: #060a0e; border: 1px solid #3c4f66; color: var(--muted); font-size: 10px; font-weight: 900; }
   .role-card.sel .plate { background: var(--amber-hi); color: #160d00; border-color: #fff3b0; }
 
   /* Lobby */
-  .lobby-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #070d14; border: 1.5px solid #2c3e52; border-radius: 12px; padding: 8px 10px; }
-  .room-code { font-size: 27px; font-weight: 900; letter-spacing: 0.14em; color: var(--amber-hi); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .lobby-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #060a0e; border: 1.5px solid #33404e; border-radius: 11px; padding: 8px 10px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.75); }
+  .room-code { font-size: 27px; font-weight: 900; letter-spacing: 0.14em; color: var(--amber-hi); line-height: 1.1; font-variant-numeric: tabular-nums; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
   .lobby-code-actions { display: flex; gap: 6px; }
   .lobby-seat { min-height: 178px; display: flex; flex-direction: column; }
   .lobby-seat .pilot-meta { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
@@ -172,7 +199,7 @@
   .dot.off { background: #586a7d; }
   .dot.bot { background: var(--amber); }
   .spectator-note { min-height: 16px; margin: 4px 0 0; font-size: 11.5px; color: var(--muted); text-align: center; }
-  .airport-card { margin-top: 6px; background: #070d14; border: 1.5px solid #2b3c50; border-radius: 11px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; }
+  .airport-card { margin-top: 6px; background: #060a0e; border: 1.5px solid #303d4b; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; }
   .airport-card b { color: var(--amber-hi); font-size: 13.5px; }
   .badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 900; margin-left: 4px; background: #1c2d40; color: #cbd8e6; }
   .badge.fog { background: #3b4856; color: #edf2f7; }
@@ -183,77 +210,177 @@
   .qr-box { text-align: center; margin: 10px 0; min-height: 180px; display: flex; align-items: center; justify-content: center; }
   .qr-box img, .qr-box canvas { border-radius: 10px; background: #fff; padding: 6px; max-width: 220px; }
 
-  /* Live Game (390x844 One-Screen Fit) */
-  .game-shell { display: flex; flex-direction: column; gap: 4px; padding-bottom: 4px; }
-  .phase-banner { text-align: center; font-size: 13.5px; font-weight: 900; background: #0e1620; border: 1.5px solid #2d3f54; border-radius: 10px; padding: 4px 8px; color: #fff; }
-  .phase-banner.warn { border-color: var(--amber); color: var(--amber-hi); background: #261b08; }
-  .phase-banner.danger { border-color: var(--bad); color: #fecaca; background: #330f0f; }
+  /* Live Game: Realistic Boeing 737 Flight Deck */
+  .game-shell { display: flex; flex-direction: column; gap: 3px; padding-bottom: 2px; }
+
+  /* Persistent Animated Canvas Windshield */
+  .cockpit {
+    position: relative;
+    height: 152px;
+    border-radius: 14px 14px 5px 5px;
+    border: 2.5px solid #2b3540;
+    background: #050a12;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 0 2px rgba(0,0,0,0.9),
+      inset 0 -8px 20px rgba(0,0,0,0.55),
+      0 6px 18px rgba(0,0,0,0.75);
+    transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
+  }
+  .cockpit.fx-expand {
+    height: 226px;
+    border-color: var(--amber-hi);
+    box-shadow: 0 0 26px rgba(245,166,35,0.42), 0 10px 28px rgba(0,0,0,0.9);
+  }
+  .cockpit.fx-expand .win-hud, .cockpit.fx-expand .win-papi { opacity: 0; pointer-events: none; }
+  #skyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cockpit-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+  .win-hud {
+    position: absolute; top: 8px; z-index: 5;
+    background: rgba(5,9,14,0.74);
+    border: 1px solid rgba(56,189,248,0.55);
+    border-radius: 7px; padding: 2px 7px;
+    text-align: center; line-height: 1.15;
+    backdrop-filter: blur(2px);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .win-hud small { display: block; font-size: 7.5px; font-weight: 900; letter-spacing: 0.1em; color: var(--cap); }
+  .win-hud b { display: block; font-size: 11px; font-weight: 900; color: #f8fafc; }
+  .win-hud.top-left { left: 16px; }
+  .win-hud.top-right { right: 16px; border-color: rgba(245,166,35,0.6); }
+  .win-hud.top-right small { color: var(--amber-hi); }
+  .win-papi {
+    position: absolute; left: calc(50% + 46px); bottom: 12px; z-index: 5;
+    display: flex; gap: 3px; background: rgba(0,0,0,0.68);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 2px 5px; border-radius: 99px;
+  }
+  .win-papi i { width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff; }
+  .win-papi i.red { background: #ef4444; box-shadow: 0 0 7px #ef4444; }
+  .win-fx-overlay {
+    position: absolute; inset: 0; z-index: 6;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, rgba(4,8,12,0.48) 0%, transparent 40%, rgba(4,8,12,0.85) 100%);
+    cursor: pointer;
+  }
+  .win-fx-hud {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10.5px; font-weight: 900; color: #6ee7b7;
+    background: rgba(5,9,14,0.82); border: 1.5px solid rgba(34,197,94,0.55);
+    border-radius: 8px; padding: 4px 8px; letter-spacing: 0.04em;
+  }
+  .win-fx-cap {
+    text-align: center; background: rgba(5,9,14,0.88);
+    border: 1.5px solid var(--amber-hi); border-radius: 10px;
+    padding: 6px 10px; color: #fff; font-size: 13.5px; font-weight: 900;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.85);
+  }
+  .win-fx-cap small { display: block; font-size: 11px; color: var(--amber-hi); margin-top: 1px; }
+  body.tut-on .cockpit { height: 84px; }
+  body.tut-on .glareshield .gs-lights, body.tut-on .glareshield .flight-info { display: none; }
+
+  /* Glareshield Brow Bar & Backlit Annunciator Lamps */
+  .glareshield {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 2px),
+      linear-gradient(180deg, #1e242c 0%, #0e1217 100%);
+    border: 2px solid #2e3844;
+    border-top-color: #495666;
+    border-radius: 6px 6px 10px 10px;
+    padding: 4px 6px;
+    display: flex; flex-direction: column; gap: 3px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 10px rgba(0,0,0,0.7);
+  }
+  .gs-top { display: flex; align-items: center; gap: 5px; }
+  .mc-lamp {
+    flex: 0 0 auto;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 7.5px; font-weight: 900; line-height: 1.05; letter-spacing: 0.04em; text-align: center;
+    background: #241010; color: #7f4444;
+    border: 1.5px solid #3f2222;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .mc-lamp.alert {
+    background: linear-gradient(180deg, #ef4444, #991b1b);
+    color: #fff; border-color: #fca5a5;
+    box-shadow: 0 0 12px rgba(239,68,68,0.85);
+    animation: mcBlink 0.75s infinite alternate;
+  }
+  @keyframes mcBlink { from { opacity: 1; } to { opacity: 0.58; } }
+  .phase-banner {
+    flex: 1; min-width: 0; text-align: center;
+    font-size: 12px; font-weight: 900;
+    background: #05090d; border: 1.5px solid #2b3847; border-radius: 6px;
+    padding: 3px 6px; color: #e2f1ff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: inset 0 1px 6px rgba(0,0,0,0.9);
+  }
+  .phase-banner.warn { border-color: var(--amber); color: var(--amber-hi); background: #1e1505; }
+  .phase-banner.danger { border-color: var(--bad); color: #fecaca; background: #2c0b0b; }
+  .route-btn {
+    flex: 0 0 auto;
+    background: linear-gradient(180deg, #2d2108, #1a1203);
+    color: var(--amber-hi);
+    border: 1.5px solid var(--amber);
+    border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 900;
+    box-shadow: 0 0 6px rgba(245,166,35,0.2);
+  }
 
   .landing-lights { display: flex; gap: 3px; }
-  .landing-light { flex: 1; min-width: 0; text-align: center; font-size: 9.5px; font-weight: 900; color: #7e95ad; background: #080e15; border: 1px solid #253445; border-radius: 999px; padding: 2px 1px; white-space: nowrap; overflow: hidden; }
-  .landing-light i { display: inline-block; width: 6.5px; height: 6.5px; border-radius: 50%; background: #304154; margin-right: 2px; }
-  .landing-light.ok { color: #d1fae5; border-color: var(--ok); }
-  .landing-light.ok i { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
-  .landing-light.warn { color: #fef3c7; border-color: var(--amber); }
-  .landing-light.warn i { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
-
-  .flight-info { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; font-weight: 900; font-size: 11.5px; color: #e2ecf5; background: #0e1620; border: 1.5px solid #2d3f54; border-radius: 9px; padding: 3px 6px; line-height: 1.25; }
-  .flight-info b { color: var(--amber-hi); }
-  .route-btn { background: #1e1606; color: var(--amber-hi); border: 1.5px solid var(--amber); border-radius: 999px; padding: 1px 7px; font-size: 10.5px; font-weight: 900; }
-
-  .brief-strip { display: flex; gap: 4px; font-size: 10.5px; font-weight: 800; }
-  .brief-strip:empty { display: none; }
-  .brief-pill { flex: 1; min-width: 0; background: #0b131d; border: 1px solid var(--cap); color: #bae6fd; border-radius: 999px; padding: 2px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .brief-pill.cop { border-color: var(--cop); color: #fde68a; text-align: right; }
-
-  .wind-banner { background: linear-gradient(180deg, #6e330b, #401a05); border: 1.5px solid var(--amber-hi); border-radius: 9px; padding: 3px 8px; font-size: 11.5px; font-weight: 900; color: #fef3c7; text-align: center; }
-
-  /* Realistic Windshield with Airport Atmospheres & Rear-View Plane SVG */
-  .cockpit {
-    position: relative; height: 78px; border: 2.5px solid #1f2b38; border-radius: 16px 16px 10px 10px;
-    overflow: hidden; background: linear-gradient(180deg, #3b82c4 0%, #98c7ed 50%, #2a6ea6 56%, #134069 100%);
-    box-shadow: inset 0 0 0 5px rgba(4, 8, 12, 0.88), 0 6px 16px rgba(0, 0, 0, 0.65);
+  .landing-light {
+    flex: 1; min-width: 0; text-align: center;
+    font-size: 8.5px; font-weight: 900; letter-spacing: 0.01em;
+    color: #5b6d80; background: #070b0f;
+    border: 1.5px solid #232d38; border-radius: 3px;
+    padding: 2px 1px; white-space: nowrap; overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.9);
   }
-  .cockpit.ap-kansai { background: linear-gradient(180deg, #3f87cc 0%, #b5dcf7 48%, #2e7fb8 54%, #134e78 100%); }
-  .cockpit.ap-cheklapkok { background: linear-gradient(180deg, #364e78 0%, #c9865b 46%, #456e62 54%, #1d3c42 100%); }
-  .cockpit.ap-heathrow { background: linear-gradient(180deg, #52616e 0%, #95a4ad 46%, #6d7c82 55%, #3f4a4f 100%); }
-  .cockpit.ap-rio { background: linear-gradient(180deg, #0b2454 0%, #1d5ca8 46%, #c97d3c 54%, #0f2f4d 100%); }
-  .cockpit.ap-kaitak { background: linear-gradient(180deg, #040914 0%, #0f1f3a 46%, #182b45 54%, #08121f 100%); }
-  .cockpit::before, .cockpit::after { content: ""; position: absolute; top: 0; bottom: 0; width: 20px; z-index: 6; pointer-events: none; background: linear-gradient(90deg, #060a0f, #1b2530 58%, transparent); }
-  .cockpit::before { left: 0; }
-  .cockpit::after { right: 0; transform: scaleX(-1); }
-  .cockpit .center-post { position: absolute; left: 50%; top: 0; width: 7px; height: 28px; transform: translateX(-50%); z-index: 6; background: linear-gradient(180deg, #060a0f, rgba(6,10,15,0)); }
-  .scene { position: absolute; inset: -16% -10%; transition: transform 0.6s ease; }
-  .horizon { position: absolute; left: -12%; right: -12%; top: 54%; height: 2px; background: rgba(255,255,255,0.55); }
-  .skyline { position: absolute; left: 0; right: 0; bottom: 44%; height: 24px; pointer-events: none; opacity: 0.92; }
-  .checker-hill { position: absolute; left: 28%; bottom: 44%; width: 28px; height: 15px; transform: skewX(-12deg) rotate(-6deg); background: repeating-conic-gradient(#d6392a 0% 25%, #f8fafc 0% 50%) 50%/8px 8px; border: 1px solid rgba(255,255,255,0.65); box-shadow: 0 0 10px rgba(255,220,160,0.7); z-index: 2; }
-  .runway { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background: linear-gradient(180deg, #525d69, #242b33); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transition: width 0.6s ease, height 0.6s ease; }
-  .runway::after { content: ""; position: absolute; left: 50%; top: 6%; bottom: 4%; width: 3.5px; transform: translateX(-50%); background: repeating-linear-gradient(180deg, #fff 0 8px, transparent 8px 16px); }
-  .cockpit.ap-kaitak .runway::after, .cockpit.ap-heathrow .runway::after, .cockpit.ap-rio .runway::after { background: repeating-linear-gradient(180deg, #ffd166 0 7px, transparent 7px 14px); box-shadow: 0 0 8px rgba(255,209,102,0.75); }
-  .papi { position: absolute; left: calc(50% + 44px); bottom: 10px; z-index: 4; display: flex; gap: 3px; background: rgba(0,0,0,0.55); padding: 2px 4px; border-radius: 99px; }
-  .papi i { width: 5.5px; height: 5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px #fff; }
-  .papi i.red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
-  .cloud { position: absolute; background: rgba(255,255,255,0.6); border-radius: 999px; filter: blur(1.5px); animation: sceneCloud 7s linear infinite; }
-  .cockpit.ap-kaitak .cloud { background: rgba(120,145,180,0.16); }
-  .cockpit.ap-heathrow .cloud { background: rgba(220,228,235,0.45); }
-  @keyframes sceneCloud { from { transform: translateX(14px); } to { transform: translateX(-22px); } }
-  .sky-plane { position: absolute; z-index: 4; transform: translate(-50%, -50%); transition: all 0.6s ease; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65)); }
-  .nav-blink { animation: navBlink 1.1s steps(2, end) infinite; }
-  @keyframes navBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.25; } }
-  .gauge { position: absolute; top: 5px; z-index: 7; background: rgba(6,10,15,0.88); color: #fff; border: 1px solid rgba(56,189,248,0.55); border-radius: 8px; padding: 2px 6px; font-weight: 900; font-size: 11px; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .gauge small { display: block; font-size: 8px; color: var(--cap); letter-spacing: 0.08em; }
-  .gauge.alt { left: 6px; }
-  .gauge.spd { right: 6px; border-color: rgba(245,166,35,0.55); }
-  .gauge.spd small { color: var(--amber-hi); }
-  body.tut-on .cockpit { height: 58px; }
-  body.tut-on .phase-banner, body.tut-on .landing-lights { display: none; }
+  .landing-light i { display: inline-block; width: 5px; height: 5px; border-radius: 1px; background: #27323e; margin-right: 2px; vertical-align: middle; }
+  .landing-light.ok { color: #d1fae5; background: linear-gradient(180deg, #105e33, #093b1f); border-color: #22c55e; box-shadow: 0 0 7px rgba(34,197,94,0.45); }
+  .landing-light.ok i { background: #6ee7b7; box-shadow: 0 0 4px #6ee7b7; }
+  .landing-light.warn { color: #fef3c7; background: linear-gradient(180deg, #734307, #422503); border-color: var(--amber); box-shadow: 0 0 6px rgba(245,166,35,0.35); }
+  .landing-light.warn i { background: var(--amber-hi); }
 
-  /* Approach Grid + Black Traffic Die Badge */
+  .flight-info {
+    display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap;
+    font-weight: 800; font-size: 10px; color: #b8cadb;
+    background: #04080c; border: 1px solid #222e3b; border-radius: 5px;
+    padding: 2px 6px; line-height: 1.2;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .flight-info b { color: #38bdf8; }
+
+  .brief-strip { display: flex; gap: 4px; font-size: 10px; font-weight: 800; }
+  .brief-strip:empty { display: none; }
+  .brief-pill { flex: 1; min-width: 0; background: #070d14; border: 1px solid var(--cap); color: #bae6fd; border-radius: 999px; padding: 2px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brief-pill.cop { border-color: var(--cop); color: #fde68a; text-align: right; }
+  .wind-banner { background: linear-gradient(180deg, #6e330b, #401a05); border: 1.5px solid var(--amber-hi); border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 900; color: #fef3c7; text-align: center; }
+
+  /* 1.A Slim EFIS Radar Approach Strip */
+  .track {
+    background: #04080d;
+    border: 1.5px solid rgba(56,189,248,0.42);
+    border-radius: 8px;
+    padding: 3px 4px;
+    cursor: pointer;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.92), 0 0 10px rgba(56,189,248,0.08);
+  }
   .approach-grid { display: flex; gap: 2.5px; }
-  .ap-cell { position: relative; flex: 1; min-width: 0; border: 1.5px dashed #314254; border-radius: 7px; background: #0a1118; text-align: center; padding: 2px 1px; line-height: 1.08; color: var(--muted); min-height: 39px; display: flex; flex-direction: column; justify-content: center; }
-  .ap-icon { display: block; font-size: 12px; line-height: 1.1; }
-  .ap-lab { display: block; font-size: 9px; font-weight: 900; color: #d5e2ee; white-space: nowrap; }
-  .ap-sub { display: block; font-size: 8px; font-weight: 800; color: #7f95ab; white-space: nowrap; }
+  .ap-cell {
+    position: relative; flex: 1; min-width: 0;
+    border: 1px dashed #283848; border-radius: 5px;
+    background: #070d13; text-align: center;
+    padding: 2px 1px; line-height: 1.05; color: var(--muted);
+    min-height: 33px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .ap-icon { display: block; font-size: 10.5px; line-height: 1.05; }
+  .ap-lab { display: block; font-size: 8.5px; font-weight: 900; color: #d5e2ee; white-space: nowrap; }
+  .ap-sub { display: block; font-size: 7.5px; font-weight: 800; color: #7f95ab; white-space: nowrap; }
   .ap-cell.me { background: linear-gradient(180deg, #1b7db8, #0e4a70); border-style: solid; border-color: var(--cap); color: #fff; box-shadow: 0 0 8px rgba(56,189,248,0.55); }
   .ap-cell.me .ap-lab, .ap-cell.me .ap-sub { color: #fff; }
   .ap-cell.plane { background: linear-gradient(180deg, #7f1d1d, #470e0e); border-style: solid; border-color: #f87171; color: #fee2e2; }
@@ -265,153 +392,319 @@
   .ap-cell.airport { background: linear-gradient(180deg, #146343, #0b3a27); border-style: solid; border-color: var(--ok); }
   .ap-cell.airport .ap-lab { color: #fff; }
   .ap-cell.airport .ap-sub { color: #a7f3d0; }
-  .ap-cell.passed { opacity: 0.36; }
-  .blk-badge { position: absolute; top: -5px; right: -3px; width: 11px; height: 11px; border-radius: 3px; background: #050709; border: 1px solid #cbd5e1; color: #fff; font-size: 6px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.85); }
+  .ap-cell.passed { opacity: 0.34; }
+  .blk-badge { position: absolute; top: -4px; right: -2px; width: 11px; height: 11px; border-radius: 3px; background: #050709; border: 1px solid #cbd5e1; color: #fff; font-size: 6px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.9); z-index: 2; }
   .route-grid .ap-cell { min-height: 58px; padding: 5px 1px; }
   .route-grid .ap-icon { font-size: 18px; }
   .route-grid .ap-lab { font-size: 10px; }
   .route-grid .ap-sub { font-size: 9px; }
 
-  /* Instrument Board (Photo 2 Matte Dark + EFIS Glow) */
-  .board { background: linear-gradient(180deg, #1a232e, #0d131a 60%, #080c11); border: 2px solid #2b3847; border-radius: 13px; padding: 5px; box-shadow: inset 0 1px 0 rgba(255,209,102,0.12), 0 8px 20px rgba(0,0,0,0.65); }
-  .board.role-captain { border-color: rgba(56,189,248,0.8); }
-  .board.role-copilot { border-color: rgba(245,166,35,0.8); }
-  .board.turn-captain { box-shadow: inset 5px 0 14px -5px rgba(56,189,248,0.9), 0 8px 20px rgba(0,0,0,0.65); }
-  .board.turn-copilot { box-shadow: inset -5px 0 14px -5px rgba(245,166,35,0.9), 0 8px 20px rgba(0,0,0,0.65); }
+  /* Brushed Metal Main Instrument Deck */
+  .board {
+    position: relative;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #212830 0%, #11161c 50%, #090c10 100%);
+    border: 2px solid #35404d;
+    border-radius: 12px;
+    padding: 5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 22px rgba(0,0,0,0.8);
+  }
+  .board.role-captain { border-color: rgba(56,189,248,0.82); }
+  .board.role-copilot { border-color: rgba(245,166,35,0.82); }
+  .board.turn-captain { box-shadow: inset 5px 0 15px -5px rgba(56,189,248,0.95), 0 8px 22px rgba(0,0,0,0.8); }
+  .board.turn-copilot { box-shadow: inset -5px 0 15px -5px rgba(245,166,35,0.95), 0 8px 22px rgba(0,0,0,0.8); }
 
-  .inst-grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.24fr) minmax(0, 1.22fr); gap: 4.5px; }
-  .inst { min-width: 0; background: #080d14; border: 1.5px solid #263445; border-radius: 10px; padding: 4px; box-shadow: inset 0 0 12px rgba(0,0,0,0.7); }
+  .inst-grid { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.38fr) minmax(0, 1.18fr); gap: 4px; }
+  .inst {
+    min-width: 0; display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #0d1218 0%, #070a0f 100%);
+    border: 1.5px solid #2b3540;
+    border-radius: 9px; padding: 4px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.85), 0 1px 0 rgba(255,255,255,0.06);
+  }
   .inst.must { border-color: var(--ok); animation: mustGlow 1.5s infinite; }
-  @keyframes mustGlow { 0%,100% { box-shadow: inset 0 0 12px rgba(0,0,0,0.7); } 50% { box-shadow: 0 0 10px rgba(52,211,153,0.45), inset 0 0 12px rgba(0,0,0,0.7); } }
-  .inst h4 { margin: 0 0 3px; text-align: center; font-size: 11.5px; color: var(--amber-hi); white-space: nowrap; }
-  .inst h4 small { display: block; font-size: 8.5px; color: #839bb3; font-weight: 700; }
+  @keyframes mustGlow { 0%,100% { box-shadow: inset 0 2px 10px rgba(0,0,0,0.85); } 50% { box-shadow: 0 0 10px rgba(34,197,94,0.5), inset 0 2px 10px rgba(0,0,0,0.85); } }
+  .inst h4 { margin: 0 0 3px; text-align: center; font-size: 10.5px; letter-spacing: 0.03em; color: var(--amber-hi); white-space: nowrap; }
+  .inst h4 small { display: block; font-size: 7.5px; color: #7e95ad; font-weight: 800; letter-spacing: 0.05em; }
   .help-title { background: none; border: none; color: inherit; font: inherit; padding: 0; }
-  .help-title::after { content: " ⓘ"; color: var(--cap); font-size: 9.5px; }
+  .help-title::after { content: " ⓘ"; color: var(--cap); font-size: 8.5px; }
   .coffee-help { background: none; border: none; color: var(--amber-hi); font: inherit; font-weight: 900; padding: 0; }
 
-  .slot-col { display: flex; flex-direction: column; gap: 3.5px; }
-  .slot-row { display: flex; gap: 3.5px; }
-  .slot { flex: 1; min-width: 0; border: 1.5px solid #2d3e52; border-radius: 8px; background: #0d151f; color: var(--muted); padding: 3px 2px; text-align: center; font-weight: 800; font-size: 9.5px; line-height: 1.18; min-height: 35px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .slot b { display: block; font-size: 14.5px; color: #fff; line-height: 1.05; }
-  .slot.cap { border-color: rgba(56,189,248,0.65); }
-  .slot.cop { border-color: rgba(245,166,35,0.65); }
-  .slot.filled.cap { background: linear-gradient(180deg, #1678ad, #0d4566); color: #e0f2fe; border-color: var(--cap); }
-  .slot.filled.cop { background: linear-gradient(180deg, #b86c0e, #6b3d07); color: #fef3c7; border-color: var(--cop); }
-  .slot.partner { opacity: 0.68; cursor: default; }
-  .slot.legal { border-color: var(--ok); box-shadow: 0 0 0 1.5px rgba(52,211,153,0.45), 0 0 9px rgba(52,211,153,0.42); color: #d1fae5; animation: pulse 1.15s infinite; }
+  /* Left COM / NAV OLED & Knobs */
+  .com-oled {
+    background: #02060b;
+    border: 1.5px solid #1e3a52;
+    border-radius: 6px; padding: 3px 4px; margin-bottom: 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    box-shadow: inset 0 0 10px rgba(56,189,248,0.18);
+  }
+  .com-row { display: flex; justify-content: space-between; font-size: 8px; font-weight: 800; color: #7dd3fc; line-height: 1.25; }
+  .com-row b { color: var(--amber-hi); }
+  .com-knobs { display: flex; justify-content: space-around; align-items: center; margin-bottom: 4px; }
+  .knob { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 6.5px; font-weight: 900; color: #7e95ad; letter-spacing: 0.04em; }
+  .knob i {
+    width: 15px; height: 15px; border-radius: 50%; display: block; position: relative;
+    background: radial-gradient(circle at 35% 30%, #64748b, #1e293b 65%, #090d12);
+    border: 1.5px solid #0a0f14; box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+  .knob i::after { content: ""; position: absolute; left: 50%; top: 2px; width: 1.5px; height: 5px; background: #e2e8f0; transform: translateX(-50%) rotate(25deg); transform-origin: center 5px; }
+
+  /* Slots & Mini Embedded 3D Dice */
+  .slot-col { display: flex; flex-direction: column; gap: 3px; }
+  .slot-row { display: flex; gap: 3px; }
+  .slot {
+    flex: 1; min-width: 0; border: 1.5px solid #2e3b4a; border-radius: 7px;
+    background: linear-gradient(180deg, #131921, #0b1015);
+    color: var(--muted); padding: 2px 2px; text-align: center;
+    font-weight: 800; font-size: 8.5px; line-height: 1.1;
+    min-height: 33px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.75);
+    transition: transform 0.12s, border-color 0.12s;
+  }
+  .slot b { display: block; font-size: 11px; color: #fff; line-height: 1.05; }
+  .slot.cap { border-color: rgba(56,189,248,0.68); }
+  .slot.cop { border-color: rgba(245,166,35,0.68); }
+  .slot.filled.cap { background: linear-gradient(180deg, #115882, #092d44); color: #e0f2fe; border-color: var(--cap); }
+  .slot.filled.cop { background: linear-gradient(180deg, #8c510a, #4d2c05); color: #fef3c7; border-color: var(--cop); }
+  .slot.partner { opacity: 0.72; cursor: default; }
+  .slot.legal { border-color: var(--ok); box-shadow: 0 0 0 1.5px rgba(34,197,94,0.45), 0 0 9px rgba(34,197,94,0.5); color: #d1fae5; animation: pulse 1.15s infinite; }
   .slot.confirming { border-color: var(--amber-hi) !important; background: linear-gradient(180deg, #784f08, #422a04) !important; color: #fff8d6 !important; animation: tutPulse 0.7s infinite; }
-  .slot.confirming b { color: var(--amber-hi) !important; font-size: 10.5px !important; }
+  .slot.confirming b { color: var(--amber-hi) !important; font-size: 9.5px !important; }
   .slot.wrong { animation: wrongFlash 0.4s; border-color: var(--bad) !important; }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
-  @keyframes wrongFlash { 0%,100% { background: #0d151f; } 40% { background: #7f1d1d; color: #fff; } }
-  .slot.sw-on { background: linear-gradient(180deg, #1678ad, #0c3d59) !important; border-color: var(--cap) !important; color: #e0f2fe !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 0 8px rgba(56,189,248,0.4); }
-  .slot.sw-off { background: linear-gradient(180deg, #212a34, #141a21) !important; border-color: #364556 !important; color: #94a3b8 !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.55); }
-  .slot.sw-on b { color: #7dd3fc; font-size: 10.5px; }
-  .slot.sw-off b { color: #cbd5e1; font-size: 10px; }
+  @keyframes wrongFlash { 0%,100% { background: #0b1015; } 40% { background: #7f1d1d; color: #fff; } }
   .slot.last-placed { outline: 2px solid var(--amber-hi); outline-offset: 1px; }
-  .radio-hint { font-size: 9px; font-weight: 900; color: var(--amber-hi); text-align: center; line-height: 1.25; margin-top: 3px; }
-  .radio-hint.clear { color: var(--ok); }
+  .mini-die {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 19px; height: 19px; border-radius: 5px;
+    font-size: 11px; font-weight: 900; color: #fff; line-height: 1;
+    border: 1.5px solid rgba(255,255,255,0.65);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 2px 4px rgba(0,0,0,0.7);
+  }
+  .mini-die.cap { background: radial-gradient(circle at 30% 25%, #38bdf8, #0c5d91); }
+  .mini-die.cop { background: radial-gradient(circle at 30% 25%, #fbbf24, #b45309); }
+  .radio-hint { font-size: 8px; font-weight: 900; color: var(--amber-hi); text-align: center; line-height: 1.2; margin-top: auto; padding-top: 3px; }
+  .radio-hint.clear { color: var(--ok-hi); }
 
-  /* Attitude EFIS */
-  .axis-row { display: flex; gap: 4px; align-items: center; }
-  .att-col { flex: 0 0 72px; text-align: center; }
-  .attitude { width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; position: relative; overflow: hidden; border: 2px solid #05080c; box-shadow: 0 0 0 1.5px #38bdf8; }
-  .att-inner { position: absolute; inset: -24%; transition: transform 0.6s ease; background: linear-gradient(180deg, #1b78b8 0 50%, #6e451d 50% 100%); }
-  .att-inner::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #fff; }
-  .att-wings { position: absolute; left: 50%; top: 50%; width: 40px; height: 26px; transform-origin: 50% 50%; z-index: 3; transition: transform 0.6s ease; }
+  /* Center Dials: Attitude + N1 Engine SVG + Guarded Reroll */
+  .center-gauges { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .dial-module { display: flex; gap: 4px; align-items: center; }
+  .att-col, .eng-col { flex: 0 0 66px; text-align: center; }
+  .att-dial {
+    width: 58px; height: 58px; margin: 0 auto; border-radius: 50%; position: relative; overflow: hidden;
+    border: 3px solid #2e3844;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.9), 0 0 0 1.5px #070a0d, 0 3px 8px rgba(0,0,0,0.8);
+  }
+  .att-inner { position: absolute; inset: -28%; transition: transform 0.6s ease; background: linear-gradient(180deg, #1b78b8 0 49.5%, #e2e8f0 49.5% 51%, #854d1e 51% 100%); }
+  .att-inner::before {
+    content: ""; position: absolute; left: 28%; right: 28%; top: 32%; bottom: 32%;
+    background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(255,255,255,0.45) 7px 8px);
+  }
+  .att-wings { position: absolute; left: 50%; top: 50%; width: 44px; height: 28px; transform-origin: 50% 50%; z-index: 3; transition: transform 0.6s ease; }
+  .att-glass { position: absolute; inset: 0; border-radius: 50%; z-index: 4; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, transparent 42%, transparent 72%, rgba(255,255,255,0.06) 100%); }
   .tilt-scale { display: flex; gap: 1px; margin-top: 3px; }
-  .tilt-scale span { flex: 1; font-size: 8px; font-weight: 900; color: #7e95ad; background: #141d28; border-radius: 3px; padding: 1px 0; }
+  .tilt-scale span { flex: 1; font-size: 7px; font-weight: 900; color: #7e95ad; background: #121820; border-radius: 2px; padding: 1px 0; }
   .tilt-scale span.danger { color: #fca5a5; background: #3b1212; }
   .tilt-scale span.cur { background: var(--amber); color: #160d00; }
   .tilt-scale span.cur.danger { background: var(--bad); color: #fff; }
-  .tilt-caption { font-size: 9px; font-weight: 900; color: #fde68a; margin-top: 2px; white-space: nowrap; }
-  .tilt-caption.safe { color: var(--ok); }
+  .tilt-caption { font-size: 8px; font-weight: 900; color: #fde68a; margin-top: 2px; white-space: nowrap; }
+  .tilt-caption.safe { color: var(--ok-hi); }
 
-  /* Throttle */
-  .throttle { margin-top: 5px; }
-  .thr-track { position: relative; height: 17px; border-radius: 8px; overflow: hidden; display: flex; border: 1.5px solid #2b3c50; }
-  .thr-track .seg { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 900; color: rgba(255,255,255,0.95); }
-  .thr-track .seg.slow { background: #165e8c; }
-  .thr-track .seg.mid { background: #126b48; }
-  .thr-track .seg.fast { background: #a8560b; }
-  .thr-track .seg.safe { background: #126b48; }
-  .thr-track .seg.crash { background: #8c1f1f; }
-  .thr-mark { position: absolute; top: -2px; width: 3px; height: 21px; transform: translateX(-50%); z-index: 2; }
-  .thr-mark.blue { background: var(--cap); box-shadow: 0 0 6px var(--cap); }
-  .thr-mark.orange { background: var(--cop); box-shadow: 0 0 6px var(--cop); }
-  .thr-mark.red { background: #f87171; box-shadow: 0 0 7px var(--bad); }
-  .thr-lever { position: absolute; top: -2px; width: 9px; height: 21px; border-radius: 3px; background: linear-gradient(180deg, #fff, #94a3b8); border: 1.5px solid #05080c; transform: translateX(-50%); transition: left 0.5s ease; z-index: 3; }
-  .thr-labels { display: flex; justify-content: space-between; gap: 2px; font-size: 8px; font-weight: 900; margin-top: 3px; white-space: nowrap; }
-  .thr-labels span { flex: 1; min-width: 0; text-align: center; padding: 1px 1px; border-radius: 4px; background: #05090e; line-height: 1.25; overflow: hidden; }
-  .thr-labels .l-slow { color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
-  .thr-labels .l-mid { color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
-  .thr-labels .l-fast { color: #fcd34d; border: 1px solid rgba(245,166,35,0.45); }
-  .thr-labels .l-bad { color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+  .eng-dial-wrap { width: 64px; height: 64px; margin: 0 auto; position: relative; }
+  .eng-dial-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.8)); }
+  .thr-labels { display: flex; justify-content: space-between; gap: 2px; font-size: 7.5px; font-weight: 900; margin-top: 3px; white-space: nowrap; }
+  .thr-labels span { flex: 1; min-width: 0; text-align: center; padding: 1px 1px; border-radius: 3px; background: #04070b; line-height: 1.2; overflow: hidden; }
+  .thr-labels .l-slow { color: #7dd3fc; border: 1px solid rgba(56,189,248,0.48); }
+  .thr-labels .l-mid { color: #6ee7b7; border: 1px solid rgba(34,197,94,0.48); }
+  .thr-labels .l-fast { color: #fcd34d; border: 1px solid rgba(245,166,35,0.48); }
+  .thr-labels .l-bad { color: #fca5a5; border: 1px solid rgba(239,68,68,0.52); }
 
-  /* Switches */
-  .switch-stack { display: flex; flex-direction: column; gap: 3.5px; }
-  .switch-group h5 { margin: 0 0 2px; font-size: 10px; color: #dbe6f2; white-space: nowrap; }
-  .switch-group h5 small { color: #7e95ad; font-weight: 700; font-size: 8.5px; }
-  .switch-row { display: flex; gap: 3px; }
-  .switch-row .slot { min-height: 32px; padding: 2px 1px; font-size: 9px; letter-spacing: -0.2px; }
-  .switch-row.flaps { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
-  .switch-row.flaps .slot { min-height: 28px; font-size: 9.5px; }
+  .guard-reroll-row { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: auto; padding-top: 3px; border-top: 1px solid #1e2833; }
+  .reroll-chip {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 4px;
+    background: linear-gradient(180deg, #1d232b, #0e1217);
+    border: 1.5px solid #3c4857; border-radius: 6px;
+    color: #94a3b8; padding: 4px 6px;
+    font-size: 9.5px; font-weight: 900; letter-spacing: 0.04em;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 5px rgba(0,0,0,0.65);
+  }
+  .reroll-chip.ready {
+    border-color: var(--amber-hi); color: #fff4c2;
+    background: linear-gradient(180deg, #5e3b06, #2e1b02);
+    box-shadow: 0 0 10px rgba(245,166,35,0.42), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .reroll-chip:disabled { opacity: 0.4; cursor: default; }
 
-  /* Coffee & Reroll Bar */
-  .coffee-bar { display: flex; align-items: center; gap: 5px; margin-top: 4px; background: #070d14; border: 1.5px solid #263445; border-radius: 10px; padding: 4px 5px; }
-  .coffee-bar .slot { flex: 0 0 88px; min-height: 33px; font-size: 9.5px; }
-  .coffee-bar .slot b { font-size: 10.5px; white-space: nowrap; }
-  .coffee-line { display: flex; gap: 2.5px; align-items: center; }
-  .coffee-cup { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #304256; background: #0b121b; opacity: 0.38; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; }
-  .coffee-cup.full { background: #54370a; opacity: 1; border-color: var(--amber); box-shadow: 0 0 6px rgba(245,166,35,0.6); }
-  .coffee-note { flex: 1; min-width: 0; font-size: 9.5px; color: var(--muted); font-weight: 800; line-height: 1.25; }
-  .coffee-full-note { color: #fca5a5 !important; }
-  .reroll-chip { flex: 0 0 auto; background: #0f1822; border: 1.5px solid #34475c; color: #cbd5e1; border-radius: 999px; padding: 4px 7px; font-size: 10.5px; font-weight: 900; white-space: nowrap; }
-  .reroll-chip.ready { border-color: var(--amber-hi); color: var(--amber-hi); background: #3b2706; }
-  .reroll-chip:disabled { opacity: 0.42; cursor: default; }
+  /* Right Column: Gear Lever + Flap Lever + Glowing Autobrake */
+  .switch-stack { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .switch-group h5 { margin: 0 0 2px; font-size: 8.5px; color: #dbe6f2; white-space: nowrap; display: flex; justify-content: space-between; align-items: center; }
+  .switch-group h5 small { color: #7e95ad; font-weight: 700; font-size: 7.5px; }
+  .lever-layout { display: flex; gap: 3px; align-items: stretch; }
+  .lever-track {
+    flex: 0 0 20px; position: relative;
+    background: #04070a; border: 1.5px solid #2b3540; border-radius: 5px;
+    padding: 3px 1px; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    font-size: 6px; font-weight: 900; color: #64748b;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.9);
+  }
+  .lever-track::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 50%; width: 3px; transform: translateX(-50%); background: #141a22; border-radius: 2px; }
+  .lever-track .led-lbl { position: relative; z-index: 1; background: rgba(4,7,10,0.85); padding: 0 1px; }
+  .lever-track .led-lbl.on { color: #6ee7b7; text-shadow: 0 0 5px #22c55e; }
+  .lever-knob {
+    position: absolute; left: 50%; width: 16px; height: 9px; transform: translate(-50%, -50%);
+    border-radius: 3px; z-index: 2; transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    background: linear-gradient(180deg, #e2e8f0, #64748b);
+    border: 1.5px solid #090d12; box-shadow: 0 2px 4px rgba(0,0,0,0.85);
+  }
+  .lever-knob.gear { border-radius: 50%; width: 13px; height: 13px; background: radial-gradient(circle at 35% 30%, #f8fafc, #94a3b8 55%, #334155); }
+  .lever-knob.flap { width: 16px; height: 7px; background: linear-gradient(180deg, #fcd34d, #b45309); }
+  .switch-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2.5px; }
+  .switch-grid2 { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5px; }
+  .switch-row3 { display: flex; gap: 2.5px; }
+  .switch-col .slot, .switch-grid2 .slot, .switch-row3 .slot { min-height: 27px; padding: 2px 1px; font-size: 7.5px; border-radius: 5px; }
+  .switch-row3 .slot { min-height: 31px; }
+  .slot.sw-on {
+    background: linear-gradient(180deg, #169952, #0c5e31) !important;
+    border-color: #4ade80 !important; color: #ecfff4 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 8px rgba(34,197,94,0.45) !important;
+  }
+  .slot.sw-on.cap { background: linear-gradient(180deg, #187cb5, #0c476a) !important; border-color: var(--cap) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 8px rgba(56,189,248,0.5) !important; }
+  .slot.sw-on.cop { background: linear-gradient(180deg, #d98216, #804806) !important; border-color: var(--cop-hi) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 8px rgba(245,166,35,0.5) !important; }
+  .slot.sw-off { background: linear-gradient(180deg, #1c232b, #101419) !important; border-color: #313d4a !important; color: #8c9fb3 !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.65); }
+  .slot.sw-on b { color: #fff; font-size: 9px; }
+  .slot.sw-off b { color: #cbd5e1; font-size: 8.5px; }
+  .brake-led { display: inline-block; width: 100%; height: 3px; border-radius: 2px; background: #1e2833; margin-top: 1px; }
+  .sw-on .brake-led { background: #4ade80; box-shadow: 0 0 6px #22c55e; }
 
-  /* Unified Sticky Bottom Dock */
-  .bottom-dock { position: sticky; bottom: 0; z-index: 25; display: flex; flex-direction: column; gap: 4px; margin-top: 2px; padding: 3px 0 5px; background: linear-gradient(180deg, rgba(6,10,15,0) 0%, rgba(6,10,15,0.95) 18%, rgba(6,10,15,0.99) 100%); }
-  .preview-bar { background: linear-gradient(180deg, #332305, #1d1403); border: 1.5px solid var(--amber); border-radius: 9px; padding: 4px 7px; font-weight: 800; color: #fef3c7; line-height: 1.32; font-size: 11px; text-align: center; }
+  /* Unified Sticky Bottom Dock & Split Console (Tray + Coffee Cup Holder) */
+  .bottom-dock { position: sticky; bottom: 0; z-index: 25; display: flex; flex-direction: column; gap: 3px; margin-top: 2px; padding: 2px 0 3px; background: linear-gradient(180deg, rgba(5,7,10,0) 0%, rgba(5,7,10,0.92) 20%, rgba(5,7,10,0.99) 100%); }
+  .preview-bar { background: linear-gradient(180deg, #332305, #1d1403); border: 1.5px solid var(--amber); border-radius: 8px; padding: 3px 7px; font-weight: 800; color: #fef3c7; line-height: 1.28; font-size: 10.5px; text-align: center; }
   .preview-bar:empty { display: none; }
-  .detail-bar { text-align: center; font-weight: 800; color: #cbd8e6; font-size: 11px; line-height: 1.2; }
+  .detail-bar { text-align: center; font-weight: 800; color: #cbd8e6; font-size: 10px; line-height: 1.2; }
   .detail-bar:empty { display: none; }
   .act-row { display: flex; gap: 5px; align-items: stretch; }
+  .act-row:empty { display: none; }
   .act-row .btn { margin-top: 0; padding: 7px 6px; font-size: 13px; border-radius: 9px; }
-  .act-row .coffee-btn { flex: 1; }
-  .act-row .coffee-btn.off { opacity: 0.44; }
-  .act-row .coffee-btn.on { background: linear-gradient(180deg, #f5a623, #a86407); color: #160d00; border-color: var(--amber-hi); }
-  .coffee-status { flex: 1.28; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 900; color: #fde68a; line-height: 1.2; background: #0d151f; border: 1px solid #2b3d52; border-radius: 9px; padding: 2px 4px; }
-  .coffee-status.resettable { border-color: var(--amber); background: #382506; cursor: pointer; }
-  .consent-bar { flex: 1; background: linear-gradient(180deg, #422b06, #241703); border: 1.5px solid var(--amber-hi); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; text-align: center; font-size: 12px; font-weight: 900; color: #fef3c7; }
+  .consent-bar { flex: 1; background: linear-gradient(180deg, #422b06, #241703); border: 1.5px solid var(--amber-hi); border-radius: 9px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; text-align: center; font-size: 11.5px; font-weight: 900; color: #fef3c7; }
 
-  .dice-zone { background: linear-gradient(180deg, #141d28, #0a1017); border: 2px solid #29384a; border-radius: 13px; padding: 5px 8px 6px; box-shadow: 0 -4px 16px rgba(0,0,0,0.55); }
-  .tray-label { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 900; color: var(--cap); gap: 5px; }
-  .dice-tray { display: flex; gap: 8px; justify-content: center; margin-top: 5px; }
-  .die { width: 50px; height: 50px; border-radius: 12px; border: 3px solid var(--cap); position: relative; background: linear-gradient(145deg, #f8fafc, #cbd5e1); color: #09121c; font-size: 24px; font-weight: 900; box-shadow: 0 5px 12px rgba(0,0,0,0.55); transition: transform 0.14s; }
-  .die.cop { border-color: var(--cop); }
-  .die.sel { outline: 3px solid var(--ok); transform: translateY(-5px); }
-  .die.reroll-pick { outline: 3px solid var(--amber-hi); background: linear-gradient(145deg, #fef08a, #f59e0b); transform: translateY(-5px); }
-  .die.used { opacity: 0.28; transform: none; }
-  .die small { position: absolute; bottom: 2px; left: 0; right: 0; font-size: 8.5px; font-weight: 900; color: #334155; }
-  .die .eff { position: absolute; top: -8px; right: -8px; background: #160d00; color: var(--amber-hi); border: 1.5px solid var(--amber-hi); border-radius: 999px; font-size: 9.5px; font-weight: 900; padding: 1px 5px; }
-  .partner-backs { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }
-  .die-back { width: 22px; height: 20px; border-radius: 5px; border: 1.5px solid var(--cop); display: inline-flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #70390c 0 4px, #3f1f06 4px 8px); color: #fde68a; font-size: 10px; font-weight: 900; }
-  .die-back.cap { border-color: var(--cap); background: repeating-linear-gradient(45deg, #0e4f78 0 4px, #092f47 4px 8px); color: #bae6fd; }
+  .cockpit-console {
+    display: grid; grid-template-columns: minmax(0, 1.66fr) minmax(0, 1.04fr); gap: 5px;
+    background: linear-gradient(180deg, #1b222a, #0c1015);
+    border: 2px solid #35404d; border-radius: 12px; padding: 5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 -4px 18px rgba(0,0,0,0.65);
+  }
+  .cockpit-console.role-captain { border-color: rgba(56,189,248,0.75); }
+  .cockpit-console.role-copilot { border-color: rgba(245,166,35,0.75); }
+
+  /* Left: Padded Felt Dice Tray */
+  .dice-tray-box {
+    display: flex; flex-direction: column; justify-content: space-between;
+    background:
+      radial-gradient(ellipse at 50% 40%, #1c2026 0%, #0e1116 70%, #080a0d 100%);
+    border: 2px solid #2b3540; border-radius: 9px; padding: 5px 5px 6px;
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.92), 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .tray-head { display: flex; justify-content: space-between; align-items: center; gap: 3px; font-size: 9px; font-weight: 900; color: var(--cap); }
+  .cockpit-console.role-copilot .tray-head { color: var(--cop-hi); }
+  .partner-backs { display: flex; gap: 2px; align-items: center; }
+  .die-back {
+    width: 15px; height: 15px; border-radius: 4px;
+    border: 1.5px solid var(--cop); display: inline-flex; align-items: center; justify-content: center;
+    background: repeating-linear-gradient(45deg, #8a4b0b 0 3px, #472505 3px 6px);
+    color: #fde68a; font-size: 8.5px; font-weight: 900; line-height: 1;
+  }
+  .die-back.cap { border-color: var(--cap); background: repeating-linear-gradient(45deg, #0e5a85 0 3px, #072e45 3px 6px); color: #bae6fd; }
+  .dice-tray { display: flex; gap: 5px; justify-content: center; align-items: center; margin-top: 4px; min-height: 54px; }
+
+  /* Sculpted 3D Blue/Orange Dice with Pips + Corner Numeral */
+  .die3d {
+    width: 46px; height: 46px; border-radius: 10px; padding: 6px; position: relative;
+    border: 2px solid rgba(125,211,252,0.85);
+    background: radial-gradient(circle at 28% 22%, #4cb3ff 0%, #1672b8 48%, #0a3c66 100%);
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,0.42),
+      inset 0 -3px 5px rgba(0,0,0,0.55),
+      0 5px 10px rgba(0,0,0,0.75);
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    align-items: center; justify-items: center;
+    transition: transform 0.14s, outline 0.12s;
+  }
+  .die3d.cop {
+    border-color: rgba(255,209,102,0.9);
+    background: radial-gradient(circle at 28% 22%, #fcd34d 0%, #d97706 50%, #78350f 100%);
+  }
+  .die3d .pip { width: 7px; height: 7px; border-radius: 50%; background: transparent; }
+  .die3d .pip.on {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 70%, #94a3b8 100%);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 1px 1px rgba(0,0,0,0.45);
+  }
+  .die3d .die-num {
+    position: absolute; top: -8px; left: -6px;
+    min-width: 16px; height: 15px; border-radius: 5px;
+    background: #060a0f; border: 1.5px solid #7dd3fc; color: #fff;
+    font-size: 9.5px; font-weight: 900; line-height: 12px; text-align: center;
+    padding: 0 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.85);
+  }
+  .die3d.cop .die-num { border-color: var(--amber-hi); color: #fef3c7; }
+  .die3d.sel { outline: 3px solid var(--ok); transform: translateY(-5px) scale(1.04); z-index: 2; }
+  .die3d.reroll-pick { outline: 3px solid var(--amber-hi); filter: brightness(1.18); transform: translateY(-5px); }
+  .die3d.used { opacity: 0.25; transform: none; filter: grayscale(0.5); }
+  .die3d small { position: absolute; bottom: -2px; left: -2px; right: -2px; background: rgba(5,8,12,0.92); border-radius: 4px; font-size: 7.5px; font-weight: 900; color: #e2e8f0; padding: 1px 0; text-align: center; }
+  .die3d .eff { position: absolute; top: -7px; right: -7px; background: #160d00; color: var(--amber-hi); border: 1.5px solid var(--amber-hi); border-radius: 999px; font-size: 9px; font-weight: 900; padding: 0 4px; z-index: 3; }
+
+  /* Right: Recessed Coffee Cup Holder Module */
+  .coffee-console {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+    background: linear-gradient(180deg, #12171d, #090c10);
+    border: 1.5px solid #2e3844; border-radius: 9px; padding: 4px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.85);
+  }
+  .mug-row { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+  .c-step-btn {
+    flex: 0 0 32px; height: 34px; border-radius: 7px;
+    border: 1.5px solid #3c4a59;
+    background: linear-gradient(180deg, #252f3a, #12171d);
+    color: #fff; font-size: 11px; font-weight: 900; padding: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 4px rgba(0,0,0,0.7);
+  }
+  .c-step-btn.on { background: linear-gradient(180deg, #f5a623, #a86407); color: #160d00; border-color: var(--amber-hi); }
+  .c-step-btn.off { opacity: 0.36; }
+  .mug-well {
+    flex: 1; min-width: 44px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle, #030507 58%, #1f2730 74%, #0b0e12 100%);
+    border: 1.5px solid #313c49;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; box-shadow: inset 0 3px 8px rgba(0,0,0,0.95);
+  }
+  .mug-svg { width: 42px; height: 42px; display: block; }
+  .mug-meta { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+  .coffee-dots { display: flex; gap: 2px; }
+  .coffee-dot { width: 7px; height: 7px; border-radius: 50%; background: #1e2731; border: 1px solid #394857; }
+  .coffee-dot.full { background: var(--amber-hi); border-color: #fff3b0; box-shadow: 0 0 6px var(--amber); }
+  .coffee-status {
+    flex: 1; min-width: 0; text-align: right;
+    font-size: 8.5px; font-weight: 900; color: #fde68a; line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .coffee-status.resettable { color: #fff; text-decoration: underline; cursor: pointer; }
+  .coffee-console .slot { min-height: 24px; padding: 2px 3px; font-size: 8.5px; flex-direction: row; gap: 4px; border-radius: 6px; }
+  .coffee-console .slot b { font-size: 9px; white-space: nowrap; }
 
   /* Tutorial */
-  .tut-bar { background: linear-gradient(180deg, #523608, #2e1d04); border: 2px solid var(--amber); border-radius: 11px; padding: 6px 9px; color: #fef3c7; font-weight: 800; line-height: 1.38; font-size: 12.5px; }
-  .tut-head { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--amber-hi); margin-bottom: 2px; }
-  .tut-exit { margin-left: auto; background: #070d14; color: var(--amber-hi); border: 1px solid var(--amber); border-radius: 7px; padding: 2px 7px; font-weight: 800; font-size: 11px; }
+  .tut-bar { background: linear-gradient(180deg, #523608, #2e1d04); border: 2px solid var(--amber); border-radius: 10px; padding: 5px 8px; color: #fef3c7; font-weight: 800; line-height: 1.32; font-size: 11.5px; }
+  .tut-head { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--amber-hi); margin-bottom: 1px; }
+  .tut-exit { margin-left: auto; background: #070d14; color: var(--amber-hi); border: 1px solid var(--amber); border-radius: 6px; padding: 1px 6px; font-weight: 800; font-size: 10px; }
   .tut-target { outline: 3px solid var(--amber-hi) !important; outline-offset: 2px; animation: tutPulse 0.9s infinite; position: relative; z-index: 3; }
   @keyframes tutPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,0.85); } 50% { box-shadow: 0 0 0 6px rgba(255,209,102,0); } }
   .tut-dim { opacity: 0.34 !important; filter: saturate(0.35); }
   .slot.sw-on.tut-dim { opacity: 0.78 !important; filter: none; }
 
   /* Briefing / Traffic Die / Route Sheets */
-  .brief-overlay, .route-overlay { position: fixed; inset: 0; z-index: 55; background: rgba(3,6,10,0.8); display: flex; align-items: flex-end; justify-content: center; padding: 10px; }
+  .brief-overlay, .route-overlay { position: fixed; inset: 0; z-index: 55; background: rgba(3,6,10,0.82); display: flex; align-items: flex-end; justify-content: center; padding: 10px; }
   .route-overlay { z-index: 58; }
-  .brief-sheet, .route-sheet { position: relative; width: 100%; max-width: 500px; max-height: 92dvh; overflow: auto; background: linear-gradient(180deg, #131c27, #0a1017); border: 2px solid #2f4359; border-radius: 18px; padding: 14px; box-shadow: 0 20px 55px rgba(0,0,0,0.85); }
+  .brief-sheet, .route-sheet { position: relative; width: 100%; max-width: 500px; max-height: 92dvh; overflow: auto; background: linear-gradient(180deg, #171f28, #0a0f14); border: 2px solid #354454; border-radius: 17px; padding: 14px; box-shadow: 0 20px 55px rgba(0,0,0,0.88); }
   .brief-sheet.role-captain { border-color: var(--cap); }
   .brief-sheet.role-copilot { border-color: var(--cop); }
   .brief-sheet.final-sheet, .route-sheet { border-color: var(--amber); }
@@ -451,33 +744,7 @@
   .route-table th { color: var(--cap); font-size: 10.5px; }
   .route-table tr.now td { background: rgba(245,166,35,0.14); font-weight: 900; color: #fff; }
 
-  /* Dynamic Progress-Reactive Cutscene */
-  .last-banner { background: linear-gradient(180deg, #543308, #2b1903); border: 2px solid var(--amber); border-radius: 11px; padding: 7px 10px; font-weight: 900; color: #fef3c7; text-align: center; line-height: 1.38; font-size: 12.5px; cursor: pointer; }
-  .fx-overlay { position: fixed; inset: 0; z-index: 62; overflow: hidden; cursor: pointer; background: linear-gradient(180deg, #3b82c4 0%, #9ac7ed 50%, #1b5c8a 100%); }
-  .fx-overlay.ap-cheklapkok { background: linear-gradient(180deg, #2b3f66 0%, #c9865b 50%, #1a383f 100%); }
-  .fx-overlay.ap-heathrow { background: linear-gradient(180deg, #3e4a56 0%, #83949e 50%, #2c353a 100%); }
-  .fx-overlay.ap-rio { background: linear-gradient(180deg, #091d45 0%, #184e91 48%, #9e5c2b 62%, #0c233a 100%); }
-  .fx-overlay.ap-kaitak { background: linear-gradient(180deg, #030710 0%, #0d1a33 50%, #08121f 100%); }
-  .fx-cloud { position: absolute; background: rgba(255,255,255,0.55); border-radius: 999px; filter: blur(3px); animation: fxCloud 2.6s linear infinite; }
-  .fx-overlay.ap-kaitak .fx-cloud { background: rgba(120,150,200,0.16); }
-  .fx-overlay.move0 .fx-cloud { animation-duration: 7s; }
-  .fx-overlay.move2 .fx-cloud { animation-duration: 1.05s; }
-  @keyframes fxCloud { from { transform: translateX(48vw); } to { transform: translateX(-60vw); } }
-  .fx-streak { position: absolute; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); animation: fxStreak 0.5s linear infinite; display: none; }
-  .fx-overlay.move2 .fx-streak { display: block; }
-  @keyframes fxStreak { from { transform: translateX(100vw); } to { transform: translateX(-100vw); } }
-  .fx-runway { position: absolute; left: 50%; bottom: -4%; width: 340px; height: 34%; transform: translateX(-50%); background: linear-gradient(180deg, #525d69, #1d242c); clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%); opacity: 0.35; }
-  .fx-overlay.stage-mid .fx-runway { opacity: 0.72; height: 38%; }
-  .fx-overlay.stage-low .fx-runway { opacity: 1; height: 46%; width: 420px; }
-  .fx-runway::after { content: ""; position: absolute; left: 50%; top: 4%; bottom: 2%; width: 6px; transform: translateX(-50%); background: repeating-linear-gradient(180deg, #ffd166 0 20px, transparent 20px 40px); animation: fxDash 0.45s linear infinite; }
-  .fx-overlay.move0 .fx-runway::after { animation-duration: 1.6s; }
-  .fx-overlay.move2 .fx-runway::after { animation-duration: 0.18s; }
-  @keyframes fxDash { from { background-position: 0 0; } to { background-position: 0 40px; } }
-  .fx-jet { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); animation: fxBob 2.2s ease-in-out infinite; filter: drop-shadow(0 14px 26px rgba(0,0,0,0.65)); }
-  @keyframes fxBob { 0%,100% { margin-top: 0; } 50% { margin-top: -12px; } }
-  .fx-hud { position: absolute; top: 18px; left: 14px; right: 14px; display: flex; justify-content: space-between; font-family: monospace; font-size: 12px; font-weight: 900; color: #34d399; background: rgba(6,10,15,0.72); border: 1.5px solid rgba(52,211,153,0.45); border-radius: 10px; padding: 7px 11px; }
-  .fx-caption { position: absolute; left: 14px; right: 14px; bottom: 24px; text-align: center; background: rgba(6,10,15,0.9); border: 2px solid var(--amber); border-radius: 15px; padding: 11px 12px; color: #fff; font-weight: 900; font-size: 17px; line-height: 1.4; }
-  .fx-caption small { display: block; color: var(--amber-hi); font-size: 12.5px; margin-top: 3px; }
+  .last-banner { background: linear-gradient(180deg, #543308, #2b1903); border: 2px solid var(--amber); border-radius: 9px; padding: 6px 9px; font-weight: 900; color: #fef3c7; text-align: center; line-height: 1.32; font-size: 11.5px; cursor: pointer; }
 
   /* Ceremonial Reveal Gate */
   .reveal-gate { position: fixed; inset: 0; z-index: 75; background: #04070b; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -494,7 +761,7 @@
   .overlay { position: fixed; inset: 0; background: rgba(3,6,10,0.84); display: flex; align-items: center; justify-content: center; padding: 13px; z-index: 85; }
   .overlay.qr { z-index: 90; }
   .overlay.fb { z-index: 95; }
-  .modal { background: linear-gradient(180deg, #131c27, #0a1017); border: 2px solid #304256; border-radius: 17px; padding: 15px; max-width: 460px; width: 100%; max-height: 88dvh; overflow: auto; box-shadow: 0 18px 50px rgba(0,0,0,0.85); }
+  .modal { background: linear-gradient(180deg, #171f28, #0a0f14); border: 2px solid #364556; border-radius: 17px; padding: 15px; max-width: 460px; width: 100%; max-height: 88dvh; overflow: auto; box-shadow: 0 18px 50px rgba(0,0,0,0.85); }
   .modal h2 { margin: 0 0 8px; font-size: 20px; color: #fff; }
   .modal p { line-height: 1.5; color: #d5e2ee; margin: 6px 0; font-size: 13.5px; }
   .ending-wrap { position: relative; border-radius: 12px; overflow: hidden; border: 2px solid #304256; margin-bottom: 9px; }
@@ -517,13 +784,25 @@
   .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(18px); background: #0d151f; color: #fff; border: 1.5px solid var(--amber); padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; opacity: 0; pointer-events: none; transition: 0.22s; z-index: 100; max-width: 92vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
 
+  @media (min-width: 620px) {
+    .wrap { max-width: 690px; }
+    .cockpit { height: 196px; }
+    .cockpit.fx-expand { height: 270px; }
+    .center-gauges { flex-direction: row; gap: 6px; align-items: stretch; }
+    .dial-module { flex: 1; flex-direction: column; justify-content: center; background: #05080c; border-radius: 7px; padding: 4px; border: 1px solid #1e2833; }
+    .dial-module .slot-col { flex-direction: row; width: 100%; }
+    .die3d { width: 52px; height: 52px; }
+  }
   @media (max-height: 760px) {
-    .cockpit { height: 64px; }
-    .die { width: 45px; height: 45px; font-size: 21px; }
-    .slot { min-height: 31px; }
-    .switch-row .slot { min-height: 28px; }
-    .switch-row.flaps .slot { min-height: 25px; }
-    .attitude { width: 40px; height: 40px; }
+    .cockpit { height: 108px; }
+    .cockpit.fx-expand { height: 178px; }
+    .att-dial { width: 48px; height: 48px; }
+    .eng-dial-wrap { width: 52px; height: 52px; }
+    .die3d { width: 40px; height: 40px; padding: 4px; }
+    .die3d .pip { width: 6px; height: 6px; }
+    .slot { min-height: 29px; }
+    .switch-col .slot, .switch-grid2 .slot { min-height: 24px; }
+    .switch-row3 .slot { min-height: 27px; }
   }
 </style>
 </head>
@@ -666,14 +945,49 @@
   <!-- ===== Live Game View ===== -->
   <section id="v-game" class="hidden">
     <div class="game-shell">
-      <div class="phase-banner" id="phaseBanner">準備降落</div>
-      <div class="landing-lights" id="landingLights"></div>
-      <div class="flight-info" id="flightInfo"></div>
+      <div class="cockpit" id="cockpit">
+        <canvas id="skyCanvas" aria-label="駕駛艙窗外實時飛行景觀"></canvas>
+        <svg class="cockpit-frame" viewBox="0 0 400 152" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="pillarL" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#05070a"/>
+              <stop offset="60%" stop-color="#1b222a"/>
+              <stop offset="100%" stop-color="#080b0f"/>
+            </linearGradient>
+            <linearGradient id="topTrim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#05070a"/>
+              <stop offset="100%" stop-color="#192028" stop-opacity="0.88"/>
+            </linearGradient>
+          </defs>
+          <polygon points="0,0 18,0 10,152 0,152" fill="url(#pillarL)"/>
+          <polygon points="382,0 400,0 400,152 390,152" fill="url(#pillarL)"/>
+          <polygon points="0,0 400,0 400,10 0,10" fill="url(#topTrim)"/>
+          <polygon points="196,0 204,0 202,42 198,42" fill="#0d1117" opacity="0.9"/>
+          <rect x="0" y="148" width="400" height="4" fill="#070a0d"/>
+        </svg>
+        <div class="win-hud top-left"><small>ALT</small><b id="winAlt">6000 FT</b></div>
+        <div class="win-hud top-right"><small id="winAp">啟德13</small><b id="winDist">差8格</b></div>
+        <div class="win-papi hidden" id="winPapi" title="PAPI 進場坡度燈"></div>
+        <div class="win-fx-overlay hidden" id="winFxOverlay" role="button" tabindex="0">
+          <div class="win-fx-hud" id="winFxHud"></div>
+          <div class="win-fx-cap" id="winFxCap"></div>
+        </div>
+      </div>
+
+      <div class="glareshield">
+        <div class="gs-top">
+          <span class="mc-lamp" id="masterCaution">MASTER<br>CAUTION</span>
+          <div class="phase-banner" id="phaseBanner">準備降落</div>
+          <button type="button" class="route-btn" id="routeBtn">路況 ▾</button>
+        </div>
+        <div class="landing-lights gs-lights" id="landingLights"></div>
+        <div class="flight-info" id="flightInfo"></div>
+      </div>
+
       <div class="brief-strip" id="briefStrip"></div>
       <div id="windBanner"></div>
       <div class="tut-bar hidden" id="tutBar"></div>
-      <div class="cockpit" id="cockpit"></div>
-      <div class="track" id="track"></div>
+      <div class="track" id="track" title="撳開大路況雷達圖"></div>
       <div id="fxArea"></div>
       <div class="board" id="board"></div>
 
@@ -800,21 +1114,460 @@
     return 'images/g12/fail-' + (failureCause() || 'abort') + '.webp';
   }
 
-  /* ---------- 後視寫實客機 SVG（唔再打橫！） ---------- */
-  function rearPlaneSvg(size, bankDeg) {
-    var w = Math.round(size * 1.45), h = Math.round(size * 0.78);
-    return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 120 64" style="display:block;transform:rotate(' + (bankDeg || 0) + 'deg)" aria-hidden="true">' +
-      '<path d="M10 38 L54 29 L66 29 L110 38 L108 42 L66 36 L54 36 L12 42 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>' +
-      '<path d="M40 43 L60 39 L80 43 L79 45 L60 42 L41 45 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>' +
-      '<path d="M58 10 L62 10 L64 33 L56 33 Z" fill="#334155" stroke="#94a3b8" stroke-width="1"/>' +
-      '<ellipse cx="42" cy="40" rx="4.2" ry="4.8" fill="#0f172a" stroke="#64748b" stroke-width="1"/>' +
-      '<ellipse cx="78" cy="40" rx="4.2" ry="4.8" fill="#0f172a" stroke="#64748b" stroke-width="1"/>' +
-      '<ellipse cx="60" cy="34" rx="8" ry="8.5" fill="#e2e8f0" stroke="#475569" stroke-width="1.3"/>' +
-      '<circle cx="10" cy="39" r="3.4" fill="#ef4444" class="nav-blink"/>' +
-      '<circle cx="110" cy="39" r="3.4" fill="#22c55e" class="nav-blink"/>' +
-      '<circle cx="60" cy="11" r="2.8" fill="#fff" class="nav-blink"/>' +
+  /* ---------- 3D 骰點數・迷你嵌入骰・圓形 N1 引擎錶・咖啡杯・拉桿 ---------- */
+  var PIP_MAP = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+  function diePipsHtml(val) {
+    var on = PIP_MAP[val] || [], s = '';
+    for (var i = 0; i < 9; i++) s += '<i class="pip' + (on.indexOf(i) >= 0 ? ' on' : '') + '"></i>';
+    return s + '<span class="die-num">' + esc(val) + '</span>';
+  }
+  function miniDieHtml(val, role) {
+    return '<span class="mini-die ' + (role === 'copilot' ? 'cop' : 'cap') + '">' + esc(val) + '</span>';
+  }
+  function engineDialSvg(pubObj, isFinalRound, engSum, previewSum) {
+    var cx = 50, cy = 50, r = 40, startDeg = -210, endDeg = 30, sweep = endDeg - startDeg;
+    function pt(deg, rad) { var a = deg * Math.PI / 180; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; }
+    function valDeg(v) { return startDeg + Math.max(0, Math.min(1, (v - 2) / 10)) * sweep; }
+    function arc(v0, v1, col, sw) {
+      if (v1 <= v0) return '';
+      var a0 = valDeg(v0), a1 = valDeg(v1), p0 = pt(a0, r), p1 = pt(a1, r), large = (a1 - a0) > 180 ? 1 : 0;
+      return '<path d="M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="butt"/>';
+    }
+    var arcs = '';
+    if (isFinalRound) {
+      var bv = Math.max(2, Math.min(12.5, (pubObj.brakeValue || 0) - 0.5));
+      arcs = arc(2, Math.min(12, bv), '#22c55e', 7) + arc(Math.max(2, bv), 12, '#ef4444', 7);
+    } else {
+      var bT = Math.max(2, Math.min(12, (pubObj.blueThreshold || 4.5) - 0.5));
+      var oT = Math.max(bT, Math.min(12, (pubObj.orangeThreshold || 8.5) + 0.5));
+      arcs = arc(2, bT, '#38bdf8', 7) + arc(bT, oT, '#22c55e', 7) + arc(oT, 12, '#f5a623', 7);
+    }
+    var ticks = '';
+    for (var v = 2; v <= 12; v++) {
+      var td = valDeg(v), o = pt(td, 45), inn = pt(td, 35);
+      ticks += '<line x1="' + inn[0].toFixed(1) + '" y1="' + inn[1].toFixed(1) + '" x2="' + o[0].toFixed(1) + '" y2="' + o[1].toFixed(1) + '" stroke="#e2e8f0" stroke-width="' + (v % 2 === 0 ? 1.5 : 0.9) + '" opacity=".85"/>';
+    }
+    var prevNeedle = '';
+    if (engSum == null && previewSum != null) {
+      var pd = valDeg(previewSum), pp = pt(pd, 31);
+      prevNeedle = '<line x1="50" y1="50" x2="' + pp[0].toFixed(1) + '" y2="' + pp[1].toFixed(1) + '" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="3 2" opacity=".82"/>';
+    }
+    var needleVal = engSum != null ? engSum : 2, nd = valDeg(needleVal), np = pt(nd, 32);
+    var disp = engSum != null ? String(engSum) : (previewSum != null ? String(previewSum) : '--');
+    var sub = isFinalRound ? ('BRK<' + (pubObj.brakeValue || 0)) : 'N1 SPD';
+    return '<svg class="eng-dial-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="50" cy="50" r="47" fill="#070a0f" stroke="#33404e" stroke-width="3.5"/>' +
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="#18212b" stroke-width="7"/>' +
+      arcs + ticks + prevNeedle +
+      '<line x1="50" y1="50" x2="' + np[0].toFixed(1) + '" y2="' + np[1].toFixed(1) + '" stroke="' + (engSum != null ? '#fff' : '#64748b') + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="50" r="4.5" fill="#e2e8f0" stroke="#090d12" stroke-width="1.5"/>' +
+      '<rect x="28" y="62" width="44" height="22" rx="4" fill="#04070b" stroke="#2d3a48" stroke-width="1.4"/>' +
+      '<text x="50" y="75" text-anchor="middle" fill="' + (engSum != null ? '#ffd166' : (previewSum != null ? '#7dd3fc' : '#64748b')) + '" font-size="13" font-weight="900" font-family="ui-monospace,monospace">' + disp + '</text>' +
+      '<text x="50" y="82" text-anchor="middle" fill="#94a3b8" font-size="5.5" font-weight="900" font-family="ui-monospace,monospace">' + sub + '</text>' +
+      '<text x="50" y="34" text-anchor="middle" fill="#cbd5e1" font-size="6.8" font-weight="900" font-family="ui-monospace,monospace">N1</text>' +
+      '<path d="M16 26 A42 42 0 0 1 78 20" fill="none" stroke="#fff" stroke-width="4" opacity=".08" stroke-linecap="round"/>' +
       '</svg>';
   }
+  function coffeeMugSvg(count) {
+    var lv = Math.max(0, Math.min(3, count || 0));
+    var liqY = lv === 0 ? 44 : (lv === 1 ? 33 : (lv === 2 ? 25 : 19));
+    var steam = lv > 0 ? '<path d="M21 12 Q18 7 22 3 M28 11 Q25 6 29 2 M35 12 Q32 7 36 3" fill="none" stroke="rgba(255,235,190,0.65)" stroke-width="1.8" stroke-linecap="round"/>' : '';
+    var liq = lv > 0 ? '<ellipse cx="28" cy="' + liqY + '" rx="14.5" ry="5.5" fill="#4e2a0c"/><ellipse cx="28" cy="' + liqY + '" rx="12.5" ry="4" fill="#8b4f1b" opacity=".55"/>' : '<ellipse cx="28" cy="24" rx="13" ry="4.5" fill="#1b120b"/>';
+    return '<svg class="mug-svg" viewBox="0 0 58 56" aria-hidden="true">' + steam +
+      '<path d="M42 25 C50 25, 50 40, 41 40" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M12 21 L14 43 C15 49 41 49 42 43 L44 21 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>' +
+      '<path d="M14 29 L42 29 L41.5 39 L14.5 39 Z" fill="#172f4d"/>' +
+      '<text x="28" y="36.5" text-anchor="middle" fill="#ffd166" font-size="6.8" font-weight="900" font-family="ui-monospace,monospace">' + (lv ? lv + '/3' : 'EMPTY') + '</text>' +
+      '<ellipse cx="28" cy="21" rx="16" ry="6.2" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>' +
+      '<clipPath id="mugClip"><ellipse cx="28" cy="21" rx="14.2" ry="5"/></clipPath>' +
+      '<ellipse cx="28" cy="21" rx="14.2" ry="5" fill="#23160d"/>' +
+      '<g clip-path="url(#mugClip)">' + liq + '</g>' +
+      '</svg>';
+  }
+  function gearLeverHtml(gearCount) {
+    var topPct = [16, 40, 64, 84][Math.min(3, gearCount || 0)];
+    return '<div class="lever-track" aria-hidden="true">' +
+      '<span class="led-lbl' + (gearCount >= 1 ? ' on' : '') + '">N</span>' +
+      '<span class="led-lbl' + (gearCount >= 2 ? ' on' : '') + '">L</span>' +
+      '<span class="led-lbl' + (gearCount >= 3 ? ' on' : '') + '">R</span>' +
+      '<span class="lever-knob gear" style="top:' + topPct + '%"></span></div>';
+  }
+  function flapLeverHtml(flapCount) {
+    var topPct = [12, 32, 52, 71, 88][Math.min(4, flapCount || 0)];
+    return '<div class="lever-track" aria-hidden="true">' +
+      '<span class="led-lbl' + (flapCount >= 1 ? ' on' : '') + '">0</span>' +
+      '<span class="led-lbl' + (flapCount >= 2 ? ' on' : '') + '">15</span>' +
+      '<span class="led-lbl' + (flapCount >= 3 ? ' on' : '') + '">30</span>' +
+      '<span class="led-lbl' + (flapCount >= 4 ? ' on' : '') + '">40</span>' +
+      '<span class="lever-knob flap" style="top:' + topPct + '%"></span></div>';
+  }
+
+  /* ---------- 實時 60fps 動態擋風玻璃引擎（隨機場 / 高度 / 航速 / 傾角變化） ---------- */
+  var CockpitSky = (function () {
+    var rafId = null, lastTs = 0, runPhase = 0, canvas = null, ctx = null;
+    var active = false;
+    var cur = { tilt: 0, alt: 6000, prog: 0, speed: 0.7 };
+    var target = {
+      airportId: 'kansai', alt: 6000, prog: 0, tilt: 0, speed: 0.7,
+      special: null, planesAhead: [], round: 1, isFinal: false,
+      fxMode: false, fxAltFrom: 6000, fxAltTo: 5000, fxStartTs: 0, move: 1
+    };
+    var clouds = [], stars = [], fogBanks = [], streaks = [], i;
+    for (i = 0; i < 16; i++) {
+      clouds.push({ x: (Math.random() - 0.5) * 2.2, y: 0.08 + Math.random() * 0.48, w: 0.16 + Math.random() * 0.24, h: 0.04 + Math.random() * 0.06, sp: 0.012 + Math.random() * 0.025, a: 0.28 + Math.random() * 0.42, layer: i < 8 ? 0 : 1 });
+    }
+    for (i = 0; i < 42; i++) {
+      stars.push({ x: Math.random(), y: Math.random() * 0.52, r: 0.6 + Math.random() * 1.2, ph: Math.random() * Math.PI * 2 });
+    }
+    for (i = 0; i < 6; i++) {
+      fogBanks.push({ x: Math.random() * 1.4 - 0.2, y: 0.35 + (i % 3) * 0.18, w: 0.45 + Math.random() * 0.35, h: 0.2 + Math.random() * 0.14, sp: 0.02 + Math.random() * 0.02 });
+    }
+    for (i = 0; i < 18; i++) {
+      streaks.push({ ang: Math.random() * Math.PI * 2, d: 0.05 + Math.random() * 0.85, len: 0.14 + Math.random() * 0.25, sp: 1.4 + Math.random() * 1.4 });
+    }
+
+    var THEMES = {
+      kansai: { sky: ['#1f6ab5', '#6db6ea', '#cfe8fb'], ground: ['#1b6ea1', '#0e456e'], rw: '#3b444f', rwLine: '#f8fafc', edge: '#fef08a', cloudRgb: '255,255,255', haze: 'rgba(207,232,251,0.22)' },
+      cheklapkok: { sky: ['#1d2e56', '#7b5470', '#de8b57'], ground: ['#2c515c', '#13272e'], rw: '#333b44', rwLine: '#fde68a', edge: '#ffd166', cloudRgb: '255,205,165', haze: 'rgba(222,139,87,0.18)' },
+      heathrow: { sky: ['#3e4a56', '#788894', '#a8b4bc'], ground: ['#455157', '#262e33'], rw: '#2b3238', rwLine: '#fde68a', edge: '#f5a623', cloudRgb: '220,230,238', haze: 'rgba(195,208,216,0.34)' },
+      rio: { sky: ['#091d48', '#224a8c', '#c96f32'], ground: ['#173652', '#091a2c'], rw: '#262c34', rwLine: '#ffd166', edge: '#ffa94d', cloudRgb: '255,180,120', haze: 'rgba(245,140,66,0.18)' },
+      kaitak: { sky: ['#030814', '#0b1830', '#182b47'], ground: ['#08121f', '#03080e'], rw: '#1e242c', rwLine: '#ffd166', edge: '#ffbe55', cloudRgb: '120,150,195', haze: 'rgba(16,32,58,0.2)' }
+    };
+
+    function syncSize() {
+      canvas = canvas || $('skyCanvas');
+      if (!canvas) return null;
+      var w = canvas.clientWidth || 360, h = canvas.clientHeight || 152;
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+      ctx = ctx || canvas.getContext('2d');
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: w, h: h };
+    }
+
+    function drawPlane(px, py, size, tSec) {
+      ctx.save();
+      ctx.translate(px, py);
+      var s = size / 120;
+      ctx.scale(s, s);
+      // Wings
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-54, 4); ctx.lineTo(-8, -6); ctx.lineTo(8, -6); ctx.lineTo(54, 4); ctx.lineTo(51, 9); ctx.lineTo(8, 2); ctx.lineTo(-8, 2); ctx.lineTo(-51, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Tail horizontal
+      ctx.beginPath(); ctx.moveTo(-22, 11); ctx.lineTo(0, 6); ctx.lineTo(22, 11); ctx.lineTo(20, 14); ctx.lineTo(0, 10); ctx.lineTo(-20, 14); ctx.closePath(); ctx.fill();
+      // Engines
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.ellipse(-18, 7, 4.5, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(18, 7, 4.5, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Vertical fin & fuselage
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.moveTo(-2.5, -24); ctx.lineTo(2.5, -24); ctx.lineTo(4.5, -1); ctx.lineTo(-4.5, -1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.ellipse(0, 0, 8.5, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Blinking Nav Lights
+      var blink = Math.floor(tSec * 2.2) % 2 === 0;
+      if (blink) {
+        ctx.fillStyle = '#ef4444'; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(-54, 5, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e'; ctx.shadowColor = '#22c55e';
+        ctx.beginPath(); ctx.arc(54, 5, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff';
+        ctx.beginPath(); ctx.arc(0, -24, 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawLandmarks(apId, w, h, hy, descent, tSec) {
+      var sc = 0.48 + descent * 0.72;
+      ctx.save();
+      if (apId === 'kansai') {
+        // Distant Osaka Bay island seawall + Sky Gate truss bridge
+        ctx.fillStyle = 'rgba(225,242,255,0.22)';
+        ctx.fillRect(-w * 0.3, hy + 2, w * 1.6, 2);
+        for (var g = 0; g < 12; g++) {
+          var gx = ((g * 90 + tSec * 8) % (w + 160)) - 80;
+          ctx.fillRect(gx, hy + 6 + (g % 3) * 14 * sc, 24, 1.5);
+        }
+        ctx.strokeStyle = 'rgba(215,232,248,0.65)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-20, hy); ctx.lineTo(w * 0.34, hy); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(w * 0.12, hy - 14 * sc, 3, 14 * sc); ctx.fillRect(w * 0.24, hy - 11 * sc, 3, 11 * sc);
+      } else if (apId === 'cheklapkok') {
+        // Layered Lantau hills + golden sun reflection
+        var sunX = w * 0.74, sunY = hy - 16 * sc;
+        var sg = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 44 * sc);
+        sg.addColorStop(0, 'rgba(255,232,175,0.85)'); sg.addColorStop(1, 'rgba(222,139,87,0)');
+        ctx.fillStyle = sg; ctx.fillRect(sunX - 50 * sc, sunY - 50 * sc, 100 * sc, 100 * sc);
+        ctx.fillStyle = '#1b313a';
+        ctx.beginPath(); ctx.moveTo(-w * 0.4, hy + 4);
+        ctx.quadraticCurveTo(w * 0.12, hy - 34 * sc, w * 0.38, hy + 1);
+        ctx.quadraticCurveTo(w * 0.65, hy - 22 * sc, w * 0.9, hy - 8 * sc);
+        ctx.lineTo(w * 1.4, hy - 24 * sc); ctx.lineTo(w * 1.4, hy + 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,205,130,0.38)';
+        for (var rg = 0; rg < 5; rg++) ctx.fillRect(sunX - 18 + rg * 4, hy + 4 + rg * 5, 32 - rg * 5, 1.8);
+      } else if (apId === 'heathrow') {
+        // Control tower silhouette + haze base
+        ctx.fillStyle = '#2d3740';
+        var tx = w * 0.72, th = 30 * sc;
+        ctx.fillRect(tx, hy - th, 4.5, th);
+        ctx.fillRect(tx - 6, hy - th - 5, 16, 6);
+        ctx.fillRect(tx - 1, hy - th - 10, 2, 5);
+        ctx.fillStyle = 'rgba(255,100,100,' + (Math.sin(tSec * 4) > 0 ? 0.9 : 0.2) + ')';
+        ctx.beginPath(); ctx.arc(tx, hy - th - 11, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (apId === 'rio') {
+        // Sugarloaf & Corcovado twilight peaks + city glow
+        ctx.fillStyle = '#0d192b';
+        ctx.beginPath(); ctx.moveTo(-w * 0.3, hy + 4);
+        ctx.lineTo(w * 0.05, hy - 14 * sc); ctx.quadraticCurveTo(w * 0.18, hy - 48 * sc, w * 0.32, hy - 4);
+        ctx.quadraticCurveTo(w * 0.48, hy - 16 * sc, w * 0.62, hy - 2);
+        ctx.quadraticCurveTo(w * 0.78, hy - 36 * sc, w * 0.96, hy - 8 * sc);
+        ctx.lineTo(w * 1.4, hy + 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,175,90,0.65)';
+        for (var c = 0; c < 18; c++) ctx.fillRect(w * 0.06 + c * (w * 0.048), hy - 2 - (c % 2), 2, 1.8);
+      } else if (apId === 'kaitak') {
+        // Kowloon skyline blocks + iconic red/white Checkerboard Hill
+        var blocks = [
+          [0.02, 18, 12], [0.07, 26, 14], [0.13, 16, 10], [0.29, 20, 12],
+          [0.64, 22, 14], [0.7, 34, 16], [0.77, 24, 15], [0.84, 30, 18], [0.92, 18, 16]
+        ];
+        for (var b = 0; b < blocks.length; b++) {
+          var bx = blocks[b][0] * w, bh = blocks[b][1] * sc, bw = blocks[b][2];
+          ctx.fillStyle = '#08101c'; ctx.fillRect(bx, hy - bh, bw, bh + 3);
+          for (var wy = 4; wy < bh - 2; wy += 5) {
+            for (var wx = 2; wx < bw - 2; wx += 4) {
+              if (((b * 7 + wy + wx) % 3) === 0) {
+                ctx.fillStyle = ((b + wy) % 2 === 0) ? 'rgba(255,209,102,0.85)' : 'rgba(125,211,252,0.65)';
+                ctx.fillRect(bx + wx, hy - bh + wy, 2, 2);
+              }
+            }
+          }
+        }
+        // Iconic Checkerboard Hill on left slope
+        var chx = w * 0.21, chy = hy - 14 * sc, cw = 28 * sc, ch = 15 * sc;
+        var glow = ctx.createRadialGradient(chx + cw * 0.5, chy + ch * 0.5, 2, chx + cw * 0.5, chy + ch * 0.5, 30 * sc);
+        glow.addColorStop(0, 'rgba(255,220,160,0.6)'); glow.addColorStop(1, 'rgba(255,220,160,0)');
+        ctx.fillStyle = glow; ctx.fillRect(chx - 16, chy - 14, cw + 32, ch + 28);
+        ctx.save(); ctx.translate(chx, chy); ctx.transform(1, -0.06, -0.14, 1, 0, 0);
+        for (var r = 0; r < 3; r++) {
+          for (var cc = 0; cc < 5; cc++) {
+            ctx.fillStyle = (r + cc) % 2 === 0 ? '#dc2626' : '#f8fafc';
+            ctx.fillRect(cc * (cw / 5), r * (ch / 3), cw / 5 + 0.4, ch / 3 + 0.4);
+          }
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.8; ctx.strokeRect(0, 0, cw, ch);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawFrame(ts) {
+      if (!active) return;
+      rafId = requestAnimationFrame(drawFrame);
+      var dims = syncSize(); if (!dims || !ctx) return;
+      var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      var tSec = ts / 1000;
+
+      // Smooth interpolation
+      var tAlt = target.alt;
+      if (target.fxMode) {
+        var frac = Math.min(1, (ts - target.fxStartTs) / 1600);
+        tAlt = target.fxAltFrom + (target.fxAltTo - target.fxAltFrom) * frac;
+      }
+      var k = Math.min(1, dt * 6);
+      cur.tilt += (target.tilt - cur.tilt) * k;
+      cur.alt += (tAlt - cur.alt) * k;
+      cur.prog += (target.prog - cur.prog) * k;
+      cur.speed += (target.speed - cur.speed) * k;
+      runPhase = (runPhase + dt * (0.4 + cur.speed * 1.65)) % 1;
+
+      var w = dims.w, h = dims.h;
+      var th = THEMES[target.airportId] || THEMES.kansai;
+      var descent = 1 - Math.max(0, Math.min(1, cur.alt / 6000));
+      var hy = h * (0.40 + descent * 0.14);
+      var turb = (target.special === 'wind' ? 0.9 : 0.25) * (target.fxMode ? 1.8 : 1);
+      var swayDeg = Math.sin(tSec * 2.1) * turb + Math.sin(tSec * 5.2) * turb * 0.35;
+      var swayY = Math.sin(tSec * 2.8) * turb * 1.3;
+      var rollRad = (-cur.tilt * 6.5 + swayDeg) * Math.PI / 180;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(w / 2, hy + swayY);
+      ctx.rotate(rollRad);
+      ctx.translate(-w / 2, -hy);
+
+      // Oversized sky gradient (zero corner gaps on roll)
+      var skyG = ctx.createLinearGradient(0, -h, 0, hy);
+      skyG.addColorStop(0, th.sky[0]); skyG.addColorStop(0.55, th.sky[1]); skyG.addColorStop(1, th.sky[2]);
+      ctx.fillStyle = skyG; ctx.fillRect(-w, -h * 1.5, w * 3, hy + h * 1.5);
+
+      // Stars on night approach
+      if (target.airportId === 'kaitak' || target.airportId === 'rio') {
+        for (var si = 0; si < stars.length; si++) {
+          var st = stars[si];
+          var sa = (target.airportId === 'kaitak' ? 0.75 : 0.32) * (0.55 + 0.45 * Math.sin(tSec * 2.4 + st.ph));
+          ctx.fillStyle = 'rgba(255,250,235,' + sa.toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(st.x * w, st.y * hy, st.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Far cloud layer
+      for (var ci = 0; ci < clouds.length; ci++) {
+        var cl = clouds[ci];
+        var drift = ((cl.x + tSec * cl.sp * (0.5 + cur.speed)) % 1.8) - 0.4;
+        var cy = cl.layer === 0 ? (hy * (0.28 + cl.y * 0.7)) : (hy * (0.45 + cl.y * 0.85));
+        ctx.fillStyle = 'rgba(' + th.cloudRgb + ',' + (cl.a * (cl.layer === 0 ? 0.48 : 0.72)).toFixed(2) + ')';
+        ctx.beginPath(); ctx.ellipse(drift * w, cy, cl.w * w * 0.55, cl.h * h, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Oversized ground / sea
+      var grdG = ctx.createLinearGradient(0, hy, 0, h * 2);
+      grdG.addColorStop(0, th.ground[0]); grdG.addColorStop(1, th.ground[1]);
+      ctx.fillStyle = grdG; ctx.fillRect(-w, hy, w * 3, h * 2.5);
+
+      // Airport landmarks
+      drawLandmarks(target.airportId, w, h, hy, descent, tSec);
+
+      // 3D Perspective Runway (expands smoothly with descent + progress)
+      var rwScale = 0.22 + descent * 0.52 + cur.prog * 0.48;
+      var rwBotY = Math.min(h + 24, hy + 20 + (h - hy + 20) * Math.min(1, 0.35 + descent * 0.75));
+      var rwTopW = Math.max(4, 14 * rwScale), rwBotW = Math.max(36, 175 * rwScale);
+      ctx.fillStyle = th.rw;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - rwTopW / 2, hy);
+      ctx.lineTo(w / 2 + rwTopW / 2, hy);
+      ctx.lineTo(w / 2 + rwBotW / 2, rwBotY);
+      ctx.lineTo(w / 2 - rwBotW / 2, rwBotY);
+      ctx.closePath(); ctx.fill();
+
+      // Perspective centerline dashes & edge lights scrolling toward viewer
+      var segs = 12;
+      for (var li = 0; li < segs; li++) {
+        var zp = (li / segs + runPhase / segs);
+        var z = zp * zp; // exponential perspective foreshortening
+        var py = hy + (rwBotY - hy) * z;
+        var halfW = (rwTopW + (rwBotW - rwTopW) * z) * 0.5;
+        // Center dashed line
+        var z2 = Math.min(1, zp + 0.045), py2 = hy + (rwBotY - hy) * (z2 * z2);
+        ctx.strokeStyle = th.rwLine;
+        ctx.lineWidth = 1 + z * 3.2;
+        ctx.globalAlpha = 0.45 + z * 0.55;
+        ctx.beginPath(); ctx.moveTo(w / 2, py); ctx.lineTo(w / 2, py2); ctx.stroke();
+        // Edge approach lights
+        var lr = 1 + z * 2.8;
+        ctx.fillStyle = li % 2 === 0 ? th.edge : '#bae6fd';
+        ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 4 + z * 6;
+        ctx.beginPath(); ctx.arc(w / 2 - halfW, py, lr, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(w / 2 + halfW, py, lr, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+
+      // Threshold piano keys emerging under 2000 FT
+      if (cur.alt <= 2200) {
+        var pkA = Math.max(0, Math.min(0.85, (2200 - cur.alt) / 1600));
+        ctx.fillStyle = 'rgba(255,255,255,' + pkA.toFixed(2) + ')';
+        var pkY = hy + (rwBotY - hy) * 0.14;
+        var pkW = (rwTopW + (rwBotW - rwTopW) * 0.14) * 0.72;
+        for (var pk = 0; pk < 6; pk++) {
+          ctx.fillRect(w / 2 - pkW / 2 + pk * (pkW / 6) + 1, pkY, pkW / 9, 4 + descent * 5);
+        }
+      }
+
+      // Sequential "Rabbit" lead-in strobe ball racing toward threshold
+      if (cur.alt <= 4600) {
+        var rabZ = (1 - (tSec * 1.45) % 1);
+        var rz = rabZ * rabZ;
+        var ry = hy + (rwBotY - hy) * (0.04 + rz * 0.92);
+        ctx.fillStyle = '#fff'; ctx.shadowColor = '#bae6fd'; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(w / 2, ry, 2 + rz * 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // High-altitude lower cloud sea veil
+      if (cur.alt > 3200) {
+        var seaA = Math.min(0.55, (cur.alt - 3200) / 4800);
+        ctx.fillStyle = 'rgba(' + th.cloudRgb + ',' + seaA.toFixed(2) + ')';
+        ctx.fillRect(-w, hy - 2, w * 3, 18);
+      }
+
+      // Oncoming rear-view traffic planes
+      var pls = target.planesAhead || [];
+      for (var pi = 0; pi < pls.length; pi++) {
+        var pl = pls[pi];
+        var pSize = Math.max(22, 54 - pl.ahead * 8);
+        var px = pl.ahead === 1 ? w * 0.5 : (pl.slotIdx % 2 === 0 ? w * 0.34 : w * 0.66);
+        var py2p = pl.ahead === 1 ? hy - 8 : hy - 18 + Math.min(12, pl.ahead * 2.5);
+        drawPlane(px, py2p, pSize, tSec + pi * 0.37);
+      }
+
+      // Heathrow dynamic rolling fog curtains
+      if (target.special === 'fog') {
+        for (var fi = 0; fi < fogBanks.length; fi++) {
+          var fb = fogBanks[fi];
+          var fx = ((fb.x + tSec * fb.sp) % 1.8) - 0.4;
+          var fg = ctx.createRadialGradient(fx * w, fb.y * h, 8, fx * w, fb.y * h, fb.w * w * 0.6);
+          fg.addColorStop(0, 'rgba(220,230,238,0.44)'); fg.addColorStop(1, 'rgba(220,230,238,0)');
+          ctx.fillStyle = fg; ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      // Horizon atmospheric haze (soft gradient fade)
+      var hzG = ctx.createLinearGradient(0, hy - 14, 0, hy + 16);
+      hzG.addColorStop(0, 'rgba(0,0,0,0)');
+      hzG.addColorStop(0.45, th.haze);
+      hzG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = hzG; ctx.fillRect(-w, hy - 14, w * 3, 30);
+      ctx.restore();
+
+      // Speed airflow streaks during high-speed round cutscene (move === 2)
+      if (target.fxMode && target.move >= 2) {
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.48)'; ctx.lineWidth = 1.4;
+        for (var sti = 0; sti < streaks.length; sti++) {
+          var sr = streaks[sti];
+          var d0 = (sr.d + tSec * sr.sp) % 1.1;
+          var d1 = d0 + sr.len;
+          ctx.beginPath();
+          ctx.moveTo(w / 2 + Math.cos(sr.ang) * w * d0 * 0.6, hy + Math.sin(sr.ang) * h * d0 * 0.8);
+          ctx.lineTo(w / 2 + Math.cos(sr.ang) * w * d1 * 0.6, hy + Math.sin(sr.ang) * h * d1 * 0.8);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Subtle diagonal glass glare
+      var gl = ctx.createLinearGradient(0, 0, w * 0.6, h);
+      gl.addColorStop(0, 'rgba(255,255,255,0.08)'); gl.addColorStop(0.32, 'rgba(255,255,255,0.01)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gl; ctx.fillRect(0, 0, w, h);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      else if (!document.hidden && active && !rafId) { lastTs = 0; rafId = requestAnimationFrame(drawFrame); }
+    });
+
+    return {
+      update: function (cfg) {
+        for (var key in cfg) if (Object.prototype.hasOwnProperty.call(cfg, key)) target[key] = cfg[key];
+      },
+      start: function () {
+        if (active) return;
+        active = true; lastTs = 0;
+        if (!document.hidden && !rafId) rafId = requestAnimationFrame(drawFrame);
+      },
+      stop: function () {
+        active = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+    };
+  })();
 
   /* ---------- 勳章 ---------- */
   function loadMedals() {
@@ -869,18 +1622,19 @@
       var ctx = sfx.ctx || (sfx.ctx = new AC());
       if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(function () {});
       var t = ctx.currentTime;
-      if (kind === 'click') tone(ctx, 760, t, 0.04, 'triangle', 0.06, 560);
-      else if (kind === 'place') { tone(ctx, 350, t, 0.08, 'triangle', 0.1, 210); tone(ctx, 560, t + 0.02, 0.05, 'sine', 0.05); }
-      else if (kind === 'switch') { noiseBurst(ctx, t, 0.035, 0.09, 2600); tone(ctx, 640, t + 0.03, 0.07, 'square', 0.04, 900); }
-      else if (kind === 'radio') { noiseBurst(ctx, t, 0.12, 0.07, 1750); tone(ctx, 1180, t + 0.02, 0.06, 'sine', 0.05); }
-      else if (kind === 'radioClear') { noiseBurst(ctx, t, 0.08, 0.07, 1900); tone(ctx, 720, t + 0.06, 0.08, 'triangle', 0.08); tone(ctx, 1080, t + 0.14, 0.12, 'sine', 0.08); }
-      else if (kind === 'coffee') tone(ctx, 520, t, 0.06, 'sine', 0.07, 780);
-      else if (kind === 'reroll') { for (var i = 0; i < 4; i++) noiseBurst(ctx, t + i * 0.055, 0.04, 0.08, 1200 + i * 240); }
-      else if (kind === 'traffic') { tone(ctx, 880, t, 0.08, 'sine', 0.08); noiseBurst(ctx, t + 0.08, 0.12, 0.09, 900); tone(ctx, 660, t + 0.18, 0.11, 'sine', 0.08); }
-      else if (kind === 'wind') { noiseBurst(ctx, t, 0.42, 0.11, 420); tone(ctx, 250, t, 0.34, 'sawtooth', 0.03, 170); }
-      else if (kind === 'warn') { tone(ctx, 460, t, 0.1, 'square', 0.05); tone(ctx, 360, t + 0.12, 0.11, 'square', 0.05); }
+      if (kind === 'click') { noiseBurst(ctx, t, 0.018, 0.04, 3400); tone(ctx, 820, t, 0.032, 'triangle', 0.045, 580); }
+      else if (kind === 'place') { noiseBurst(ctx, t, 0.028, 0.08, 1600); tone(ctx, 290, t, 0.085, 'triangle', 0.11, 140); tone(ctx, 640, t + 0.018, 0.045, 'sine', 0.05); }
+      else if (kind === 'switch') { noiseBurst(ctx, t, 0.025, 0.11, 3200); tone(ctx, 540, t + 0.02, 0.055, 'square', 0.035, 860); noiseBurst(ctx, t + 0.06, 0.14, 0.035, 680); }
+      else if (kind === 'radio') { noiseBurst(ctx, t, 0.11, 0.075, 1750); tone(ctx, 1180, t + 0.02, 0.06, 'sine', 0.05); }
+      else if (kind === 'radioClear') { noiseBurst(ctx, t, 0.07, 0.07, 1950); tone(ctx, 740, t + 0.05, 0.08, 'triangle', 0.08); tone(ctx, 1108, t + 0.12, 0.13, 'sine', 0.08); }
+      else if (kind === 'coffee') { noiseBurst(ctx, t, 0.04, 0.045, 900); tone(ctx, 520, t, 0.065, 'sine', 0.07, 810); }
+      else if (kind === 'reroll') { for (var i = 0; i < 4; i++) noiseBurst(ctx, t + i * 0.055, 0.04, 0.085, 1200 + i * 260); }
+      else if (kind === 'traffic') { tone(ctx, 880, t, 0.08, 'sine', 0.08); noiseBurst(ctx, t + 0.08, 0.12, 0.09, 900); tone(ctx, 660, t + 0.18, 0.12, 'sine', 0.08); }
+      else if (kind === 'wind') { noiseBurst(ctx, t, 0.44, 0.11, 420); tone(ctx, 250, t, 0.34, 'sawtooth', 0.03, 170); }
+      else if (kind === 'fly') { noiseBurst(ctx, t, 0.55, 0.06, 520); tone(ctx, 190, t, 0.48, 'sine', 0.055, 310); tone(ctx, 784, t + 0.08, 0.1, 'triangle', 0.04); }
+      else if (kind === 'warn') { tone(ctx, 880, t, 0.09, 'square', 0.045); tone(ctx, 660, t + 0.11, 0.11, 'square', 0.045); }
       else if (kind === 'error') tone(ctx, 190, t, 0.13, 'sawtooth', 0.07, 130);
-      else if (kind === 'crash') { noiseBurst(ctx, t, 0.36, 0.14, 300); tone(ctx, 290, t, 0.18, 'sawtooth', 0.09, 105); tone(ctx, 200, t + 0.16, 0.24, 'triangle', 0.09, 75); }
+      else if (kind === 'crash') { noiseBurst(ctx, t, 0.38, 0.14, 300); tone(ctx, 290, t, 0.18, 'sawtooth', 0.09, 105); tone(ctx, 200, t + 0.16, 0.24, 'triangle', 0.09, 75); }
       else if (kind === 'win') [523, 659, 784, 1046].forEach(function (f, idx) { tone(ctx, f, t + idx * 0.1, 0.24, 'triangle', 0.1); });
     } catch (e) {}
   }
@@ -1327,17 +2081,19 @@
     var ck = selectedDieId ? (selectedDieId + ':' + slot + ':' + coffeeDelta + ':' + pub.round) : '';
     var isC = mine && !tutorial && ck && confirmSlotKey === ck;
     var isLast = !!(pendingRound && pub.lastPlacement && pub.lastPlacement.slot === slot && pub.lastPlacement.role === role && filled);
-    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (filled ? ' filled' : '') + (legal ? ' legal' : '') + (isC ? ' confirming' : '') + (tutT ? ' tut-target' : '') + (isLast ? ' last-placed' : '') + (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') + '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' + (isC ? '<b>再撳確認</b>' : (filled ? '<b>' + esc(value) + '</b>' : '<b>·</b>')) + esc(label) + '</button>';
+    var inner = isC ? '<b>再撳確認</b>' : (filled ? miniDieHtml(value, role) : '<b>·</b>');
+    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (filled ? ' filled' : '') + (legal ? ' legal' : '') + (isC ? ' confirming' : '') + (tutT ? ' tut-target' : '') + (isLast ? ' last-placed' : '') + (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') + '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '>' + inner + esc(label) + '</button>';
   }
   function switchHtml(slot, role, label, vals, doneVal) {
     var me = myPub(), mine = !!(me && me.role === role), legal = mine && !tutorial && slotLegal(slot), tutT = tutSlotTarget(slot, role), on = doneVal != null;
-    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (on ? ' sw-on' : ' sw-off') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') + '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '><b>' + (on ? 'ON·' + esc(doneVal) : 'OFF') + '</b>' + esc(label) + ' ' + vals.join('/') + '</button>';
+    var isBrake = slot.indexOf('brake') === 0;
+    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (on ? ' sw-on' : ' sw-off') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') + '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '><b>' + (on ? 'ON·' + esc(doneVal) : 'OFF') + '</b>' + esc(label) + ' ' + vals.join('/') + (isBrake ? '<i class="brake-led"></i>' : '') + '</button>';
   }
   function focusSlotHtml(role) {
     var cnt = (pub.placed.focus.captain || 0) + (pub.placed.focus.copilot || 0), mine = !!(myPub() && myPub().role === role);
     var legal = mine && !tutorial && slotLegal('focus'), tutT = tutSlotTarget('focus', role);
     var ck = selectedDieId ? (selectedDieId + ':focus:' + coffeeDelta + ':' + pub.round) : '', isC = mine && !tutorial && ck && confirmSlotKey === ck;
-    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (legal ? ' legal' : '') + (isC ? ' confirming' : '') + (tutT ? ' tut-target' : '') + (tutorial && !tutT ? ' tut-dim' : '') + '" data-slot="focus">' + (isC ? '<b>再撳確認</b>' : '<b>' + (pub.coffee >= L.COFFEE_MAX ? '已滿' : '☕ +1') + '</b>') + '專注' + (cnt ? '×' + cnt : '') + '</button>';
+    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (legal ? ' legal' : '') + (isC ? ' confirming' : '') + (tutT ? ' tut-target' : '') + (tutorial && !tutT ? ' tut-dim' : '') + '" data-slot="focus">' + (isC ? '<b>再撳確認</b>' : '<b>' + (pub.coffee >= L.COFFEE_MAX ? '已滿' : 'BREW +1') + '</b>') + '<span>專注' + (cnt ? '×' + cnt : '') + '</span></button>';
   }
 
   function render() {
@@ -1349,7 +2105,8 @@
     syncGenderUI();
     if (!solo && !inRoom) renderMedals();
     if (inRoom && !inGame) renderLobby();
-    if (inGame) renderGame();
+    if (inGame) { renderGame(); CockpitSky.start(); }
+    else { CockpitSky.stop(); }
   }
 
   function renderLobby() {
@@ -1514,28 +2271,53 @@
   }
 
   function renderFx() {
-    var area = $('fxArea');
+    var area = $('fxArea'), cp = $('cockpit'), ov = $('winFxOverlay');
     if (pendingRound && fxStage === 'laststep') {
+      if (cp) cp.classList.remove('fx-expand');
+      if (ov) ov.classList.add('hidden');
       var lp = pub.lastPlacement;
-      area.innerHTML = '<div class="last-banner">👀 回合最後一步：' + (lp ? esc(lp.name) + ' 放咗 <b>' + lp.value + ' 點</b>去「' + esc(slotLabelOf(lp.slot)) + '」' : '雙方放晒骰') + '<br><small>撳呢度即刻睇進場過場…</small></div>';
+      area.innerHTML = '<div class="last-banner">👀 回合最後一步：' + (lp ? esc(lp.name) + ' 放咗 <b>' + lp.value + ' 點</b>去「' + esc(slotLabelOf(lp.slot)) + '」' : '雙方放晒骰') + '<br><small>撳呢度即刻睇實景進場過場…</small></div>';
       area.firstChild.onclick = function () { clearTimeout(lastStepTimer); fxStage = 'fly'; fxKey = ''; render(); };
       return;
     }
-    if (!pendingRound || fxStage !== 'fly') { area.innerHTML = ''; fxKey = ''; return; }
-    var r = pendingRound, key = 'r' + r.round + '-' + r.posTo; if (fxKey === key) return; fxKey = key;
-    var stage = r.altTo >= 4000 ? 'stage-high' : (r.altTo >= 2000 ? 'stage-mid' : 'stage-low');
-    var callout = r.isFinalRoll ? 'TOUCHDOWN' : (r.altTo === 1000 ? 'ONE THOUSAND' : (r.altTo === 0 ? 'MINIMUMS' : 'APPROACH'));
-    var cap = r.isFinalRoll ? '最終著陸煞車測試…' : (r.move === 0 ? '速度偏低，航道盤旋中…' : (r.move === 2 ? '高速進場，氣流掠過機翼！' : '穩定下滑進場…'));
-    area.innerHTML = '<div class="fx-overlay ap-' + esc(r.airportId) + ' ' + stage + ' move' + r.move + '" id="fxOverlay" role="button">' +
-      '<div class="fx-cloud" style="left:12%;top:18%;width:155px;height:36px"></div>' +
-      '<div class="fx-cloud" style="left:55%;top:10%;width:195px;height:42px;animation-delay:-.8s"></div>' +
-      '<div class="fx-cloud" style="left:28%;top:50%;width:130px;height:28px;animation-delay:-1.5s"></div>' +
-      '<div class="fx-streak" style="top:28%;width:120px"></div><div class="fx-streak" style="top:46%;width:160px;animation-delay:-.2s"></div><div class="fx-streak" style="top:62%;width:110px;animation-delay:-.35s"></div>' +
-      '<div class="fx-runway"></div>' +
-      '<div class="fx-hud"><span>ALT ' + r.altFrom + '→' + r.altTo + ' FT</span><span>DIST ' + r.distLeft + '</span><span>' + callout + '</span></div>' +
-      '<div class="fx-jet">' + rearPlaneSvg(stage === 'stage-low' ? 110 : (stage === 'stage-mid' ? 88 : 70), r.tiltTo * 9) + '</div>' +
-      '<div class="fx-caption">R' + r.round + ' 完成 · ' + cap + '<small>👉 撳一下睇飛行報告</small></div></div>';
-    $('fxOverlay').onclick = function () { fxStage = 'summary'; area.innerHTML = ''; fxKey = ''; showRoundSummary(); };
+    if (!pendingRound || fxStage !== 'fly') {
+      area.innerHTML = ''; fxKey = '';
+      if (cp) cp.classList.remove('fx-expand');
+      if (ov) ov.classList.add('hidden');
+      return;
+    }
+    area.innerHTML = '';
+    var r = pendingRound, key = 'r' + r.round + '-' + r.posTo;
+    if (cp) cp.classList.add('fx-expand');
+    if (ov) ov.classList.remove('hidden');
+    if (fxKey !== key) {
+      fxKey = key;
+      var callout = r.isFinalRoll ? 'TOUCHDOWN' : (r.altTo === 1000 ? 'ONE THOUSAND' : (r.altTo === 0 ? 'MINIMUMS' : 'APPROACH'));
+      var cap = r.isFinalRoll ? '最終著陸煞車測試…' : (r.move === 0 ? '速度偏低，航道盤旋中…' : (r.move === 2 ? '高速進場，氣流掠過機翼！' : '穩定下滑進場…'));
+      $('winFxHud').innerHTML = '<span>ALT ' + r.altFrom + '→' + r.altTo + ' FT</span><span>DIST ' + r.distLeft + '</span><span>' + callout + '</span>';
+      $('winFxCap').innerHTML = 'R' + r.round + ' 完成 · ' + cap + '<small>👉 撳窗面睇飛行報告</small>';
+      sfx('fly');
+      CockpitSky.update({
+        airportId: r.airportId || (pub && pub.airportId) || 'kansai',
+        alt: r.altTo,
+        prog: r.posTo / Math.max(1, (pub && pub.trackLength) || 6),
+        tilt: r.tiltTo,
+        speed: r.move === 2 ? 2.4 : (r.move === 1 ? 1.35 : 0.45),
+        move: r.move,
+        fxMode: true,
+        fxAltFrom: r.altFrom,
+        fxAltTo: r.altTo,
+        fxStartTs: performance.now()
+      });
+    }
+    if (ov) {
+      ov.onclick = function () {
+        fxStage = 'summary'; fxKey = '';
+        if (cp) cp.classList.remove('fx-expand');
+        ov.classList.add('hidden');
+        showRoundSummary();
+      };
+    }
   }
   function showRoundSummary() {
     var r = pendingRound; if (!r) return;
@@ -1626,32 +2408,38 @@
   function renderGame() {
     trackTransition();
     var me = myPub(), spectator = !me, distToAirport = Math.max(0, pub.trackLength - pub.pos), ps = visiblePlaneStats(), isFinalRound = pub.round >= L.ROUNDS;
+    var gearCnt = countOn(pub.gear), flapCnt = countOn(pub.flaps);
 
     var bannerText = '', bannerClass = 'phase-banner';
     if (pub.phase === 'briefing') {
       var rn = pub.players.filter(function (p) { return pub.briefReady[p.id]; }).map(function (p) { return p.name; });
-      bannerText = 'R' + pub.round + ' · 簡報' + (rn.length ? ' · ' + rn.join('、') + ' 已準備' : '（唔好講骰面）');
+      bannerText = 'R' + pub.round + ' · 簡報' + (rn.length ? ' · ' + rn.join('、') + ' 已準備' : '（唔講骰面）');
     } else if (pub.phase === 'rerollConfirm') {
-      bannerText = '🔄 重擲提議中：需雙方同意先扣標記'; bannerClass += ' warn';
+      bannerText = '🔄 重擲提議中：需雙方同意'; bannerClass += ' warn';
     } else if (pub.phase === 'reroll') {
-      bannerText = '🔄 重擲階段：自選要重擲嘅未放骰'; bannerClass += ' warn';
+      bannerText = '🔄 重擲階段：自選未放骰'; bannerClass += ' warn';
     } else if (pub.phase === 'placing') {
-      bannerText = pub.turn === uid ? '輪到你放骰（' + roleName(me.role) + '）' : '等 ' + playerName(pub.turn) + ' 放骰…';
-      if (Math.abs(pub.tilt) >= 2) { bannerText += ' · 傾斜危險！'; bannerClass += ' danger'; }
+      bannerText = pub.turn === uid ? '輪到你（' + roleName(me.role) + '）' : '等 ' + playerName(pub.turn) + ' 放骰…';
+      if (Math.abs(pub.tilt) >= 2) { bannerText += ' · 傾斜危!'; bannerClass += ' danger'; }
     } else if (pub.phase === 'ended') {
       bannerText = pub.result && pub.result.win ? '🏆 安全著陸！' : '⚠️ 降落失敗';
       if (!(pub.result && pub.result.win)) bannerClass += ' danger';
     }
-    if (spectator) bannerText = '觀戰中 · ' + bannerText;
+    if (spectator) bannerText = '觀戰 · ' + bannerText;
     $('phaseBanner').textContent = (tutorial ? '教學 · ' : '') + bannerText;
     $('phaseBanner').className = bannerClass;
+
+    var mcAlert = Math.abs(pub.tilt) >= 2 || (isFinalRound && (pub.brakeValue || 0) <= 2) || (pub.phase === 'ended' && !(pub.result && pub.result.win));
+    $('masterCaution').className = 'mc-lamp' + (mcAlert ? ' alert' : '');
+
     $('landingLights').innerHTML = landingChecks().map(function (c) { return '<span class="landing-light' + (c.ok ? ' ok' : (c.warn ? ' warn' : '')) + '"><i></i>' + esc(c.label) + '</span>'; }).join('');
     document.body.classList.toggle('tut-on', !!tutorial);
 
-    var planeTxt = ps.visCount > 0 ? '可見 ' + ps.visCount + ' 架（' + esc(ps.list.join('、')) + '）' : (ps.hidden > 0 ? '眼前無' : '全清 ✓');
-    if (ps.hidden > 0) planeTxt += '＋霧中 ' + ps.hidden;
-    $('flightInfo').innerHTML = 'R<b>' + pub.round + '/7</b> · ' + (distToAirport > 0 ? '差 <b>' + distToAirport + '</b> 格' : '<b>已到機場</b>') + ' · ' + planeTxt + ' <button type="button" class="route-btn" id="routeBtn">路況 ▾</button>';
+    var planeTxt = ps.visCount > 0 ? '見' + ps.visCount + '機(' + esc(ps.list.join('、')) + ')' : (ps.hidden > 0 ? '眼前無' : '全清✓');
+    if (ps.hidden > 0) planeTxt += ' +霧' + ps.hidden;
+    $('flightInfo').innerHTML = 'R<b>' + pub.round + '/7</b> · ' + (distToAirport > 0 ? '差<b>' + distToAirport + '</b>格' : '<b>已抵機場</b>') + ' · ' + planeTxt + ' · ' + esc(AIRPORT_SHORT[pub.airportId] || pub.airportName);
     $('routeBtn').onclick = function () { routeOpen = true; render(); };
+    $('track').onclick = function () { routeOpen = true; render(); };
     $('routeArea').innerHTML = routeHtml();
     if ($('routeClose')) $('routeClose').onclick = function () { routeOpen = false; render(); };
 
@@ -1670,103 +2458,98 @@
       $('tutExitBtn').onclick = exitTutorial;
     } else { tutBar.classList.add('hidden'); tutBar.innerHTML = ''; }
 
-    /* 寫實機場擋風玻璃 + 後視剪影客機 SVG + PAPI 坡度燈 */
-    var tiltDeg = pub.tilt * 6, apCls = 'ap-' + (pub.airportId || 'kansai');
-    var runwayW = Math.round(150 + (pub.pos / Math.max(1, pub.trackLength)) * 185);
-    var runwayH = Math.round(38 + (pub.pos / Math.max(1, pub.trackLength)) * 38);
-    var skylineSvg = '';
-    if (pub.airportId === 'kaitak') {
-      skylineSvg = '<div class="checker-hill"></div><svg class="skyline" viewBox="0 0 400 28" preserveAspectRatio="none"><g fill="#08121f"><rect x="4" y="6" width="12" height="22"/><rect x="20" y="2" width="14" height="26"/><rect x="38" y="8" width="10" height="20"/><rect x="290" y="4" width="15" height="24"/><rect x="310" y="0" width="18" height="28"/><rect x="334" y="7" width="14" height="21"/><rect x="352" y="3" width="20" height="25"/><rect x="378" y="9" width="16" height="19"/></g><g fill="#ffd166" opacity=".8"><rect x="24" y="7" width="2" height="2"/><rect x="29" y="13" width="2" height="2"/><rect x="314" y="5" width="2" height="2"/><rect x="321" y="11" width="2" height="2"/><rect x="359" y="8" width="2" height="2"/><rect x="366" y="14" width="2" height="2"/></g></svg>';
-    } else if (pub.airportId === 'rio') {
-      skylineSvg = '<svg class="skyline" viewBox="0 0 400 28" preserveAspectRatio="none"><path d="M0 28 L55 28 Q75 0 98 28 L130 28 Q160 12 185 28 L295 28 Q325 6 355 28 L400 28 Z" fill="#081529" opacity=".85"/></svg>';
-    } else if (pub.airportId === 'cheklapkok') {
-      skylineSvg = '<svg class="skyline" viewBox="0 0 400 28" preserveAspectRatio="none"><path d="M0 28 Q60 10 120 22 T260 20 Q330 8 400 22 L400 28 Z" fill="#1b3338" opacity=".8"/></svg>';
-    }
-    var skyPlanes = '', fogR = pub.fogRange || 99;
+    /* 實時動態擋風玻璃（唔再重建 #cockpit DOM，只更新 HUD 同目標狀態！） */
+    var tiltDeg = pub.tilt * 6;
+    var planesAhead = [], fogR = pub.fogRange || 99;
     for (var pc = pub.pos + 1; pc <= pub.trackLength; pc++) {
       var ahead = pc - pub.pos; if (ahead > fogR || !(pub.planes[pc] > 0)) continue;
-      var pSize = Math.max(20, 44 - ahead * 7);
-      var pLeft = ahead === 1 ? 50 : (pc % 2 === 0 ? 34 : 66);
-      var pTop = ahead === 1 ? 42 : (28 + ahead * 3);
-      skyPlanes += '<div class="sky-plane" style="left:' + pLeft + '%;top:' + pTop + '%">' + rearPlaneSvg(pSize, 0) + '</div>';
+      planesAhead.push({ ahead: ahead, count: pub.planes[pc], slotIdx: pc });
     }
-    var papiHtml = '';
+    $('winAlt').textContent = (pub.phase === 'ended' ? 0 : pub.altitude) + ' FT';
+    $('winAp').textContent = AIRPORT_SHORT[pub.airportId] || pub.airportName;
+    $('winDist').textContent = isFinalRound ? '著陸' : '差' + distToAirport + '格';
+    var papiEl = $('winPapi');
     if (pub.round >= 4) {
       var reds = isFinalRound ? (pub.brakeValue >= 6 ? 2 : 3) : (distToAirport > Math.max(1, 6 - pub.round) ? 3 : 2);
-      papiHtml = '<div class="papi" title="PAPI 進場坡度燈">' + [0, 1, 2, 3].map(function (i) { return '<i class="' + (i < reds ? 'red' : '') + '"></i>'; }).join('') + '</div>';
+      papiEl.classList.remove('hidden');
+      papiEl.innerHTML = [0, 1, 2, 3].map(function (i) { return '<i class="' + (i < reds ? 'red' : '') + '"></i>'; }).join('');
+    } else { papiEl.classList.add('hidden'); papiEl.innerHTML = ''; }
+
+    var curSpeed = pub.lastSpeed != null ? (moveForSpeed(pub.lastSpeed) * 0.55 + 0.3) : 0.65;
+    if (!(pendingRound && fxStage === 'fly')) {
+      CockpitSky.update({
+        airportId: pub.airportId || 'kansai',
+        alt: pub.phase === 'ended' ? 0 : pub.altitude,
+        prog: pub.pos / Math.max(1, pub.trackLength),
+        tilt: pub.tilt,
+        speed: isFinalRound ? 0.95 : curSpeed,
+        special: pub.special || null,
+        planesAhead: planesAhead,
+        round: pub.round,
+        isFinal: isFinalRound,
+        fxMode: false
+      });
     }
-    $('cockpit').className = 'cockpit ' + apCls;
-    $('cockpit').innerHTML = '<div class="scene" style="transform:rotate(' + (-tiltDeg) + 'deg)">' +
-      '<div class="cloud" style="left:8%;top:14%;width:105px;height:22px"></div><div class="cloud" style="right:10%;top:22%;width:115px;height:24px"></div>' +
-      skylineSvg + '<div class="horizon"></div><div class="runway" style="width:' + runwayW + 'px;height:' + runwayH + 'px"></div>' +
-      skyPlanes + '</div>' + papiHtml + '<div class="center-post"></div>' +
-      '<div class="gauge alt"><small>ALT</small>' + (pub.phase === 'ended' ? 0 : pub.altitude) + ' FT</div>' +
-      '<div class="gauge spd"><small>' + esc(AIRPORT_SHORT[pub.airportId] || pub.airportName) + '</small>' + (isFinalRound ? '著陸' : '差' + distToAirport + '格') + '</div>';
 
     $('track').innerHTML = approachGridHtml(false);
 
-    /* 儀表板 */
+    /* 波音 737 金屬儀錶主控台 */
     var pl = pub.placed, radioCap = pl.radio.captain[0] != null ? pl.radio.captain[0] : null;
     var radioCop = [pl.radio.copilot[0] != null ? pl.radio.copilot[0] : null, pl.radio.copilot[1] != null ? pl.radio.copilot[1] : null];
-    var bv = pub.brakeValue || 0, thrSegs = '', thrMarks = '', thrLabels = '';
+    var bv = pub.brakeValue || 0, thrLabels = '';
     if (isFinalRound) {
-      for (var s7 = 2; s7 <= 12; s7++) thrSegs += '<span class="seg ' + (s7 < bv ? 'safe' : 'crash') + '">' + s7 + '</span>';
-      thrMarks = '<span class="thr-mark red" style="left:' + (bv > 0 ? Math.max(0, Math.min(100, ((bv - 0.5 - 2) / 10 * 100))) : 0) + '%"></span>';
       thrLabels = bv > 2 ? '<span class="l-mid">2–' + (bv - 1) + '停低✓</span><span class="l-bad">' + bv + '–12過快✗</span>' : '<span class="l-bad">煞車' + bv + '(要補!)</span>';
     } else {
-      for (var sp = 2; sp <= 12; sp++) thrSegs += '<span class="seg ' + (sp < pub.blueThreshold ? 'slow' : (sp > pub.orangeThreshold ? 'fast' : 'mid')) + '">' + sp + '</span>';
-      thrMarks = '<span class="thr-mark blue" style="left:' + ((pub.blueThreshold - 0.5 - 2) / 10 * 100) + '%"></span><span class="thr-mark orange" style="left:' + ((pub.orangeThreshold + 0.5 - 2) / 10 * 100) + '%"></span>';
       thrLabels = '<span class="l-slow">' + rangeText(2, Math.ceil(pub.blueThreshold) - 1) + '停</span><span class="l-mid">' + rangeText(Math.ceil(pub.blueThreshold), Math.floor(pub.orangeThreshold)) + '行1</span><span class="l-fast">' + rangeText(Math.floor(pub.orangeThreshold) + 1, 12) + '行2</span>';
     }
     var engSum = (pl.engine.captain != null && pl.engine.copilot != null) ? pl.engine.captain + pl.engine.copilot : null;
+    var previewSum = null;
+    if (engSum == null && me && pub.phase === 'placing' && pub.turn === uid && selectedDieId) {
+      var pdObj = myDice.filter(function (x) { return x.id === selectedDieId; })[0];
+      var prRole = me.role === 'captain' ? 'copilot' : 'captain';
+      if (pdObj && !pdObj.placedSlot && pl.engine[me.role] == null && pl.engine[prRole] != null) previewSum = pdObj.value + coffeeDelta + pl.engine[prRole];
+    }
     var myRole = me ? me.role : null, axisMust = pub.phase === 'placing' && myRole && pl.axis[myRole] == null, engMust = pub.phase === 'placing' && myRole && pl.engine[myRole] == null;
     var tp = pub.players.filter(function (x) { return x.id === pub.turn; })[0];
     $('board').className = 'board' + (myRole ? ' role-' + myRole : '') + (pub.phase === 'placing' && tp ? ' turn-' + tp.role : '');
-    var rh = ps.nums.length ? '<div class="radio-hint">✈ ' + ps.nums.map(function (n) { return '前' + n + '放' + n; }).join(' ') + (ps.hidden ? ' +霧' + ps.hidden : '') + '</div>' : (ps.hidden > 0 ? '<div class="radio-hint">🌫 霧' + ps.hidden + '盲探</div>' : '<div class="radio-hint clear">✓ 清空</div>');
+    var rh = ps.nums.length ? '<div class="radio-hint">✈ ' + ps.nums.map(function (n) { return '前' + n + '放' + n; }).join(' ') + (ps.hidden ? ' +霧' + ps.hidden : '') + '</div>' : (ps.hidden > 0 ? '<div class="radio-hint">🌫 霧' + ps.hidden + '</div>' : '<div class="radio-hint clear">✓ 清空</div>');
     var canReroll = !tutorial && !spectator && pub.phase === 'placing' && pub.turn === uid && (pub.rerolls || 0) > 0;
+    var specTag = pub.special === 'fog' ? 'FOG' : (pub.special === 'wind' ? 'WIND' : 'VFR');
 
     $('board').innerHTML = '<div class="inst-grid">' +
-      '<section class="inst"><h4><button type="button" class="help-title" data-help="radio">清飛機</button><small>無線電</small></h4><div class="slot-col">' + slotHtml('radio', 'captain', '🔵 機長', radioCap) + slotHtml('radio', 'copilot', '🟠 副機', radioCop[0]) + slotHtml('radio', 'copilot', '🟠 副機', radioCop[1]) + '</div>' + rh + '</section>' +
-      '<section class="inst' + (!tutorial && (axisMust || engMust) ? ' must' : '') + '"><h4><button type="button" class="help-title" data-help="axis">夾水平</button><small>水平軸·必放</small></h4>' +
-        '<div class="axis-row"><div class="att-col"><div class="attitude"><div class="att-inner" style="transform:rotate(' + (-tiltDeg) + 'deg)"></div>' +
-          '<svg class="att-wings" viewBox="0 0 46 30" style="transform:translate(-50%,-50%) rotate(' + (pub.tilt * 10) + 'deg)"><path d="M2 17 L19 12 L19 16 L4 21 Z" fill="#ffd166" stroke="#7a4c00" stroke-width="1"/><path d="M44 17 L27 12 L27 16 L42 21 Z" fill="#ffd166" stroke="#7a4c00" stroke-width="1"/><path d="M23 4 L26 12 L20 12 Z" fill="#fff3b0"/><ellipse cx="23" cy="15" rx="4.2" ry="5.5" fill="#fff8d6"/></svg></div>' +
-          '<div class="tilt-scale">' + [-3, -2, -1, 0, 1, 2, 3].map(function (v) { return '<span class="' + (Math.abs(v) === 3 ? 'danger' : '') + (pub.tilt === v ? ' cur' : '') + '">' + (v > 0 ? '+' + v : v) + '</span>'; }).join('') + '</div>' +
-          '<div class="tilt-caption' + (pub.tilt === 0 ? ' safe' : '') + '">' + (pub.tilt === 0 ? '水平 0 ✓' : (pub.tilt > 0 ? '右傾' : '左傾') + Math.abs(pub.tilt) + '·差' + (3 - Math.abs(pub.tilt)) + '爆') + '</div></div>' +
-        '<div class="slot-col">' + slotHtml('axis', 'captain', '🔵 機長', pl.axis.captain) + slotHtml('axis', 'copilot', '🟠 副機', pl.axis.copilot) + '</div></div>' +
-        '<div class="throttle"><h4 style="margin-top:4px"><button type="button" class="help-title" data-help="engine">' + (isFinalRound ? '控煞車' : '控速度') + '</button><small>引擎·必放' + (engSum != null ? ' 總' + engSum : '') + '</small></h4>' +
-        '<div class="slot-row">' + slotHtml('engine', 'captain', '🔵 機長', pl.engine.captain) + slotHtml('engine', 'copilot', '🟠 副機', pl.engine.copilot) + '</div>' +
-        '<div class="thr-track">' + thrSegs + thrMarks + (engSum != null ? '<span class="thr-lever" style="left:' + ((engSum - 2) / 10 * 100) + '%"></span>' : '') + '</div>' +
-        '<div class="thr-labels">' + thrLabels + '</div></div></section>' +
-      '<section class="inst"><h4><button type="button" class="help-title" data-help="switches">放開關</button><small>藍ON·灰OFF</small></h4><div class="switch-stack">' +
-        '<div class="switch-group"><h5>🔵 起落架 <small>任意</small></h5><div class="switch-row">' + L.GEAR_VALUES.map(function (v, i) { return switchHtml('gear' + i, 'captain', '架' + (i + 1), v, pub.gear[i]); }).join('') + '</div></div>' +
-        '<div class="switch-group"><h5>🟠 襟翼 <small>順序</small></h5><div class="switch-row flaps">' + L.FLAP_VALUES.map(function (v, i) { return switchHtml('flap' + i, 'copilot', '翼' + (i + 1), v, pub.flaps[i]); }).join('') + '</div></div>' +
-        '<div class="switch-group"><h5>🔵 煞車 <small>2→4→6</small></h5><div class="switch-row">' + L.BRAKE_VALUES.map(function (v, i) { return switchHtml('brake' + i, 'captain', '煞', v, pub.brakes[i]); }).join('') + '</div></div></div></section></div>' +
-      '<div class="coffee-bar">' + focusSlotHtml(myRole === 'copilot' ? 'copilot' : 'captain') +
-        '<div class="coffee-line">' + [0, 1, 2].map(function (i) { return '<span class="coffee-cup' + (i < pub.coffee ? ' full' : '') + '">☕</span>'; }).join('') + '</div>' +
-        '<span class="coffee-note' + (pub.coffee >= L.COFFEE_MAX ? ' coffee-full-note' : '') + '"><button type="button" class="coffee-help" data-help="coffee">咖啡 ⓘ</button> ' + (pub.coffee >= L.COFFEE_MAX ? '已滿' : '±' + Math.max(1, pub.coffee)) + '<br>煞車 <b style="color:#fff">' + (bv || '—') + '</b></span>' +
-        '<button type="button" class="reroll-chip' + (canReroll ? ' ready' : '') + '" id="rerollStartBtn"' + (canReroll ? '' : ' disabled') + '>🔄×' + (pub.rerolls || 0) + '</button></div>';
+      /* Left: COM / NAV OLED + Knobs + Radio Slots */
+      '<section class="inst"><h4><button type="button" class="help-title" data-help="radio">COM/NAV</button><small>無線電清機</small></h4>' +
+        '<div class="com-oled"><div class="com-row"><span>R' + pub.round + '/7</span><b>' + specTag + '</b></div><div class="com-row"><span>BRK</span><b>' + (bv || '—') + '</b></div></div>' +
+        '<div class="com-knobs"><span class="knob"><i></i>COM1</span><span class="knob"><i></i>COM2</span></div>' +
+        '<div class="slot-col">' + slotHtml('radio', 'captain', '🔵 機長', radioCap) + slotHtml('radio', 'copilot', '🟠 副機', radioCop[0]) + slotHtml('radio', 'copilot', '🟠 副機', radioCop[1]) + '</div>' +
+        rh + '</section>' +
+
+      /* Center: Circular Attitude + Circular N1 Engine + Guarded Reroll */
+      '<section class="inst' + (!tutorial && (axisMust || engMust) ? ' must' : '') + '"><div class="center-gauges">' +
+        '<div><h4><button type="button" class="help-title" data-help="axis">夾水平</button><small>ATTITUDE·必放</small></h4>' +
+          '<div class="dial-module"><div class="att-col"><div class="att-dial"><div class="att-inner" style="transform:rotate(' + (-tiltDeg) + 'deg)"></div>' +
+            '<svg class="att-wings" viewBox="0 0 46 30" style="transform:translate(-50%,-50%) rotate(' + (pub.tilt * 10) + 'deg)"><path d="M2 17 L19 12 L19 16 L4 21 Z" fill="#ffd166" stroke="#7a4c00" stroke-width="1"/><path d="M44 17 L27 12 L27 16 L42 21 Z" fill="#ffd166" stroke="#7a4c00" stroke-width="1"/><path d="M23 4 L26 12 L20 12 Z" fill="#fff3b0"/><ellipse cx="23" cy="15" rx="4.2" ry="5.5" fill="#fff8d6"/></svg><div class="att-glass"></div></div>' +
+            '<div class="tilt-scale">' + [-3, -2, -1, 0, 1, 2, 3].map(function (v) { return '<span class="' + (Math.abs(v) === 3 ? 'danger' : '') + (pub.tilt === v ? ' cur' : '') + '">' + (v > 0 ? '+' + v : v) + '</span>'; }).join('') + '</div>' +
+            '<div class="tilt-caption' + (pub.tilt === 0 ? ' safe' : '') + '">' + (pub.tilt === 0 ? '水平 0 ✓' : (pub.tilt > 0 ? '右' : '左') + Math.abs(pub.tilt) + '·差' + (3 - Math.abs(pub.tilt)) + '爆') + '</div></div>' +
+            '<div class="slot-col" style="flex:1">' + slotHtml('axis', 'captain', '🔵 機長', pl.axis.captain) + slotHtml('axis', 'copilot', '🟠 副機', pl.axis.copilot) + '</div></div></div>' +
+        '<div><h4><button type="button" class="help-title" data-help="engine">' + (isFinalRound ? '控煞車' : '控速度') + '</button><small>N1 ENG·必放</small></h4>' +
+          '<div class="dial-module"><div class="eng-col"><div class="eng-dial-wrap">' + engineDialSvg(pub, isFinalRound, engSum, previewSum) + '</div></div>' +
+            '<div class="slot-col" style="flex:1">' + slotHtml('engine', 'captain', '🔵 機長', pl.engine.captain) + slotHtml('engine', 'copilot', '🟠 副機', pl.engine.copilot) + '</div></div>' +
+          '<div class="thr-labels">' + thrLabels + '</div></div>' +
+      '</div>' +
+      '<div class="guard-reroll-row"><button type="button" class="reroll-chip' + (canReroll ? ' ready' : '') + '" id="rerollStartBtn"' + (canReroll ? '' : ' disabled') + '>🔄 REROLL ×' + (pub.rerolls || 0) + '</button></div></section>' +
+
+      /* Right: Physical Gear Lever + Flap Scale Lever + Glowing Autobrake */
+      '<section class="inst"><h4><button type="button" class="help-title" data-help="switches">放開關</button><small>GEAR/FLAP/BRK</small></h4><div class="switch-stack">' +
+        '<div class="switch-group"><h5><span>🔵 起落架</span><small>' + gearCnt + '/3 任意</small></h5><div class="lever-layout">' + gearLeverHtml(gearCnt) + '<div class="switch-col">' + L.GEAR_VALUES.map(function (v, i) { return switchHtml('gear' + i, 'captain', '架' + (i + 1), v, pub.gear[i]); }).join('') + '</div></div></div>' +
+        '<div class="switch-group"><h5><span>🟠 襟翼</span><small>' + flapCnt + '/4 順序</small></h5><div class="lever-layout">' + flapLeverHtml(flapCnt) + '<div class="switch-grid2">' + L.FLAP_VALUES.map(function (v, i) { return switchHtml('flap' + i, 'copilot', '翼' + (i + 1), v, pub.flaps[i]); }).join('') + '</div></div></div>' +
+        '<div class="switch-group"><h5><span>🔵 煞車</span><small>2→4→6</small></h5><div class="switch-row3">' + L.BRAKE_VALUES.map(function (v, i) { return switchHtml('brake' + i, 'captain', '煞', v, pub.brakes[i]); }).join('') + '</div></div>' +
+      '</div></section></div>';
 
     if ($('rerollStartBtn')) $('rerollStartBtn').onclick = function () {
       if (!canReroll) return;
       openDialog('🔄 提議使用重擲標記？', '必須由拍檔按「同意」先會扣除 1 個重擲標記（現剩 ' + pub.rerolls + ' 個），雙方即可自選重擲未放嘅骰！', '發送提議', false, '', function () { sendAction('proposeReroll', {}); });
     };
-    Array.prototype.forEach.call($('board').querySelectorAll('[data-slot]'), function (btn) {
-      btn.onclick = function () {
-        var slot = btn.getAttribute('data-slot');
-        if (spectator || pub.phase !== 'placing') return;
-        if (pub.turn !== uid) { toast('未輪到你放骰'); return; }
-        if (!selectedDieId) { toast('先撳下面一粒骰'); return; }
-        var chk = L.canPlace(pseudoState(), uid, selectedDieId, slot, coffeeDelta);
-        if (!chk.ok) { toast(chk.error); sfx('error'); vibrate(70); btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong'); return; }
-        if (!tutorial) {
-          var w = dangerWarning(slot, chk.value);
-          if (w) { var ck = selectedDieId + ':' + slot + ':' + coffeeDelta + ':' + pub.round; if (confirmSlotKey !== ck) { confirmSlotKey = ck; toast('⚠️ ' + w + ' 再撳確認。'); sfx('warn'); vibrate(60); render(); return; } }
-          confirmSlotKey = '';
-        }
-        sendAction('place', { dieId: selectedDieId, slot: slot, coffeeDelta: coffeeDelta });
-      };
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-help]'), function (b) { b.onclick = function () { showHelp(b.getAttribute('data-help')); }; });
 
     /* 簡報彈窗（含黑骰警報 + 短句預設收起！） */
     var briefHtml = '';
@@ -1822,7 +2605,7 @@
       sendAction('brief', { phrase: selectedPhrase }); selectedPhrase = null;
     };
 
-    /* 底部 Dock：預覽（正確公式）+ 同意重擲橫幅 / 咖啡 + 骰托盤 */
+    /* 底部 Dock：預覽 + 同意重擲/結束列 + 左凹槽 3D 骰盤 & 右實景咖啡杯架 */
     var pvHtml = '';
     if (pub.phase === 'placing' && !spectator && pub.turn === uid && selectedDieId && me) {
       var pvd = myDice.filter(function (x) { return x.id === selectedDieId; })[0];
@@ -1851,10 +2634,10 @@
         var must = []; if (pl.axis[me.role] == null) must.push('水平'); if (pl.engine[me.role] == null) must.push('引擎');
         var ts = tutCurrent();
         detail = (tutorial && ts && ts.type === 'place') ? '教學：撳閃緊嘅骰，放去「' + tutSlotName(ts.slot) + '」'
-          : (selectedDieId ? '撳綠色格放骰（高危格先再確認）' : '撳一粒骰放面板' + (must.length ? ' · 必放：' + must.join('＋') : ''));
+          : (selectedDieId ? '撳亮起嘅凹槽嵌入 3D 骰（高危格先再確認）' : '撳一粒 3D 骰放面板' + (must.length ? ' · 必放：' + must.join('＋') : ''));
       } else detail = '拍檔放緊骰，諗定下一步…';
     } else if (pub.phase === 'reroll' && !spectator) {
-      detail = (pub.rerollDone && pub.rerollDone[uid]) ? '等拍檔完成重擲…' : '撳想重擲嘅骰（唔揀即保留全部）';
+      detail = (pub.rerollDone && pub.rerollDone[uid]) ? '等拍檔完成重擲…' : '撳想重擲嘅 3D 骰（唔揀即保留全部）';
     }
     $('detailBar').textContent = detail;
 
@@ -1864,14 +2647,6 @@
       actHtml = iProposed
         ? '<div class="consent-bar">🔄 已提議使用重擲標記（剩 ' + pub.rerolls + ' 個），等拍檔同意…<button class="btn ghost sm" id="rerollCancelBtn" type="button">取消提議</button></div>'
         : '<div class="consent-bar">🔄 ' + esc(playerName(pub.rerollProposer)) + ' 提議使用重擲標記（剩 ' + pub.rerolls + ' 個），同意嗎？<div class="row"><button class="btn ok sm" id="rerollAcceptBtn" type="button">✓ 同意重擲</button><button class="btn danger sm" id="rerollDeclineBtn" type="button">✕ 唔使，繼續</button></div></div>';
-    } else if (pub.phase === 'placing' && !spectator) {
-      var sd = myDice.filter(function (x) { return x.id === selectedDieId; })[0] || null, absD = Math.abs(coffeeDelta);
-      var cSt = pub.coffee <= 0 ? '☕ 冇咖啡（專注換）' : (pub.turn !== uid ? '☕ 有 ' + pub.coffee + ' 杯 · 等你回合' : (!sd ? '☕ 有 ' + pub.coffee + ' 杯 · 先揀骰' : (coffeeDelta ? '☕ ' + sd.value + '→' + (sd.value + coffeeDelta) + '（用' + absD + '・撳重設）' : '☕ 有 ' + pub.coffee + ' 杯 · 可疊 ±' + pub.coffee)));
-      var canM = pub.coffee > 0 && pub.turn === uid && sd && sd.value + coffeeDelta > 1 && (coffeeDelta > 0 || absD < pub.coffee);
-      var canP = pub.coffee > 0 && pub.turn === uid && sd && sd.value + coffeeDelta < 6 && (coffeeDelta < 0 || absD < pub.coffee);
-      actHtml = '<button class="btn ghost coffee-btn' + (coffeeDelta < 0 ? ' on' : (!canM ? ' off' : '')) + '" id="coffeeMinus" type="button">☕ −1</button>' +
-        '<div class="coffee-status' + (coffeeDelta ? ' resettable' : '') + '" id="coffeeReset">' + cSt + '</div>' +
-        '<button class="btn ghost coffee-btn' + (coffeeDelta > 0 ? ' on' : (!canP ? ' off' : '')) + (tutorial && tutCurrent() && tutCurrent().coffee === 1 && coffeeDelta !== 1 ? ' tut-target' : '') + '" id="coffeePlus" type="button">☕ +1</button>';
     } else if (pub.phase === 'reroll' && !spectator) {
       var myDone = !!(pub.rerollDone && pub.rerollDone[uid]);
       var pIds = myDice.filter(function (d) { return !d.placedSlot && rerollPick[d.id]; });
@@ -1882,18 +2657,6 @@
     }
     $('actRow').innerHTML = actHtml;
 
-    function coffeeStep(step) {
-      var sd = myDice.filter(function (x) { return x.id === selectedDieId; })[0] || null;
-      if (tutorial && !(tutCurrent() && tutCurrent().coffee === 1 && step === 1)) { toast(tutCurrent() && tutCurrent().coffee === 1 ? '撳「☕ +1」' : '呢步唔使咖啡'); return; }
-      if (pub.coffee <= 0) { toast('冇咖啡幣：放專注換'); return; }
-      if (pub.turn !== uid) { toast('等你回合先用得'); return; }
-      if (!sd) { toast('先揀一粒骰'); return; }
-      var nd = coffeeDelta + step; if (Math.abs(nd) > pub.coffee || sd.value + nd < 1 || sd.value + nd > 6) { toast('超出範圍或咖啡唔夠'); return; }
-      coffeeDelta = nd; confirmSlotKey = ''; sfx('coffee'); render();
-    }
-    if ($('coffeeMinus')) $('coffeeMinus').onclick = function () { coffeeStep(-1); };
-    if ($('coffeePlus')) $('coffeePlus').onclick = function () { coffeeStep(1); };
-    if ($('coffeeReset')) $('coffeeReset').onclick = function () { if (coffeeDelta) { coffeeDelta = 0; confirmSlotKey = ''; sfx('click'); render(); } };
     if ($('rerollCancelBtn')) $('rerollCancelBtn').onclick = function () { sendAction('respondReroll', { accept: false }); };
     if ($('rerollAcceptBtn')) $('rerollAcceptBtn').onclick = function () { sendAction('respondReroll', { accept: true }); };
     if ($('rerollDeclineBtn')) $('rerollDeclineBtn').onclick = function () { sendAction('respondReroll', { accept: false }); };
@@ -1901,25 +2664,78 @@
     if ($('againBtn')) $('againBtn').onclick = function () { closeModal(); if (tutorial) { tutorial = false; startSolo(); } else if (solo) startSolo(); else if (isHost()) startOnlineGame(); else toast('等房主再飛一場'); };
     if ($('backLobbyBtn')) $('backLobbyBtn').onclick = function () { closeModal(); if (tutorial) exitTutorial(); else if (solo) { solo = false; pub = null; localState = null; activeGameId = null; resetMatchUiState(); render(); } else backToLobby(); };
 
-    /* 骰托盤 */
+    /* 底部主控台：左凹槽 3D 骰盤 + 右實景咖啡杯架 */
     var diceHtml = '';
     if ((pub.phase === 'placing' || pub.phase === 'reroll' || pub.phase === 'rerollConfirm') && !spectator) {
       var partner = pub.players.filter(function (p) { return p.id !== uid; })[0];
       var pLeft = partner && pub.diceLeft ? (pub.diceLeft[partner.id] || 0) : 0, backs = '';
-      for (var bi = 0; bi < pLeft; bi++) backs += '<span class="die-back' + (partner.role === 'captain' ? ' cap' : '') + '">?</span>';
+      for (var bi = 0; bi < pLeft; bi++) backs += '<span class="die-back' + (partner && partner.role === 'captain' ? ' cap' : '') + '">?</span>';
       var inR = pub.phase === 'reroll', rrDone = !!(pub.rerollDone && pub.rerollDone[uid]);
-      diceHtml = '<div class="dice-zone"><div class="tray-label"><span>' + (inR ? '🔄 揀要重擲嘅骰' : '你嘅骰（' + roleName(me.role) + '）') + '</span><span>' + esc(partner ? partner.name : '拍檔') + ' 未放 ' + pLeft + ' 粒</span></div>' +
+      var sd = myDice.filter(function (x) { return x.id === selectedDieId; })[0] || null, absD = Math.abs(coffeeDelta);
+      var cSt = pub.coffee <= 0 ? '冇杯' : (pub.turn !== uid ? pub.coffee + '/3杯' : (!sd ? pub.coffee + '/3杯' : (coffeeDelta ? sd.value + '→' + (sd.value + coffeeDelta) + ' 重設' : '±' + pub.coffee)));
+      var canM = pub.phase === 'placing' && pub.coffee > 0 && pub.turn === uid && sd && sd.value + coffeeDelta > 1 && (coffeeDelta > 0 || absD < pub.coffee);
+      var canP = pub.phase === 'placing' && pub.coffee > 0 && pub.turn === uid && sd && sd.value + coffeeDelta < 6 && (coffeeDelta < 0 || absD < pub.coffee);
+
+      diceHtml = '<div class="cockpit-console role-' + me.role + '">' +
+        '<div class="dice-tray-box"><div class="tray-head"><span>' + (inR ? '🔄 REROLL' : 'YOUR DICE · ' + roleName(me.role)) + '</span><span class="partner-backs" title="' + esc(partner ? partner.name : '拍檔') + ' 未放 ' + pLeft + ' 粒">' + backs + '</span></div>' +
         '<div class="dice-tray">' + myDice.map(function (d) {
           var sl = d.placedSlot ? slotLabelOf(d.placedSlot) : '', tsn = tutCurrent();
           var pk = inR && !d.placedSlot && !!rerollPick[d.id], isSel = !inR && selectedDieId === d.id;
-          return '<button type="button" class="die' + (me.role === 'copilot' ? ' cop' : '') + (isSel ? ' sel' : '') + (pk ? ' reroll-pick' : '') + (d.placedSlot ? ' used' : '') +
+          return '<button type="button" class="die3d' + (me.role === 'copilot' ? ' cop' : '') + (isSel ? ' sel' : '') + (pk ? ' reroll-pick' : '') + (d.placedSlot ? ' used' : '') +
             (!inR && tutorial && !(tsn && tsn.who === 'me' && tsn.type === 'place' && tutMyDieId(tsn) === d.id) && !d.placedSlot ? ' tut-dim' : '') +
             (!inR && tsn && tsn.who === 'me' && tsn.type === 'place' && tutMyDieId(tsn) === d.id && selectedDieId !== d.id ? ' tut-target' : '') +
-            '" data-die="' + esc(d.id) + '"' + (d.placedSlot || (inR && rrDone) || pub.phase === 'rerollConfirm' ? ' disabled' : '') + '>' + d.value +
+            '" data-die="' + esc(d.id) + '" aria-label="骰仔 ' + d.value + ' 點"' + (d.placedSlot || (inR && rrDone) || pub.phase === 'rerollConfirm' ? ' disabled' : '') + '>' + diePipsHtml(d.value) +
             (isSel && coffeeDelta ? '<span class="eff">→' + (d.value + coffeeDelta) + '</span>' : '') + (pk ? '<span class="eff">🔄</span>' : '') + (sl ? '<small>' + esc(sl) + '</small>' : '') + '</button>';
-        }).join('') + '</div>' + (backs ? '<div class="partner-backs">' + backs + '</div>' : '') + '</div>';
+        }).join('') + '</div></div>' +
+        '<div class="coffee-console">' +
+          '<div class="mug-row">' +
+            '<button class="c-step-btn' + (coffeeDelta < 0 ? ' on' : (!canM ? ' off' : '')) + '" id="coffeeMinus" type="button">−1</button>' +
+            '<div class="mug-well">' + coffeeMugSvg(pub.coffee) + '</div>' +
+            '<button class="c-step-btn' + (coffeeDelta > 0 ? ' on' : (!canP ? ' off' : '')) + (tutorial && tutCurrent() && tutCurrent().coffee === 1 && coffeeDelta !== 1 ? ' tut-target' : '') + '" id="coffeePlus" type="button">+1</button>' +
+          '</div>' +
+          '<div class="mug-meta">' +
+            '<span class="coffee-dots">' + [0, 1, 2].map(function (i) { return '<i class="coffee-dot' + (i < pub.coffee ? ' full' : '') + '"></i>'; }).join('') + '</span>' +
+            '<button type="button" class="coffee-help" data-help="coffee" style="font-size:8px">☕ⓘ</button>' +
+            '<span class="coffee-status' + (coffeeDelta ? ' resettable' : '') + '" id="coffeeReset">' + cSt + '</span>' +
+          '</div>' +
+          focusSlotHtml(myRole === 'copilot' ? 'copilot' : 'captain') +
+        '</div></div>';
     }
     $('diceArea').innerHTML = diceHtml;
+
+    /* 咖啡加減與重設必須喺 #diceArea 渲染後綁定 */
+    function coffeeStep(step) {
+      var sd = myDice.filter(function (x) { return x.id === selectedDieId; })[0] || null;
+      if (tutorial && !(tutCurrent() && tutCurrent().coffee === 1 && step === 1)) { toast(tutCurrent() && tutCurrent().coffee === 1 ? '撳「+1」' : '呢步唔使咖啡'); return; }
+      if (pub.coffee <= 0) { toast('冇咖啡幣：放 BREW+1 專注換'); return; }
+      if (pub.turn !== uid) { toast('等你回合先用得'); return; }
+      if (!sd) { toast('先揀一粒 3D 骰'); return; }
+      var nd = coffeeDelta + step; if (Math.abs(nd) > pub.coffee || sd.value + nd < 1 || sd.value + nd > 6) { toast('超出範圍或咖啡唔夠'); return; }
+      coffeeDelta = nd; confirmSlotKey = ''; sfx('coffee'); render();
+    }
+    if ($('coffeeMinus')) $('coffeeMinus').onclick = function () { coffeeStep(-1); };
+    if ($('coffeePlus')) $('coffeePlus').onclick = function () { coffeeStep(1); };
+    if ($('coffeeReset')) $('coffeeReset').onclick = function () { if (coffeeDelta) { coffeeDelta = 0; confirmSlotKey = ''; sfx('click'); render(); } };
+
+    /* 綁定全體 [data-slot]（覆蓋 #board 同杯架入面嘅 data-slot="focus"！） */
+    Array.prototype.forEach.call($('v-game').querySelectorAll('[data-slot]'), function (btn) {
+      btn.onclick = function () {
+        var slot = btn.getAttribute('data-slot');
+        if (spectator || pub.phase !== 'placing') return;
+        if (pub.turn !== uid) { toast('未輪到你放骰'); return; }
+        if (!selectedDieId) { toast('先撳下面一粒 3D 骰'); return; }
+        var chk = L.canPlace(pseudoState(), uid, selectedDieId, slot, coffeeDelta);
+        if (!chk.ok) { toast(chk.error); sfx('error'); vibrate(70); btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong'); return; }
+        if (!tutorial) {
+          var w = dangerWarning(slot, chk.value);
+          if (w) { var ck = selectedDieId + ':' + slot + ':' + coffeeDelta + ':' + pub.round; if (confirmSlotKey !== ck) { confirmSlotKey = ck; toast('⚠️ ' + w + ' 再撳確認。'); sfx('warn'); vibrate(60); render(); return; } }
+          confirmSlotKey = '';
+        }
+        sendAction('place', { dieId: selectedDieId, slot: slot, coffeeDelta: coffeeDelta });
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-help]'), function (b) { b.onclick = function () { showHelp(b.getAttribute('data-help')); }; });
+
     Array.prototype.forEach.call($('diceArea').querySelectorAll('[data-die]'), function (btn) {
       btn.onclick = function () {
         var id = btn.getAttribute('data-die');
