@@ -168,8 +168,8 @@
     ice: '🧊 冰面煞車：每級煞車要兩粒同值骰',
     ability: '🃏 能力卡：每局抽一張，撳掣用一次',
     turbulence: '🌀 亂流：每回合放第一粒骰後，未放骰全部重擲',
-    lowvis: '🌫 低能見度：只睇到前面 1 格飛機',
-    alarm: '🚨 警報：指定崗位用無線電/專注放指定點數清警報，唔清扣咖啡'
+    lowvis: '🌫 低能見度：只睇到前面 1 格飛機；霧中飛機位置不明，行入嗰格撞到即墜機——減速或用無線電盲探清走',
+    alarm: '🚨 警報（同航道飛機無關）：指定崗位用無線電/專注放指定點數清警報；唔清回合尾扣 1 咖啡，降落時未清會輸'
   };
   var ABILITIES = [
     { id: 'coffee', name: '☕ 咖啡補給', desc: '咖啡 +2' },
@@ -483,13 +483,13 @@
     for (var i = 1; i <= move; i++) {
       var nextPos = state.pos + i;
       if (nextPos > state.trackLength) {
-        endGame(state, false, '衝過機場跑道！');
+        endGame(state, false, '衝過機場跑道：速度 ' + speed + ' 行 ' + move + ' 格，由第 ' + state.pos + ' 格衝出 ' + state.trackLength + ' 格機場' + (state.round < ROUNDS - 1 ? '（太早到又停唔低）' : '') + '！');
         events.push('crash');
         return;
       }
       if (nextPos < state.trackLength && state.planes[nextPos] > 0) {
         state.pos = nextPos;
-        endGame(state, false, '撞到航道上未清走嘅飛機！');
+        endGame(state, false, '撞到航道飛機：第 ' + nextPos + ' 格仲有未清走嘅飛機' + ((hasModule(state, 'lowvis') || state.special === 'fog') && nextPos - state.pos > (hasModule(state, 'lowvis') ? 1 : FOG_RANGE) ? '（🌫 霧中睇唔到嗰架）' : '') + '，速度 ' + speed + ' 行 ' + move + ' 格撞上去！');
         events.push('crash');
         return;
       }
@@ -575,7 +575,7 @@
           '，而家傾斜 ' + state.tilt + '。');
         events.push('tilt');
         if (Math.abs(state.tilt) >= TILT_CRASH) {
-          endGame(state, false, '飛機傾斜失控，墜機！');
+          endGame(state, false, '飛機傾斜達 ' + state.tilt + '（±3 上限），失控墜機！');
           events.push('crash');
           return { ok: true };
         }
@@ -633,7 +633,8 @@
     if (hasModule(state, 'alarm') && state.alarm && !state.alarm.cleared &&
         role === state.alarm.role && value === state.alarm.value && (slot === 'radio' || slot === 'focus')) {
       state.alarm.cleared = true;
-      state.log.unshift('警報清除 ✓');
+      state.alarm.clearedBy = { name: player.name, role: role, slot: slot, value: value };
+      state.log.unshift('警報清除 ✓（' + player.name + ' 用' + (slot === 'focus' ? '專注' : '無線電') + '放 ' + value + ' 點）');
       events.push('alarmClear');
     }
     if (hasModule(state, 'turbulence') && !state.turbDone && state.round >= 2) {

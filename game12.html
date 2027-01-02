@@ -824,6 +824,17 @@
     .switch-col .slot, .switch-grid2 .slot { min-height: 24px; }
     .switch-row3 .slot { min-height: 27px; }
   }
+
+  .ap-cards{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .ap-card{flex:0 0 132px;scroll-snap-align:start;text-align:left;background:#0a121c;border:2px solid #2b3b4d;border-radius:12px;padding:0;overflow:hidden;color:#e8f1f8;cursor:pointer;font:inherit}
+  .ap-card.sel{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.35)}
+  .ap-card .ap-img{height:64px;background-size:cover;background-position:center;position:relative}
+  .ap-card .ap-img span{position:absolute;right:5px;bottom:2px;font-size:26px;filter:drop-shadow(0 2px 3px #000)}
+  .ap-card .ap-body{padding:6px 8px 8px}
+  .ap-card b{display:block;font-size:13px;line-height:1.25}
+  .ap-card .ap-stars{color:#ffd166;font-size:12px;letter-spacing:1px}
+  .ap-card .ap-tags{display:block;font-size:11px;color:#9fb6c9;line-height:1.45;margin-top:2px}
+  .death-cause{background:rgba(180,30,40,.18);border:1.5px solid #e5484d;border-radius:10px;padding:9px 11px;font-weight:800;line-height:1.5}
 </style>
 </head>
 <body>
@@ -853,7 +864,7 @@
       <div class="invite-banner hidden" id="inviteBanner"></div>
       <label class="field" for="nickname">你嘅機師代號</label>
       <input type="text" id="nickname" maxlength="12" placeholder="例如：阿明">
-      <button class="btn" id="createBtn" type="button">✈ 開房合作</button>
+      <button class="btn" id="createBtn" type="button">✈ 馬上啟航</button>
       <div class="row" style="margin-top:8px">
         <input type="text" id="joinCode" maxlength="6" placeholder="6 位房號" style="text-transform:uppercase;flex:1.5">
         <button class="btn amber sm" id="joinBtn" type="button">入房</button>
@@ -862,8 +873,8 @@
       <details class="fold" id="soloDetails">
         <summary>🤖 單機＋電腦拍檔 · 教學關卡</summary>
         <div class="fold-body">
-          <label class="field" for="airportSel">現實航線難度</label>
-          <select id="airportSel">
+          <label class="field">揀機場（左右滑動）</label><div class="ap-cards" id="entryApCards"></div>
+          <select id="airportSel" class="hidden" aria-hidden="true" tabindex="-1">
             <option value="kansai">★ 大阪關西機場（易）· 6 格 · 2 架機</option>
             <option value="cheklapkok">★★ 香港赤鱲角（中）· 7 格 · ⚫黑骰 · 🃏能力卡</option>
             <option value="taoyuan">★★ 桃園國際機場（實習生）· 7 格 · 🎓實習生</option>
@@ -896,7 +907,7 @@
             <option value="copilot">副機長（橙）</option>
           </select>
           <button class="btn amber" id="soloBtn" type="button">✈ 單機起飛</button>
-          <button class="btn ghost" id="tutLevelBtn" type="button">🎓 教學關卡：跟住玩一局</button>
+          <button class="btn ghost" id="tutLevelBtn" type="button">🎓 試玩關卡：親手實操一局</button>
         </div>
       </details>
 
@@ -940,8 +951,8 @@
       <div class="airport-card" id="lobbyAirportCard"></div>
 
       <div id="hostControls" class="hidden">
-        <label class="field" for="lobbyAirport">選擇航線難度</label>
-        <select id="lobbyAirport">
+        <label class="field">揀機場（左右滑動）</label><div class="ap-cards" id="lobbyApCards"></div>
+        <select id="lobbyAirport" class="hidden" aria-hidden="true" tabindex="-1">
           <option value="kansai">★ 大阪關西機場（易）· 6 格 · 2 架機</option>
           <option value="cheklapkok">★★ 香港赤鱲角（中）· 7 格 · ⚫黑骰 · 🃏能力卡</option>
           <option value="taoyuan">★★ 桃園國際機場（實習生）· 7 格 · 🎓實習生</option>
@@ -1142,8 +1153,9 @@
       abort: { badge: 'MASTER CAUTION · 復飛', title: '進場中止・被迫復飛' }
     }[cause] || { badge: 'GO-AROUND', title: '降落失敗' };
   }
+  var WIN_IMG = { kansai:'kansai', cheklapkok:'cheklapkok', taoyuan:'cheklapkok', heathrow:'heathrow', changi:'kansai', sydney:'rio', rio:'rio', reykjavik:'heathrow', zurich:'heathrow', kaitak:'kaitak', honolulu:'rio' };
   function endingImagePath() {
-    if (pub && pub.result && pub.result.win) return 'images/g12/win-' + (pub.airportId || 'kansai') + '.webp';
+    if (pub && pub.result && pub.result.win) return 'images/g12/win-' + (WIN_IMG[pub.airportId] || 'kansai') + '.webp';
     return 'images/g12/fail-' + (failureCause() || 'abort') + '.webp';
   }
 
@@ -2008,7 +2020,7 @@
   /* ---------- 教學關卡（大阪關西 30 步） ---------- */
   var TUT_DICE = { 5: { me: [1, 3, 3, 2], bot: [4, 4, 3, 6] }, 6: { me: [4, 3, 4, 2], bot: [3, 1, 5, 5] }, 7: { me: [3, 6, 2, 5], bot: [3, 3, 2, 4] } };
   var TUT_STEPS = [
-    { who: 'me', type: 'brief', phrase: '清前面架機', text: '簡報：先展開或撳短句「清前面架機」講目標，再撳「準備好，擲骰！」。' },
+    { who: 'me', type: 'brief', phrase: '清前面架機', text: '試玩實操開始：🌫 大霧只睇到前 1 格，霧中飛機撞到會墜機。先撳短句「清前面架機」，再撳「準備好，擲骰！」。' },
     { who: 'bot', type: 'brief', phrase: '守水平', text: '拍檔簡報「守水平」，雙方準備好即各自暗擲 4 粒骰。' },
     { who: 'me', type: 'place', die: 0, slot: 'radio', text: '前面 1 格有飛機擋路：撳 1 點骰放入「機長無線電」。' },
     { who: 'bot', type: 'place', die: 0, slot: 'axis', text: '拍檔放 4 點入水平軸（每人每回合必放 1 粒）。' },
@@ -2016,7 +2028,7 @@
     { who: 'bot', type: 'place', die: 1, slot: 'flap2', text: '拍檔（副機長）放第 3 組襟翼（要順序放）。' },
     { who: 'me', type: 'place', die: 2, slot: 'engine', text: '撳 3 點入「機長引擎」，總和決定行幾格。' },
     { who: 'bot', type: 'place', die: 2, slot: 'engine', text: '拍檔引擎 3 點，總和 6：行 1 格。' },
-    { who: 'me', type: 'place', die: 3, slot: 'focus', text: '2 點放「專注」換 1 杯咖啡，之後可疊加 ±1/±2/±3 微調。' },
+    { who: 'me', type: 'place', die: 3, slot: 'focus', text: '🚨 警報要機長放 2 點：2 點放「專注」一次過清警報＋換 1 杯咖啡（唔清會扣咖啡、降落未清會輸）。' },
     { who: 'bot', type: 'place', die: 3, slot: 'focus', text: '拍檔都專注換咖啡，進入 R6（1000 呎）。' },
     { who: 'me', type: 'brief', phrase: '放起落架／襟翼', text: 'R6（1000 呎）：揀「放起落架／襟翼」再準備好。今個回合尾必須到達機場！' },
     { who: 'bot', type: 'brief', phrase: '清前面架機', text: '拍檔簡報「清前面架機」。' },
@@ -2053,8 +2065,8 @@
     activeGameId = localState.gameId;
     localState.round = 5; localState.pos = 4; localState.planes = { 5: 1, 6: 1 }; localState.traffic = {}; localState.lastTraffic = null;
     localState.gear = [2, null, null]; localState.flaps = [1, 3, null, null]; localState.brakes = [2, null, null];
-    localState.coffee = 0; localState.rerolls = 0; localState.tilt = 0;
-    localState.log = ['教學關卡（大阪關西機場）：你係機長，跟住提示完成最後 3 回合安全著陸！'];
+    localState.coffee = 0; localState.rerolls = 0; localState.tilt = 0; localState.modules = ['lowvis']; /* alarm object 示範一次，唔入 modules 免每回合重生卡死教學 */ localState.alarm = { role: 'captain', value: 2, cleared: false };
+    localState.log = ['試玩關卡：親手實操水平、引擎、無線電、開關、咖啡同警報，完成最後 3 回合安全著陸！'];
     syncLocalView(); render();
   }
   function exitTutorial() { tutorial = false; solo = false; pub = null; localState = null; activeGameId = null; clearTimeout(tutTimer); resetMatchUiState(); render(); }
@@ -2139,7 +2151,7 @@
     return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (legal ? ' legal' : '') + (isC ? ' confirming' : '') + (tutT ? ' tut-target' : '') + (tutorial && !tutT ? ' tut-dim' : '') + '" data-slot="focus">' + (isC ? '<b>再撳確認</b>' : '<b>' + (pub.coffee >= L.COFFEE_MAX ? '已滿' : 'BREW +1') + '</b>') + '<span>專注' + (cnt ? '×' + cnt : '') + '</span></button>';
   }
 
-  function render() {
+  function render() { syncApCards();
     var inRoom = !!code && !solo, inGame = !!pub && (solo || inRoom);
     $('v-entry').classList.toggle('hidden', solo || inRoom);
     $('v-lobby').classList.toggle('hidden', !inRoom || inGame);
@@ -2383,6 +2395,30 @@
   }
 
   var AIRPORT_ORDER = ['kansai', 'cheklapkok', 'taoyuan', 'heathrow', 'changi', 'sydney', 'rio', 'reykjavik', 'zurich', 'kaitak', 'honolulu'];
+
+  var AP_EMOJI = { kansai:'🏯', cheklapkok:'🌃', taoyuan:'🛕', heathrow:'🌫', changi:'🌴', sydney:'🌉', rio:'⛰', reykjavik:'🧊', zurich:'🏔', kaitak:'🌆', honolulu:'🌺' };
+  var AP_HUE = { kansai:210, cheklapkok:190, taoyuan:150, heathrow:220, changi:140, sydney:200, rio:25, reykjavik:195, zurich:230, kaitak:280, honolulu:330 };
+  function airportCardsHtml(selId, cur) {
+    return AIRPORT_ORDER.map(function (id) { var a = L.AIRPORTS[id];
+      var tags = (a.modules || []).map(function (m) { return (L.MODULE_INFO[m] || m).split('：')[0]; }).join(' · ') || '基本玩法';
+      return '<button type="button" class="ap-card' + (id === cur ? ' sel' : '') + '" data-apcard="' + id + '" data-apsel="' + selId + '">' +
+        '<div class="ap-img" style="background-image:linear-gradient(180deg,hsla(' + AP_HUE[id] + ',70%,45%,.25),rgba(0,0,0,.55)),url(images/g12/win-' + (WIN_IMG[id] || 'kansai') + '.webp),url(images/g12/hero.webp)"><span>' + AP_EMOJI[id] + '</span></div>' +
+        '<div class="ap-body"><span class="ap-stars">' + '★'.repeat(a.stars) + '</span><b>' + esc(a.name) + '</b>' +
+        '<span class="ap-tags">' + esc(a.level) + ' · ' + a.trackLength + ' 格<br>' + esc(tags) + '</span></div></button>';
+    }).join('');
+  }
+  function syncApCards() {
+    var e = $('entryApCards'); if (e) e.innerHTML = airportCardsHtml('airportSel', $('airportSel').value);
+    var l = $('lobbyApCards'); if (l) l.innerHTML = airportCardsHtml('lobbyAirport', $('lobbyAirport').value);
+  }
+  document.addEventListener('click', function (ev) {
+    var c = ev.target.closest ? ev.target.closest('[data-apcard]') : null; if (!c) return;
+    var sel = $(c.getAttribute('data-apsel')); if (!sel) return;
+    sel.value = c.getAttribute('data-apcard');
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    var wrap = c.parentNode; Array.prototype.forEach.call(wrap.querySelectorAll('.ap-card'), function (x) { x.classList.toggle('sel', x === c); });
+    if (c.getAttribute('data-apsel') === 'rematchAirport' || c.getAttribute('data-apsel') === 'rematchAirport2') rematchChoice = sel.value;
+  });
   var rematchChoice = '';
   function rematchDefaultId() {
     var cur = (pub && pub.airportId) || 'kansai', win = !!(pub && pub.result && pub.result.win);
@@ -2394,8 +2430,8 @@
     if (!solo && !isHost()) return '<p class="muted" style="text-align:center;font-weight:800">⏳ 等房主揀下一關…</p>';
     var def = (rematchChoice && L.AIRPORTS[rematchChoice]) ? rematchChoice : rematchDefaultId();
     var win = !!(pub && pub.result && pub.result.win);
-    return '<label class="field" for="' + selId + '">再飛一場 · 揀挑戰關卡' + (win ? '（預設下一關）' : '（預設原關）') + '</label><select id="' + selId + '">' +
-      AIRPORT_ORDER.map(function (id) { var a = L.AIRPORTS[id]; return '<option value="' + id + '"' + (id === def ? ' selected' : '') + '>' + '★'.repeat(a.stars) + ' ' + esc(a.name) + '（' + esc(a.level) + '）· ' + a.trackLength + ' 格</option>'; }).join('') + '</select>';
+    return '<label class="field">再飛一場 · 揀挑戰關卡' + (win ? '（預設下一關）' : '（預設原關）') + '</label><div class="ap-cards">' + airportCardsHtml(selId, def) + '</div><select id="' + selId + '" class="hidden" aria-hidden="true" tabindex="-1">' +
+      AIRPORT_ORDER.map(function (id) { var a = L.AIRPORTS[id]; return '<option value="' + id + '"' + (id === def ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>';
   }
   function startRematch(selId) {
     var el = $(selId), aid = (el && L.AIRPORTS[el.value]) ? el.value : ((rematchChoice && L.AIRPORTS[rematchChoice]) ? rematchChoice : rematchDefaultId());
@@ -2408,7 +2444,7 @@
     var hud = win ? ('<div class="ending-hud">🎙 機長廣播：' + esc(VICTORY_PA[pub.airportId] || '安全降落！') + '</div>')
       : ('<div class="ending-hud fail">⚠️ ' + esc(fm.badge) + '</div>');
     if (tutorial) {
-      showModal('🎉 教學完成，安全著陸！', '<div class="ending-wrap"><img class="ending-img" src="' + img + '" alt="成功降落">' + hud + '</div>' + endingReportHtml() + checksHtml,
+      showModal('🎉 教學完成，安全著陸！', '<div class="ending-wrap"><img class="ending-img" onerror="this.onerror=null;this.src=\'images/g12/hero.webp\'" src="' + img + '" alt="成功降落">' + hud + '</div>' + endingReportHtml() + checksHtml,
         '<div class="row"><button class="btn ghost sm" id="resultClose" type="button">返入口</button><button class="btn sm" id="resultAgain" type="button">正式開局（單機）</button></div>');
       document.querySelector('.modal').classList.add('ending-modal');
       $('resultClose').onclick = exitTutorial;
@@ -2417,7 +2453,7 @@
     }
     var unlocked = win ? saveMedal(pub.airportId) : false;
     showModal(win ? ('🏆 ' + pub.airportName + ' 降落成功！') : ('⚠️ ' + fm.title),
-      '<div class="ending-wrap"><img class="ending-img" src="' + img + '" alt="降落結果">' + hud + '</div><p><b>' + esc(pub.result.reason) + '</b></p>' +
+      (win ? '' : '<p class="death-cause">💥 死因：' + esc(pub.result.reason) + '</p>') + '<div class="ending-wrap"><img class="ending-img" onerror="this.onerror=null;this.src=\'images/g12/hero.webp\'" src="' + img + '" alt="降落結果">' + hud + '</div>' + (win ? '<p><b>' + esc(pub.result.reason) + '</b></p>' : '') +
       (unlocked ? '<div class="medal-unlock">🏅 首次通關「' + esc(pub.airportName) + '」！機長勳章已解鎖！</div>' : '') + endingReportHtml() + checksHtml + rematchPickerHtml('rematchAirport'),
       '<div class="row"><button class="btn ghost sm" id="resultLobby" type="button">' + (solo ? '返入口' : '返大廳') + '</button><button class="btn sm" id="resultAgain" type="button">再飛一場</button></div>');
     document.querySelector('.modal').classList.add('ending-modal');
@@ -2426,11 +2462,11 @@
   }
   function showRevealGate() {
     var win = !!(pub.result && pub.result.win), fm = failureMeta(failureCause());
-    $('rgImg').src = endingImagePath();
+    $('rgImg').onerror = function () { this.onerror = null; this.src = 'images/g12/hero.webp'; }; $('rgImg').src = endingImagePath();
     $('rgBadge').className = 'rg-badge' + (win ? '' : ' fail');
     $('rgBadge').textContent = win ? 'TOUCHDOWN CONFIRMED' : fm.badge;
     $('rgTitle').textContent = win ? '安全著陸！' : fm.title;
-    $('rgSub').textContent = (pub.airportName || '') + ' · 第 ' + pub.round + ' 回合';
+    $('rgSub').textContent = win ? ((pub.airportName || '') + ' · 第 ' + pub.round + ' 回合') : ('死因：' + (pub.result.reason || ''));
     $('revealGate').classList.remove('hidden');
   }
   $('revealGate').onclick = function () { if (!pub || !pub.result) return; $('revealGate').classList.add('hidden'); revealedFor = pub.gameId || 'end'; openResultModal(); };
@@ -2520,7 +2556,7 @@
     if (pub.fuel != null) modChips.push('<span class="module-chip' + (pub.fuel <= 4 ? ' alert' : '') + '">⛽ 燃油 ' + pub.fuel + '</span>');
     if (pub.windAdj) modChips.push('<span class="module-chip">🌬 風速 ' + (pub.windAdj > 0 ? '+' : '') + pub.windAdj + '</span>');
     if (pub.internDie != null) modChips.push('<span class="module-chip">🎓 實習生骰 ' + pub.internDie + (pub.internDone ? ' ✓' : '（專注同點換重擲）') + '</span>');
-    if (pub.alarm) modChips.push('<span class="module-chip' + (pub.alarm.cleared ? '' : ' alert') + '">🚨 警報：' + (pub.alarm.role === 'captain' ? '🔵機長' : '🟠副機') + '放 ' + pub.alarm.value + ' 點' + (pub.alarm.cleared ? ' ✓已清' : '（無線電/專注）') + '</span>');
+    if (pub.alarm) modChips.push('<span class="module-chip' + (pub.alarm.cleared ? '' : ' alert') + '">🚨 警報（同航道飛機無關）：' + (pub.alarm.role === 'captain' ? '🔵機長' : '🟠副機') + '用無線電/專注放 ' + pub.alarm.value + ' 點清' + (pub.alarm.cleared ? ' ✓已由' + esc((pub.alarm.clearedBy && pub.alarm.clearedBy.name) || '機組') + '用' + (pub.alarm.clearedBy && pub.alarm.clearedBy.slot === 'focus' ? '專注' : '無線電') + '清咗' : '；唔清：回合尾扣 1 咖啡，降落時未清會輸') + '</span>');
     if (pub.turnCells) Object.keys(pub.turnCells).forEach(function (c) { var rg = asArray(pub.turnCells[c]); modChips.push('<span class="module-chip">🧭 第' + c + '格傾斜 ' + rg[0] + '~' + rg[1] + '</span>'); });
     if (pub.ability) modChips.push('<span class="module-chip">' + esc(pub.ability.name) + (pub.ability.used ? '（已用）' : '：' + esc(pub.ability.desc)) + '</span>');
     $('moduleBar').innerHTML = modChips.length ? '<div class="module-bar">' + modChips.join('') + '</div>' : '';
@@ -2586,7 +2622,7 @@
     var myRole = me ? me.role : null, axisMust = pub.phase === 'placing' && myRole && pl.axis[myRole] == null, engMust = pub.phase === 'placing' && myRole && pl.engine[myRole] == null;
     var tp = pub.players.filter(function (x) { return x.id === pub.turn; })[0];
     $('board').className = 'board' + (myRole ? ' role-' + myRole : '') + (pub.phase === 'placing' && tp ? ' turn-' + tp.role : '');
-    var rh = ps.nums.length ? '<div class="radio-hint">✈ ' + ps.nums.map(function (n) { return '前' + n + '放' + n; }).join(' ') + (ps.hidden ? ' +霧' + ps.hidden : '') + '</div>' : (ps.hidden > 0 ? '<div class="radio-hint">🌫 霧' + ps.hidden + '</div>' : '<div class="radio-hint clear">✓ 清空</div>');
+    var rh = (ps.nums.length ? '<div class="radio-hint">✈ 航道飛機：' + ps.nums.map(function (n) { return '前' + n + '格放' + n + '點'; }).join(' ') + '</div>' : (ps.hidden > 0 ? '<div class="radio-hint">🌫 眼前無飛機，但霧中有 ' + ps.hidden + ' 架睇唔到位置——撞到會墜機！可用無線電盲探（放幾多點清前面嗰格）</div>' : '<div class="radio-hint clear">✓ 航道前方無飛機</div>')) + (pub.alarm && !pub.alarm.cleared ? '<div class="radio-hint">🚨 另有警報要清（同飛機無關，睇上面警報列）</div>' : '');
     var canReroll = !tutorial && !spectator && pub.phase === 'placing' && pub.turn === uid && (pub.rerolls || 0) > 0;
     var specTag = pub.special === 'fog' ? 'FOG' : (pub.special === 'wind' ? 'WIND' : 'VFR');
 
@@ -2644,7 +2680,7 @@
       }
       var windChip = pub.upcomingWind ? '<span class="brief-chip wind">💨 今輪向' + (pub.upcomingWind > 0 ? '右' : '左') + '強側風！</span>'
         : (pub.nextRoundWind ? '<span class="brief-chip wind">💨 下輪將有向' + (pub.nextRoundWind > 0 ? '右' : '左') + '側風</span>' : '');
-      var planeChip = ps.visCount > 0 ? ('可見 ' + ps.list.join('、') + (ps.hidden ? ' +霧' + ps.hidden : '')) : (ps.hidden > 0 ? '霧中 ' + ps.hidden + ' 架' : '航道清空');
+      var planeChip = ps.visCount > 0 ? ('可見 ' + ps.list.join('、') + (ps.hidden ? ' +霧中' + ps.hidden + '架（位置不明，撞到墜機）' : '')) : (ps.hidden > 0 ? '🌫 霧中 ' + ps.hidden + ' 架位置不明——行入嗰格撞到會墜機，減速或無線電盲探' : '航道清空');
       briefHtml = '<div class="brief-overlay"><div class="brief-sheet role-' + me.role + '" role="dialog">' +
         '<div class="brief-top"><button type="button" class="brief-back" id="briefBack">← 返回</button><h2>R' + pub.round + ' · 簡報</h2></div>' +
         tBox + '<div class="pace-note">🧭 ' + paceTxt + '</div>' +
