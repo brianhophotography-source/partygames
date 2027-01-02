@@ -10,12 +10,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PARTY GAMES 派對遊戲">
 <meta property="og:title" content="衝上雲霄｜PARTY GAMES">
-<meta property="og:description" content="2人無聲默契降落，挑戰 5 大現實機場＋啟德 13 跑道夜航側風！">
+<meta property="og:description" content="2人無聲默契降落，挑戰 11 個機場＋啟德 13 跑道夜航側風！">
 <meta property="og:url" content="https://brianhophotography-source.github.io/partygames/game12.html">
 <meta property="og:image" content="https://brianhophotography-source.github.io/partygames/images/game12.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="衝上雲霄｜PARTY GAMES">
-<meta name="twitter:description" content="2人無聲默契降落，挑戰 5 大現實機場＋啟德 13 跑道夜航側風！">
+<meta name="twitter:description" content="2人無聲默契降落，挑戰 11 個機場＋啟德 13 跑道夜航側風！">
 <meta name="twitter:image" content="https://brianhophotography-source.github.io/partygames/images/game12.jpg">
 <style>
   :root {
@@ -355,6 +355,9 @@
   }
   .flight-info b { color: #38bdf8; }
 
+  .module-bar { display:flex; flex-wrap:wrap; gap:4px; margin:3px 0; }
+  .module-chip { font-size:10px; font-weight:800; color:#fef3c7; background:linear-gradient(180deg,#3a2a08,#1d1403); border:1px solid var(--amber); border-radius:999px; padding:2px 8px; }
+  .module-chip.alert { color:#fecaca; border-color:#ef4444; background:linear-gradient(180deg,#450a0a,#1f0303); }
   .brief-strip { display: flex; gap: 4px; font-size: 10px; font-weight: 800; }
   .brief-strip:empty { display: none; }
   .brief-pill { flex: 1; min-width: 0; background: #070d14; border: 1px solid var(--cap); color: #bae6fd; border-radius: 999px; padding: 2px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -573,6 +576,9 @@
   .slot.sw-on.cap { background: linear-gradient(180deg, #187cb5, #0c476a) !important; border-color: var(--cap) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 8px rgba(56,189,248,0.5) !important; }
   .slot.sw-on.cop { background: linear-gradient(180deg, #d98216, #804806) !important; border-color: var(--cop-hi) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 8px rgba(245,166,35,0.5) !important; }
   .slot.sw-off { background: linear-gradient(180deg, #1c232b, #101419) !important; border-color: #313d4a !important; color: #8c9fb3 !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.65); }
+  .slot.sw-off.cap { border-color: rgba(56,189,248,0.9) !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.65), 0 0 6px rgba(56,189,248,0.35); }
+  .slot.sw-off.cop { border-color: rgba(245,166,35,0.9) !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.65), 0 0 6px rgba(245,166,35,0.35); }
+  .slot.sw-off.legal { border-color: var(--ok) !important; box-shadow: 0 0 0 1.5px rgba(34,197,94,0.55), 0 0 11px rgba(34,197,94,0.65) !important; animation: pulse 1.15s infinite; }
   .slot.sw-on b { color: #fff; font-size: 9px; }
   .slot.sw-off b { color: #cbd5e1; font-size: 8.5px; }
   .brake-led { display: inline-block; width: 100%; height: 3px; border-radius: 2px; background: #1e2833; margin-top: 1px; }
@@ -780,6 +786,20 @@
   .help-example b { color: var(--amber-hi); }
   .log-modal-list { max-height: 55dvh; overflow: auto; background: #070d14; border: 1.5px solid #263445; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.6; color: #d5e2ee; }
   .medal-unlock { background: linear-gradient(180deg, #523608, #2b1b03); border: 1.5px solid var(--amber-hi); color: var(--amber-hi); border-radius: 10px; padding: 6px 9px; text-align: center; font-weight: 900; font-size: 12.5px; margin: 7px 0; }
+  .modal.ending-modal { padding: 10px 12px; max-height: 96dvh; overflow: hidden; }
+  .modal.ending-modal h2 { font-size: 17px; margin-bottom: 5px; }
+  .modal.ending-modal .ending-wrap { margin-bottom: 5px; }
+  .modal.ending-modal .ending-img { aspect-ratio: auto; height: 118px; }
+  .modal.ending-modal p { margin: 3px 0; font-size: 12.5px; line-height: 1.35; }
+  .modal.ending-modal .summary-grid { grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: 5px 0; }
+  .modal.ending-modal .summary-grid div { padding: 4px 6px; }
+  .modal.ending-modal .summary-grid b { font-size: 13px; }
+  .modal.ending-modal .check-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 4px 0; }
+  .modal.ending-modal .check-list li { margin-top: 0; padding: 3px 7px; font-size: 11.5px; }
+  .modal.ending-modal .medal-unlock { margin: 4px 0; padding: 4px 7px; font-size: 11.5px; }
+  .modal.ending-modal .field { margin: 5px 0 3px; }
+  .modal.ending-modal select { padding: 8px; }
+  .modal.ending-modal .row { margin-top: 7px; }
 
   .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(18px); background: #0d151f; color: #fff; border: 1.5px solid var(--amber); padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; opacity: 0; pointer-events: none; transition: 0.22s; z-index: 100; max-width: 92vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
@@ -845,10 +865,16 @@
           <label class="field" for="airportSel">現實航線難度</label>
           <select id="airportSel">
             <option value="kansai">★ 大阪關西機場（易）· 6 格 · 2 架機</option>
-            <option value="cheklapkok">★★ 香港赤鱲角（中）· 7 格 · ⚫黑骰</option>
-            <option value="heathrow">★★★ 倫敦希斯路（大霧）· 7 格 · ⚫黑骰</option>
-            <option value="rio">★★★★ 里約熱內盧（山海）· 8 格 · 密集⚫黑骰</option>
-            <option value="kaitak">★★★★★ 香港啟德 13 跑道（夜航側風）· 8 格</option>
+            <option value="cheklapkok">★★ 香港赤鱲角（中）· 7 格 · ⚫黑骰 · 🃏能力卡</option>
+            <option value="taoyuan">★★ 桃園國際機場（實習生）· 7 格 · 🎓實習生</option>
+            <option value="heathrow">★★★ 倫敦希斯路（大霧）· 7 格 · 🌫低能見度 · 🚨警報</option>
+            <option value="changi">★★★ 新加坡樟宜（燃油）· 7 格 · ⛽燃油</option>
+            <option value="sydney">★★★ 悉尼機場（風速）· 8 格 · 🌬風速 · 🎓實習生</option>
+            <option value="rio">★★★★ 里約熱內盧（山海）· 8 格 · 🌀亂流 · 🌬風速</option>
+            <option value="reykjavik">★★★★ 雷克雅維克（冰面）· 7 格 · 🧊冰面煞車</option>
+            <option value="zurich">★★★★ 蘇黎世機場（轉彎）· 8 格 · 🧭轉彎限制 · 🌀亂流</option>
+            <option value="kaitak">★★★★★ 香港啟德 13 跑道（夜航側風）· 8 格 · 🧭轉彎 · 🌬風速</option>
+            <option value="honolulu">★★★★★ 檀香山機場（洩漏）· 8 格 · 🛢燃油洩漏 · 🚨警報</option>
           </select>
           <div class="gender-bar">
             <span>你嘅機師：</span>
@@ -916,11 +942,17 @@
       <div id="hostControls" class="hidden">
         <label class="field" for="lobbyAirport">選擇航線難度</label>
         <select id="lobbyAirport">
-          <option value="kansai">★ 大阪關西機場（易）· 6 格</option>
-          <option value="cheklapkok">★★ 香港赤鱲角（中）· 7 格 · ⚫黑骰</option>
-          <option value="heathrow">★★★ 倫敦希斯路（大霧）· 7 格 · ⚫黑骰</option>
-          <option value="rio">★★★★ 里約熱內盧（山海）· 8 格 · 密集⚫黑骰</option>
-          <option value="kaitak">★★★★★ 香港啟德 13 跑道（夜航側風）· 8 格</option>
+          <option value="kansai">★ 大阪關西機場（易）· 6 格 · 2 架機</option>
+          <option value="cheklapkok">★★ 香港赤鱲角（中）· 7 格 · ⚫黑骰 · 🃏能力卡</option>
+          <option value="taoyuan">★★ 桃園國際機場（實習生）· 7 格 · 🎓實習生</option>
+          <option value="heathrow">★★★ 倫敦希斯路（大霧）· 7 格 · 🌫低能見度 · 🚨警報</option>
+          <option value="changi">★★★ 新加坡樟宜（燃油）· 7 格 · ⛽燃油</option>
+          <option value="sydney">★★★ 悉尼機場（風速）· 8 格 · 🌬風速 · 🎓實習生</option>
+          <option value="rio">★★★★ 里約熱內盧（山海）· 8 格 · 🌀亂流 · 🌬風速</option>
+          <option value="reykjavik">★★★★ 雷克雅維克（冰面）· 7 格 · 🧊冰面煞車</option>
+          <option value="zurich">★★★★ 蘇黎世機場（轉彎）· 8 格 · 🧭轉彎限制 · 🌀亂流</option>
+          <option value="kaitak">★★★★★ 香港啟德 13 跑道（夜航側風）· 8 格 · 🧭轉彎 · 🌬風速</option>
+          <option value="honolulu">★★★★★ 檀香山機場（洩漏）· 8 格 · 🛢燃油洩漏 · 🚨警報</option>
         </select>
         <select id="lobbyRole" class="hidden" aria-hidden="true" tabindex="-1">
           <option value="captain">機長（藍）</option>
@@ -986,6 +1018,7 @@
 
       <div class="brief-strip" id="briefStrip"></div>
       <div id="windBanner"></div>
+      <div id="moduleBar"></div>
       <div class="tut-bar hidden" id="tutBar"></div>
       <div class="track" id="track" title="撳開大路況雷達圖"></div>
       <div id="fxArea"></div>
@@ -1647,6 +1680,7 @@
 
   /* ---------- Modals ---------- */
   function showModal(title, bodyHtml, footHtml) {
+    document.querySelector('.modal').classList.remove('ending-modal');
     $('modalTitle').textContent = title; $('modalBody').innerHTML = bodyHtml; $('modalFoot').innerHTML = footHtml || '';
     $('overlay').classList.remove('hidden');
   }
@@ -1719,6 +1753,12 @@
     if (s.upcomingWind === undefined) s.upcomingWind = 0;
     if (s.nextRoundWind === undefined) s.nextRoundWind = 0;
     s.briefPhrase = s.briefPhrase || {}; s.briefReady = s.briefReady || {};
+    s.modules = asArray(s.modules); s.moduleInfo = asArray(s.moduleInfo); s.turnCells = s.turnCells || {};
+    if (s.fuel === undefined) s.fuel = null;
+    s.ability = s.ability || null;
+    if (s.internDie === undefined) s.internDie = null;
+    s.internDone = !!s.internDone; s.alarm = s.alarm || null; s.windAdj = s.windAdj || 0;
+    s.brakePending = padNulls(s.brakePending, 3);
     if (s.turn === undefined) s.turn = null;
     if (s.result === undefined) s.result = null;
     if (s.result && s.result.checks) s.result.checks = asArray(s.result.checks);
@@ -1790,7 +1830,8 @@
     updateSettings(); sfx('click'); toast('已交換崗位：房主做' + ($('lobbyRole').value === 'captain' ? '機長（藍）' : '副機長（橙）'));
   });
 
-  function startSolo() {
+  function startSolo(airportId) {
+    if (airportId && L.AIRPORTS[airportId]) $('airportSel').value = airportId;
     tutorial = false; clearTimeout(tutTimer); solo = true; uid = 'me'; code = null;
     resetMatchUiState();
     var myRole = $('roleSel').value, botRole = myRole === 'captain' ? 'copilot' : 'captain';
@@ -1877,7 +1918,7 @@
   }
   function handleGuestAction(action) {
     if (!action || !action.uid || action.uid === uid || isBotUid(action.uid)) return;
-    if (['brief', 'place', 'proposeReroll', 'respondReroll', 'startReroll', 'reroll'].indexOf(action.type) >= 0) {
+    if (['brief', 'place', 'proposeReroll', 'respondReroll', 'startReroll', 'reroll', 'ability'].indexOf(action.type) >= 0) {
       var a = { type: action.type, playerId: action.uid }, pl = action.payload || {};
       Object.keys(pl).forEach(function (k) { a[k] = pl[k]; });
       applyAsHost(a);
@@ -1935,8 +1976,9 @@
   $('lobbyAirport').addEventListener('change', updateSettings);
   $('lobbyRole').addEventListener('change', updateSettings);
   $('startBtn').addEventListener('click', startOnlineGame);
-  function startOnlineGame() {
+  function startOnlineGame(airportId) {
     if (!isHost()) return;
+    if (airportId && L.AIRPORTS[airportId]) { $('lobbyAirport').value = airportId; if (code) PG.roomRef(code).child('meta/settings/airport').set(airportId).catch(function () {}); if (meta && meta.settings) meta.settings.airport = airportId; }
     var humans = onlineSeatUids().slice(0, 2), settings = (meta && meta.settings) || {};
     var hostRole = settings.hostRole === 'copilot' ? 'copilot' : 'captain', otherRole = hostRole === 'captain' ? 'copilot' : 'captain';
     var players = humans.map(function (u) { return { id: u, name: (seats[u] && seats[u].name) || '玩家', role: u === uid ? hostRole : otherRole }; });
@@ -2087,7 +2129,8 @@
   function switchHtml(slot, role, label, vals, doneVal) {
     var me = myPub(), mine = !!(me && me.role === role), legal = mine && !tutorial && slotLegal(slot), tutT = tutSlotTarget(slot, role), on = doneVal != null;
     var isBrake = slot.indexOf('brake') === 0;
-    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (on ? ' sw-on' : ' sw-off') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') + '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '><b>' + (on ? 'ON·' + esc(doneVal) : 'OFF') + '</b>' + esc(label) + ' ' + vals.join('/') + (isBrake ? '<i class="brake-led"></i>' : '') + '</button>';
+    var pending = isBrake && !on && pub.brakePending && pub.brakePending[Number(slot.slice(5))] != null;
+    return '<button type="button" class="slot ' + (role === 'captain' ? 'cap' : 'cop') + (on ? ' sw-on' : ' sw-off') + (legal ? ' legal' : '') + (tutT ? ' tut-target' : '') + (tutorial && !tutT ? ' tut-dim' : '') + (mine ? '' : ' partner') + '"' + (mine ? ' data-slot="' + slot + '"' : ' disabled') + '><b>' + (on ? 'ON·' + esc(doneVal) : (pending ? '🧊半·' + esc(pub.brakePending[Number(slot.slice(5))]) : 'OFF')) + '</b>' + esc(label) + ' ' + vals.join('/') + (isBrake ? '<i class="brake-led"></i>' : '') + '</button>';
   }
   function focusSlotHtml(role) {
     var cnt = (pub.placed.focus.captain || 0) + (pub.placed.focus.copilot || 0), mine = !!(myPub() && myPub().role === role);
@@ -2338,6 +2381,27 @@
       '<div><small>用咗咖啡</small><b>' + coffeeUsedTotal + ' 杯</b></div><div><small>清走飛機</small><b>' + planesClearedTotal + ' 架</b></div>' +
       '<div><small>起落架 / 襟翼</small><b>' + countOn(pub.gear) + '/3 · ' + countOn(pub.flaps) + '/4</b></div><div><small>煞車值</small><b>' + (pub.brakeValue || 0) + '</b></div></div>';
   }
+
+  var AIRPORT_ORDER = ['kansai', 'cheklapkok', 'taoyuan', 'heathrow', 'changi', 'sydney', 'rio', 'reykjavik', 'zurich', 'kaitak', 'honolulu'];
+  var rematchChoice = '';
+  function rematchDefaultId() {
+    var cur = (pub && pub.airportId) || 'kansai', win = !!(pub && pub.result && pub.result.win);
+    var i = AIRPORT_ORDER.indexOf(cur);
+    if (win && i >= 0 && i < AIRPORT_ORDER.length - 1) return AIRPORT_ORDER[i + 1];
+    return L.AIRPORTS[cur] ? cur : 'kansai';
+  }
+  function rematchPickerHtml(selId) {
+    if (!solo && !isHost()) return '<p class="muted" style="text-align:center;font-weight:800">⏳ 等房主揀下一關…</p>';
+    var def = (rematchChoice && L.AIRPORTS[rematchChoice]) ? rematchChoice : rematchDefaultId();
+    var win = !!(pub && pub.result && pub.result.win);
+    return '<label class="field" for="' + selId + '">再飛一場 · 揀挑戰關卡' + (win ? '（預設下一關）' : '（預設原關）') + '</label><select id="' + selId + '">' +
+      AIRPORT_ORDER.map(function (id) { var a = L.AIRPORTS[id]; return '<option value="' + id + '"' + (id === def ? ' selected' : '') + '>' + '★'.repeat(a.stars) + ' ' + esc(a.name) + '（' + esc(a.level) + '）· ' + a.trackLength + ' 格</option>'; }).join('') + '</select>';
+  }
+  function startRematch(selId) {
+    var el = $(selId), aid = (el && L.AIRPORTS[el.value]) ? el.value : ((rematchChoice && L.AIRPORTS[rematchChoice]) ? rematchChoice : rematchDefaultId());
+    rematchChoice = '';
+    if (solo) startSolo(aid); else if (isHost()) startOnlineGame(aid); else toast('等房主揀關再飛一場');
+  }
   function openResultModal() {
     var win = !!(pub.result && pub.result.win), img = endingImagePath(), cause = failureCause(), fm = failureMeta(cause);
     var checksHtml = pub.result.checks ? '<ul class="check-list">' + pub.result.checks.map(function (c) { return '<li class="' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✓ ' : '✗ ') + esc(c.label) + '</li>'; }).join('') + '</ul>' : '';
@@ -2346,6 +2410,7 @@
     if (tutorial) {
       showModal('🎉 教學完成，安全著陸！', '<div class="ending-wrap"><img class="ending-img" src="' + img + '" alt="成功降落">' + hud + '</div>' + endingReportHtml() + checksHtml,
         '<div class="row"><button class="btn ghost sm" id="resultClose" type="button">返入口</button><button class="btn sm" id="resultAgain" type="button">正式開局（單機）</button></div>');
+      document.querySelector('.modal').classList.add('ending-modal');
       $('resultClose').onclick = exitTutorial;
       $('resultAgain').onclick = function () { closeModal(); tutorial = false; startSolo(); };
       return;
@@ -2353,10 +2418,11 @@
     var unlocked = win ? saveMedal(pub.airportId) : false;
     showModal(win ? ('🏆 ' + pub.airportName + ' 降落成功！') : ('⚠️ ' + fm.title),
       '<div class="ending-wrap"><img class="ending-img" src="' + img + '" alt="降落結果">' + hud + '</div><p><b>' + esc(pub.result.reason) + '</b></p>' +
-      (unlocked ? '<div class="medal-unlock">🏅 首次通關「' + esc(pub.airportName) + '」！機長勳章已解鎖！</div>' : '') + endingReportHtml() + checksHtml,
+      (unlocked ? '<div class="medal-unlock">🏅 首次通關「' + esc(pub.airportName) + '」！機長勳章已解鎖！</div>' : '') + endingReportHtml() + checksHtml + rematchPickerHtml('rematchAirport'),
       '<div class="row"><button class="btn ghost sm" id="resultLobby" type="button">' + (solo ? '返入口' : '返大廳') + '</button><button class="btn sm" id="resultAgain" type="button">再飛一場</button></div>');
+    document.querySelector('.modal').classList.add('ending-modal');
     $('resultLobby').onclick = function () { closeModal(); if (solo) { solo = false; pub = null; localState = null; activeGameId = null; resetMatchUiState(); render(); } else backToLobby(); };
-    $('resultAgain').onclick = function () { closeModal(); if (solo) startSolo(); else if (isHost()) startOnlineGame(); else toast('等房主再飛一場'); };
+    $('resultAgain').onclick = function () { var sel = $('rematchAirport'); var aid = sel ? sel.value : rematchDefaultId(); closeModal(); rematchChoice = aid; startRematch('rematchAirport'); };
   }
   function showRevealGate() {
     var win = !!(pub.result && pub.result.win), fm = failureMeta(failureCause());
@@ -2450,6 +2516,14 @@
     $('briefStrip').innerHTML = briefPills;
     $('windBanner').innerHTML = (pub.lastWind && pub.lastWind.round === pub.round && pub.phase !== 'briefing')
       ? '<div class="wind-banner">💨 啟德強側風！飛機已向' + (pub.lastWind.gust > 0 ? '右' : '左') + '吹斜 1 格（現傾斜 ' + pub.tilt + '）</div>' : '';
+    var modChips = [];
+    if (pub.fuel != null) modChips.push('<span class="module-chip' + (pub.fuel <= 4 ? ' alert' : '') + '">⛽ 燃油 ' + pub.fuel + '</span>');
+    if (pub.windAdj) modChips.push('<span class="module-chip">🌬 風速 ' + (pub.windAdj > 0 ? '+' : '') + pub.windAdj + '</span>');
+    if (pub.internDie != null) modChips.push('<span class="module-chip">🎓 實習生骰 ' + pub.internDie + (pub.internDone ? ' ✓' : '（專注同點換重擲）') + '</span>');
+    if (pub.alarm) modChips.push('<span class="module-chip' + (pub.alarm.cleared ? '' : ' alert') + '">🚨 警報：' + (pub.alarm.role === 'captain' ? '🔵機長' : '🟠副機') + '放 ' + pub.alarm.value + ' 點' + (pub.alarm.cleared ? ' ✓已清' : '（無線電/專注）') + '</span>');
+    if (pub.turnCells) Object.keys(pub.turnCells).forEach(function (c) { var rg = asArray(pub.turnCells[c]); modChips.push('<span class="module-chip">🧭 第' + c + '格傾斜 ' + rg[0] + '~' + rg[1] + '</span>'); });
+    if (pub.ability) modChips.push('<span class="module-chip">' + esc(pub.ability.name) + (pub.ability.used ? '（已用）' : '：' + esc(pub.ability.desc)) + '</span>');
+    $('moduleBar').innerHTML = modChips.length ? '<div class="module-bar">' + modChips.join('') + '</div>' : '';
 
     var tutBar = $('tutBar');
     if (tutorial) {
@@ -2574,6 +2648,7 @@
       briefHtml = '<div class="brief-overlay"><div class="brief-sheet role-' + me.role + '" role="dialog">' +
         '<div class="brief-top"><button type="button" class="brief-back" id="briefBack">← 返回</button><h2>R' + pub.round + ' · 簡報</h2></div>' +
         tBox + '<div class="pace-note">🧭 ' + paceTxt + '</div>' +
+        ((pub.moduleInfo && pub.moduleInfo.length) ? '<div class="pace-note">' + pub.moduleInfo.map(esc).join('<br>') + '</div>' : '') +
         (tutorial && tutSB ? '<div class="brief-tut">教學：' + esc(tutSB.text) + '</div>' : '') +
         '<div class="brief-meta"><span class="brief-chip">' + pub.altitude + ' FT</span><span class="brief-chip">🔄×' + (pub.rerolls || 0) + '</span><span class="brief-chip">' + esc(planeChip) + '</span><span class="brief-chip">' + (pub.tilt === 0 ? '水平 0' : (pub.tilt > 0 ? '右傾' : '左傾') + Math.abs(pub.tilt)) + '</span>' + windChip + '</div>' +
         '<div class="brief-check">' + landingChecks().map(function (c) { return '<span class="' + (c.ok ? 'ok' : (c.warn ? 'warn' : '')) + '">' + (c.ok ? '✓ ' : '○ ') + esc(c.label) + '</span>'; }).join('') + '</div>' +
@@ -2642,6 +2717,9 @@
     $('detailBar').textContent = detail;
 
     var actHtml = '';
+    if (!tutorial && !spectator && pub.ability && !pub.ability.used && (pub.phase === 'placing' || pub.phase === 'briefing')) {
+      actHtml += '<button class="btn amber sm" id="abilityBtn" type="button">' + esc(pub.ability.name) + '：' + esc(pub.ability.desc) + '</button>';
+    }
     if (pub.phase === 'rerollConfirm' && !spectator) {
       var iProposed = pub.rerollProposer === uid;
       actHtml = iProposed
@@ -2653,15 +2731,17 @@
       if (!myDone) actHtml = '<button class="btn amber" id="rerollConfirmBtn" type="button">' + (pIds.length ? '🔄 確認重擲（' + pIds.length + ' 粒）' : '保留全部，唔重擲') + '</button>';
     } else if (pub.phase === 'ended') {
       actHtml = tutorial ? '<button class="btn" id="againBtn" type="button">正式開局（單機）</button><button class="btn ghost" id="backLobbyBtn" type="button">返入口</button>'
-        : '<button class="btn" id="againBtn" type="button">再飛一場</button><button class="btn ghost" id="backLobbyBtn" type="button">' + (solo ? '返入口' : '返大廳') + '</button>';
+        : rematchPickerHtml('rematchAirport2') + '<button class="btn" id="againBtn" type="button">再飛一場</button><button class="btn ghost" id="backLobbyBtn" type="button">' + (solo ? '返入口' : '返大廳') + '</button>';
     }
     $('actRow').innerHTML = actHtml;
+    if ($('abilityBtn')) $('abilityBtn').onclick = function () { sendAction('ability', {}); };
 
     if ($('rerollCancelBtn')) $('rerollCancelBtn').onclick = function () { sendAction('respondReroll', { accept: false }); };
     if ($('rerollAcceptBtn')) $('rerollAcceptBtn').onclick = function () { sendAction('respondReroll', { accept: true }); };
     if ($('rerollDeclineBtn')) $('rerollDeclineBtn').onclick = function () { sendAction('respondReroll', { accept: false }); };
     if ($('rerollConfirmBtn')) $('rerollConfirmBtn').onclick = function () { sendAction('reroll', { dieIds: myDice.filter(function (d) { return !d.placedSlot && rerollPick[d.id]; }).map(function (d) { return d.id; }) }); };
-    if ($('againBtn')) $('againBtn').onclick = function () { closeModal(); if (tutorial) { tutorial = false; startSolo(); } else if (solo) startSolo(); else if (isHost()) startOnlineGame(); else toast('等房主再飛一場'); };
+    if ($('rematchAirport2')) $('rematchAirport2').onchange = function () { rematchChoice = this.value; };
+    if ($('againBtn')) $('againBtn').onclick = function () { closeModal(); if (tutorial) { tutorial = false; startSolo(); } else startRematch('rematchAirport2'); };
     if ($('backLobbyBtn')) $('backLobbyBtn').onclick = function () { closeModal(); if (tutorial) exitTutorial(); else if (solo) { solo = false; pub = null; localState = null; activeGameId = null; resetMatchUiState(); render(); } else backToLobby(); };
 
     /* 底部主控台：左凹槽 3D 骰盤 + 右實景咖啡杯架 */

@@ -40,27 +40,59 @@
     kansai: {
       id: 'kansai', name: '大阪關西機場', level: '易', stars: 1, special: null,
       desc: '海上平直跑道、晴空日航，最適合第一次試飛。',
-      trackLength: 6, planes: { 3: 1, 5: 1 }, traffic: {}
+      trackLength: 6, planes: { 3: 1, 5: 1 }, traffic: {}, modules: []
     },
     cheklapkok: {
       id: 'cheklapkok', name: '香港赤鱲角', level: '中', stars: 2, special: null,
       desc: '繁忙國際樞紐：航道第 2 格設有黑色交通骰，進場時會隨機多架航機。',
-      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }, traffic: { 2: 1 }
+      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }, traffic: { 2: 1 }, modules: ['ability']
     },
     heathrow: {
       id: 'heathrow', name: '倫敦希斯路', level: '大霧', stars: 3, special: 'fog',
       desc: '經典濃霧：前面 2 格以外被濃霧遮蔽，加上黑色交通骰突發航機。',
-      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }, traffic: { 1: 1, 3: 1 }
+      trackLength: 7, planes: { 3: 1, 5: 1 }, traffic: { 3: 1 }, modules: ['lowvis', 'alarm']
     },
     rio: {
       id: 'rio', name: '里約熱內盧', level: '山海・黑骰', stars: 4, special: null,
       desc: '山海灣急降：最長 8 格航道＋多處黑色交通骰，航道極為擠擁。',
-      trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 7: 1 }, traffic: { 0: 1, 2: 1, 4: 1 }
+      trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 7: 1 }, traffic: { 0: 1, 2: 1, 4: 1 }, modules: ['turbulence', 'windspeed']
     },
     kaitak: {
       id: 'kaitak', name: '香港啟德 13 跑道', level: '夜航側風', stars: 5, special: 'wind',
       desc: '傳奇格仔山夜航：第 2、4、6 回合強側風吹斜飛機＋密集黑色交通骰，終極難關！',
-      trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 7: 1 }, traffic: { 0: 1, 2: 1, 4: 1 }
+      trackLength: 8, planes: { 2: 1, 3: 1, 5: 1, 7: 1 }, traffic: { 0: 1, 2: 1, 4: 1 }, modules: ['turn', 'windspeed'],
+      turnCells: { 3: [-1, 1], 6: [-1, 1] }
+    },
+    taoyuan: {
+      id: 'taoyuan', name: '桃園國際機場', level: '實習生', stars: 2, special: null,
+      desc: '實習生跟飛：每回合實習生擲一粒骰，用專注放同點數可換重擲標記。',
+      trackLength: 7, planes: { 2: 1, 4: 1, 6: 1 }, traffic: { 3: 1 }, modules: ['intern', 'ability']
+    },
+    changi: {
+      id: 'changi', name: '新加坡樟宜', level: '燃油管理', stars: 3, special: null,
+      desc: '長途進場要計燃油：每回合耗油，專注可補油，油盡即失敗。',
+      trackLength: 7, planes: { 2: 1, 4: 1, 5: 1, 6: 1 }, traffic: { 2: 1 }, modules: ['fuel', 'ability']
+    },
+    sydney: {
+      id: 'sydney', name: '悉尼機場', level: '風速變化', stars: 3, special: null,
+      desc: '海港風速每回合加減引擎速度，實習生跟飛幫手。',
+      trackLength: 8, planes: { 2: 1, 4: 1, 6: 1, 7: 1 }, traffic: {}, modules: ['windspeed', 'intern']
+    },
+    reykjavik: {
+      id: 'reykjavik', name: '雷克雅維克', level: '冰面煞車', stars: 4, special: null,
+      desc: '冰面跑道：每級煞車要兩粒同值骰先設定到，能見度低。',
+      trackLength: 7, planes: { 3: 1, 5: 1 }, traffic: {}, modules: ['ice', 'lowvis']
+    },
+    zurich: {
+      id: 'zurich', name: '蘇黎世機場', level: '山谷轉彎', stars: 4, special: null,
+      desc: '山谷進場有轉彎限制：指定格傾斜要喺範圍內，仲有亂流。',
+      trackLength: 8, planes: { 3: 1, 5: 1, 7: 1 }, traffic: { 2: 1 }, modules: ['turn', 'turbulence'],
+      turnCells: { 3: [0, 1], 5: [-1, 0], 7: [0, 0] }
+    },
+    honolulu: {
+      id: 'honolulu', name: '檀香山機場', level: '燃油洩漏', stars: 5, special: null,
+      desc: '燃油洩漏加警報：每回合額外耗油，警報要指定崗位同點數清。',
+      trackLength: 8, planes: { 2: 1, 4: 1, 6: 1, 7: 1 }, traffic: { 1: 1, 3: 1 }, modules: ['fuel', 'leak', 'alarm', 'ability']
     }
   };
 
@@ -118,7 +150,8 @@
   function visiblePlanes(state) {
     var out = {};
     var src = state && state.planes ? state.planes : {};
-    var maxCell = (state && state.special === 'fog') ? (state.pos + FOG_RANGE) : Infinity;
+    var fogR = hasModule(state, 'lowvis') ? 1 : ((state && state.special === 'fog') ? FOG_RANGE : Infinity);
+    var maxCell = fogR === Infinity ? Infinity : state.pos + fogR;
     Object.keys(src).forEach(function (k) {
       var cell = Number(k);
       if (src[k] > 0 && cell <= maxCell) out[k] = src[k];
@@ -126,6 +159,39 @@
     return out;
   }
 
+  var MODULE_INFO = {
+    turn: '🧭 轉彎限制：指定格傾斜要喺範圍內，唔啱即失敗',
+    fuel: '⛽ 燃油：每回合耗 1＋行格數，專注補油＋2，油盡失敗',
+    leak: '🛢 燃油洩漏：每回合額外耗 2 油',
+    intern: '🎓 實習生：專注放同實習生骰點數，換 1 個重擲標記',
+    windspeed: '🌬 風速：每回合引擎速度加減（睇風速顯示）',
+    ice: '🧊 冰面煞車：每級煞車要兩粒同值骰',
+    ability: '🃏 能力卡：每局抽一張，撳掣用一次',
+    turbulence: '🌀 亂流：每回合放第一粒骰後，未放骰全部重擲',
+    lowvis: '🌫 低能見度：只睇到前面 1 格飛機',
+    alarm: '🚨 警報：指定崗位用無線電/專注放指定點數清警報，唔清扣咖啡'
+  };
+  var ABILITIES = [
+    { id: 'coffee', name: '☕ 咖啡補給', desc: '咖啡 +2' },
+    { id: 'reroll', name: '🔄 額外重擲', desc: '重擲標記 +1' },
+    { id: 'clear', name: '📡 塔台協助', desc: '清走最近一架飛機' },
+    { id: 'stable', name: '🧭 自動穩定', desc: '傾斜歸零' },
+    { id: 'fuel', name: '⛽ 備用油箱', desc: '燃油 +4（冇燃油模組變咖啡+1）' }
+  ];
+  function hasModule(state, m) { return !!(state && state.modules && state.modules.indexOf(m) >= 0); }
+  function windAdjFor(state) {
+    if (!hasModule(state, 'windspeed')) return 0;
+    return [0, 1, -1, 2, -2, 1, 0][Math.min(6, Math.max(0, state.round - 1))] || 0;
+  }
+  function setupRoundModules(state, rng) {
+    state.windAdj = windAdjFor(state);
+    state.turbDone = false;
+    state.internDone = false;
+    state.internDie = hasModule(state, 'intern') ? rollDie(rng) : null;
+    state.alarm = (hasModule(state, 'alarm') && state.round < ROUNDS)
+      ? { role: rand(rng) < 0.5 ? 'captain' : 'copilot', value: rollDie(rng), cleared: false }
+      : null;
+  }
   function freshPlaced() {
     return {
       axis: { captain: null, copilot: null },
@@ -210,6 +276,13 @@
       lastSpeed: null,
       lastMove: null,
       lastPlacement: null,
+      modules: clone(airport.modules || []),
+      turnCells: clone(airport.turnCells || {}),
+      fuel: (airport.modules || []).indexOf('fuel') >= 0 ? 14 : null,
+      ability: null,
+      internDie: null, internDone: false,
+      alarm: null, windAdj: 0, turbDone: false,
+      brakePending: [null, null, null],
       result: null,
       log: ['準備降落 ' + airport.name + '：7 回合，高度 6000 呎，送 1 個重擲標記 🔄。簡報階段唔可以講骰面！']
     };
@@ -218,6 +291,12 @@
       state.briefPhrase[p.id] = null;
       state.briefReady[p.id] = false;
     });
+    if (hasModule(state, 'ability')) {
+      var ab = ABILITIES[Math.floor(rand(rng) * ABILITIES.length) % ABILITIES.length];
+      state.ability = { id: ab.id, name: ab.name, desc: ab.desc, used: false };
+      state.log.unshift('抽到能力卡「' + ab.name + '」：' + ab.desc + '，全局可用一次。');
+    }
+    setupRoundModules(state, rng);
     rollTrafficForRound(state, rng, []);
     return state;
   }
@@ -367,12 +446,16 @@
       { key: 'gearFlaps', label: '起落架＋襟翼全放', ok: gearCount(state) === 3 && flapCount(state) === 4 },
       { key: 'level', label: '水平軸水平', ok: state.tilt === 0 },
       { key: 'speed', label: '速度低過煞車值（' + speed + ' < ' + bv + '）', ok: speed < bv }
-    ];
+    ].concat(
+      hasModule(state, 'fuel') ? [{ key: 'fuel', label: '燃油未耗盡（剩 ' + state.fuel + '）', ok: state.fuel >= 0 }] : [],
+      hasModule(state, 'alarm') ? [{ key: 'alarm', label: '警報已清除', ok: !state.alarm || state.alarm.cleared }] : []
+    );
   }
 
   /* 回合完結：第 1–6 回合進場移動 + 第 6 回合尾到達檢查；第 7 回合最終煞車著陸 */
   function resolveRoundEnd(state, events, rng) {
-    var speed = state.placed.engine.captain + state.placed.engine.copilot;
+    var rawSpeed = state.placed.engine.captain + state.placed.engine.copilot;
+    var speed = rawSpeed + (state.windAdj || 0);
     state.lastSpeed = speed;
 
     if (state.round >= ROUNDS) {
@@ -412,6 +495,27 @@
       }
     }
     state.pos += move;
+    if (hasModule(state, 'turn')) {
+      for (var tc = state.pos - move + 1; tc <= state.pos; tc++) {
+        var range = state.turnCells && state.turnCells[tc];
+        if (range && (state.tilt < range[0] || state.tilt > range[1])) {
+          endGame(state, false, '轉彎限制：第 ' + tc + ' 格傾斜要喺 ' + range[0] + ' 至 ' + range[1] + '，而家 ' + state.tilt + '，偏離航道！', landingChecks(state, speed));
+          events.push('crash'); return;
+        }
+      }
+    }
+    if (hasModule(state, 'fuel')) {
+      state.fuel -= 1 + move + (hasModule(state, 'leak') ? 2 : 0);
+      state.log.unshift('燃油消耗，剩 ' + state.fuel + '。');
+      if (state.fuel < 0) {
+        endGame(state, false, '燃油耗盡，引擎熄火！', landingChecks(state, speed));
+        events.push('crash'); return;
+      }
+    }
+    if (hasModule(state, 'alarm') && state.alarm && !state.alarm.cleared) {
+      state.coffee = Math.max(0, state.coffee - 1);
+      state.log.unshift('警報未清除，機組手忙腳亂，咖啡 -1。');
+    }
 
     /* 原著第 6 回合（1000 呎）結束時必須剛好抵達機場 */
     if (state.round === ROUNDS - 1 && state.pos < state.trackLength) {
@@ -439,6 +543,7 @@
     state.log.unshift(state.round >= ROUNDS
       ? '進入最終降落回合（0 呎）：已到達機場，引擎速度唔會令飛機移動，只要低過煞車值！'
       : '高度降到 ' + altitudeOf(state.round) + ' 呎，進入簡報：講目標，唔好講骰面。');
+    setupRoundModules(state, rng);
     rollTrafficForRound(state, rng, events);
   }
 
@@ -489,6 +594,13 @@
       }
     } else if (slot === 'focus') {
       state.placed.focus[role] += 1;
+      if (hasModule(state, 'fuel')) { state.fuel += 2; state.log.unshift(player.name + ' 切換備用油路，燃油 +2（剩 ' + state.fuel + '）。'); }
+      if (hasModule(state, 'intern') && !state.internDone && value === state.internDie) {
+        state.internDone = true;
+        state.rerolls = Math.min(REROLL_MAX, (state.rerolls || 0) + 1);
+        state.log.unshift('實習生跟啱點數，獲得 1 個重擲標記 🔄！');
+        events.push('rerollGain');
+      }
       if (state.coffee < COFFEE_MAX) {
         state.coffee += 1;
         state.log.unshift(player.name + ' 專注一下，得到 1 杯咖啡（現有 ' + state.coffee + '）。');
@@ -507,10 +619,34 @@
         state.flaps[idx] = value;
         state.log.unshift(player.name + ' 放襟翼第 ' + (idx + 1) + ' 組，橙標前移（快速門檻提高）。');
         events.push('flap');
+      } else if (hasModule(state, 'ice') && state.brakePending[idx] == null) {
+        state.brakePending[idx] = value;
+        state.log.unshift(player.name + ' 冰面煞車第一粒 ' + value + '，要再放多粒 ' + value + ' 先設定到。');
+        events.push('brake');
       } else {
         state.brakes[idx] = value;
+        state.brakePending[idx] = null;
         state.log.unshift(player.name + ' 設定煞車到 ' + value + '（降落速度要低過 ' + value + '）。');
         events.push('brake');
+      }
+    }
+    if (hasModule(state, 'alarm') && state.alarm && !state.alarm.cleared &&
+        role === state.alarm.role && value === state.alarm.value && (slot === 'radio' || slot === 'focus')) {
+      state.alarm.cleared = true;
+      state.log.unshift('警報清除 ✓');
+      events.push('alarmClear');
+    }
+    if (hasModule(state, 'turbulence') && !state.turbDone && state.round >= 2) {
+      var placedTotal = state.players.reduce(function (sum, p) {
+        return sum + (state.dice[p.id] || []).filter(function (d) { return !!d.placedSlot; }).length;
+      }, 0);
+      if (placedTotal === 1) {
+        state.turbDone = true;
+        state.players.forEach(function (p) {
+          (state.dice[p.id] || []).forEach(function (d) { if (!d.placedSlot) d.value = rollDie(rng); });
+        });
+        state.log.unshift('🌀 亂流！未放嘅骰全部被吹到重擲。');
+        events.push('turbulence');
       }
     }
     /* 換手；雙方放晒就回合完結 */
@@ -620,6 +756,23 @@
       }
       return { ok: true, state: next, events: events };
     }
+    if (action.type === 'ability') {
+      if (!next.ability || next.ability.used) return { ok: false, error: '能力卡已用或冇能力卡' };
+      if (next.phase !== 'placing' && next.phase !== 'briefing') return { ok: false, error: '而家唔可以用能力卡' };
+      var abId = next.ability.id;
+      next.ability.used = true;
+      if (abId === 'coffee') next.coffee = Math.min(COFFEE_MAX, next.coffee + 2);
+      else if (abId === 'reroll') next.rerolls = Math.min(REROLL_MAX, (next.rerolls || 0) + 1);
+      else if (abId === 'stable') next.tilt = 0;
+      else if (abId === 'fuel') { if (hasModule(next, 'fuel')) next.fuel += 4; else next.coffee = Math.min(COFFEE_MAX, next.coffee + 1); }
+      else if (abId === 'clear') {
+        var cells = Object.keys(next.planes || {}).map(Number).filter(function (c) { return next.planes[c] > 0; }).sort(function (a, b) { return a - b; });
+        if (cells.length) { var cc = cells[0]; next.planes[cc] -= 1; if (next.planes[cc] === 0) delete next.planes[cc]; }
+      }
+      next.log.unshift('使用能力卡「' + next.ability.name + '」：' + next.ability.desc + '。');
+      events.push('ability');
+      return { ok: true, state: next, events: events };
+    }
     if (action.type === 'place') {
       var res = applyPlace(next, action, events, rng);
       if (!res.ok) return { ok: false, error: res.error };
@@ -643,7 +796,7 @@
       airportStars: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].stars : 1,
       airportDesc: AIRPORTS[state.airportId] ? AIRPORTS[state.airportId].desc : '',
       special: state.special || null,
-      fogRange: isFog ? FOG_RANGE : 99,
+      fogRange: hasModule(state, 'lowvis') ? 1 : (isFog ? FOG_RANGE : 99),
       trackLength: state.trackLength,
       planes: pubPlanes,
       planesLeft: planesLeft(state),
@@ -679,6 +832,16 @@
       lastSpeed: state.lastSpeed,
       lastMove: state.lastMove,
       lastPlacement: clone(state.lastPlacement),
+      modules: clone(state.modules || []),
+      moduleInfo: (state.modules || []).map(function (m) { return MODULE_INFO[m] || m; }),
+      turnCells: clone(state.turnCells || {}),
+      fuel: state.fuel == null ? null : state.fuel,
+      ability: clone(state.ability || null),
+      internDie: state.internDie == null ? null : state.internDie,
+      internDone: !!state.internDone,
+      alarm: clone(state.alarm || null),
+      windAdj: state.windAdj || 0,
+      brakePending: clone(state.brakePending || [null, null, null]),
       result: clone(state.result),
       log: state.log.slice(0, 20)
     };
@@ -726,7 +889,7 @@
     if (state.round >= ROUNDS) {
       /* 第 7 回合唔再郁，只需總和低過煞車值（煞車未齊假設機長補齊 6） */
       var cap = brakeCount(state) === 3 ? brakeValue(state) : 6;
-      return [2, Math.max(2, cap - 1)];
+      return [2, Math.max(2, cap - 1 - (state.windAdj || 0))];
     }
     var g = gearCount(state), f = flapCount(state);
     var lo, hi;
@@ -734,7 +897,8 @@
     else if (move === 2) { lo = 9 + f; hi = 12; }
     else { lo = 5 + g; hi = 8 + f; }
     if (hi < lo) hi = lo;
-    return [Math.max(2, lo), Math.min(12, hi)];
+    var wa = state.windAdj || 0;
+    return [Math.max(2, lo - wa), Math.min(12, hi - wa)];
   }
 
   function botBriefPhrase(state, pid) {
@@ -765,6 +929,12 @@
       var tiltNew = state.tilt + (role === 'copilot' ? value - partnerAxis : partnerAxis - value);
       var bad = Math.abs(tiltNew) * (state.round >= ROUNDS ? 58 : (state.round === 6 ? 42 : 32));
       if (Math.abs(tiltNew) >= TILT_CRASH) bad += 500;
+      if (hasModule(state, 'turn') && state.turnCells) {
+        [state.pos + 1, state.pos + 2].forEach(function (cell) {
+          var rg = state.turnCells[cell];
+          if (rg && (tiltNew < rg[0] || tiltNew > rg[1])) bad += 240;
+        });
+      }
       if (tiltNew === 0) bad -= 26;
       if (nextGust) {
         var tiltAfterGust = tiltNew + nextGust;
@@ -775,6 +945,12 @@
     }
     var idealDiff = nextGust ? -nextGust : 0; /* 若下回合有陣風，微偏相反方向防爆 */
     var targetTilt = (state.round >= ROUNDS || state.round === 6) ? 0 : idealDiff;
+    if (hasModule(state, 'turn') && state.turnCells) {
+      for (var tc2 = state.pos + 1; tc2 <= Math.min(state.trackLength, state.pos + 2); tc2++) {
+        var rg2 = state.turnCells[tc2];
+        if (rg2) { targetTilt = Math.max(rg2[0], Math.min(rg2[1], targetTilt)); break; }
+      }
+    }
     var needed = role === 'captain' ? value - (state.tilt - targetTilt) : value + (state.tilt - targetTilt);
     if (needed < 1 || needed > 6) {
       var neededZero = role === 'captain' ? value - state.tilt : value + state.tilt;
@@ -787,13 +963,21 @@
   function engineSumBadness(state, sum, range, vPlanes, distToAirport, isExact) {
     var dist = sum < range[0] ? range[0] - sum : (sum > range[1] ? sum - range[1] : 0);
     var bad = dist * (state.round === 6 ? 52 : 28);
-    var expMove = sum < blueThreshold(state) ? 0 : (sum > orangeThreshold(state) ? 2 : 1);
+    var effSum = sum + (state.windAdj || 0);
+    var expMove = effSum < blueThreshold(state) ? 0 : (effSum > orangeThreshold(state) ? 2 : 1);
     for (var i = 1; i <= expMove; i++) {
       var cellPos = state.pos + i;
       if (cellPos > state.trackLength) bad += isExact ? 320 : 220;
       else if (cellPos < state.trackLength && vPlanes[cellPos] > 0) bad += isExact ? 280 : 140;
     }
     if (state.round === ROUNDS - 1 && state.pos + expMove < state.trackLength) bad += isExact ? 320 : 220;
+    if ((hasModule(state, 'lowvis') || state.special === 'fog') && planesLeft(state) > 0) {
+      if (expMove >= 2) bad += 70;
+      var fogLim = hasModule(state, 'lowvis') ? 1 : FOG_RANGE;
+      for (var fi = 1; fi <= expMove; fi++) {
+        if (fi > fogLim && state.pos + fi < state.trackLength) bad += 55;
+      }
+    }
     var roundsLeftAfter = (ROUNDS - 1) - state.round;
     if (distToAirport - expMove > roundsLeftAfter) bad += isExact ? 190 : 150;
     else if (distToAirport - expMove === 0 && state.round < ROUNDS - 1 && orangeThreshold(state) < 12) bad += 10;
@@ -925,12 +1109,13 @@
       if (switchUseful) score -= 7;
       if (radioUseful) score -= 10;
     } else if (slot === 'radio') {
+      if (hasModule(state, 'alarm') && state.alarm && !state.alarm.cleared && role === state.alarm.role && value === state.alarm.value) score += round >= 6 ? 90 : 36;
       if (vPlanes[state.pos + value] > 0) {
         score += 58 + Math.max(0, 5 - value) * 8;
         if (value <= move + 1) score += 32;
         if (round >= 5) score += 22;
         if (ph === '清前面架機') score += 28;
-      } else if (state.special === 'fog' && planesLeft(state) > visCount &&
+      } else if ((state.special === 'fog' || hasModule(state, 'lowvis')) && planesLeft(state) > visCount &&
                  value >= FOG_RANGE + 1 && value <= 5 && state.pos + value < state.trackLength) {
         score += (ph === '清前面架機' ? 20 : 8);
       } else {
@@ -938,6 +1123,9 @@
       }
     } else if (slot === 'focus') {
       score += state.coffee < COFFEE_MAX ? (ph === '留咖啡俾關鍵位' ? 20 : 12) : -35;
+      if (hasModule(state, 'fuel') && state.fuel <= 6) score += 34;
+      if (hasModule(state, 'intern') && !state.internDone && value === state.internDie) score += 30;
+      if (hasModule(state, 'alarm') && state.alarm && !state.alarm.cleared && role === state.alarm.role && value === state.alarm.value) score += round >= 6 ? 90 : 36;
       if (round >= 6 && state.coffee >= 1) score -= 8;
       if (switchUseful) score -= 18;
       if (radioUseful) score -= 18;
@@ -1013,6 +1201,15 @@
       return { type: 'reroll', playerId: pid, dieIds: toReroll };
     }
     if (state.phase !== 'placing' || state.turn !== pid) return null;
+    if (state.ability && !state.ability.used) {
+      var ab = state.ability.id, useAb =
+        (ab === 'fuel' && hasModule(state, 'fuel') && state.fuel <= 4) ||
+        (ab === 'stable' && Math.abs(state.tilt) >= 2) ||
+        (ab === 'clear' && planesLeft(state) > 0 && state.round >= 5) ||
+        (ab === 'coffee' && state.coffee === 0 && state.round >= 5) ||
+        (ab === 'reroll' && (state.rerolls || 0) === 0 && state.round >= 5);
+      if (useAb) return { type: 'ability', playerId: pid };
+    }
     var cands = legalPlacements(state, pid);
     if (!cands.length) return null;
     var best = null, bestScore = -Infinity;
@@ -1048,7 +1245,8 @@
     visiblePlanes: visiblePlanes, partnerBriefPhrase: partnerBriefPhrase,
     upcomingWind: upcomingWind, nextRoundWind: nextRoundWind,
     desiredMove: desiredMove, targetSpeedRange: targetSpeedRange,
-    landingChecks: landingChecks, altitudeOf: altitudeOf
+    landingChecks: landingChecks, altitudeOf: altitudeOf,
+    MODULE_INFO: MODULE_INFO, ABILITIES: ABILITIES, hasModule: hasModule
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SkyTeamLogic = api;
